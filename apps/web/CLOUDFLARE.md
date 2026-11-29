@@ -55,10 +55,15 @@ Worker > Settings > Domains & Routes > Add > Custom domain: `flikapp.xyz`
   assets from `.open-next/assets`, and an `IMAGES` binding so `next/image`
   is optimised by Cloudflare Images (free tier: 5,000 unique transformations
   a month; set `images.unoptimized` in `next.config.ts` if you'd rather not).
-- `open-next.config.ts`: no incremental cache. The build has no ISR routes
+- `open-next.config.ts`: no incremental cache (none, not KV). The build has no ISR routes
   (every page is static or dynamic), so nothing needs R2/KV. If a route
   starts using ISR, add the R2 incremental cache per
   https://opennext.js.org/cloudflare/caching.
+- **No Workers KV anywhere.** With `defineCloudflareConfig({})` OpenNext's
+  incremental cache, tag cache and revalidation queue all default to its
+  no-op "dummy" implementations, so no KV, R2 or Durable Object bindings are
+  needed. Auth sessions live in Convex (Better Auth), not on Cloudflare. If
+  ISR is ever needed, use the R2 incremental cache, not the KV one.
 - `package.json` scripts: `build:cloudflare`, `preview:cloudflare`,
   `deploy:cloudflare`.
 
