@@ -11,5 +11,11 @@
   "images": {
     "binding": "IMAGES"
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Production domains. The apex redirects to www with a zone Redirect Rule.
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "www.flikapp.xyz", "custom_domain": true },
+    { "pattern": "flikapp.xyz", "custom_domain": true }
+  ]
 }
