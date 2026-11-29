@@ -4,10 +4,14 @@ Flik runs on **Cloudflare Workers** through the OpenNext adapter
 (`@opennextjs/cloudflare`). The Vercel setup is untouched: Vercel keeps
 running `next build`, and ignores `wrangler.jsonc` and `open-next.config.ts`.
 
-Note: this branch also bumps `next` 16.2.6 -> 16.4.6. The current OpenNext
-release only supports Next >= 16.4.5 (older 16.x releases are below its
-security floor). It is a minor-version bump within Next 16; `next build` passes;
-Vercel will build the same version once this branch is merged.
+Note: this branch also bumps `next` 16.2.6 -> 16.4.6 (approved). The current
+OpenNext release only supports Next >= 16.4.5 (older 16.x releases are below
+its security floor). It is a plain Next.js version bump within Next 16, not a
+move to vinext or any other framework: the app is still Next.js, built with
+`next build` on Vercel and with OpenNext on Cloudflare. Vercel will build the
+same version once this branch is merged.
+
+Plan: **Workers Paid** (10 MB Worker size limit, no 10 ms CPU cap).
 
 ## Dashboard setup (Workers & Pages > Create > Import a repository)
 
@@ -73,10 +77,7 @@ Worker > Settings > Domains & Routes > Add > Custom domain: `flikapp.xyz`
   Node middleware on Cloudflare as experimental. Locally it worked (auth
   redirects and `/admin` -> `/staff` rewrites behave as on Vercel), but
   watch it after the first deploy.
-- Bundle is ~2.5 MB gzipped, just under the free plan's 3 MB Worker limit.
-  If a later change pushes it over, Workers Paid allows 10 MB.
-- Free plan CPU limit is 10 ms per request; heavy SSR pages may need
-  Workers Paid.
+- Bundle is ~2.5 MB gzipped, well within the Workers Paid 10 MB limit.
 
 ## Local check
 
