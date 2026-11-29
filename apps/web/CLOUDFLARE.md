@@ -6,7 +6,7 @@ running `next build`, and ignores `wrangler.jsonc` and `open-next.config.ts`.
 
 Note: this branch also bumps `next` 16.2.6 -> 16.4.6. The current OpenNext
 release only supports Next >= 16.4.5 (older 16.x releases are below its
-security floor). It is a patch-level-compatible bump and `next build` passes;
+security floor). It is a minor-version bump within Next 16; `next build` passes;
 Vercel will build the same version once this branch is merged.
 
 ## Dashboard setup (Workers & Pages > Create > Import a repository)
