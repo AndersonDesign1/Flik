@@ -85,3 +85,5 @@ Worker > Settings > Domains & Routes > Add > Custom domain: `flikapp.xyz`
 NEXT_PUBLIC_CONVEX_URL=... NEXT_PUBLIC_CONVEX_SITE_URL=... bun run preview:cloudflare
 bunx wrangler deploy --dry-run   # bundle size
 ```
+
+- `public/_headers` lets browsers cache the hashed `/_next/static/*` files for a year, as Vercel did.
