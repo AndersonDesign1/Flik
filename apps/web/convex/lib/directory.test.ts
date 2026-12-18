@@ -72,15 +72,18 @@ describe("parsePaginatedUsersResponse", () => {
 
 describe("collectAllAuthUsers", () => {
   const ctxReturning = (pages: unknown[]) => {
-    let calls = 0;
+    const cursors: (string | null)[] = [];
     const ctx = {
-      runQuery: () => {
-        const page = pages[Math.min(calls, pages.length - 1)];
-        calls += 1;
+      runQuery: (
+        _ref: unknown,
+        args: { paginationOpts: { cursor: string | null } }
+      ) => {
+        cursors.push(args.paginationOpts.cursor);
+        const page = pages[Math.min(cursors.length - 1, pages.length - 1)];
         return Promise.resolve(page);
       },
     } as unknown as QueryCtx;
-    return { ctx, calls: () => calls };
+    return { ctx, calls: () => cursors.length, cursors };
   };
 
   test("stops on isDone even when the cursor is not null", async () => {
@@ -97,7 +100,7 @@ describe("collectAllAuthUsers", () => {
   });
 
   test("follows the cursor across pages", async () => {
-    const { ctx, calls } = ctxReturning([
+    const { ctx, calls, cursors } = ctxReturning([
       {
         page: [{ _id: "u1", email: "a@b.com" }],
         continueCursor: "c1",
@@ -112,5 +115,7 @@ describe("collectAllAuthUsers", () => {
     const users = await collectAllAuthUsers(ctx, err);
     expect(users.map((u) => u._id)).toEqual(["u1", "u2"]);
     expect(calls()).toBe(2);
+    // The second request must ask for the page after "c1", not re-read page 1.
+    expect(cursors).toEqual([null, "c1"]);
   });
 });
