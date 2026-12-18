@@ -2,13 +2,14 @@
 
 The shared foundation for the storefront and the seller app. Read this before building or restyling any screen.
 
-| File                                     | What                                                         |
-| ---------------------------------------- | ------------------------------------------------------------ |
-| [README.md](./README.md)                 | Rules: voice, colour, type, space, motion, icons (this page) |
-| [recommendation.md](./recommendation.md) | Why the system came first and the order of work              |
-| [audit.md](./audit.md)                   | What was broken, what is fixed, what is left to clean up     |
-| [tokens.json](./tokens.json)             | Every token with light and dark values and a usage note      |
-| [components/](./components)              | Guidelines for Button, Badge, Card, Input, Table             |
+| File                                     | What                                                               |
+| ---------------------------------------- | ------------------------------------------------------------------ |
+| [README.md](./README.md)                 | Rules: voice, colour, type, space, motion, icons (this page)       |
+| [voice.md](./voice.md)                   | Voice and content: words, casing, fees, proof, microcopy, rewrites |
+| [recommendation.md](./recommendation.md) | Why the system came first and the order of work                    |
+| [audit.md](./audit.md)                   | What was broken, what is fixed, what is left to clean up           |
+| [tokens.json](./tokens.json)             | Every token with light and dark values and a usage note            |
+| [components/](./components)              | Guidelines for Button, Badge, Card, Input, Table                   |
 
 **Where it lives in code**
 
@@ -27,13 +28,14 @@ Flik is a storefront and checkout for people who sell digital products: template
 
 ## Voice and content
 
-- Talk to the seller as **you**; Flik is "we" only when it does the work ("We handle the refund process automatically").
-- Short, plain, concrete: "Get your money in minutes, not days, with instant payouts." Lead with the benefit, then the detail.
-- **Sentence case** for every heading, button and label: "Order summary", "Create product". Today's code mixes in Title Case ("Payment Details"); new work does not.
-- Buttons are verbs plus an object: "Create product", "Start selling", "Pay $29.00". Never "Submit" or "OK".
-- Money always has its currency sign and two decimals in the app ("$12,480.00"); round only on marketing pages ("$0/month").
-- No emoji in the product UI or on marketing pages. No exclamation marks in errors.
-- Errors say what happened and what to do: "Price must be at least $1.00."
+Flik sounds like a sharp friend who has sold online before: plain, quick, honest about money, and on the creator's side. The full guide, with word list, fee rules, microcopy patterns and rewrites, is [voice.md](./voice.md).
+
+- Talk to the creator as **you**. Flik is "we" only when it does the work.
+- **Sentence case** everywhere. No exclamation marks in the product, and no emoji.
+- Say the number: fees, payout times and limits are exact and the same on every page.
+- Only claim what is true today. No invented stats, logos or testimonials.
+- Buttons are a verb plus an object: "Create product", "Start selling". Never "Submit".
+- The tagline is **Sell your digital products in a Flik.** Use "in a Flik" at most once per page.
 
 ## Colour
 
