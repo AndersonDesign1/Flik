@@ -1,6 +1,7 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@/components/dashboard/data-table-features";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -27,7 +28,7 @@ export interface Customer {
   totalOrders?: number;
 }
 
-export const columns: ColumnDef<Customer>[] = [
+export const columns: ColumnDef<DataTableFeatures, Customer>[] = [
   {
     id: "select",
     header: ({ table }) => (

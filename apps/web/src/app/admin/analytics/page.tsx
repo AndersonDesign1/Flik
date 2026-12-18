@@ -23,6 +23,7 @@ import {
   PieChart,
   ResponsiveContainer,
   Tooltip,
+  type TooltipPayload,
   XAxis,
   YAxis,
 } from "recharts";
@@ -133,7 +134,7 @@ function CustomTooltip({
   formatter,
 }: {
   active?: boolean;
-  payload?: ReadonlyArray<{ value?: number; name?: string; color?: string }>;
+  payload?: TooltipPayload;
   formatter?: (value: number, name: string) => string;
 }) {
   if (!(active && payload?.length)) {
@@ -144,7 +145,7 @@ function CustomTooltip({
     <div className="rounded-lg border border-border bg-background px-3 py-2 shadow-lg">
       <div className="flex flex-col gap-1">
         {payload.map((item) => (
-          <div className="flex items-center gap-2" key={item.name}>
+          <div className="flex items-center gap-2" key={String(item.name)}>
             <div
               className="size-2 rounded-full"
               style={{ backgroundColor: item.color }}
@@ -154,7 +155,7 @@ function CustomTooltip({
             </span>
             <span className="font-bold text-foreground text-xs tabular-nums">
               {formatter
-                ? formatter(item.value ?? 0, item.name ?? "")
+                ? formatter(Number(item.value ?? 0), String(item.name ?? ""))
                 : item.value?.toLocaleString()}
             </span>
           </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@/components/dashboard/data-table-features";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -29,7 +30,7 @@ export interface DashboardProduct {
   storeSlug?: string;
 }
 
-export const columns: ColumnDef<DashboardProduct>[] = [
+export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
   {
     id: "select",
     header: ({ table }) => (
