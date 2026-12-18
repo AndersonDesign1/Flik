@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 
 interface DashboardListProps {
+  children: ReactNode;
   title: string;
   viewAllHref?: string;
-  children: ReactNode;
 }
 
 export function DashboardList({
@@ -15,18 +15,18 @@ export function DashboardList({
 }: DashboardListProps) {
   return (
     <Card className="overflow-hidden p-0">
-      <div className="flex items-center justify-between border-border/30 border-b px-5 py-4">
-        <h3 className="font-semibold text-foreground text-sm">{title}</h3>
+      <div className="border-border/30 flex items-center justify-between border-b px-5 py-4">
+        <h3 className="text-foreground text-sm font-semibold">{title}</h3>
         {viewAllHref && (
           <Link
-            className="font-medium text-muted-foreground text-sm hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground text-sm font-medium"
             href={viewAllHref}
           >
             View all →
           </Link>
         )}
       </div>
-      <div className="divide-y divide-border/30">{children}</div>
+      <div className="divide-border/30 divide-y">{children}</div>
     </Card>
   );
 }

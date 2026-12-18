@@ -15,15 +15,15 @@ Plan: **Workers Paid** (10 MB Worker size limit, no 10 ms CPU cap).
 
 ## Dashboard setup (Workers & Pages > Create > Import a repository)
 
-| Setting | Value |
-| --- | --- |
-| Repository | `AndersonDesign1/Flik` |
-| Production branch | `main` (or `cloudflare-migration` until merged) |
-| Root directory | `apps/web` |
-| Build command | `cd ../.. && bun install --frozen-lockfile && cd apps/web && bunx opennextjs-cloudflare build` |
-| Deploy command | `bunx opennextjs-cloudflare deploy` |
-| Non-production branch deploy command | `bunx opennextjs-cloudflare upload` |
-| Worker name | `flik` (must match `name` in `wrangler.jsonc`) |
+| Setting                              | Value                                                                                          |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Repository                           | `AndersonDesign1/Flik`                                                                         |
+| Production branch                    | `main` (or `cloudflare-migration` until merged)                                                |
+| Root directory                       | `apps/web`                                                                                     |
+| Build command                        | `cd ../.. && bun install --frozen-lockfile && cd apps/web && bunx opennextjs-cloudflare build` |
+| Deploy command                       | `bunx opennextjs-cloudflare deploy`                                                            |
+| Non-production branch deploy command | `bunx opennextjs-cloudflare upload`                                                            |
+| Worker name                          | `flik` (must match `name` in `wrangler.jsonc`)                                                 |
 
 **Build variables** (Settings > Build > Variables and secrets). The
 `NEXT_PUBLIC_*` values are inlined at build time, so they must be here:

@@ -2,16 +2,16 @@ import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface MetricCardProps {
-  title: string;
-  value: string | number;
   change?: string;
   changeType?: "positive" | "negative" | "neutral";
+  className?: string;
+  icon?: LucideIcon;
+  primary?: boolean;
   subtext?: string;
+  title: string;
   trend?: string;
   trendUp?: boolean;
-  primary?: boolean;
-  icon?: LucideIcon;
-  className?: string;
+  value: string | number;
 }
 
 export function MetricCard({
@@ -38,17 +38,17 @@ export function MetricCard({
   return (
     <div
       className={cn(
-        "min-w-0 rounded-xl border border-border bg-card p-5 transition-all hover:bg-primary-violet-50",
+        "border-border bg-card hover:bg-primary-violet-50 min-w-0 rounded-xl border p-5 transition-all",
         primary && "border-primary-violet/20 bg-primary-violet-50",
         className
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <p className="truncate font-medium text-muted-foreground text-sm">
+          <p className="text-muted-foreground truncate text-sm font-medium">
             {title}
           </p>
-          <p className="truncate font-bold text-2xl text-foreground tabular-nums">
+          <p className="text-foreground truncate text-2xl font-bold tabular-nums">
             {value}
           </p>
           {displayChange && (
@@ -68,8 +68,8 @@ export function MetricCard({
           )}
         </div>
         {Icon && (
-          <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
-            <Icon className="size-5 text-muted-foreground" />
+          <div className="bg-muted flex size-10 items-center justify-center rounded-lg">
+            <Icon className="text-muted-foreground size-5" />
           </div>
         )}
       </div>

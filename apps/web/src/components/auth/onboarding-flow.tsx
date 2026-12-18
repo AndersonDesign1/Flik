@@ -26,17 +26,17 @@ import { api } from "../../../convex/_generated/api";
 type UserType = "seller" | "buyer" | "both";
 
 interface OnboardingOption {
-  id: string;
   icon: React.ReactNode;
+  id: string;
   title: string;
   userType?: UserType;
 }
 
 interface StepData {
-  title: string;
-  subtitle: string;
-  options: OnboardingOption[];
   multiSelect?: boolean;
+  options: OnboardingOption[];
+  subtitle: string;
+  title: string;
 }
 
 const STEPS: StepData[] = [
@@ -123,7 +123,7 @@ export function OnboardingFlow() {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <span className="size-8 animate-spin rounded-full border-4 border-primary-violet/20 border-t-primary-violet" />
+          <span className="border-primary-violet/20 border-t-primary-violet size-8 animate-spin rounded-full border-4" />
           <p className="text-muted-foreground text-sm">Loading…</p>
         </div>
       </div>
@@ -229,16 +229,16 @@ export function OnboardingFlow() {
   const progressPercent = (completedSteps / totalSteps) * 100;
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
+    <div className="bg-background relative flex min-h-screen flex-col overflow-hidden">
       <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute top-0 left-1/2 h-[600px] w-[800px] -translate-x-1/2 rounded-full bg-gradient-to-b from-primary-violet-100/20 to-transparent blur-3xl dark:from-primary-violet-900/10" />
-        <div className="absolute right-1/4 bottom-0 h-[400px] w-[600px] rounded-full bg-gradient-to-t from-secondary-magenta-100/10 to-transparent blur-3xl dark:from-secondary-magenta-900/5" />
+        <div className="from-primary-violet-100/20 dark:from-primary-violet-900/10 absolute top-0 left-1/2 h-[600px] w-[800px] -translate-x-1/2 rounded-full bg-gradient-to-b to-transparent blur-3xl" />
+        <div className="from-secondary-magenta-100/10 dark:from-secondary-magenta-900/5 absolute right-1/4 bottom-0 h-[400px] w-[600px] rounded-full bg-gradient-to-t to-transparent blur-3xl" />
       </div>
 
       <div className="flex items-center gap-4 px-6 py-4">
         {currentStep > 0 ? (
           <button
-            className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="text-muted-foreground hover:bg-muted hover:text-foreground flex size-8 items-center justify-center rounded-lg transition-colors"
             onClick={handleBack}
             type="button"
           >
@@ -246,17 +246,17 @@ export function OnboardingFlow() {
           </button>
         ) : (
           <Link
-            className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="text-muted-foreground hover:bg-muted hover:text-foreground flex size-8 items-center justify-center rounded-lg transition-colors"
             href="/"
           >
             <ArrowLeft className="size-5" />
           </Link>
         )}
 
-        <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+        <div className="bg-muted h-2 flex-1 overflow-hidden rounded-full">
           <motion.div
             animate={{ width: `${progressPercent}%` }}
-            className="h-full rounded-full bg-primary-violet"
+            className="bg-primary-violet h-full rounded-full"
             initial={{ width: 0 }}
             transition={{ duration: 0.3 }}
           />
@@ -274,10 +274,10 @@ export function OnboardingFlow() {
             transition={{ duration: 0.3 }}
           >
             <div className="flex flex-col gap-2 text-center">
-              <h1 className="font-bold text-3xl text-foreground tracking-tight sm:text-4xl">
+              <h1 className="text-foreground text-3xl font-bold tracking-tight sm:text-4xl">
                 {currentStepData.title}
               </h1>
-              <p className="text-lg text-muted-foreground">
+              <p className="text-muted-foreground text-lg">
                 {currentStepData.subtitle}
               </p>
             </div>
@@ -293,9 +293,9 @@ export function OnboardingFlow() {
                         : "var(--border)",
                     }}
                     className={cn(
-                      "group relative flex flex-col items-center gap-4 rounded-2xl border-2 bg-card p-6 text-center transition-all duration-200",
+                      "group bg-card relative flex flex-col items-center gap-4 rounded-2xl border-2 p-6 text-center transition-all duration-200",
                       selected
-                        ? "bg-primary-violet-50 shadow-primary-violet/5 shadow-sm dark:bg-primary-violet-50/10"
+                        ? "bg-primary-violet-50 shadow-primary-violet/5 dark:bg-primary-violet-50/10 shadow-sm"
                         : "hover:bg-primary-violet-50"
                     )}
                     initial={false}
@@ -324,7 +324,7 @@ export function OnboardingFlow() {
                       {option.icon}
                     </motion.div>
 
-                    <span className="font-medium text-foreground">
+                    <span className="text-foreground font-medium">
                       {option.title}
                     </span>
                   </motion.button>
@@ -335,9 +335,9 @@ export function OnboardingFlow() {
         </AnimatePresence>
       </div>
 
-      <div className="sticky bottom-0 z-20 flex items-center justify-between border-border border-t bg-background/80 px-6 py-4 backdrop-blur-md sm:bg-card/50">
+      <div className="border-border bg-background/80 sm:bg-card/50 sticky bottom-0 z-20 flex items-center justify-between border-t px-6 py-4 backdrop-blur-md">
         <button
-          className="text-muted-foreground text-sm transition-colors hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground text-sm transition-colors"
           disabled={isSaving}
           onClick={handleSkip}
           type="button"
@@ -349,7 +349,7 @@ export function OnboardingFlow() {
           className={cn(
             "gap-2 rounded-full px-6 transition-all duration-300",
             canContinue
-              ? "bg-primary-violet text-white shadow-md shadow-primary-violet/25 hover:bg-primary-violet-700"
+              ? "bg-primary-violet shadow-primary-violet/25 hover:bg-primary-violet-700 text-white shadow-md"
               : "opacity-50"
           )}
           disabled={!canContinue}

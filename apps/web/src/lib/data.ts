@@ -9,13 +9,6 @@ export interface ChartPoint {
 
 // Dashboard data types
 export interface DashboardData {
-  metrics: Array<{
-    title: string;
-    value: string;
-    trend?: string;
-    trendUp?: boolean;
-    subtext: string;
-  }>;
   countries: Array<{
     name: string;
     flag: string;
@@ -23,6 +16,17 @@ export interface DashboardData {
     percent: number;
     color: string;
   }>;
+  countriesTotalValue?: string;
+  countriesTrend?: string;
+  metrics: Array<{
+    title: string;
+    value: string;
+    trend?: string;
+    trendUp?: boolean;
+    subtext: string;
+  }>;
+  revenueSeries: ChartPoint[];
+  totalRevenue: string;
   transactions: Array<{
     id: string;
     customer: string;
@@ -33,10 +37,6 @@ export interface DashboardData {
     date: string;
     time: string;
   }>;
-  totalRevenue: string;
-  revenueSeries: ChartPoint[];
-  countriesTotalValue?: string;
-  countriesTrend?: string;
 }
 
 export interface ProductsData {
@@ -62,6 +62,7 @@ export interface CustomersData {
     customerSince?: string;
     totalOrders?: number;
   }>;
+  ltvTrend?: string;
   metrics: Array<{
     title: string;
     value: string;
@@ -79,10 +80,17 @@ export interface CustomersData {
   segmentsTotalValue?: string;
   segmentsTrend?: string;
   totalLTV?: string;
-  ltvTrend?: string;
 }
 
 export interface AnalyticsData {
+  growth3m?: string;
+  growth6m?: string;
+  leads: Array<{
+    name: string;
+    value: number;
+    percent: number;
+    color: string;
+  }>;
   metrics: Array<{
     title: string;
     value: string;
@@ -90,12 +98,10 @@ export interface AnalyticsData {
     trendUp?: boolean;
     subtext: string;
   }>;
-  trafficSources: Array<{
-    name: string;
-    value: number;
-    percent: number;
-    color: string;
-  }>;
+  salesRevenue: string;
+  salesRevenueTrend?: string;
+  salesRevenueTrendLabel?: string;
+  salesSeries: ChartPoint[];
   topPages: Array<{
     path: string;
     title: string;
@@ -104,21 +110,15 @@ export interface AnalyticsData {
     avgTime: string;
     trend: string;
   }>;
-  salesRevenue: string;
-  salesRevenueTrend?: string;
-  salesRevenueTrendLabel?: string;
-  growth3m?: string;
-  growth6m?: string;
-  trafficTotalValue?: string;
-  trafficTrend?: string;
-  salesSeries: ChartPoint[];
-  leads: Array<{
+  totalLeadsInPipeline?: number;
+  trafficSources: Array<{
     name: string;
     value: number;
     percent: number;
     color: string;
   }>;
-  totalLeadsInPipeline?: number;
+  trafficTotalValue?: string;
+  trafficTrend?: string;
   webVisits?: {
     totalVisits: string;
     trend?: string;
@@ -138,14 +138,6 @@ export interface PayoutsData {
     icon: string;
     primary?: boolean;
   }>;
-  paymentMethods: Array<{
-    name: string;
-    value: number;
-    percent: number;
-    color: string;
-  }>;
-  paymentMethodsTotalValue?: string;
-  paymentMethodsTrend?: string;
   monthlyEarnings?: {
     totalEarnings: string;
     trend?: string;
@@ -156,6 +148,14 @@ export interface PayoutsData {
       percent: number;
     }>;
   };
+  paymentMethods: Array<{
+    name: string;
+    value: number;
+    percent: number;
+    color: string;
+  }>;
+  paymentMethodsTotalValue?: string;
+  paymentMethodsTrend?: string;
   transactions: Array<{
     id: string;
     date: string;

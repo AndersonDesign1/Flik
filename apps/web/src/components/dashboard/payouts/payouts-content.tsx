@@ -14,10 +14,8 @@ import { MonthlyEarningsCard } from "@/components/dashboard/payouts/monthly-earn
 import { PaymentMethodsCard } from "@/components/dashboard/payouts/payment-methods-card";
 import { TransactionDetail } from "@/components/dashboard/payouts/transaction-detail";
 import { MetricCard } from "@/components/shared/metric-card";
-import {
-  type StatusType,
-  statusConfig,
-} from "@/components/shared/status-config";
+import type { StatusType } from "@/components/shared/status-config";
+import { statusConfig } from "@/components/shared/status-config";
 import { TableToolbar } from "@/components/shared/table-toolbar";
 import { Button } from "@/components/ui/button";
 import {
@@ -58,7 +56,7 @@ export function PayoutsContent({ data }: PayoutsContentProps) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-semibold text-foreground text-lg">Payouts</h2>
+          <h2 className="text-foreground text-lg font-semibold">Payouts</h2>
           <p className="text-muted-foreground text-sm">
             Manage your earnings and payouts.
           </p>
@@ -101,23 +99,23 @@ export function PayoutsContent({ data }: PayoutsContentProps) {
       </div>
 
       {/* Transactions Table */}
-      <div className="flex-1 overflow-hidden rounded-xl border border-border/40 bg-surface-1">
+      <div className="border-border/40 bg-surface-1 flex-1 overflow-hidden rounded-xl border">
         <TableToolbar title="Transaction History" />
 
         <Table>
           <TableHeader>
             <TableRow className="border-border/30 hover:bg-transparent">
-              <TableHead className="h-11 font-medium text-xs">ID</TableHead>
-              <TableHead className="h-11 font-medium text-xs">Method</TableHead>
-              <TableHead className="h-11 font-medium text-xs">
+              <TableHead className="h-11 text-xs font-medium">ID</TableHead>
+              <TableHead className="h-11 text-xs font-medium">Method</TableHead>
+              <TableHead className="h-11 text-xs font-medium">
                 Account
               </TableHead>
-              <TableHead className="h-11 text-right font-medium text-xs">
+              <TableHead className="h-11 text-right text-xs font-medium">
                 Amount
               </TableHead>
-              <TableHead className="h-11 font-medium text-xs">Status</TableHead>
-              <TableHead className="h-11 font-medium text-xs">Date</TableHead>
-              <TableHead className="h-11 text-right font-medium text-xs">
+              <TableHead className="h-11 text-xs font-medium">Status</TableHead>
+              <TableHead className="h-11 text-xs font-medium">Date</TableHead>
+              <TableHead className="h-11 text-right text-xs font-medium">
                 Action
               </TableHead>
             </TableRow>
@@ -127,13 +125,13 @@ export function PayoutsContent({ data }: PayoutsContentProps) {
               const status = statusConfig[tx.status as StatusType];
               return (
                 <TableRow
-                  className="cursor-pointer border-border/20 transition-colors hover:bg-muted/50"
+                  className="border-border/20 hover:bg-muted/50 cursor-pointer transition-colors"
                   key={tx.id}
                   onClick={() => setSelectedId(tx.id)}
                 >
                   <TableCell className="py-4 font-medium">{tx.id}</TableCell>
                   <TableCell className="py-4">{tx.method}</TableCell>
-                  <TableCell className="py-4 font-mono text-muted-foreground text-xs">
+                  <TableCell className="text-muted-foreground py-4 font-mono text-xs">
                     {tx.account}
                   </TableCell>
                   <TableCell className="py-4 text-right font-semibold text-emerald-600 tabular-nums dark:text-emerald-400">
@@ -142,7 +140,7 @@ export function PayoutsContent({ data }: PayoutsContentProps) {
                   <TableCell className="py-4">
                     <span
                       className={cn(
-                        "inline-flex items-center rounded-full border px-2.5 py-1 font-medium text-xs",
+                        "inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium",
                         status.bg,
                         status.text,
                         status.border
@@ -153,7 +151,7 @@ export function PayoutsContent({ data }: PayoutsContentProps) {
                   </TableCell>
                   <TableCell className="py-4">
                     <span className="text-foreground">{tx.date}</span>
-                    <span className="ml-1.5 text-muted-foreground text-xs">
+                    <span className="text-muted-foreground ml-1.5 text-xs">
                       {tx.time}
                     </span>
                   </TableCell>
@@ -161,7 +159,7 @@ export function PayoutsContent({ data }: PayoutsContentProps) {
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button
-                          className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                          className="text-muted-foreground hover:text-foreground h-8 w-8"
                           onClick={(e) => e.stopPropagation()}
                           size="icon"
                           variant="ghost"

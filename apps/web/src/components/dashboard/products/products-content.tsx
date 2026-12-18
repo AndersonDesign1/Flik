@@ -3,10 +3,8 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import {
-  columns,
-  type DashboardProduct,
-} from "@/components/dashboard/products/columns";
+import type { DashboardProduct } from "@/components/dashboard/products/columns";
+import { columns } from "@/components/dashboard/products/columns";
 import { DataTable } from "@/components/dashboard/products/data-table";
 import { ProductDetail } from "@/components/dashboard/products/product-detail";
 import { Button } from "@/components/ui/button";
@@ -20,7 +18,6 @@ import {
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 
 interface ProductsContentProps {
-  products: DashboardProduct[];
   pagination?: {
     hasPrevious: boolean;
     hasNext: boolean;
@@ -28,6 +25,7 @@ interface ProductsContentProps {
     onNext: () => void;
     isLoading?: boolean;
   };
+  products: DashboardProduct[];
 }
 
 export function ProductsContent({
@@ -42,8 +40,8 @@ export function ProductsContent({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-semibold text-foreground text-lg">Products</h2>
-          <p className="hidden text-muted-foreground text-sm sm:block">
+          <h2 className="text-foreground text-lg font-semibold">Products</h2>
+          <p className="text-muted-foreground hidden text-sm sm:block">
             Manage your product catalog.
           </p>
         </div>

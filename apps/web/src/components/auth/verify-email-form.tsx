@@ -105,7 +105,7 @@ export function VerifyEmailForm() {
   if (isSessionLoading) {
     return (
       <div className="flex flex-col items-center gap-4 py-8">
-        <span className="size-8 animate-spin rounded-full border-4 border-primary-violet/20 border-t-primary-violet" />
+        <span className="border-primary-violet/20 border-t-primary-violet size-8 animate-spin rounded-full border-4" />
         <p className="text-muted-foreground text-sm">Loading…</p>
       </div>
     );
@@ -116,18 +116,18 @@ export function VerifyEmailForm() {
     return (
       <div className="flex flex-col gap-6 text-center">
         <div className="flex justify-center">
-          <div className="flex size-16 items-center justify-center rounded-full bg-error-red/10">
-            <AlertTriangle className="size-8 text-error-red" />
+          <div className="bg-error-red/10 flex size-16 items-center justify-center rounded-full">
+            <AlertTriangle className="text-error-red size-8" />
           </div>
         </div>
-        <h1 className="font-semibold text-2xl text-foreground">
+        <h1 className="text-foreground text-2xl font-semibold">
           Invalid Verification
         </h1>
         <p className="text-muted-foreground text-sm">
           You're signed in as{" "}
-          <span className="font-medium text-foreground">{user.email}</span> but
+          <span className="text-foreground font-medium">{user.email}</span> but
           trying to verify{" "}
-          <span className="font-medium text-foreground">{email}</span>.
+          <span className="text-foreground font-medium">{email}</span>.
         </p>
         <div className="flex flex-col gap-3">
           <Button asChild className="h-11 w-full">
@@ -148,7 +148,7 @@ export function VerifyEmailForm() {
   if (!email) {
     return (
       <div className="flex flex-col gap-6 text-center">
-        <h1 className="font-semibold text-2xl text-foreground">
+        <h1 className="text-foreground text-2xl font-semibold">
           Verification Required
         </h1>
         <p className="text-muted-foreground text-sm">
@@ -164,13 +164,13 @@ export function VerifyEmailForm() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1 text-center">
-        <h1 className="font-semibold text-2xl text-foreground">
+        <h1 className="text-foreground text-2xl font-semibold">
           Verify your email
         </h1>
         <p className="text-muted-foreground text-sm">
           We've sent a 6-digit code to
           <br />
-          <span className="font-medium text-foreground">{email}</span>
+          <span className="text-foreground font-medium">{email}</span>
         </p>
       </div>
 
@@ -195,7 +195,7 @@ export function VerifyEmailForm() {
         </div>
 
         <Button
-          className="h-11 w-full bg-primary-violet text-white shadow-md shadow-primary-violet/25 hover:bg-primary-violet-700"
+          className="bg-primary-violet shadow-primary-violet/25 hover:bg-primary-violet-700 h-11 w-full text-white shadow-md"
           disabled={isLoading || value.length !== 6}
           type="submit"
         >
@@ -214,7 +214,7 @@ export function VerifyEmailForm() {
         <p className="text-muted-foreground text-sm">
           Didn't receive the code?{" "}
           <button
-            className="font-medium text-primary-violet hover:underline disabled:opacity-50"
+            className="text-primary-violet font-medium hover:underline disabled:opacity-50"
             disabled={isResending || resendCooldown > 0}
             onClick={handleSendOTP}
             type="button"
@@ -224,10 +224,10 @@ export function VerifyEmailForm() {
         </p>
       </div>
 
-      <p className="text-center text-muted-foreground text-sm">
+      <p className="text-muted-foreground text-center text-sm">
         Wrong email?{" "}
         <Link
-          className="font-medium text-primary-violet hover:underline"
+          className="text-primary-violet font-medium hover:underline"
           href="/signup"
         >
           Sign up again

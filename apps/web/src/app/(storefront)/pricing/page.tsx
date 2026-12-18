@@ -82,11 +82,11 @@ export default function PricingPage() {
     <div className="flex flex-col gap-16 pt-20 pb-12 sm:gap-24 lg:pt-32 lg:pb-24">
       {/* Hero */}
       <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-        <h1 className="font-bold text-3xl text-foreground tracking-tight sm:text-5xl lg:text-7xl">
+        <h1 className="text-foreground text-3xl font-bold tracking-tight sm:text-5xl lg:text-7xl">
           Simple pricing for{" "}
           <span className="text-primary-violet">limitless creators.</span>
         </h1>
-        <p className="mt-4 text-base text-muted-foreground sm:mt-8 sm:text-lg lg:text-xl">
+        <p className="text-muted-foreground mt-4 text-base sm:mt-8 sm:text-lg lg:text-xl">
           Scale from your first sale to your first million without the
           complexity. No hidden fees. Every feature is built for speed.
         </p>
@@ -97,40 +97,40 @@ export default function PricingPage() {
         <div className="grid gap-6 sm:gap-8 lg:grid-cols-3">
           {PLANS.map((plan) => (
             <div
-              className={`relative flex flex-col rounded-2xl border border-border bg-card p-6 shadow-sm transition-all hover:bg-primary-violet-50 sm:rounded-3xl sm:p-10 ${
+              className={`border-border bg-card hover:bg-primary-violet-50 relative flex flex-col rounded-2xl border p-6 shadow-sm transition-all sm:rounded-3xl sm:p-10 ${
                 plan.popular
-                  ? "border-transparent ring-2 ring-primary-violet lg:scale-105"
+                  ? "ring-primary-violet border-transparent ring-2 lg:scale-105"
                   : ""
               }`}
               key={plan.name}
             >
               {plan.popular && (
                 <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-                  <span className="rounded-full bg-primary-violet px-4 py-1 font-bold text-white text-xs uppercase tracking-wider">
+                  <span className="bg-primary-violet rounded-full px-4 py-1 text-xs font-bold tracking-wider text-white uppercase">
                     Most Popular
                   </span>
                 </div>
               )}
 
               <div className="mb-6 sm:mb-8">
-                <h3 className="font-bold text-foreground text-xl tracking-tight sm:text-2xl">
+                <h3 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
                   {plan.name}
                 </h3>
-                <p className="mt-1.5 text-muted-foreground text-sm sm:mt-2 sm:text-base">
+                <p className="text-muted-foreground mt-1.5 text-sm sm:mt-2 sm:text-base">
                   {plan.description}
                 </p>
               </div>
 
-              <div className="mb-6 border-border border-t pt-6 sm:mb-8 sm:pt-8">
+              <div className="border-border mb-6 border-t pt-6 sm:mb-8 sm:pt-8">
                 <div className="flex items-baseline gap-1">
-                  <span className="font-bold text-4xl text-foreground tracking-tight sm:text-5xl">
+                  <span className="text-foreground text-4xl font-bold tracking-tight sm:text-5xl">
                     {plan.price}
                   </span>
-                  <span className="font-medium text-muted-foreground">
+                  <span className="text-muted-foreground font-medium">
                     {plan.period}
                   </span>
                 </div>
-                <p className="mt-1.5 font-medium text-primary-violet text-sm sm:mt-2">
+                <p className="text-primary-violet mt-1.5 text-sm font-medium sm:mt-2">
                   {plan.fee}
                 </p>
               </div>
@@ -139,7 +139,7 @@ export default function PricingPage() {
                 asChild
                 className={`mb-6 h-11 rounded-full font-bold transition-all sm:mb-8 sm:h-12 ${
                   plan.popular
-                    ? "bg-primary-violet shadow-lg shadow-primary-violet/20 hover:bg-primary-violet/90"
+                    ? "bg-primary-violet shadow-primary-violet/20 hover:bg-primary-violet/90 shadow-lg"
                     : "border-border hover:bg-muted"
                 }`}
                 size="lg"
@@ -171,10 +171,10 @@ export default function PricingPage() {
       {/* Comparison Table */}
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-32 lg:py-40">
         <div className="mb-12 text-center sm:mb-24">
-          <h2 className="font-bold text-2xl text-foreground tracking-tight sm:text-4xl lg:text-5xl">
+          <h2 className="text-foreground text-2xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
             Compare every feature
           </h2>
-          <p className="mt-3 text-base text-muted-foreground sm:mt-6 sm:text-lg lg:text-xl">
+          <p className="text-muted-foreground mt-3 text-base sm:mt-6 sm:text-lg lg:text-xl">
             See exactly what's included in each plan.
           </p>
         </div>
@@ -184,16 +184,16 @@ export default function PricingPage() {
 
       {/* Enterprise / Special Case */}
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:rounded-3xl sm:p-12 lg:p-16">
+        <div className="border-border bg-card relative overflow-hidden rounded-2xl border p-6 sm:rounded-3xl sm:p-12 lg:p-16">
           <div className="relative z-10 flex flex-col items-center gap-5 text-center sm:gap-8">
-            <div className="flex size-12 items-center justify-center rounded-xl bg-primary-violet/10 sm:size-16 sm:rounded-2xl">
-              <Info className="size-6 text-primary-violet sm:size-8" />
+            <div className="bg-primary-violet/10 flex size-12 items-center justify-center rounded-xl sm:size-16 sm:rounded-2xl">
+              <Info className="text-primary-violet size-6 sm:size-8" />
             </div>
             <div className="flex flex-col gap-2 sm:gap-4">
-              <h2 className="font-bold text-foreground text-xl tracking-tight sm:text-3xl">
+              <h2 className="text-foreground text-xl font-bold tracking-tight sm:text-3xl">
                 Need something special?
               </h2>
-              <p className="mx-auto max-w-2xl text-muted-foreground text-sm sm:text-lg">
+              <p className="text-muted-foreground mx-auto max-w-2xl text-sm sm:text-lg">
                 For high-volume sellers (over $1M/year), non-profits, or
                 educational institutions, we offer custom transaction rates and
                 dedicated support structures.
@@ -208,8 +208,8 @@ export default function PricingPage() {
               <Link href="/contact">Contact Our Sales Team</Link>
             </Button>
           </div>
-          <div className="absolute top-0 right-0 hidden h-64 w-64 translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-violet/5 blur-3xl sm:block" />
-          <div className="absolute bottom-0 left-0 hidden h-48 w-48 -translate-x-1/2 translate-y-1/2 rounded-full bg-primary-violet/5 blur-3xl sm:block" />
+          <div className="bg-primary-violet/5 absolute top-0 right-0 hidden h-64 w-64 translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl sm:block" />
+          <div className="bg-primary-violet/5 absolute bottom-0 left-0 hidden h-48 w-48 -translate-x-1/2 translate-y-1/2 rounded-full blur-3xl sm:block" />
         </div>
       </div>
 

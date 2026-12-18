@@ -1,7 +1,9 @@
 "use client";
 
-import { type HTMLMotionProps, motion } from "motion/react";
-import { type ReactNode, useEffect, useState } from "react";
+import type { HTMLMotionProps } from "motion/react";
+import { motion } from "motion/react";
+import type { ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import {
   createStaggerContainer,
@@ -14,14 +16,14 @@ import { cn } from "@/lib/utils";
 interface AnimatedSectionProps extends HTMLMotionProps<"section"> {
   children: ReactNode;
   className?: string;
-  /** Animation variant to use */
-  variant?: keyof typeof ENTRANCE_VARIANTS;
   /** Delay before animation starts (in seconds) */
   delay?: number;
   /** Whether to stagger children */
   stagger?: boolean;
   /** Stagger delay between children */
   staggerDelay?: number;
+  /** Animation variant to use */
+  variant?: keyof typeof ENTRANCE_VARIANTS;
 }
 
 /**
@@ -81,14 +83,14 @@ export function AnimatedSection({
 }
 
 interface AnimatedItemProps extends HTMLMotionProps<"div"> {
-  children: ReactNode;
-  className?: string;
-  /** Animation variant to use */
-  variant?: keyof typeof ENTRANCE_VARIANTS;
-  /** Delay before animation starts (in seconds) */
-  delay?: number;
   /** HTML element to render as */
   as?: "div" | "span" | "p" | "h1" | "h2" | "h3" | "li";
+  children: ReactNode;
+  className?: string;
+  /** Delay before animation starts (in seconds) */
+  delay?: number;
+  /** Animation variant to use */
+  variant?: keyof typeof ENTRANCE_VARIANTS;
 }
 
 /**
@@ -124,16 +126,16 @@ export function AnimatedItem({
 }
 
 interface CountUpProps {
-  /** Target number to count to */
-  value: number;
+  /** Decimal places */
+  decimals?: number;
+  /** Duration in seconds */
+  duration?: number;
   /** Prefix (e.g., "$") */
   prefix?: string;
   /** Suffix (e.g., "+", "%", "M") */
   suffix?: string;
-  /** Duration in seconds */
-  duration?: number;
-  /** Decimal places */
-  decimals?: number;
+  /** Target number to count to */
+  value: number;
 }
 
 /**

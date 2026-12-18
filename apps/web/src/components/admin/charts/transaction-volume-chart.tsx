@@ -28,7 +28,7 @@ export function TransactionVolumeChart({ data }: TransactionVolumeChartProps) {
       title="Transaction Volume"
     >
       <ClientOnly
-        fallback={<div className="h-full w-full animate-pulse bg-muted/20" />}
+        fallback={<div className="bg-muted/20 h-full w-full animate-pulse" />}
       >
         <ResponsiveContainer
           height="100%"

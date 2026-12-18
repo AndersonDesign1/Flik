@@ -1,13 +1,13 @@
 export interface Product {
-  id: string;
-  title: string;
   category: string;
-  price: number;
-  image: string;
-  slug: string;
   description: string;
+  id: string;
+  image: string;
+  price: number;
+  slug: string;
   // Bento grid sizing
   span?: "col-span-1" | "col-span-2" | "row-span-2";
+  title: string;
 }
 
 export const PRODUCTS: Product[] = [

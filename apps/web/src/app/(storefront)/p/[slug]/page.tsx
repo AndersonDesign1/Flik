@@ -29,7 +29,7 @@ export default async function ProductPage({ params }: PageProps) {
       {/* Back Nav */}
       <div className="mb-8">
         <Link
-          className="inline-flex items-center text-muted-foreground text-sm transition-colors hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground inline-flex items-center text-sm transition-colors"
           href="/"
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
@@ -40,7 +40,7 @@ export default async function ProductPage({ params }: PageProps) {
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.5fr_1fr]">
         {/* Left Column: Media Gallery */}
         <div className="space-y-6">
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border/50 bg-muted">
+          <div className="border-border/50 bg-muted relative aspect-[4/3] w-full overflow-hidden rounded-2xl border">
             {/* Main Image */}
             <Image
               alt={product.title}
@@ -51,8 +51,8 @@ export default async function ProductPage({ params }: PageProps) {
           </div>
           {/* Gallery Mocks */}
           <div className="grid grid-cols-2 gap-4">
-            <div className="aspect-video w-full rounded-xl border border-border/30 bg-muted/50" />
-            <div className="aspect-video w-full rounded-xl border border-border/30 bg-muted/50" />
+            <div className="border-border/30 bg-muted/50 aspect-video w-full rounded-xl border" />
+            <div className="border-border/30 bg-muted/50 aspect-video w-full rounded-xl border" />
           </div>
 
           <div className="prose prose-neutral dark:prose-invert max-w-none pt-8">
@@ -76,36 +76,36 @@ export default async function ProductPage({ params }: PageProps) {
                   {product.category}
                 </Badge>
               </div>
-              <h1 className="font-bold text-4xl text-foreground tracking-tight">
+              <h1 className="text-foreground text-4xl font-bold tracking-tight">
                 {product.title}
               </h1>
               <div className="flex items-baseline gap-2">
-                <span className="font-bold text-3xl">${product.price}</span>
+                <span className="text-3xl font-bold">${product.price}</span>
                 <span className="text-muted-foreground text-sm">
                   USD / One-time
                 </span>
               </div>
             </div>
 
-            <div className="space-y-4 rounded-xl border border-border bg-card/30 p-6 backdrop-blur-sm">
+            <div className="border-border bg-card/30 space-y-4 rounded-xl border p-6 backdrop-blur-sm">
               <Button className="h-12 w-full text-base" size="lg">
                 Buy Now
               </Button>
-              <p className="flex items-center justify-center gap-1 text-center text-muted-foreground text-xs">
+              <p className="text-muted-foreground flex items-center justify-center gap-1 text-center text-xs">
                 <ShieldCheck className="h-3 w-3" /> Secure checkout powered by
                 Stripe
               </p>
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                <Check className="h-4 w-4 text-primary" /> Instant Download
+              <div className="text-muted-foreground flex items-center gap-2 text-sm">
+                <Check className="text-primary h-4 w-4" /> Instant Download
               </div>
-              <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                <Check className="h-4 w-4 text-primary" /> Lifetime Updates
+              <div className="text-muted-foreground flex items-center gap-2 text-sm">
+                <Check className="text-primary h-4 w-4" /> Lifetime Updates
               </div>
-              <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                <Check className="h-4 w-4 text-primary" /> Standard License
+              <div className="text-muted-foreground flex items-center gap-2 text-sm">
+                <Check className="text-primary h-4 w-4" /> Standard License
               </div>
             </div>
 

@@ -33,21 +33,21 @@ import { api } from "../../../convex/_generated/api";
 type FlikRole = "user" | "staff" | "super_admin";
 
 interface AdminUser {
-  id: string;
-  email: string;
-  name: string;
-  role?: string | string[] | null;
   banned?: boolean | null;
   banReason?: string | null;
+  email: string;
+  id: string;
+  name: string;
+  role?: string | string[] | null;
 }
 
 interface AdminSession {
-  id: string;
-  token: string;
-  userId: string;
   createdAt: Date | string;
   expiresAt: Date | string;
+  id: string;
   impersonatedBy?: string | null;
+  token: string;
+  userId: string;
 }
 
 interface ApiResult<T> {
@@ -56,6 +56,22 @@ interface ApiResult<T> {
 }
 
 interface AdminApi {
+  banUser(input: {
+    userId: string;
+    banReason?: string;
+  }): Promise<ApiResult<{ user: AdminUser }>>;
+  createUser(input: {
+    email: string;
+    name: string;
+    password?: string;
+    role?: FlikRole;
+  }): Promise<ApiResult<{ user: AdminUser }>>;
+  impersonateUser(input: {
+    userId: string;
+  }): Promise<ApiResult<{ user: AdminUser }>>;
+  listUserSessions(input: {
+    userId: string;
+  }): Promise<ApiResult<{ sessions: AdminSession[] }>>;
   listUsers(input: {
     query?: {
       limit?: number;
@@ -67,51 +83,35 @@ interface AdminApi {
       sortDirection?: "asc" | "desc";
     };
   }): Promise<ApiResult<{ total: number; users: AdminUser[] }>>;
-  createUser(input: {
-    email: string;
-    name: string;
-    password?: string;
-    role?: FlikRole;
-  }): Promise<ApiResult<{ user: AdminUser }>>;
-  updateUser(input: {
+  removeUser(input: {
     userId: string;
-    data: { email?: string; name?: string };
-  }): Promise<ApiResult<AdminUser>>;
-  setRole(input: {
-    userId: string;
-    role: FlikRole;
-  }): Promise<ApiResult<{ user: AdminUser }>>;
-  banUser(input: {
-    userId: string;
-    banReason?: string;
-  }): Promise<ApiResult<{ user: AdminUser }>>;
-  unbanUser(input: { userId: string }): Promise<ApiResult<{ user: AdminUser }>>;
-  listUserSessions(input: {
-    userId: string;
-  }): Promise<ApiResult<{ sessions: AdminSession[] }>>;
+  }): Promise<ApiResult<{ success: boolean }>>;
   revokeUserSession(input: {
     sessionToken: string;
   }): Promise<ApiResult<{ success: boolean }>>;
   revokeUserSessions(input: {
     userId: string;
   }): Promise<ApiResult<{ success: boolean }>>;
-  impersonateUser(input: {
+  setRole(input: {
     userId: string;
+    role: FlikRole;
   }): Promise<ApiResult<{ user: AdminUser }>>;
   setUserPassword(input: {
     userId: string;
     newPassword: string;
   }): Promise<ApiResult<{ status: boolean }>>;
-  removeUser(input: {
+  unbanUser(input: { userId: string }): Promise<ApiResult<{ user: AdminUser }>>;
+  updateUser(input: {
     userId: string;
-  }): Promise<ApiResult<{ success: boolean }>>;
+    data: { email?: string; name?: string };
+  }): Promise<ApiResult<AdminUser>>;
 }
 
 interface Confirmation {
-  title: string;
-  description: string;
   actionLabel: string;
+  description: string;
   run: () => Promise<void>;
+  title: string;
 }
 
 const roles: FlikRole[] = ["user", "staff", "super_admin"];
@@ -473,9 +473,9 @@ export function AuthAdminConsole() {
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
       <Card className="overflow-hidden p-0">
-        <div className="flex flex-col gap-3 border-border/30 border-b p-4 sm:flex-row">
+        <div className="border-border/30 flex flex-col gap-3 border-b p-4 sm:flex-row">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
             <Input
               className="pl-9"
               onChange={(event) => setSearchValue(event.target.value)}
@@ -488,20 +488,20 @@ export function AuthAdminConsole() {
             Refresh
           </Button>
         </div>
-        <div className="divide-y divide-border/30">
+        <div className="divide-border/30 divide-y">
           {users.map((user) => (
             <button
-              className="grid w-full grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 py-3 text-left transition hover:bg-muted/60 data-[selected=true]:bg-muted"
+              className="hover:bg-muted/60 data-[selected=true]:bg-muted grid w-full grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 py-3 text-left transition"
               data-selected={user.id === selectedUserId}
               key={user.id}
               onClick={() => setSelectedUserId(user.id)}
               type="button"
             >
               <span className="min-w-0">
-                <span className="block truncate font-medium text-sm">
+                <span className="block truncate text-sm font-medium">
                   {user.name || "Unnamed user"}
                 </span>
-                <span className="block truncate text-muted-foreground text-xs">
+                <span className="text-muted-foreground block truncate text-xs">
                   {user.email}
                 </span>
               </span>
@@ -518,7 +518,7 @@ export function AuthAdminConsole() {
 
       <div className="flex flex-col gap-4">
         <Card className="p-4">
-          <h3 className="font-semibold text-base">Create User</h3>
+          <h3 className="text-base font-semibold">Create User</h3>
           <div className="mt-4 grid gap-3">
             <Input
               onChange={(event) =>
@@ -577,7 +577,7 @@ export function AuthAdminConsole() {
         </Card>
 
         <Card className="p-4">
-          <h3 className="font-semibold text-base">Selected User</h3>
+          <h3 className="text-base font-semibold">Selected User</h3>
           {selectedUser ? (
             <div className="mt-4 grid gap-4">
               <div className="grid gap-3">
@@ -671,7 +671,7 @@ export function AuthAdminConsole() {
               </div>
             </div>
           ) : (
-            <p className="mt-3 text-muted-foreground text-sm">
+            <p className="text-muted-foreground mt-3 text-sm">
               Select a user to manage their account.
             </p>
           )}
@@ -679,7 +679,7 @@ export function AuthAdminConsole() {
 
         <Card className="p-4">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="font-semibold text-base">Sessions</h3>
+            <h3 className="text-base font-semibold">Sessions</h3>
             <Button
               disabled={!selectedUser}
               onClick={revokeAllSessions}
@@ -692,7 +692,7 @@ export function AuthAdminConsole() {
           <div className="mt-4 grid gap-2">
             {sessions.map((session) => (
               <div
-                className="rounded-md border border-border/60 p-3 text-sm"
+                className="border-border/60 rounded-md border p-3 text-sm"
                 key={session.id}
               >
                 <div className="flex items-center justify-between gap-3">
@@ -705,7 +705,7 @@ export function AuthAdminConsole() {
                     Revoke
                   </Button>
                 </div>
-                <p className="mt-1 text-muted-foreground text-xs">
+                <p className="text-muted-foreground mt-1 text-xs">
                   Expires {formatDate(session.expiresAt)}
                 </p>
                 {session.impersonatedBy ? (

@@ -2,11 +2,11 @@ import type { LucideIcon } from "lucide-react";
 import { MetricCard } from "@/components/shared/metric-card";
 
 interface Metric {
-  title: string;
-  value: string | number;
   change?: string;
   changeType?: "positive" | "negative" | "neutral";
   icon?: LucideIcon;
+  title: string;
+  value: string | number;
 }
 
 interface StatsGridProps {

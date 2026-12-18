@@ -11,14 +11,14 @@ interface UnauthorizedViewProps {
 export function UnauthorizedView({ isAuthenticated }: UnauthorizedViewProps) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 px-4">
-      <div className="flex size-16 items-center justify-center rounded-full bg-muted">
-        <LockKeyhole className="size-8 text-muted-foreground" />
+      <div className="bg-muted flex size-16 items-center justify-center rounded-full">
+        <LockKeyhole className="text-muted-foreground size-8" />
       </div>
       <div className="flex flex-col items-center gap-2 text-center">
-        <h1 className="font-semibold text-2xl text-foreground">
+        <h1 className="text-foreground text-2xl font-semibold">
           {isAuthenticated ? "Access Denied" : "Login Required"}
         </h1>
-        <p className="max-w-sm text-muted-foreground text-sm">
+        <p className="text-muted-foreground max-w-sm text-sm">
           {isAuthenticated
             ? "You don't have permission to access this internal workspace."
             : "Please sign in to access this internal workspace."}
@@ -36,7 +36,7 @@ export function UnauthorizedView({ isAuthenticated }: UnauthorizedViewProps) {
             </Button>
             <Button
               asChild
-              className="bg-primary-violet text-white hover:bg-primary-violet-700"
+              className="bg-primary-violet hover:bg-primary-violet-700 text-white"
             >
               <Link href="/login">Sign In</Link>
             </Button>

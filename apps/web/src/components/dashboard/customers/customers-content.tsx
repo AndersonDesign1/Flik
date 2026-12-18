@@ -3,10 +3,8 @@
 import type { LucideIcon } from "lucide-react";
 import { Plus, TrendingUp, UserCheck, UserPlus, Users } from "lucide-react";
 import { useState } from "react";
-import {
-  type Customer,
-  columns,
-} from "@/components/dashboard/customers/columns";
+import type { Customer } from "@/components/dashboard/customers/columns";
+import { columns } from "@/components/dashboard/customers/columns";
 import { CustomerDetail } from "@/components/dashboard/customers/customer-detail";
 import { CustomerLTVCard } from "@/components/dashboard/customers/customer-ltv-card";
 import { CustomerSegmentsCard } from "@/components/dashboard/customers/customer-segments-card";
@@ -38,7 +36,7 @@ export function CustomersContent({ data }: CustomersContentProps) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-semibold text-foreground text-lg">Customers</h2>
+          <h2 className="text-foreground text-lg font-semibold">Customers</h2>
           <p className="text-muted-foreground text-sm">
             View and manage your customer base.
           </p>
@@ -79,7 +77,7 @@ export function CustomersContent({ data }: CustomersContentProps) {
       </div>
 
       {/* Content - Table with Search/Filter */}
-      <div className="flex-1 overflow-hidden rounded-xl border border-border/40 bg-surface-1">
+      <div className="border-border/40 bg-surface-1 flex-1 overflow-hidden rounded-xl border">
         <TableToolbar title="All Customers" />
 
         {/* Data Table */}

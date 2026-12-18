@@ -73,7 +73,7 @@ export default function FeaturesPage() {
       </div>
 
       {/* Secondary Feature Grid for smaller details */}
-      <div className="mt-20 border-border border-t">
+      <div className="border-border mt-20 border-t">
         <FeatureGrid />
       </div>
 

@@ -63,7 +63,7 @@ export function ProfileMenu() {
   };
 
   if (isLoading || !isMounted) {
-    return <div className="size-8 animate-pulse rounded-full bg-muted" />;
+    return <div className="bg-muted size-8 animate-pulse rounded-full" />;
   }
 
   if (!user) {
@@ -80,7 +80,7 @@ export function ProfileMenu() {
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <button
-          className="relative flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-primary-violet to-secondary-magenta font-semibold text-white text-xs ring-offset-background transition-all hover:ring-2 hover:ring-ring hover:ring-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="from-primary-violet to-secondary-magenta ring-offset-background hover:ring-ring focus-visible:ring-ring relative flex size-8 items-center justify-center rounded-full bg-gradient-to-br text-xs font-semibold text-white transition-all hover:ring-2 hover:ring-offset-2 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
           type="button"
         >
           <Avatar className="size-8">
@@ -88,7 +88,7 @@ export function ProfileMenu() {
               alt={user.name ?? "Unnamed User"}
               src={user.image ?? undefined}
             />
-            <AvatarFallback className="bg-gradient-to-br from-primary-violet to-secondary-magenta text-white">
+            <AvatarFallback className="from-primary-violet to-secondary-magenta bg-gradient-to-br text-white">
               {initials}
             </AvatarFallback>
           </Avatar>
@@ -99,12 +99,12 @@ export function ProfileMenu() {
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
-              <p className="font-medium text-sm leading-none">
+              <p className="text-sm leading-none font-medium">
                 {user.name ?? "Unnamed User"}
               </p>
               {!isRoleLoading && (
                 <Badge
-                  className="rounded-full px-2 py-0 text-[10px] uppercase tracking-[0.14em]"
+                  className="rounded-full px-2 py-0 text-[10px] tracking-[0.14em] uppercase"
                   variant={rolePresentation.badgeVariant}
                 >
                   {rolePresentation.shortLabel}
@@ -156,7 +156,7 @@ export function ProfileMenu() {
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          className="cursor-pointer gap-2 text-destructive-600 focus:text-destructive-600 dark:text-destructive-500"
+          className="text-destructive-600 focus:text-destructive-600 dark:text-destructive-500 cursor-pointer gap-2"
           onClick={handleLogout}
         >
           <LogOut className="size-4" />

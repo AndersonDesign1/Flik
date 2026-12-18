@@ -1,7 +1,8 @@
 "use client";
 
 import { Camera, Loader2, Save } from "lucide-react";
-import { type ChangeEvent, useRef, useState } from "react";
+import type { ChangeEvent } from "react";
+import { useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -69,8 +70,8 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-semibold text-2xl text-gray-900">Settings</h2>
-          <p className="text-gray-500 text-sm">
+          <h2 className="text-2xl font-semibold text-gray-900">Settings</h2>
+          <p className="text-sm text-gray-500">
             Manage your account preferences.
           </p>
         </div>
@@ -97,7 +98,7 @@ export default function SettingsPage() {
                 alt={fullName || user?.name || "Profile"}
                 src={profile?.avatarUrl ?? user?.image ?? ""}
               />
-              <AvatarFallback className="bg-gray-100 font-bold text-2xl text-gray-600">
+              <AvatarFallback className="bg-gray-100 text-2xl font-bold text-gray-600">
                 {getInitials(fullName || user?.name)}
               </AvatarFallback>
             </Avatar>
@@ -230,7 +231,7 @@ export default function SettingsPage() {
             </div>
           </div>
         ) : (
-          <p className="text-gray-500 text-sm">
+          <p className="text-sm text-gray-500">
             Password changes are managed by your Google or GitHub account.
           </p>
         )}
@@ -238,7 +239,7 @@ export default function SettingsPage() {
 
       <Card className="border-red-200 p-6">
         <h3 className="mb-2 font-semibold text-red-600">Danger Zone</h3>
-        <p className="mb-4 text-gray-500 text-sm">
+        <p className="mb-4 text-sm text-gray-500">
           Once you delete your account, there is no going back.
         </p>
         <Button variant="destructive">Delete Account</Button>

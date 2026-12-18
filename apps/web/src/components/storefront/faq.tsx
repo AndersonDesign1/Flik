@@ -60,19 +60,19 @@ export function FAQ() {
           variants={createStaggerContainer(STAGGERS.section, 0)}
         >
           <motion.span
-            className="inline-block rounded-full border border-border bg-muted px-3 py-1 font-medium text-muted-foreground text-sm"
+            className="border-border bg-muted text-muted-foreground inline-block rounded-full border px-3 py-1 text-sm font-medium"
             variants={ENTRANCE_VARIANTS.slideDown}
           >
             FAQ
           </motion.span>
           <motion.h2
-            className="font-bold text-3xl text-foreground tracking-tight sm:text-4xl"
+            className="text-foreground text-3xl font-bold tracking-tight sm:text-4xl"
             variants={ENTRANCE_VARIANTS.slideUp}
           >
             Frequently asked questions
           </motion.h2>
           <motion.p
-            className="text-lg text-muted-foreground"
+            className="text-muted-foreground text-lg"
             variants={ENTRANCE_VARIANTS.fade}
           >
             Everything you need to know about selling with Flik.
@@ -96,11 +96,11 @@ export function FAQ() {
           >
             {FAQ_ITEMS.map((item, index) => (
               <AccordionItem
-                className="overflow-hidden rounded-xl border border-border bg-card px-5 transition-colors data-[state=open]:bg-primary-violet-50/30"
+                className="border-border bg-card data-[state=open]:bg-primary-violet-50/30 overflow-hidden rounded-xl border px-5 transition-colors"
                 key={item.question}
                 value={`item-${index}`}
               >
-                <AccordionTrigger className="py-5 font-medium text-base text-foreground hover:no-underline">
+                <AccordionTrigger className="text-foreground py-5 text-base font-medium hover:no-underline">
                   {item.question}
                 </AccordionTrigger>
                 <AccordionContent className="text-muted-foreground leading-relaxed">

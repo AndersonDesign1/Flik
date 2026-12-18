@@ -3,12 +3,8 @@ import { components } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
 import { collectAllAuthUsers } from "./lib/directory";
-import {
-  canManageUsers,
-  getRoleLevel,
-  normalizeRole,
-  type PlatformRole,
-} from "./lib/roles";
+import type { PlatformRole } from "./lib/roles";
+import { canManageUsers, getRoleLevel, normalizeRole } from "./lib/roles";
 import { inviteToRoleSchema, updateProfileSchema } from "./validation";
 
 const WHITESPACE_REGEX = /\s+/;

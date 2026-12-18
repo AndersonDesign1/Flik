@@ -4,11 +4,11 @@ import { Globe, TrendingDown, Users } from "lucide-react";
 import { Card } from "@/components/ui/card";
 
 interface WebVisitsCardProps {
+  pageViews: string;
   totalVisits: string;
   trend?: string;
   trendLabel?: string;
   uniqueVisitors: string;
-  pageViews: string;
 }
 
 export function WebVisitsCard({
@@ -20,13 +20,13 @@ export function WebVisitsCard({
 }: WebVisitsCardProps) {
   return (
     <Card>
-      <h3 className="font-medium text-muted-foreground text-sm">Web Visits</h3>
-      <div className="mt-2 font-bold text-3xl text-foreground tabular-nums tracking-tight">
+      <h3 className="text-muted-foreground text-sm font-medium">Web Visits</h3>
+      <div className="text-foreground mt-2 text-3xl font-bold tracking-tight tabular-nums">
         {totalVisits}
       </div>
       {trend ? (
         <div className="mt-1 flex items-center gap-1.5">
-          <span className="flex items-center gap-0.5 font-medium text-red-500 text-xs">
+          <span className="flex items-center gap-0.5 text-xs font-medium text-red-500">
             <TrendingDown className="h-3 w-3" />
             {trend}
           </span>
@@ -39,21 +39,21 @@ export function WebVisitsCard({
       <div className="mt-6 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-muted-foreground" />
+            <Users className="text-muted-foreground h-4 w-4" />
             <span className="text-muted-foreground text-sm">
               Unique Visitors
             </span>
           </div>
-          <span className="font-semibold text-foreground text-sm tabular-nums">
+          <span className="text-foreground text-sm font-semibold tabular-nums">
             {uniqueVisitors}
           </span>
         </div>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Globe className="h-4 w-4 text-muted-foreground" />
+            <Globe className="text-muted-foreground h-4 w-4" />
             <span className="text-muted-foreground text-sm">Page Views</span>
           </div>
-          <span className="font-semibold text-foreground text-sm tabular-nums">
+          <span className="text-foreground text-sm font-semibold tabular-nums">
             {pageViews}
           </span>
         </div>

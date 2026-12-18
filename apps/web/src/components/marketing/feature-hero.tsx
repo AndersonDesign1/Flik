@@ -10,9 +10,9 @@ import {
 } from "@/lib/design-system";
 
 interface FeatureHeroProps {
-  title: string;
-  subtitle: string;
   badge?: string;
+  subtitle: string;
+  title: string;
 }
 
 export function FeatureHero({ title, subtitle, badge }: FeatureHeroProps) {
@@ -22,7 +22,7 @@ export function FeatureHero({ title, subtitle, badge }: FeatureHeroProps) {
       <div className="pointer-events-none absolute inset-0 -z-10">
         <motion.div
           animate={{ opacity: 1, scale: 1 }}
-          className="absolute top-0 left-1/2 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-gradient-to-b from-primary-violet-100/30 to-transparent blur-3xl dark:from-primary-violet-900/20"
+          className="from-primary-violet-100/30 dark:from-primary-violet-900/20 absolute top-0 left-1/2 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-gradient-to-b to-transparent blur-3xl"
           initial={{ opacity: 0, scale: 0.8 }}
           transition={{ duration: DURATION.hero, ease: EASING.outExpo }}
         />
@@ -36,7 +36,7 @@ export function FeatureHero({ title, subtitle, badge }: FeatureHeroProps) {
       >
         {badge && (
           <motion.span
-            className="inline-block rounded-full border border-primary-violet/10 bg-primary-violet/5 px-4 py-1.5 font-medium text-primary-violet text-sm backdrop-blur-sm"
+            className="border-primary-violet/10 bg-primary-violet/5 text-primary-violet inline-block rounded-full border px-4 py-1.5 text-sm font-medium backdrop-blur-sm"
             variants={ENTRANCE_VARIANTS.slideDown}
           >
             {badge}
@@ -47,11 +47,11 @@ export function FeatureHero({ title, subtitle, badge }: FeatureHeroProps) {
           className="flex w-full flex-col gap-6"
           variants={ENTRANCE_VARIANTS.slideUp}
         >
-          <h1 className="font-bold text-4xl text-foreground tracking-tight sm:text-5xl lg:text-7xl">
+          <h1 className="text-foreground text-4xl font-bold tracking-tight sm:text-5xl lg:text-7xl">
             {title}
           </h1>
 
-          <p className="mx-auto max-w-2xl text-lg text-muted-foreground lg:text-xl">
+          <p className="text-muted-foreground mx-auto max-w-2xl text-lg lg:text-xl">
             {subtitle}
           </p>
         </motion.div>

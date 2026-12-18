@@ -100,7 +100,7 @@ export function StaffSellersTable({ sellers }: StaffSellersTableProps) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="font-semibold text-2xl text-foreground">Sellers</h2>
+        <h2 className="text-foreground text-2xl font-semibold">Sellers</h2>
         <p className="text-muted-foreground text-sm">
           Live seller and storefront visibility across the marketplace.
         </p>
@@ -110,7 +110,7 @@ export function StaffSellersTable({ sellers }: StaffSellersTableProps) {
 
       <Card className="p-6">
         <div className="flex items-center gap-2">
-          <Search className="size-4 text-muted-foreground" />
+          <Search className="text-muted-foreground size-4" />
           <Input
             className="h-10"
             onChange={(event) => setSearchValue(event.target.value)}
@@ -135,7 +135,7 @@ export function StaffSellersTable({ sellers }: StaffSellersTableProps) {
             {filteredSellers.length === 0 ? (
               <TableRow>
                 <TableCell
-                  className="px-6 py-10 text-center text-muted-foreground"
+                  className="text-muted-foreground px-6 py-10 text-center"
                   colSpan={5}
                 >
                   No sellers match the current search.
@@ -150,7 +150,7 @@ export function StaffSellersTable({ sellers }: StaffSellersTableProps) {
                   <TableCell className="px-6 py-4">
                     <div className="flex flex-col gap-0.5">
                       <Link
-                        className="font-medium text-foreground text-sm hover:text-primary-violet"
+                        className="text-foreground hover:text-primary-violet text-sm font-medium"
                         href={`/store/${seller.slug}`}
                         target="_blank"
                       >
@@ -163,7 +163,7 @@ export function StaffSellersTable({ sellers }: StaffSellersTableProps) {
                   </TableCell>
                   <TableCell className="py-4">
                     <div className="flex flex-col gap-0.5">
-                      <span className="font-medium text-foreground text-sm">
+                      <span className="text-foreground text-sm font-medium">
                         {seller.ownerName}
                       </span>
                       <span className="text-muted-foreground text-xs">
@@ -173,7 +173,7 @@ export function StaffSellersTable({ sellers }: StaffSellersTableProps) {
                   </TableCell>
                   <TableCell className="py-4">
                     <div className="flex flex-col gap-0.5">
-                      <span className="font-medium text-foreground text-sm">
+                      <span className="text-foreground text-sm font-medium">
                         {seller.activeProducts} live
                       </span>
                       <span className="text-muted-foreground text-xs">
@@ -190,7 +190,7 @@ export function StaffSellersTable({ sellers }: StaffSellersTableProps) {
                       {seller.status}
                     </Badge>
                   </TableCell>
-                  <TableCell className="py-4 text-muted-foreground text-sm">
+                  <TableCell className="text-muted-foreground py-4 text-sm">
                     {formatDate(seller.createdAt)}
                   </TableCell>
                 </TableRow>

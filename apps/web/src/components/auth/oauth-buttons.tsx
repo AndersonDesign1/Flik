@@ -38,14 +38,14 @@ export function OAuthButtons({ isLoading }: OAuthButtonsProps) {
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <Button
-        className="h-11 gap-2 border-border bg-card text-foreground hover:bg-muted"
+        className="border-border bg-card text-foreground hover:bg-muted h-11 gap-2"
         disabled={isLoading}
         onClick={handleGoogleSignIn}
         type="button"
         variant="outline"
       >
         {isLoading ? (
-          <span className="size-4 animate-spin rounded-full border-2 border-foreground/20 border-t-foreground" />
+          <span className="border-foreground/20 border-t-foreground size-4 animate-spin rounded-full border-2" />
         ) : (
           <FaGoogle className="size-4" />
         )}
@@ -57,14 +57,14 @@ export function OAuthButtons({ isLoading }: OAuthButtonsProps) {
         ) : null}
       </Button>
       <Button
-        className="h-11 gap-2 border-border bg-card text-foreground hover:bg-muted"
+        className="border-border bg-card text-foreground hover:bg-muted h-11 gap-2"
         disabled={isLoading}
         onClick={handleGitHubSignIn}
         type="button"
         variant="outline"
       >
         {isLoading ? (
-          <span className="size-4 animate-spin rounded-full border-2 border-foreground/20 border-t-foreground" />
+          <span className="border-foreground/20 border-t-foreground size-4 animate-spin rounded-full border-2" />
         ) : (
           <FaGithub className="size-4" />
         )}

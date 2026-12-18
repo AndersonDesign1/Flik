@@ -23,7 +23,7 @@ function ResendButtonText({
   if (isResending) {
     return (
       <span className="inline-flex items-center gap-2">
-        <span className="size-3 animate-spin rounded-full border-2 border-primary-violet/20 border-t-primary-violet" />
+        <span className="border-primary-violet/20 border-t-primary-violet size-3 animate-spin rounded-full border-2" />
         Resending…
       </span>
     );
@@ -101,7 +101,7 @@ export function OTPVerificationForm() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1 text-center">
-        <h1 className="font-semibold text-2xl text-foreground">
+        <h1 className="text-foreground text-2xl font-semibold">
           Verify your identity
         </h1>
         <p className="text-muted-foreground text-sm">
@@ -132,7 +132,7 @@ export function OTPVerificationForm() {
         </div>
 
         <Button
-          className="h-11 w-full bg-primary-violet text-white shadow-md shadow-primary-violet/25 hover:bg-primary-violet-700"
+          className="bg-primary-violet shadow-primary-violet/25 hover:bg-primary-violet-700 h-11 w-full text-white shadow-md"
           disabled={isLoading || value.length !== 6}
           type="submit"
         >
@@ -151,7 +151,7 @@ export function OTPVerificationForm() {
         <p className="text-muted-foreground text-sm">
           Didn't receive the code?{" "}
           <button
-            className="font-medium text-primary-violet hover:underline disabled:opacity-50"
+            className="text-primary-violet font-medium hover:underline disabled:opacity-50"
             disabled={isResending || resendCooldown > 0}
             onClick={handleResend}
             type="button"
@@ -164,9 +164,9 @@ export function OTPVerificationForm() {
         </p>
       </div>
 
-      <p className="text-center text-muted-foreground text-sm">
+      <p className="text-muted-foreground text-center text-sm">
         <Link
-          className="font-medium text-primary-violet hover:underline"
+          className="text-primary-violet font-medium hover:underline"
           href="/login"
         >
           ← Back to login

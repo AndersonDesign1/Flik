@@ -6,8 +6,8 @@ export type Role = "user" | "staff" | "super_admin";
 type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
 
 interface RolePresentation {
-  label: string;
   badgeVariant: BadgeVariant;
+  label: string;
   shortLabel: string;
 }
 

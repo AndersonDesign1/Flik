@@ -7,30 +7,30 @@ import { cn } from "@/lib/utils";
 
 interface CountryTax {
   code: string;
-  name: string;
-  flag: string;
   collected: number;
-  remitted: number;
+  flag: string;
+  name: string;
   pending: number;
   rate: string;
+  remitted: number;
   status: "current" | "pending" | "overdue";
 }
 
 interface ComplianceAlert {
-  country: string;
-  message: string;
-  dueDate: string;
   amount: number;
+  country: string;
+  dueDate: string;
+  message: string;
   priority: "high" | "medium" | "low";
 }
 
 interface TaxVatCardProps {
+  complianceAlerts: ComplianceAlert[];
+  countries: CountryTax[];
+  pendingRemittance: number;
+  showViewMore?: boolean;
   totalCollected: number;
   totalRemitted: number;
-  pendingRemittance: number;
-  countries: CountryTax[];
-  complianceAlerts: ComplianceAlert[];
-  showViewMore?: boolean;
 }
 
 const statusColors = {
@@ -55,16 +55,16 @@ export function TaxVatCard({
 }: TaxVatCardProps) {
   return (
     <Card className="overflow-hidden p-0">
-      <div className="flex items-center justify-between border-border/30 border-b px-5 py-4">
+      <div className="border-border/30 flex items-center justify-between border-b px-5 py-4">
         <div className="flex items-center gap-2">
-          <Globe className="size-4 text-muted-foreground" />
-          <h3 className="font-semibold text-foreground text-sm">
+          <Globe className="text-muted-foreground size-4" />
+          <h3 className="text-foreground text-sm font-semibold">
             Global Tax / VAT
           </h3>
         </div>
         {showViewMore && (
           <Link
-            className="font-medium text-muted-foreground text-xs hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground text-xs font-medium"
             href="/admin/tax-compliance"
           >
             View all →
@@ -75,23 +75,23 @@ export function TaxVatCard({
       <div className="space-y-4 p-5">
         {/* Summary */}
         <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-lg bg-muted/50 p-3">
-            <div className="font-bold text-foreground text-sm tabular-nums">
+          <div className="bg-muted/50 rounded-lg p-3">
+            <div className="text-foreground text-sm font-bold tabular-nums">
               ${(totalCollected / 1000).toFixed(1)}K
             </div>
-            <div className="text-[10px] text-muted-foreground">Collected</div>
+            <div className="text-muted-foreground text-[10px]">Collected</div>
           </div>
-          <div className="rounded-lg bg-muted/50 p-3">
-            <div className="font-bold text-emerald-600 text-sm tabular-nums">
+          <div className="bg-muted/50 rounded-lg p-3">
+            <div className="text-sm font-bold text-emerald-600 tabular-nums">
               ${(totalRemitted / 1000).toFixed(1)}K
             </div>
-            <div className="text-[10px] text-muted-foreground">Remitted</div>
+            <div className="text-muted-foreground text-[10px]">Remitted</div>
           </div>
-          <div className="rounded-lg bg-muted/50 p-3">
-            <div className="font-bold text-amber-600 text-sm tabular-nums">
+          <div className="bg-muted/50 rounded-lg p-3">
+            <div className="text-sm font-bold text-amber-600 tabular-nums">
               ${(pendingRemittance / 1000).toFixed(1)}K
             </div>
-            <div className="text-[10px] text-muted-foreground">Pending</div>
+            <div className="text-muted-foreground text-[10px]">Pending</div>
           </div>
         </div>
 
@@ -108,14 +108,14 @@ export function TaxVatCard({
               >
                 <div className="flex items-start justify-between">
                   <div className="flex flex-col gap-0.5">
-                    <span className="font-medium text-foreground text-xs">
+                    <span className="text-foreground text-xs font-medium">
                       {alert.country}
                     </span>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-muted-foreground text-[10px]">
                       {alert.message}
                     </span>
                   </div>
-                  <span className="font-medium text-foreground text-xs tabular-nums">
+                  <span className="text-foreground text-xs font-medium tabular-nums">
                     ${alert.amount.toLocaleString()}
                   </span>
                 </div>
@@ -130,7 +130,7 @@ export function TaxVatCard({
           <div className="max-h-[180px] space-y-1.5 overflow-y-auto">
             {countries.slice(0, 5).map((country) => (
               <div
-                className="flex items-center justify-between rounded-lg bg-muted/30 px-3 py-2"
+                className="bg-muted/30 flex items-center justify-between rounded-lg px-3 py-2"
                 key={country.code}
               >
                 <div className="flex items-center gap-2">

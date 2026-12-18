@@ -206,7 +206,7 @@ export function PeopleDirectory({ people, summary }: PeopleDirectoryProps) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="font-semibold text-2xl text-foreground">People</h2>
+        <h2 className="text-foreground text-2xl font-semibold">People</h2>
         <p className="text-muted-foreground text-sm">
           Read-only governance visibility across everyone on the platform.
         </p>
@@ -217,10 +217,10 @@ export function PeopleDirectory({ people, summary }: PeopleDirectoryProps) {
       <Card className="p-6">
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-2">
-            <Search className="size-4 text-muted-foreground" />
+            <Search className="text-muted-foreground size-4" />
             <input
               aria-label="Search people by name or email"
-              className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1"
+              className="border-border bg-background placeholder:text-muted-foreground focus:ring-ring h-10 w-full rounded-lg border px-3 text-sm focus:ring-2 focus:ring-offset-1 focus:outline-none"
               onChange={(event) => setSearchValue(event.target.value)}
               placeholder="Search by name or email..."
               type="text"
@@ -248,9 +248,9 @@ export function PeopleDirectory({ people, summary }: PeopleDirectoryProps) {
       </Card>
 
       <Card className="overflow-hidden p-0">
-        <div className="flex items-center justify-between border-border/30 border-b px-5 py-4">
+        <div className="border-border/30 flex items-center justify-between border-b px-5 py-4">
           <div>
-            <h3 className="font-semibold text-foreground text-sm">
+            <h3 className="text-foreground text-sm font-semibold">
               Governance directory
             </h3>
             <p className="text-muted-foreground text-xs">
@@ -275,7 +275,7 @@ export function PeopleDirectory({ people, summary }: PeopleDirectoryProps) {
             {filteredPeople.length === 0 ? (
               <TableRow>
                 <TableCell
-                  className="px-5 py-10 text-center text-muted-foreground"
+                  className="text-muted-foreground px-5 py-10 text-center"
                   colSpan={6}
                 >
                   No people match the current search or filter.
@@ -295,10 +295,10 @@ export function PeopleDirectory({ people, summary }: PeopleDirectoryProps) {
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-foreground text-sm">
+                        <p className="text-foreground truncate text-sm font-medium">
                           {person.name ?? "Unnamed User"}
                         </p>
-                        <p className="truncate text-muted-foreground text-xs">
+                        <p className="text-muted-foreground truncate text-xs">
                           {person.email}
                         </p>
                       </div>
@@ -317,7 +317,7 @@ export function PeopleDirectory({ people, summary }: PeopleDirectoryProps) {
                   <TableCell className="py-4">
                     {person.storeSlug ? (
                       <Link
-                        className="font-medium text-primary-violet text-sm hover:underline"
+                        className="text-primary-violet text-sm font-medium hover:underline"
                         href={`/store/${person.storeSlug}`}
                         target="_blank"
                       >
@@ -329,7 +329,7 @@ export function PeopleDirectory({ people, summary }: PeopleDirectoryProps) {
                       </span>
                     )}
                   </TableCell>
-                  <TableCell className="py-4 text-muted-foreground text-sm">
+                  <TableCell className="text-muted-foreground py-4 text-sm">
                     {formatDate(person.createdAt)}
                   </TableCell>
                   <TableCell className="px-5 py-4">
@@ -337,7 +337,7 @@ export function PeopleDirectory({ people, summary }: PeopleDirectoryProps) {
                       {(person.role === "staff" ||
                         person.role === "super_admin") && (
                         <Link
-                          className="font-medium text-primary-violet text-xs hover:underline"
+                          className="text-primary-violet text-xs font-medium hover:underline"
                           href="/super-admin/admins"
                         >
                           Internal roster
@@ -345,7 +345,7 @@ export function PeopleDirectory({ people, summary }: PeopleDirectoryProps) {
                       )}
                       {person.storeSlug && (
                         <Link
-                          className="font-medium text-primary-violet text-xs hover:underline"
+                          className="text-primary-violet text-xs font-medium hover:underline"
                           href="/super-admin/sellers"
                         >
                           Seller oversight

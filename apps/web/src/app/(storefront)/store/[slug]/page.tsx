@@ -14,7 +14,9 @@ export default async function StorePage({
   searchParams,
 }: StorePageProps) {
   const { slug } = await params;
-  const parsedSearchParams = await storeSearchParamsCache.parse(await searchParams);
+  const parsedSearchParams = await storeSearchParamsCache.parse(
+    await searchParams
+  );
 
   const store = await fetchQuery(api.stores.getStoreBySlug, {
     slug,

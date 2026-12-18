@@ -47,7 +47,7 @@ export default async function StaffDashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="font-semibold text-2xl text-foreground">
+        <h2 className="text-foreground text-2xl font-semibold">
           Staff Overview
         </h2>
         <p className="text-muted-foreground text-sm">
@@ -61,13 +61,13 @@ export default async function StaffDashboardPage() {
         <Card className="p-6">
           <div className="mb-4 flex items-start justify-between gap-4">
             <div>
-              <h3 className="font-semibold text-foreground">Recent stores</h3>
+              <h3 className="text-foreground font-semibold">Recent stores</h3>
               <p className="text-muted-foreground text-sm">
                 The latest storefronts and how much catalog they already carry.
               </p>
             </div>
             <Link
-              className="inline-flex items-center gap-1 font-medium text-primary-violet text-sm hover:underline"
+              className="text-primary-violet inline-flex items-center gap-1 text-sm font-medium hover:underline"
               href="/staff/sellers"
             >
               View sellers
@@ -82,11 +82,11 @@ export default async function StaffDashboardPage() {
             ) : (
               overview.recentStores.map((store) => (
                 <div
-                  className="flex items-center justify-between rounded-lg border border-border/40 p-3"
+                  className="border-border/40 flex items-center justify-between rounded-lg border p-3"
                   key={store.slug}
                 >
                   <div>
-                    <p className="font-medium text-foreground text-sm">
+                    <p className="text-foreground text-sm font-medium">
                       {store.name}
                     </p>
                     <p className="text-muted-foreground text-xs">
@@ -94,7 +94,7 @@ export default async function StaffDashboardPage() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="font-medium text-foreground text-sm">
+                    <p className="text-foreground text-sm font-medium">
                       {store.activeProducts} live
                     </p>
                     <p className="text-muted-foreground text-xs">
@@ -110,13 +110,13 @@ export default async function StaffDashboardPage() {
         <Card className="p-6">
           <div className="mb-4 flex items-start justify-between gap-4">
             <div>
-              <h3 className="font-semibold text-foreground">Recent products</h3>
+              <h3 className="text-foreground font-semibold">Recent products</h3>
               <p className="text-muted-foreground text-sm">
                 Newest catalog items across the platform.
               </p>
             </div>
             <Link
-              className="inline-flex items-center gap-1 font-medium text-primary-violet text-sm hover:underline"
+              className="text-primary-violet inline-flex items-center gap-1 text-sm font-medium hover:underline"
               href="/staff/products"
             >
               View products
@@ -131,14 +131,14 @@ export default async function StaffDashboardPage() {
             ) : (
               overview.recentProducts.map((product) => (
                 <div
-                  className="flex items-center justify-between rounded-lg border border-border/40 p-3"
+                  className="border-border/40 flex items-center justify-between rounded-lg border p-3"
                   key={product._id}
                 >
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-foreground text-sm">
+                    <p className="text-foreground truncate text-sm font-medium">
                       {product.name}
                     </p>
-                    <p className="truncate text-muted-foreground text-xs">
+                    <p className="text-muted-foreground truncate text-xs">
                       {product.ownerName}
                       {product.storeName ? ` · ${product.storeName}` : ""}
                     </p>
@@ -151,7 +151,7 @@ export default async function StaffDashboardPage() {
                     >
                       {product.status}
                     </Badge>
-                    <p className="mt-2 font-medium text-foreground text-sm">
+                    <p className="text-foreground mt-2 text-sm font-medium">
                       ${formatPrice(product.price)}
                     </p>
                   </div>
@@ -165,7 +165,7 @@ export default async function StaffDashboardPage() {
       <Card className="p-6">
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
-            <h3 className="font-semibold text-foreground">Operator lanes</h3>
+            <h3 className="text-foreground font-semibold">Operator lanes</h3>
             <p className="text-muted-foreground text-sm">
               Work from live-backed pages only. Unsupported mock workflows have
               been removed from the operator surface.
@@ -174,29 +174,29 @@ export default async function StaffDashboardPage() {
         </div>
         <div className="grid gap-3 md:grid-cols-3">
           <Link
-            className="rounded-xl border border-border/40 p-4 transition-colors hover:bg-muted/30"
+            className="border-border/40 hover:bg-muted/30 rounded-xl border p-4 transition-colors"
             href="/staff/users"
           >
-            <p className="font-medium text-foreground">Users</p>
-            <p className="mt-2 text-muted-foreground text-sm">
+            <p className="text-foreground font-medium">Users</p>
+            <p className="text-muted-foreground mt-2 text-sm">
               Access, people visibility, and internal role updates.
             </p>
           </Link>
           <Link
-            className="rounded-xl border border-border/40 p-4 transition-colors hover:bg-muted/30"
+            className="border-border/40 hover:bg-muted/30 rounded-xl border p-4 transition-colors"
             href="/staff/sellers"
           >
-            <p className="font-medium text-foreground">Sellers</p>
-            <p className="mt-2 text-muted-foreground text-sm">
+            <p className="text-foreground font-medium">Sellers</p>
+            <p className="text-muted-foreground mt-2 text-sm">
               Store owners, catalog volume, and seller-level oversight.
             </p>
           </Link>
           <Link
-            className="rounded-xl border border-border/40 p-4 transition-colors hover:bg-muted/30"
+            className="border-border/40 hover:bg-muted/30 rounded-xl border p-4 transition-colors"
             href="/staff/products"
           >
-            <p className="font-medium text-foreground">Products</p>
-            <p className="mt-2 text-muted-foreground text-sm">
+            <p className="text-foreground font-medium">Products</p>
+            <p className="text-muted-foreground mt-2 text-sm">
               Platform catalog visibility across live, draft, and archived
               items.
             </p>

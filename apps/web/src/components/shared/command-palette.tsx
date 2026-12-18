@@ -17,18 +17,18 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 interface SearchCategory {
-  id: string;
-  label: string;
   icon: React.ElementType;
+  id: string;
   items: SearchItem[];
+  label: string;
 }
 
 interface SearchItem {
-  id: string;
-  title: string;
-  subtitle?: string;
   href: string;
+  id: string;
   meta?: string;
+  subtitle?: string;
+  title: string;
 }
 
 // User search categories
@@ -314,13 +314,13 @@ export function CommandPalette({ searchRole }: CommandPaletteProps) {
     <>
       {/* Trigger Button */}
       <Button
-        className="relative h-8 gap-2 border-border/50 bg-transparent text-muted-foreground text-sm shadow-none md:w-56 md:justify-start"
+        className="border-border/50 text-muted-foreground relative h-8 gap-2 bg-transparent text-sm shadow-none md:w-56 md:justify-start"
         onClick={() => setOpen(true)}
         variant="outline"
       >
         <Search className="h-4 w-4 shrink-0" />
         <span className="hidden md:inline-flex">Search...</span>
-        <kbd className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded border border-border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground md:block">
+        <kbd className="border-border bg-muted text-muted-foreground pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded border px-1.5 font-mono text-[10px] md:block">
           ⌘K
         </kbd>
       </Button>
@@ -329,16 +329,16 @@ export function CommandPalette({ searchRole }: CommandPaletteProps) {
       <Dialog onOpenChange={setOpen} open={open}>
         <DialogContent className="overflow-hidden p-0 sm:max-w-[500px]">
           <DialogTitle className="sr-only">Search</DialogTitle>
-          <Command className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:h-4 [&_[cmdk-item]_svg]:w-4">
+          <Command className="[&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:h-4 [&_[cmdk-item]_svg]:w-4">
             <div className="flex items-center border-b px-3">
               <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
               <Command.Input
-                className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                className="placeholder:text-muted-foreground flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="Type to search..."
               />
             </div>
-            <Command.List className="max-h-[300px] overflow-y-auto overflow-x-hidden p-2">
-              <Command.Empty className="py-6 text-center text-muted-foreground text-sm">
+            <Command.List className="max-h-[300px] overflow-x-hidden overflow-y-auto p-2">
+              <Command.Empty className="text-muted-foreground py-6 text-center text-sm">
                 No results found.
               </Command.Empty>
 
@@ -346,12 +346,12 @@ export function CommandPalette({ searchRole }: CommandPaletteProps) {
                 <Command.Group heading={category.label} key={category.id}>
                   {category.items.map((item) => (
                     <Command.Item
-                      className="relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none data-[selected=true]:bg-muted"
+                      className="data-[selected=true]:bg-muted relative flex cursor-pointer items-center rounded-sm px-2 py-1.5 text-sm outline-none select-none"
                       key={item.id}
                       onSelect={() => runCommand(() => router.push(item.href))}
                       value={`${item.title} ${item.subtitle || ""}`}
                     >
-                      <category.icon className="mr-2 h-4 w-4 text-muted-foreground" />
+                      <category.icon className="text-muted-foreground mr-2 h-4 w-4" />
                       <div className="flex-1">
                         <p className="font-medium">{item.title}</p>
                         {item.subtitle && (

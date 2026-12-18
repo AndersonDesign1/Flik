@@ -18,12 +18,12 @@ interface OverviewChartProps {
 
 export function OverviewChart({ data }: OverviewChartProps) {
   if (data.length === 0) {
-    return <div className="h-[220px] rounded-lg bg-muted/20" />;
+    return <div className="bg-muted/20 h-[220px] rounded-lg" />;
   }
 
   return (
     <ClientOnly
-      fallback={<div className="h-[220px] w-full animate-pulse bg-muted/20" />}
+      fallback={<div className="bg-muted/20 h-[220px] w-full animate-pulse" />}
     >
       <ResponsiveContainer height={220} minHeight={0} minWidth={0} width="100%">
         <AreaChart
@@ -69,7 +69,7 @@ export function OverviewChart({ data }: OverviewChartProps) {
               if (active && payload && payload.length) {
                 return (
                   <div className="rounded-md border border-gray-800 bg-gray-900 px-2.5 py-1.5 shadow-lg dark:border-gray-200 dark:bg-gray-100">
-                    <span className="font-semibold text-gray-50 text-xs tabular-nums dark:text-gray-900">
+                    <span className="text-xs font-semibold text-gray-50 tabular-nums dark:text-gray-900">
                       ${payload[0].value?.toLocaleString()}
                     </span>
                   </div>

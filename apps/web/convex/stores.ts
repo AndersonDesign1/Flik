@@ -140,8 +140,12 @@ export const getStoreBySlug = query({
     const pageSize = Math.min(Math.max(Math.floor(args.pageSize ?? 12), 1), 48);
     const page = Math.max(Math.floor(args.page ?? 1), 1);
 
-    const activeProducts = products.filter((product) => product.status === "active");
-    const availableCategories = [...new Set(activeProducts.map((product) => product.category))]
+    const activeProducts = products.filter(
+      (product) => product.status === "active"
+    );
+    const availableCategories = [
+      ...new Set(activeProducts.map((product) => product.category)),
+    ]
       .filter(Boolean)
       .sort((left, right) => left.localeCompare(right));
     const availableTags = [
@@ -155,9 +159,12 @@ export const getStoreBySlug = query({
         !normalizedSearch ||
         product.name.toLowerCase().includes(normalizedSearch) ||
         product.description.toLowerCase().includes(normalizedSearch) ||
-        product.tags.some((tag) => tag.toLowerCase().includes(normalizedSearch));
+        product.tags.some((tag) =>
+          tag.toLowerCase().includes(normalizedSearch)
+        );
       const matchesCategory =
-        !normalizedCategory || product.category.toLowerCase() === normalizedCategory;
+        !normalizedCategory ||
+        product.category.toLowerCase() === normalizedCategory;
       const matchesTag =
         !normalizedTag ||
         product.tags.some((tag) => tag.toLowerCase() === normalizedTag);
@@ -177,7 +184,10 @@ export const getStoreBySlug = query({
           return (right.sales ?? 0) - (left.sales ?? 0);
         case "featured":
         default:
-          return (right.sales ?? 0) - (left.sales ?? 0) || right.createdAt - left.createdAt;
+          return (
+            (right.sales ?? 0) - (left.sales ?? 0) ||
+            right.createdAt - left.createdAt
+          );
       }
     });
 
@@ -185,7 +195,10 @@ export const getStoreBySlug = query({
     const pageCount = Math.max(1, Math.ceil(total / pageSize));
     const currentPage = Math.min(page, pageCount);
     const startIndex = (currentPage - 1) * pageSize;
-    const paginatedProducts = sortedProducts.slice(startIndex, startIndex + pageSize);
+    const paginatedProducts = sortedProducts.slice(
+      startIndex,
+      startIndex + pageSize
+    );
     const productsWithAssets = await Promise.all(
       paginatedProducts.map(async (product) => ({
         _id: product._id,

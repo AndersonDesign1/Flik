@@ -8,10 +8,10 @@ import { cn } from "@/lib/utils";
 
 interface SplitViewProps {
   children: React.ReactNode;
-  sidebar: React.ReactNode;
+  className?: string;
   isOpen: boolean;
   onClose: () => void;
-  className?: string;
+  sidebar: React.ReactNode;
 }
 
 export function SplitView({
@@ -41,14 +41,14 @@ export function SplitView({
         {isOpen && (
           <motion.div
             animate={{ x: 0, opacity: 1 }}
-            className="flex flex-col overflow-hidden rounded-xl border border-border/40 bg-surface-1 shadow-lg"
+            className="border-border/40 bg-surface-1 flex flex-col overflow-hidden rounded-xl border shadow-lg"
             exit={{ x: "100%", opacity: 0 }}
             initial={{ x: "100%", opacity: 0 }}
             style={{ width: "40%", minWidth: "400px" }}
             transition={SPRING_PHYSICS.default}
           >
-            <div className="flex items-center justify-between border-border/30 border-b bg-surface-2/30 px-6 py-4">
-              <span className="font-semibold text-foreground text-sm">
+            <div className="border-border/30 bg-surface-2/30 flex items-center justify-between border-b px-6 py-4">
+              <span className="text-foreground text-sm font-semibold">
                 Details
               </span>
               <Button

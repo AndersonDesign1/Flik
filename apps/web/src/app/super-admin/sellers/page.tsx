@@ -8,7 +8,7 @@ export default async function SuperAdminSellersPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="font-semibold text-2xl text-foreground">
+        <h2 className="text-foreground text-2xl font-semibold">
           Seller Performance
         </h2>
         <p className="text-muted-foreground text-sm">
@@ -17,24 +17,24 @@ export default async function SuperAdminSellersPage() {
       </div>
 
       <Card className="overflow-hidden p-0">
-        <div className="grid grid-cols-[2fr_2fr_1fr_1fr] border-border/30 border-b px-6 py-3 font-medium text-muted-foreground text-xs uppercase tracking-[0.14em]">
+        <div className="border-border/30 text-muted-foreground grid grid-cols-[2fr_2fr_1fr_1fr] border-b px-6 py-3 text-xs font-medium tracking-[0.14em] uppercase">
           <span>Store</span>
           <span>Owner</span>
           <span>Live</span>
           <span>Total</span>
         </div>
         {sellers.length === 0 ? (
-          <div className="px-6 py-8 text-muted-foreground text-sm">
+          <div className="text-muted-foreground px-6 py-8 text-sm">
             No stores have been created yet.
           </div>
         ) : (
           sellers.map((seller) => (
             <div
-              className="grid grid-cols-[2fr_2fr_1fr_1fr] border-border/20 border-b px-6 py-4 last:border-b-0"
+              className="border-border/20 grid grid-cols-[2fr_2fr_1fr_1fr] border-b px-6 py-4 last:border-b-0"
               key={seller.slug}
             >
               <div className="flex flex-col gap-0.5">
-                <span className="font-medium text-foreground text-sm">
+                <span className="text-foreground text-sm font-medium">
                   {seller.name}
                 </span>
                 <span className="text-muted-foreground text-xs">
@@ -44,7 +44,7 @@ export default async function SuperAdminSellersPage() {
               <span className="text-muted-foreground text-sm">
                 {seller.ownerName}
               </span>
-              <span className="font-medium text-foreground text-sm">
+              <span className="text-foreground text-sm font-medium">
                 {seller.activeProducts}
               </span>
               <span className="text-muted-foreground text-sm">

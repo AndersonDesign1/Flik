@@ -6,17 +6,17 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 interface PaymentGateway {
+  latency: number;
   name: string;
   status: "operational" | "degraded" | "down";
-  latency: number;
   successRate: number;
 }
 
 interface ServerLoad {
-  cpu: number;
-  memory: number;
-  disk: number;
   bandwidth: number;
+  cpu: number;
+  disk: number;
+  memory: number;
 }
 
 interface PlatformHealthCardProps {
@@ -97,7 +97,7 @@ function GaugeCircle({
           />
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="font-bold text-foreground text-sm tabular-nums">
+          <span className="text-foreground text-sm font-bold tabular-nums">
             {value}%
           </span>
         </div>
@@ -117,16 +117,16 @@ export function PlatformHealthCard({
 }: PlatformHealthCardProps) {
   return (
     <Card className="overflow-hidden p-0">
-      <div className="flex items-center justify-between border-border/30 border-b px-5 py-4">
+      <div className="border-border/30 flex items-center justify-between border-b px-5 py-4">
         <div className="flex items-center gap-2">
-          <Server className="size-4 text-muted-foreground" />
-          <h3 className="font-semibold text-foreground text-sm">
+          <Server className="text-muted-foreground size-4" />
+          <h3 className="text-foreground text-sm font-semibold">
             Platform Health
           </h3>
         </div>
         {showViewMore && (
           <Link
-            className="font-medium text-muted-foreground text-xs hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground text-xs font-medium"
             href="/admin/platform-health"
           >
             View all →
@@ -150,14 +150,14 @@ export function PlatformHealthCard({
         </div>
 
         {/* Response Time */}
-        <div className="flex items-center justify-between rounded-lg bg-muted/50 p-3">
+        <div className="bg-muted/50 flex items-center justify-between rounded-lg p-3">
           <div className="flex items-center gap-2">
             <Zap className="size-4 text-amber-500" />
             <span className="text-muted-foreground text-xs">
               Avg Response Time
             </span>
           </div>
-          <span className="font-semibold text-foreground text-sm tabular-nums">
+          <span className="text-foreground text-sm font-semibold tabular-nums">
             {avgResponseTime}ms
           </span>
         </div>
@@ -204,14 +204,14 @@ export function PlatformHealthCard({
             ).map(([label, value]) => (
               <div className="space-y-1" key={label}>
                 <div className="flex justify-between">
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-muted-foreground text-[10px]">
                     {label}
                   </span>
-                  <span className="text-[10px] text-foreground tabular-nums">
+                  <span className="text-foreground text-[10px] tabular-nums">
                     {value}%
                   </span>
                 </div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                <div className="bg-muted h-1.5 overflow-hidden rounded-full">
                   <div
                     className={cn(
                       "h-full rounded-full transition-all",

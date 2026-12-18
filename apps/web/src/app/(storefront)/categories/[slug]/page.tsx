@@ -49,7 +49,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
       <div className="pointer-events-none absolute inset-0 -z-10">
         <motion.div
           animate={{ opacity: 1, scale: 1 }}
-          className="absolute top-0 left-1/2 h-[400px] w-[600px] -translate-x-1/2 rounded-full bg-gradient-to-b from-primary-violet-100/30 to-transparent blur-3xl"
+          className="from-primary-violet-100/30 absolute top-0 left-1/2 h-[400px] w-[600px] -translate-x-1/2 rounded-full bg-gradient-to-b to-transparent blur-3xl"
           initial={{ opacity: 0, scale: 0.8 }}
           transition={{ duration: DURATION.hero, ease: EASING.outExpo }}
         />
@@ -63,7 +63,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
           transition={{ duration: DURATION.slow, ease: EASING.outQuart }}
         >
           <Link
-            className="mb-8 inline-flex items-center gap-2 text-muted-foreground text-sm transition-colors hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground mb-8 inline-flex items-center gap-2 text-sm transition-colors"
             href="/categories"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -87,7 +87,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
             {category.icon}
           </motion.div>
           <motion.h1
-            className="mb-2 font-bold text-3xl text-foreground tracking-tight"
+            className="text-foreground mb-2 text-3xl font-bold tracking-tight"
             variants={ENTRANCE_VARIANTS.slideUp}
           >
             {category.name}
@@ -110,7 +110,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
         >
           {PRODUCTS.map((product, index) => (
             <motion.div
-              className="group overflow-hidden rounded-2xl border border-border bg-card transition-all hover:bg-primary-violet-50 dark:hover:bg-primary-violet-50/10"
+              className="group border-border bg-card hover:bg-primary-violet-50 dark:hover:bg-primary-violet-50/10 overflow-hidden rounded-2xl border transition-all"
               key={product.id}
               variants={{
                 hidden: { opacity: 0, y: 24 },
@@ -127,8 +127,8 @@ export default function CategoryPage({ params }: CategoryPageProps) {
             >
               {/* Image */}
               <Link href={`/products/${product.id}`}>
-                <div className="aspect-[4/3] overflow-hidden bg-muted">
-                  <div className="flex h-full items-center justify-center text-muted-foreground transition-transform duration-500 group-hover:scale-105">
+                <div className="bg-muted aspect-[4/3] overflow-hidden">
+                  <div className="text-muted-foreground flex h-full items-center justify-center transition-transform duration-500 group-hover:scale-105">
                     <span aria-hidden="true" className="text-5xl">
                       {category.icon}
                     </span>
@@ -141,7 +141,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
                 <div className="mb-2 flex items-center gap-2">
                   <div className="flex items-center gap-1">
                     <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                    <span className="font-medium text-foreground text-xs">
+                    <span className="text-foreground text-xs font-medium">
                       {product.rating}
                     </span>
                   </div>
@@ -151,17 +151,17 @@ export default function CategoryPage({ params }: CategoryPageProps) {
                 </div>
 
                 <Link href={`/products/${product.id}`}>
-                  <h3 className="mb-1 font-semibold text-foreground group-hover:text-primary-violet">
+                  <h3 className="text-foreground group-hover:text-primary-violet mb-1 font-semibold">
                     {product.name}
                   </h3>
                 </Link>
-                <p className="mb-3 text-muted-foreground text-sm">
+                <p className="text-muted-foreground mb-3 text-sm">
                   by {product.seller}
                 </p>
 
                 <div className="flex items-center justify-between">
                   <div className="flex items-baseline gap-2">
-                    <span className="font-bold text-foreground text-lg">
+                    <span className="text-foreground text-lg font-bold">
                       ${product.price}
                     </span>
                     <span className="text-muted-foreground text-sm line-through">

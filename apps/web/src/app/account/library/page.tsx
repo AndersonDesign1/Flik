@@ -48,8 +48,8 @@ export default function LibraryPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-semibold text-2xl text-gray-900">Library</h2>
-          <p className="text-gray-500 text-sm">
+          <h2 className="text-2xl font-semibold text-gray-900">Library</h2>
+          <p className="text-sm text-gray-500">
             All your purchased products ready to download.
           </p>
         </div>
@@ -81,10 +81,10 @@ export default function LibraryPage() {
 
             {/* Content */}
             <div className="p-4">
-              <h3 className="font-medium text-gray-900 text-sm">{item.name}</h3>
-              <p className="text-gray-500 text-xs">by {item.seller}</p>
+              <h3 className="text-sm font-medium text-gray-900">{item.name}</h3>
+              <p className="text-xs text-gray-500">by {item.seller}</p>
 
-              <div className="mt-3 flex items-center justify-between text-gray-500 text-xs">
+              <div className="mt-3 flex items-center justify-between text-xs text-gray-500">
                 <span className="flex items-center gap-1">
                   <FolderOpen className="h-3 w-3" />
                   {item.files} files • {item.size}

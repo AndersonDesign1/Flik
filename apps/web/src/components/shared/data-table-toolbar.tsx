@@ -5,12 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 interface DataTableToolbarProps {
-  searchPlaceholder?: string;
-  onSearch?: (value: string) => void;
-  onFilter?: () => void;
   onExport?: () => void;
-  showFilter?: boolean;
+  onFilter?: () => void;
+  onSearch?: (value: string) => void;
+  searchPlaceholder?: string;
   showExport?: boolean;
+  showFilter?: boolean;
 }
 
 export function DataTableToolbar({

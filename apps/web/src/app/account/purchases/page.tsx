@@ -51,8 +51,8 @@ export default function PurchasesPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h2 className="font-semibold text-2xl text-gray-900">Purchases</h2>
-        <p className="text-gray-500 text-sm">
+        <h2 className="text-2xl font-semibold text-gray-900">Purchases</h2>
+        <p className="text-sm text-gray-500">
           Your order history and receipts.
         </p>
       </div>
@@ -71,18 +71,18 @@ export default function PurchasesPage() {
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <p className="font-medium text-gray-900 text-sm">
+                    <p className="text-sm font-medium text-gray-900">
                       {purchase.name}
                     </p>
                     <StatusBadge status={purchase.status} type="order" />
                   </div>
-                  <p className="text-gray-500 text-xs">
+                  <p className="text-xs text-gray-500">
                     {purchase.id} • {purchase.seller} • {purchase.date}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <span className="font-semibold text-gray-900 text-sm">
+                <span className="text-sm font-semibold text-gray-900">
                   {purchase.price}
                 </span>
                 <Button className="gap-1" size="sm" variant="outline">

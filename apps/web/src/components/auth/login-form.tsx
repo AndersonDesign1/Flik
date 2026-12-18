@@ -64,7 +64,7 @@ export function LoginForm() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1 text-center">
-        <h1 className="font-semibold text-2xl text-foreground">Welcome back</h1>
+        <h1 className="text-foreground text-2xl font-semibold">Welcome back</h1>
         <p className="text-muted-foreground text-sm">
           Sign in to your account to continue
         </p>
@@ -74,9 +74,9 @@ export function LoginForm() {
 
       <div className="relative flex items-center justify-center">
         <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-border border-t" />
+          <div className="border-border w-full border-t" />
         </div>
-        <span className="relative bg-card px-4 text-muted-foreground text-sm">
+        <span className="bg-card text-muted-foreground relative px-4 text-sm">
           or continue with email
         </span>
       </div>
@@ -102,7 +102,7 @@ export function LoginForm() {
           <div className="flex items-center justify-between">
             <Label htmlFor="password">Password</Label>
             <Link
-              className="font-medium text-muted-foreground text-sm transition-colors hover:text-primary-violet"
+              className="text-muted-foreground hover:text-primary-violet text-sm font-medium transition-colors"
               href="/forgot-password"
             >
               Forgot password?
@@ -126,7 +126,7 @@ export function LoginForm() {
         </div>
 
         <Button
-          className="h-11 w-full bg-primary-violet text-white shadow-md shadow-primary-violet/25 hover:bg-primary-violet-700"
+          className="bg-primary-violet shadow-primary-violet/25 hover:bg-primary-violet-700 h-11 w-full text-white shadow-md"
           disabled={isLoading}
           type="submit"
         >
@@ -141,10 +141,10 @@ export function LoginForm() {
         </Button>
       </form>
 
-      <p className="text-center text-muted-foreground text-sm">
+      <p className="text-muted-foreground text-center text-sm">
         Don't have an account?{" "}
         <Link
-          className="font-medium text-primary-violet hover:underline"
+          className="text-primary-violet font-medium hover:underline"
           href="/signup"
         >
           Sign Up

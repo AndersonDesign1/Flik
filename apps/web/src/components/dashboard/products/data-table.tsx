@@ -1,17 +1,18 @@
 "use client";
 
-import {
-  type ColumnDef,
-  type ColumnFiltersState,
-  type ColumnVisibilityState,
-  flexRender,
-  type RowData,
-  type RowSelectionState,
-  type SortingState,
-  useTable,
+import type {
+  ColumnDef,
+  ColumnFiltersState,
+  ColumnVisibilityState,
+  RowData,
+  RowSelectionState,
+  SortingState,
 } from "@tanstack/react-table";
+import { flexRender, useTable } from "@tanstack/react-table";
 import { ChevronLeft, ChevronRight, Search, Settings2 } from "lucide-react";
 import { useState } from "react";
+import type { DataTableFeatures } from "@/components/dashboard/data-table-features";
+import { dataTableFeatures } from "@/components/dashboard/data-table-features";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -29,10 +30,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  type DataTableFeatures,
-  dataTableFeatures,
-} from "@/components/dashboard/data-table-features";
 import { cn } from "@/lib/utils";
 
 interface DataTableProps<TData extends RowData> {
@@ -50,9 +47,8 @@ export function DataTable<TData extends RowData>({
 }: DataTableProps<TData>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>(
-    {}
-  );
+  const [columnVisibility, setColumnVisibility] =
+    useState<ColumnVisibilityState>({});
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
   const table = useTable({
@@ -77,9 +73,9 @@ export function DataTable<TData extends RowData>({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div className="flex flex-1 items-center gap-3">
           <div className="relative w-full sm:w-auto">
-            <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
             <input
-              className="h-9 w-full rounded-lg border border-border bg-background pr-3 pl-9 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 sm:w-[200px] lg:w-[280px]"
+              className="border-border bg-background placeholder:text-muted-foreground focus:ring-ring h-9 w-full rounded-lg border pr-3 pl-9 text-sm focus:ring-2 focus:ring-offset-1 focus:outline-none sm:w-[200px] lg:w-[280px]"
               onChange={(event) =>
                 table.getColumn("name")?.setFilterValue(event.target.value)
               }
@@ -102,33 +98,29 @@ export function DataTable<TData extends RowData>({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-[150px]">
-            <DropdownMenuLabel className="font-normal text-muted-foreground text-xs">
+            <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
               Toggle columns
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             {table
               .getAllColumns()
               .filter((column) => column.getCanHide())
-              .map((column) => {
-                return (
-                  <DropdownMenuCheckboxItem
-                    checked={column.getIsVisible()}
-                    className="text-sm capitalize"
-                    key={column.id}
-                    onCheckedChange={(value) =>
-                      column.toggleVisibility(!!value)
-                    }
-                  >
-                    {column.id}
-                  </DropdownMenuCheckboxItem>
-                );
-              })}
+              .map((column) => (
+                <DropdownMenuCheckboxItem
+                  checked={column.getIsVisible()}
+                  className="text-sm capitalize"
+                  key={column.id}
+                  onCheckedChange={(value) => column.toggleVisibility(!!value)}
+                >
+                  {column.id}
+                </DropdownMenuCheckboxItem>
+              ))}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-xl border border-border/40 bg-surface-1">
+      <div className="border-border/40 bg-surface-1 overflow-x-auto rounded-xl border">
         <Table className="min-w-[600px]">
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -136,18 +128,16 @@ export function DataTable<TData extends RowData>({
                 className="border-border/40 border-b hover:bg-transparent"
                 key={headerGroup.id}
               >
-                {headerGroup.headers.map((header) => {
-                  return (
-                    <TableHead className="h-11" key={header.id}>
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
-                    </TableHead>
-                  );
-                })}
+                {headerGroup.headers.map((header) => (
+                  <TableHead className="h-11" key={header.id}>
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )}
+                  </TableHead>
+                ))}
               </TableRow>
             ))}
           </TableHeader>
@@ -161,7 +151,7 @@ export function DataTable<TData extends RowData>({
                   <TableRow
                     className={cn(
                       "border-border/20 border-b transition-colors last:border-0",
-                      onRowClick && "cursor-pointer hover:bg-muted/50",
+                      onRowClick && "hover:bg-muted/50 cursor-pointer",
                       isActive && "bg-blue-50/50 dark:bg-blue-500/5"
                     )}
                     data-state={row.getIsSelected() && "selected"}
@@ -182,7 +172,7 @@ export function DataTable<TData extends RowData>({
             ) : (
               <TableRow>
                 <TableCell
-                  className="h-24 text-center text-muted-foreground text-sm"
+                  className="text-muted-foreground h-24 text-center text-sm"
                   colSpan={columns.length}
                 >
                   No results found.

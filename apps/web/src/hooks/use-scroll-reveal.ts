@@ -4,10 +4,10 @@ import { useInView } from "motion/react";
 import { useRef } from "react";
 
 interface UseScrollRevealOptions {
-  /** Threshold for triggering reveal (0-1) */
-  threshold?: number;
   /** Only trigger once */
   once?: boolean;
+  /** Threshold for triggering reveal (0-1) */
+  threshold?: number;
 }
 
 /**

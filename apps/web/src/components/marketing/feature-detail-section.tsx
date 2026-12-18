@@ -7,13 +7,13 @@ import { ENTRANCE_VARIANTS } from "@/lib/design-system";
 import { cn } from "@/lib/utils";
 
 interface FeatureDetailSectionProps {
-  title: string;
-  description: string;
-  imagePath?: string;
-  imageAlt?: string;
-  reversed?: boolean;
-  features?: string[];
   category?: string;
+  description: string;
+  features?: string[];
+  imageAlt?: string;
+  imagePath?: string;
+  reversed?: boolean;
+  title: string;
 }
 
 export function FeatureDetailSection({
@@ -47,14 +47,14 @@ export function FeatureDetailSection({
           }
         >
           {category && (
-            <span className="font-semibold text-primary-violet text-sm uppercase tracking-wider">
+            <span className="text-primary-violet text-sm font-semibold tracking-wider uppercase">
               {category}
             </span>
           )}
-          <h2 className="font-bold text-3xl text-foreground tracking-tight sm:text-4xl">
+          <h2 className="text-foreground text-3xl font-bold tracking-tight sm:text-4xl">
             {title}
           </h2>
-          <p className="text-lg text-muted-foreground leading-relaxed">
+          <p className="text-muted-foreground text-lg leading-relaxed">
             {description}
           </p>
 
@@ -62,7 +62,7 @@ export function FeatureDetailSection({
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
               {features.map((feature) => (
                 <li className="flex items-center gap-3" key={feature}>
-                  <div className="flex size-6 flex-shrink-0 items-center justify-center rounded-full bg-primary-violet/10 text-primary-violet">
+                  <div className="bg-primary-violet/10 text-primary-violet flex size-6 flex-shrink-0 items-center justify-center rounded-full">
                     <svg
                       aria-hidden="true"
                       className="size-4"
@@ -98,7 +98,7 @@ export function FeatureDetailSection({
           }
         >
           {imagePath ? (
-            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
+            <div className="border-border bg-card overflow-hidden rounded-2xl border shadow-xl">
               <Image
                 alt={imageAlt || title}
                 className="w-full transition-transform duration-500 hover:scale-105"
@@ -108,8 +108,8 @@ export function FeatureDetailSection({
               />
             </div>
           ) : (
-            <div className="flex aspect-video w-full items-center justify-center rounded-2xl border border-border border-dashed bg-muted/50">
-              <div className="flex flex-col items-center gap-2 text-muted-foreground">
+            <div className="border-border bg-muted/50 flex aspect-video w-full items-center justify-center rounded-2xl border border-dashed">
+              <div className="text-muted-foreground flex flex-col items-center gap-2">
                 <svg
                   aria-hidden="true"
                   className="size-12 opacity-20"
@@ -125,7 +125,7 @@ export function FeatureDetailSection({
                     strokeWidth={1}
                   />
                 </svg>
-                <span className="font-medium text-sm italic">
+                <span className="text-sm font-medium italic">
                   Visualization Coming Soon
                 </span>
               </div>
@@ -133,8 +133,8 @@ export function FeatureDetailSection({
           )}
 
           {/* Decorative elements */}
-          <div className="absolute -top-8 -right-8 -z-10 size-32 rounded-full bg-primary-violet/5 blur-2xl" />
-          <div className="absolute -bottom-8 -left-8 -z-10 size-32 rounded-full bg-secondary-magenta/5 blur-2xl" />
+          <div className="bg-primary-violet/5 absolute -top-8 -right-8 -z-10 size-32 rounded-full blur-2xl" />
+          <div className="bg-secondary-magenta/5 absolute -bottom-8 -left-8 -z-10 size-32 rounded-full blur-2xl" />
         </motion.div>
       </div>
     </section>

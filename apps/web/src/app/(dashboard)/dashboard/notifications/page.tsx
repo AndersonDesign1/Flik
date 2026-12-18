@@ -10,8 +10,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import type { Notification } from "@/contexts/notifications-context";
 import {
-  type Notification,
   notificationTypeConfig,
   useNotifications,
 } from "@/contexts/notifications-context";
@@ -38,7 +38,7 @@ export default function NotificationsPage() {
     <div className="flex-1 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-semibold text-foreground text-lg">
+          <h2 className="text-foreground text-lg font-semibold">
             Notifications
           </h2>
           <p className="text-muted-foreground text-sm">
@@ -53,10 +53,10 @@ export default function NotificationsPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex items-center gap-1 rounded-lg bg-muted/50 p-1">
+      <div className="bg-muted/50 flex items-center gap-1 rounded-lg p-1">
         <button
           className={cn(
-            "rounded-md px-4 py-1.5 font-medium text-sm transition-colors",
+            "rounded-md px-4 py-1.5 text-sm font-medium transition-colors",
             filter === "all"
               ? "bg-background text-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground"
@@ -68,7 +68,7 @@ export default function NotificationsPage() {
         </button>
         <button
           className={cn(
-            "rounded-md px-4 py-1.5 font-medium text-sm transition-colors",
+            "rounded-md px-4 py-1.5 text-sm font-medium transition-colors",
             filter === "unread"
               ? "bg-background text-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground"
@@ -83,7 +83,7 @@ export default function NotificationsPage() {
       {/* Notifications List */}
       <Card>
         {filteredNotifications.length > 0 ? (
-          <div className="divide-y divide-border/40">
+          <div className="divide-border/40 divide-y">
             {filteredNotifications.map((notification) => {
               const config = notificationTypeConfig[notification.type];
               const Icon = config.icon;
@@ -91,7 +91,7 @@ export default function NotificationsPage() {
               return (
                 <button
                   className={cn(
-                    "flex w-full items-start gap-4 p-4 text-left transition-colors hover:bg-muted/50",
+                    "hover:bg-muted/50 flex w-full items-start gap-4 p-4 text-left transition-colors",
                     !notification.read && "bg-muted/30"
                   )}
                   key={notification.id}
@@ -114,15 +114,15 @@ export default function NotificationsPage() {
                             "text-sm",
                             notification.read
                               ? "text-foreground"
-                              : "font-semibold text-foreground"
+                              : "text-foreground font-semibold"
                           )}
                         >
                           {notification.title}
                         </p>
-                        <p className="mt-0.5 text-muted-foreground text-sm">
+                        <p className="text-muted-foreground mt-0.5 text-sm">
                           {notification.description}
                         </p>
-                        <p className="mt-1 text-muted-foreground/60 text-xs">
+                        <p className="text-muted-foreground/60 mt-1 text-xs">
                           {notification.time}
                         </p>
                       </div>
@@ -137,11 +137,11 @@ export default function NotificationsPage() {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center p-12 text-center">
-            <Bell className="h-12 w-12 text-muted-foreground/30" />
-            <h3 className="mt-4 font-medium text-foreground">
+            <Bell className="text-muted-foreground/30 h-12 w-12" />
+            <h3 className="text-foreground mt-4 font-medium">
               No notifications
             </h3>
-            <p className="mt-1 max-w-sm text-muted-foreground text-sm">
+            <p className="text-muted-foreground mt-1 max-w-sm text-sm">
               {filter === "unread"
                 ? "You're all caught up! No unread notifications."
                 : "You don't have any notifications yet."}
@@ -184,7 +184,7 @@ export default function NotificationsPage() {
                     <SheetTitle className="text-left">
                       {selectedNotification.title}
                     </SheetTitle>
-                    <p className="mt-1 text-muted-foreground text-sm">
+                    <p className="text-muted-foreground mt-1 text-sm">
                       {selectedNotification.time}
                     </p>
                   </div>
@@ -193,7 +193,7 @@ export default function NotificationsPage() {
 
               <div className="mt-6 space-y-4">
                 <div>
-                  <h4 className="mb-2 font-medium text-foreground text-sm">
+                  <h4 className="text-foreground mb-2 text-sm font-medium">
                     Summary
                   </h4>
                   <p className="text-muted-foreground text-sm">
@@ -202,7 +202,7 @@ export default function NotificationsPage() {
                 </div>
 
                 <div>
-                  <h4 className="mb-2 font-medium text-foreground text-sm">
+                  <h4 className="text-foreground mb-2 text-sm font-medium">
                     Details
                   </h4>
                   <p className="text-muted-foreground text-sm leading-relaxed">
@@ -210,7 +210,7 @@ export default function NotificationsPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 border-border/40 border-t pt-4">
+                <div className="border-border/40 flex items-center gap-2 border-t pt-4">
                   <Button
                     className="flex-1"
                     onClick={() => setSelectedNotification(null)}

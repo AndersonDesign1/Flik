@@ -11,12 +11,12 @@ import {
 import { Card } from "@/components/ui/card";
 
 interface MarketplaceLiquidity {
-  buyerToSellerRatio: number;
-  searchToFillRate: number;
-  avgTimeToFirstSale: string;
-  repeatPurchaseRate: number;
   avgOrderValue: number;
+  avgTimeToFirstSale: string;
+  buyerToSellerRatio: number;
   cartAbandonmentRate: number;
+  repeatPurchaseRate: number;
+  searchToFillRate: number;
 }
 
 interface MarketplaceLiquidityCardProps {
@@ -68,7 +68,7 @@ export function MarketplaceLiquidityCard({
   return (
     <Card className="overflow-hidden p-0">
       <div className="border-border/30 border-b px-5 py-4">
-        <h3 className="font-semibold text-foreground text-sm">
+        <h3 className="text-foreground text-sm font-semibold">
           Marketplace Liquidity
         </h3>
         <p className="text-muted-foreground text-xs">
@@ -79,15 +79,15 @@ export function MarketplaceLiquidityCard({
       <div className="grid grid-cols-2 gap-3 p-5">
         {metrics.map(({ icon: Icon, label, value, color }) => (
           <div
-            className="flex items-start gap-2.5 rounded-lg bg-muted/30 p-3"
+            className="bg-muted/30 flex items-start gap-2.5 rounded-lg p-3"
             key={label}
           >
             <div className="mt-0.5">
               <Icon className={`size-4 ${color}`} />
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="text-[10px] text-muted-foreground">{label}</span>
-              <span className="font-semibold text-foreground text-sm tabular-nums">
+              <span className="text-muted-foreground text-[10px]">{label}</span>
+              <span className="text-foreground text-sm font-semibold tabular-nums">
                 {value}
               </span>
             </div>

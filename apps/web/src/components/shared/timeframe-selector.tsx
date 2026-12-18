@@ -7,10 +7,10 @@ import { cn } from "@/lib/utils";
 export type TimeframeOption = "24h" | "7d" | "30d" | "90d" | "12m" | "ytd";
 
 interface TimeframeSelectorProps {
-  value: TimeframeOption;
+  className?: string;
   onChange: (value: TimeframeOption) => void;
   options?: TimeframeOption[];
-  className?: string;
+  value: TimeframeOption;
 }
 
 const TIMEFRAME_LABELS: Record<TimeframeOption, string> = {
@@ -31,17 +31,17 @@ export function TimeframeSelector({
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-0.5 rounded-lg bg-muted/50 p-0.5",
+        "bg-muted/50 inline-flex items-center gap-0.5 rounded-lg p-0.5",
         className
       )}
     >
       {options.map((option) => (
         <Button
           className={cn(
-            "h-6 rounded-md px-2 font-medium text-xs transition-all",
+            "h-6 rounded-md px-2 text-xs font-medium transition-all",
             value === option
               ? "bg-background text-foreground shadow-sm"
-              : "bg-transparent text-muted-foreground hover:text-foreground"
+              : "text-muted-foreground hover:text-foreground bg-transparent"
           )}
           key={option}
           onClick={() => onChange(option)}

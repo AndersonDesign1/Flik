@@ -38,7 +38,7 @@ export function NotificationDropdown() {
         <Button className="relative h-8 w-8" size="icon" variant="ghost">
           <Bell className="h-4 w-4" />
           {unreadCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-destructive-500 font-medium text-[10px] text-white">
+            <span className="bg-destructive-500 absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-medium text-white">
               {unreadCount}
             </span>
           )}
@@ -47,12 +47,12 @@ export function NotificationDropdown() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80">
         <div className="flex items-center justify-between px-2 py-1.5">
-          <DropdownMenuLabel className="p-0 font-semibold text-sm">
+          <DropdownMenuLabel className="p-0 text-sm font-semibold">
             Notifications
           </DropdownMenuLabel>
           {unreadCount > 0 && (
             <button
-              className="text-muted-foreground text-xs transition-colors hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground text-xs transition-colors"
               onClick={markAllAsRead}
               type="button"
             >
@@ -82,7 +82,7 @@ export function NotificationDropdown() {
                       className={`text-sm leading-tight ${
                         notification.read
                           ? "text-muted-foreground"
-                          : "font-medium text-foreground"
+                          : "text-foreground font-medium"
                       }`}
                     >
                       {notification.title}
@@ -90,7 +90,7 @@ export function NotificationDropdown() {
                     <p className="text-muted-foreground text-xs">
                       {notification.description}
                     </p>
-                    <p className="text-[10px] text-muted-foreground/60">
+                    <p className="text-muted-foreground/60 text-[10px]">
                       {notification.time}
                     </p>
                   </div>
@@ -102,8 +102,8 @@ export function NotificationDropdown() {
             })
           ) : (
             <div className="p-6 text-center">
-              <Bell className="mx-auto h-8 w-8 text-muted-foreground/50" />
-              <p className="mt-2 text-muted-foreground text-sm">
+              <Bell className="text-muted-foreground/50 mx-auto h-8 w-8" />
+              <p className="text-muted-foreground mt-2 text-sm">
                 No notifications
               </p>
             </div>
@@ -112,7 +112,7 @@ export function NotificationDropdown() {
         <DropdownMenuSeparator />
         <DropdownMenuItem
           asChild
-          className="justify-center font-medium text-foreground text-xs"
+          className="text-foreground justify-center text-xs font-medium"
         >
           <Link href="/dashboard/notifications">View all notifications</Link>
         </DropdownMenuItem>

@@ -1,10 +1,10 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import type { DataTableFeatures } from "@/components/dashboard/data-table-features";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import type { DataTableFeatures } from "@/components/dashboard/data-table-features";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -19,13 +19,13 @@ import {
 
 export interface DashboardProduct {
   id: string;
-  slug: string;
-  name: string;
-  status: "active" | "draft" | "archived";
-  price: number;
-  inventory: number;
-  sales: number;
   image: string;
+  inventory: number;
+  name: string;
+  price: number;
+  sales: number;
+  slug: string;
+  status: "active" | "draft" | "archived";
   storeName?: string;
   storeSlug?: string;
 }
@@ -61,7 +61,7 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
     cell: ({ row }) => {
       const image = row.getValue("image") as string;
       return (
-        <div className="relative h-10 w-10 overflow-hidden rounded-lg border border-border/40 bg-surface-2">
+        <div className="border-border/40 bg-surface-2 relative h-10 w-10 overflow-hidden rounded-lg border">
           {image ? (
             <Image
               alt={row.getValue("name")}
@@ -70,7 +70,7 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
               src={image}
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center font-semibold text-[10px] text-muted-foreground/50 uppercase tracking-wider">
+            <div className="text-muted-foreground/50 flex h-full w-full items-center justify-center text-[10px] font-semibold tracking-wider uppercase">
               Img
             </div>
           )}
@@ -80,20 +80,18 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
   },
   {
     accessorKey: "name",
-    header: ({ column }) => {
-      return (
-        <Button
-          className="-ml-3 h-8 font-semibold text-muted-foreground text-xs uppercase tracking-wider hover:text-foreground"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          variant="ghost"
-        >
-          Name
-          <ArrowUpDown className="ml-1.5 h-3 w-3" />
-        </Button>
-      );
-    },
+    header: ({ column }) => (
+      <Button
+        className="text-muted-foreground hover:text-foreground -ml-3 h-8 text-xs font-semibold tracking-wider uppercase"
+        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        variant="ghost"
+      >
+        Name
+        <ArrowUpDown className="ml-1.5 h-3 w-3" />
+      </Button>
+    ),
     cell: ({ row }) => (
-      <div className="font-medium text-foreground text-sm">
+      <div className="text-foreground text-sm font-medium">
         {row.getValue("name")}
       </div>
     ),
@@ -116,7 +114,7 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
         currency: "USD",
       }).format(amount);
       return (
-        <div className="text-right font-semibold text-foreground tabular-nums">
+        <div className="text-foreground text-right font-semibold tabular-nums">
           {formatted}
         </div>
       );
@@ -126,27 +124,25 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
     accessorKey: "inventory",
     header: () => <div className="text-right">Inventory</div>,
     cell: ({ row }) => (
-      <div className="text-right text-muted-foreground tabular-nums">
+      <div className="text-muted-foreground text-right tabular-nums">
         {row.getValue("inventory")}
       </div>
     ),
   },
   {
     accessorKey: "sales",
-    header: ({ column }) => {
-      return (
-        <Button
-          className="w-full justify-end px-0 font-semibold text-muted-foreground text-xs uppercase tracking-wider hover:bg-transparent hover:text-foreground"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          variant="ghost"
-        >
-          Sales
-          <ArrowUpDown className="ml-1.5 h-3 w-3" />
-        </Button>
-      );
-    },
+    header: ({ column }) => (
+      <Button
+        className="text-muted-foreground hover:text-foreground w-full justify-end px-0 text-xs font-semibold tracking-wider uppercase hover:bg-transparent"
+        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        variant="ghost"
+      >
+        Sales
+        <ArrowUpDown className="ml-1.5 h-3 w-3" />
+      </Button>
+    ),
     cell: ({ row }) => (
-      <div className="text-right text-muted-foreground tabular-nums">
+      <div className="text-muted-foreground text-right tabular-nums">
         {row.getValue("sales")}
       </div>
     ),
@@ -161,11 +157,11 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
           <DropdownMenuTrigger asChild>
             <Button className="h-8 w-8 p-0" variant="ghost">
               <span className="sr-only">Open menu</span>
-              <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
+              <MoreHorizontal className="text-muted-foreground h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel className="font-normal text-muted-foreground text-xs">
+            <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
               Actions
             </DropdownMenuLabel>
             <DropdownMenuItem
@@ -194,7 +190,9 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
               </DropdownMenuItem>
             ) : (
               <DropdownMenuItem asChild className="text-sm">
-                <Link href="/account/start-selling">Finish storefront setup</Link>
+                <Link href="/account/start-selling">
+                  Finish storefront setup
+                </Link>
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>

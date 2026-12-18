@@ -29,9 +29,9 @@ type Role = "staff" | "super_admin";
 
 interface PendingInvite {
   _id: Id<"role_invites">;
+  createdAt: number;
   email: string;
   role: string;
-  createdAt: number;
 }
 
 export function InviteRoleDialog() {
@@ -125,7 +125,7 @@ export function InviteRoleDialog() {
           </div>
 
           <Button
-            className="h-10 bg-primary-violet text-white hover:bg-primary-violet-700"
+            className="bg-primary-violet hover:bg-primary-violet-700 h-10 text-white"
             disabled={isLoading}
             type="submit"
           >
@@ -144,18 +144,18 @@ export function InviteRoleDialog() {
         </form>
 
         {pendingInvites && pendingInvites.length > 0 && (
-          <div className="flex flex-col gap-3 border-border border-t pt-4">
-            <h4 className="font-medium text-foreground text-sm">
+          <div className="border-border flex flex-col gap-3 border-t pt-4">
+            <h4 className="text-foreground text-sm font-medium">
               Pending Invites
             </h4>
             <div className="flex flex-col gap-2">
               {pendingInvites.map((invite: PendingInvite) => (
                 <div
-                  className="flex items-center justify-between rounded-lg border border-border bg-muted/30 px-3 py-2"
+                  className="border-border bg-muted/30 flex items-center justify-between rounded-lg border px-3 py-2"
                   key={invite._id}
                 >
                   <div className="flex flex-col gap-0.5">
-                    <p className="font-medium text-foreground text-sm">
+                    <p className="text-foreground text-sm font-medium">
                       {invite.email}
                     </p>
                     <p className="text-muted-foreground text-xs capitalize">
@@ -167,7 +167,7 @@ export function InviteRoleDialog() {
                     size="icon"
                     variant="ghost"
                   >
-                    <Trash2 className="size-4 text-error-red" />
+                    <Trash2 className="text-error-red size-4" />
                   </Button>
                 </div>
               ))}

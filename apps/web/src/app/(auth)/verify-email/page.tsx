@@ -9,7 +9,7 @@ export const metadata = {
 function VerifyEmailLoading() {
   return (
     <div className="flex flex-col items-center gap-4">
-      <div className="size-8 animate-spin rounded-full border-4 border-primary-violet/20 border-t-primary-violet" />
+      <div className="border-primary-violet/20 border-t-primary-violet size-8 animate-spin rounded-full border-4" />
       <p className="text-muted-foreground text-sm">Loading…</p>
     </div>
   );

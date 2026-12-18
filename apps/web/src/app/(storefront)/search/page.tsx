@@ -143,12 +143,12 @@ function SearchResults() {
 
               <div className="p-4">
                 <div className="mb-1 flex items-center gap-2">
-                  <span className="rounded-full bg-gray-100 px-2 py-0.5 text-gray-600 text-xs">
+                  <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
                     {product.category}
                   </span>
                   <div className="flex items-center gap-1">
                     <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                    <span className="text-gray-600 text-xs">
+                    <span className="text-xs text-gray-600">
                       {product.rating}
                     </span>
                   </div>
@@ -159,12 +159,12 @@ function SearchResults() {
                     {product.name}
                   </h3>
                 </Link>
-                <p className="mb-3 text-gray-500 text-sm">
+                <p className="mb-3 text-sm text-gray-500">
                   by {product.seller}
                 </p>
 
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-gray-900 text-lg">
+                  <span className="text-lg font-bold text-gray-900">
                     ${product.price}
                   </span>
                   {isInCart(product.id) ? (

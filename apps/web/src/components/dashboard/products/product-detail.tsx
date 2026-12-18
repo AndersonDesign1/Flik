@@ -56,12 +56,12 @@ export function ProductDetail({ product }: ProductDetailProps) {
           <div>
             <SheetTitle className="text-left">{product.name}</SheetTitle>
             <SheetDescription className="flex items-center gap-2 text-left">
-              <span className="font-mono text-xs text-muted-foreground">
+              <span className="text-muted-foreground font-mono text-xs">
                 /products/{product.slug}
               </span>
               <span
                 className={cn(
-                  "inline-flex items-center rounded-full border px-2 py-0.5 font-medium text-xs capitalize",
+                  "inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium capitalize",
                   status.bg,
                   status.text,
                   status.border
@@ -72,7 +72,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
             </SheetDescription>
           </div>
           <Link
-            className="inline-flex h-9 items-center gap-2 rounded-md border border-border/50 px-3 text-sm hover:bg-muted"
+            className="border-border/50 hover:bg-muted inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm"
             href={`/dashboard/products/${product.slug}/edit`}
           >
             <SquarePen className="h-4 w-4" />
@@ -85,40 +85,40 @@ export function ProductDetail({ product }: ProductDetailProps) {
         <div className="rounded-xl border border-gray-200 bg-white p-4">
           <div className="mb-2 flex items-center gap-2 text-gray-500">
             <DollarSign className="h-4 w-4" />
-            <span className="font-medium text-xs">Price</span>
+            <span className="text-xs font-medium">Price</span>
           </div>
-          <div className="font-bold text-gray-900 text-xl tabular-nums">
+          <div className="text-xl font-bold text-gray-900 tabular-nums">
             {formattedPrice}
           </div>
         </div>
         <div className="rounded-xl border border-gray-200 bg-white p-4">
           <div className="mb-2 flex items-center gap-2 text-gray-500">
             <Archive className="h-4 w-4" />
-            <span className="font-medium text-xs">Inventory</span>
+            <span className="text-xs font-medium">Inventory</span>
           </div>
-          <div className="font-bold text-gray-900 text-xl tabular-nums">
+          <div className="text-xl font-bold text-gray-900 tabular-nums">
             {product.inventory}
           </div>
         </div>
         <div className="rounded-xl border border-blue-100 bg-blue-50 p-4">
           <div className="mb-2 flex items-center gap-2 text-blue-600">
             <TrendingUp className="h-4 w-4" />
-            <span className="font-medium text-xs">Sales</span>
+            <span className="text-xs font-medium">Sales</span>
           </div>
-          <div className="font-bold text-blue-700 text-xl tabular-nums">
+          <div className="text-xl font-bold text-blue-700 tabular-nums">
             {product.sales}
           </div>
         </div>
       </div>
 
-      <div className="rounded-lg border border-border/40 bg-muted/20 p-4 text-muted-foreground text-sm">
-        Use <span className="font-medium text-foreground">Edit</span> to modify
+      <div className="border-border/40 bg-muted/20 text-muted-foreground rounded-lg border p-4 text-sm">
+        Use <span className="text-foreground font-medium">Edit</span> to modify
         product details, files, cover image, and status.
       </div>
 
       <SheetFooter>
         <Link
-          className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-primary-foreground text-sm hover:opacity-90"
+          className="bg-primary text-primary-foreground inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm hover:opacity-90"
           href={`/dashboard/products/${product.slug}/edit`}
         >
           <SquarePen className="h-4 w-4" />
@@ -126,20 +126,20 @@ export function ProductDetail({ product }: ProductDetailProps) {
         </Link>
         {product.storeSlug && product.status === "active" ? (
           <Link
-            className="inline-flex h-9 items-center gap-2 rounded-md border border-border/50 px-3 text-sm hover:bg-muted"
+            className="border-border/50 hover:bg-muted inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm"
             href={`/products/${product.slug}`}
           >
             <ExternalLink className="h-4 w-4" />
             View storefront page
           </Link>
         ) : product.storeSlug ? (
-          <span className="inline-flex h-9 items-center gap-2 rounded-md border border-border/50 px-3 text-muted-foreground text-sm">
+          <span className="border-border/50 text-muted-foreground inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
             <ExternalLink className="h-4 w-4" />
             Publish product to view page
           </span>
         ) : (
           <Link
-            className="inline-flex h-9 items-center gap-2 rounded-md border border-border/50 px-3 text-muted-foreground text-sm hover:bg-muted"
+            className="border-border/50 text-muted-foreground hover:bg-muted inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm"
             href="/account/start-selling"
           >
             <ExternalLink className="h-4 w-4" />

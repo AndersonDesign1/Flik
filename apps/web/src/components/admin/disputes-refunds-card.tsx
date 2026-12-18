@@ -6,23 +6,23 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 interface FlaggedCreator {
+  disputes: number;
   id: string;
   name: string;
-  refundRate: number;
-  disputes: number;
-  status: "under_review" | "warning_issued" | "monitoring";
   reason: string;
+  refundRate: number;
+  status: "under_review" | "warning_issued" | "monitoring";
 }
 
 interface DisputesRefundsCardProps {
-  disputeRate: number;
-  refundRate: number;
-  chargebackRate: number;
-  totalDisputes: number;
   avgResolutionTime: string;
+  chargebackRate: number;
+  disputeRate: number;
   disputesWon: number;
   flaggedCreators: FlaggedCreator[];
+  refundRate: number;
   showViewMore?: boolean;
+  totalDisputes: number;
 }
 
 const flagStatusConfig = {
@@ -52,16 +52,16 @@ export function DisputesRefundsCard({
 }: DisputesRefundsCardProps) {
   return (
     <Card className="overflow-hidden p-0">
-      <div className="flex items-center justify-between border-border/30 border-b px-5 py-4">
+      <div className="border-border/30 flex items-center justify-between border-b px-5 py-4">
         <div className="flex items-center gap-2">
           <AlertTriangle className="size-4 text-amber-500" />
-          <h3 className="font-semibold text-foreground text-sm">
+          <h3 className="text-foreground text-sm font-semibold">
             Disputes & Refunds
           </h3>
         </div>
         {showViewMore && (
           <Link
-            className="font-medium text-muted-foreground text-xs hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground text-xs font-medium"
             href="/admin/disputes"
           >
             View all →
@@ -72,32 +72,32 @@ export function DisputesRefundsCard({
       <div className="space-y-4 p-5">
         {/* Rate Metrics */}
         <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-lg bg-muted/50 p-3 text-center">
-            <div className="font-bold text-foreground text-lg tabular-nums">
+          <div className="bg-muted/50 rounded-lg p-3 text-center">
+            <div className="text-foreground text-lg font-bold tabular-nums">
               {disputeRate}%
             </div>
-            <div className="text-[10px] text-muted-foreground">
+            <div className="text-muted-foreground text-[10px]">
               Dispute Rate
             </div>
           </div>
-          <div className="rounded-lg bg-muted/50 p-3 text-center">
-            <div className="font-bold text-foreground text-lg tabular-nums">
+          <div className="bg-muted/50 rounded-lg p-3 text-center">
+            <div className="text-foreground text-lg font-bold tabular-nums">
               {refundRate}%
             </div>
-            <div className="text-[10px] text-muted-foreground">Refund Rate</div>
+            <div className="text-muted-foreground text-[10px]">Refund Rate</div>
           </div>
-          <div className="rounded-lg bg-muted/50 p-3 text-center">
-            <div className="font-bold text-foreground text-lg tabular-nums">
+          <div className="bg-muted/50 rounded-lg p-3 text-center">
+            <div className="text-foreground text-lg font-bold tabular-nums">
               {chargebackRate}%
             </div>
-            <div className="text-[10px] text-muted-foreground">Chargeback</div>
+            <div className="text-muted-foreground text-[10px]">Chargeback</div>
           </div>
         </div>
 
         {/* Stats Row */}
         <div className="flex items-center justify-between text-xs">
           <div className="flex items-center gap-1.5">
-            <Users className="size-3.5 text-muted-foreground" />
+            <Users className="text-muted-foreground size-3.5" />
             <span className="text-muted-foreground">{totalDisputes} total</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -117,14 +117,14 @@ export function DisputesRefundsCard({
               const config = flagStatusConfig[creator.status];
               return (
                 <div
-                  className="flex items-center justify-between rounded-lg bg-muted/30 p-2.5"
+                  className="bg-muted/30 flex items-center justify-between rounded-lg p-2.5"
                   key={creator.id}
                 >
                   <div className="flex flex-col gap-0.5">
-                    <span className="font-medium text-foreground text-xs">
+                    <span className="text-foreground text-xs font-medium">
                       {creator.name}
                     </span>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-muted-foreground text-[10px]">
                       {creator.reason}
                     </span>
                   </div>

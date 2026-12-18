@@ -3,10 +3,10 @@
 import { Card } from "@/components/ui/card";
 
 interface LeadStatus {
-  name: string;
-  value: number;
-  percent: number;
   color: string;
+  name: string;
+  percent: number;
+  value: number;
 }
 
 interface LeadsByStatusCardProps {
@@ -21,11 +21,11 @@ export function LeadsByStatusCard({
   return (
     <Card className="lg:col-span-2">
       <div className="mb-4">
-        <h3 className="font-medium text-muted-foreground text-sm">
+        <h3 className="text-muted-foreground text-sm font-medium">
           Leads by Status
         </h3>
         <div className="flex items-baseline gap-2">
-          <span className="font-bold text-2xl text-foreground tabular-nums tracking-tight">
+          <span className="text-foreground text-2xl font-bold tracking-tight tabular-nums">
             {totalInPipeline}
           </span>
           <span className="text-muted-foreground text-xs">in pipeline</span>
@@ -39,7 +39,7 @@ export function LeadsByStatusCard({
           leads.map((lead) => (
             <div className="space-y-2" key={lead.name}>
               <div className="flex items-center justify-between text-sm">
-                <span className="font-medium text-foreground">{lead.name}</span>
+                <span className="text-foreground font-medium">{lead.name}</span>
                 <div className="flex items-center gap-1.5 tabular-nums">
                   <span className="text-muted-foreground">{lead.value}</span>
                   <span className="text-muted-foreground/60 text-xs">

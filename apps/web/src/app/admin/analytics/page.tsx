@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import type { TooltipPayload } from "recharts";
 import {
   Area,
   AreaChart,
@@ -23,16 +24,13 @@ import {
   PieChart,
   ResponsiveContainer,
   Tooltip,
-  type TooltipPayload,
   XAxis,
   YAxis,
 } from "recharts";
 import { ClientOnly } from "@/components/shared/client-only";
 import { StatsGrid } from "@/components/shared/stats-grid";
-import {
-  type TimeframeOption,
-  TimeframeSelector,
-} from "@/components/shared/timeframe-selector";
+import type { TimeframeOption } from "@/components/shared/timeframe-selector";
+import { TimeframeSelector } from "@/components/shared/timeframe-selector";
 import { Card } from "@/components/ui/card";
 import adminData from "@/data/admin-dashboard.json";
 
@@ -116,9 +114,9 @@ function ChartHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between border-border/30 border-b px-5 py-4">
+    <div className="border-border/30 flex items-center justify-between border-b px-5 py-4">
       <div className="flex flex-col gap-0.5">
-        <h3 className="font-semibold text-foreground text-sm">{title}</h3>
+        <h3 className="text-foreground text-sm font-semibold">{title}</h3>
         {subtitle && (
           <p className="text-muted-foreground text-xs">{subtitle}</p>
         )}
@@ -142,7 +140,7 @@ function CustomTooltip({
   }
 
   return (
-    <div className="rounded-lg border border-border bg-background px-3 py-2 shadow-lg">
+    <div className="border-border bg-background rounded-lg border px-3 py-2 shadow-lg">
       <div className="flex flex-col gap-1">
         {payload.map((item) => (
           <div className="flex items-center gap-2" key={String(item.name)}>
@@ -150,10 +148,10 @@ function CustomTooltip({
               className="size-2 rounded-full"
               style={{ backgroundColor: item.color }}
             />
-            <span className="font-medium text-foreground text-xs capitalize">
+            <span className="text-foreground text-xs font-medium capitalize">
               {item.name}:
             </span>
-            <span className="font-bold text-foreground text-xs tabular-nums">
+            <span className="text-foreground text-xs font-bold tabular-nums">
               {formatter
                 ? formatter(Number(item.value ?? 0), String(item.name ?? ""))
                 : item.value?.toLocaleString()}
@@ -221,7 +219,7 @@ export default function AnalyticsPage() {
   return (
     <div className="flex w-full min-w-0 flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="font-semibold text-2xl text-foreground">
+        <h2 className="text-foreground text-2xl font-semibold">
           Platform Analytics
         </h2>
         <p className="text-muted-foreground text-sm">
@@ -248,7 +246,7 @@ export default function AnalyticsPage() {
         <div className="p-5" style={{ height: 320 }}>
           <ClientOnly
             fallback={
-              <div className="h-full w-full animate-pulse bg-muted/20" />
+              <div className="bg-muted/20 h-full w-full animate-pulse" />
             }
           >
             <ResponsiveContainer
@@ -330,7 +328,7 @@ export default function AnalyticsPage() {
             <div className="relative flex-1">
               <ClientOnly
                 fallback={
-                  <div className="h-full w-full animate-pulse bg-muted/20" />
+                  <div className="bg-muted/20 h-full w-full animate-pulse" />
                 }
               >
                 <ResponsiveContainer
@@ -362,8 +360,8 @@ export default function AnalyticsPage() {
                         const item = payload[0]
                           .payload as (typeof categoryData)[0];
                         return (
-                          <div className="rounded-lg border border-border bg-background px-3 py-2 shadow-lg">
-                            <p className="font-medium text-foreground text-sm">
+                          <div className="border-border bg-background rounded-lg border px-3 py-2 shadow-lg">
+                            <p className="text-foreground text-sm font-medium">
                               {item.name}
                             </p>
                             <p className="text-muted-foreground text-xs">
@@ -383,7 +381,7 @@ export default function AnalyticsPage() {
                 </ResponsiveContainer>
               </ClientOnly>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-bold text-foreground text-lg tabular-nums">
+                <span className="text-foreground text-lg font-bold tabular-nums">
                   9
                 </span>
                 <span className="text-muted-foreground text-xs">
@@ -424,7 +422,7 @@ export default function AnalyticsPage() {
           <div className="p-5" style={{ height: 280 }}>
             <ClientOnly
               fallback={
-                <div className="h-full w-full animate-pulse bg-muted/20" />
+                <div className="bg-muted/20 h-full w-full animate-pulse" />
               }
             >
               <ResponsiveContainer
@@ -506,7 +504,7 @@ export default function AnalyticsPage() {
         <div className="p-5" style={{ height: 300 }}>
           <ClientOnly
             fallback={
-              <div className="h-full w-full animate-pulse bg-muted/20" />
+              <div className="bg-muted/20 h-full w-full animate-pulse" />
             }
           >
             <ResponsiveContainer
@@ -580,21 +578,21 @@ export default function AnalyticsPage() {
             subtitle="Highest grossing creators this period"
             title="Top Performers"
           />
-          <div className="divide-y divide-border/30">
+          <div className="divide-border/30 divide-y">
             {adminData.topPerformers.slice(0, 5).map((performer, index) => (
               <div
                 className="flex items-center justify-between px-5 py-3"
                 key={performer.id}
               >
                 <div className="flex items-center gap-3">
-                  <span className="flex size-6 items-center justify-center rounded-full bg-muted font-medium text-muted-foreground text-xs">
+                  <span className="bg-muted text-muted-foreground flex size-6 items-center justify-center rounded-full text-xs font-medium">
                     {index + 1}
                   </span>
-                  <div className="flex size-9 items-center justify-center rounded-full bg-primary-violet font-medium text-sm text-white">
+                  <div className="bg-primary-violet flex size-9 items-center justify-center rounded-full text-sm font-medium text-white">
                     {performer.avatar}
                   </div>
                   <div className="flex flex-col gap-0.5">
-                    <span className="font-medium text-foreground text-sm">
+                    <span className="text-foreground text-sm font-medium">
                       {performer.name}
                     </span>
                     <span className="text-muted-foreground text-xs">
@@ -603,7 +601,7 @@ export default function AnalyticsPage() {
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-0.5">
-                  <span className="font-semibold text-foreground text-sm tabular-nums">
+                  <span className="text-foreground text-sm font-semibold tabular-nums">
                     ${(performer.gmv / 1000).toFixed(0)}K
                   </span>
                   <div
@@ -631,50 +629,50 @@ export default function AnalyticsPage() {
             title="Marketplace Stats"
           />
           <div className="grid grid-cols-2 gap-4 p-5">
-            <div className="flex flex-col gap-2 rounded-lg bg-muted/50 p-4">
-              <div className="flex items-center gap-2 text-muted-foreground">
+            <div className="bg-muted/50 flex flex-col gap-2 rounded-lg p-4">
+              <div className="text-muted-foreground flex items-center gap-2">
                 <Users className="size-4" />
                 <span className="text-xs">Buyer-to-Seller Ratio</span>
               </div>
-              <div className="font-bold text-2xl text-foreground tabular-nums">
+              <div className="text-foreground text-2xl font-bold tabular-nums">
                 {adminData.marketplaceLiquidity.buyerToSellerRatio}:1
               </div>
             </div>
-            <div className="flex flex-col gap-2 rounded-lg bg-muted/50 p-4">
-              <div className="flex items-center gap-2 text-muted-foreground">
+            <div className="bg-muted/50 flex flex-col gap-2 rounded-lg p-4">
+              <div className="text-muted-foreground flex items-center gap-2">
                 <ShoppingCart className="size-4" />
                 <span className="text-xs">Avg Order Value</span>
               </div>
-              <div className="font-bold text-2xl text-foreground tabular-nums">
+              <div className="text-foreground text-2xl font-bold tabular-nums">
                 ${adminData.marketplaceLiquidity.avgOrderValue}
               </div>
             </div>
-            <div className="flex flex-col gap-2 rounded-lg bg-muted/50 p-4">
-              <div className="flex items-center gap-2 text-muted-foreground">
+            <div className="bg-muted/50 flex flex-col gap-2 rounded-lg p-4">
+              <div className="text-muted-foreground flex items-center gap-2">
                 <TrendingUp className="size-4" />
                 <span className="text-xs">Repeat Purchase Rate</span>
               </div>
-              <div className="font-bold text-2xl text-foreground tabular-nums">
+              <div className="text-foreground text-2xl font-bold tabular-nums">
                 {adminData.marketplaceLiquidity.repeatPurchaseRate}%
               </div>
             </div>
-            <div className="flex flex-col gap-2 rounded-lg bg-muted/50 p-4">
-              <div className="flex items-center gap-2 text-muted-foreground">
+            <div className="bg-muted/50 flex flex-col gap-2 rounded-lg p-4">
+              <div className="text-muted-foreground flex items-center gap-2">
                 <BarChart3 className="size-4" />
                 <span className="text-xs">Search-to-Fill Rate</span>
               </div>
-              <div className="font-bold text-2xl text-foreground tabular-nums">
+              <div className="text-foreground text-2xl font-bold tabular-nums">
                 {adminData.marketplaceLiquidity.searchToFillRate}%
               </div>
             </div>
-            <div className="col-span-2 rounded-lg bg-muted/50 p-4">
+            <div className="bg-muted/50 col-span-2 rounded-lg p-4">
               <div className="flex items-center justify-between">
                 <div className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2 text-muted-foreground">
+                  <div className="text-muted-foreground flex items-center gap-2">
                     <ShoppingCart className="size-4" />
                     <span className="text-xs">Cart Abandonment Rate</span>
                   </div>
-                  <div className="font-bold text-2xl text-amber-500 tabular-nums">
+                  <div className="text-2xl font-bold text-amber-500 tabular-nums">
                     {adminData.marketplaceLiquidity.cartAbandonmentRate}%
                   </div>
                 </div>
@@ -682,7 +680,7 @@ export default function AnalyticsPage() {
                   <div className="text-muted-foreground text-xs">
                     Avg Time to First Sale
                   </div>
-                  <div className="font-bold text-foreground text-lg">
+                  <div className="text-foreground text-lg font-bold">
                     {adminData.marketplaceLiquidity.avgTimeToFirstSale}
                   </div>
                 </div>

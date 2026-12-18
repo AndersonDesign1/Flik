@@ -47,10 +47,10 @@ const MAX_PRODUCT_FILES = 20;
 const MAX_GALLERY_IMAGES = 8;
 
 interface UploadedProductFile {
-  storageId: Id<"_storage">;
   fileName: string;
   fileSize: number;
   mimeType?: string;
+  storageId: Id<"_storage">;
 }
 
 interface UploadedProductImage extends UploadedProductFile {
@@ -117,7 +117,9 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
   const [coverStorageId, setCoverStorageId] = useState<Id<"_storage"> | null>(
     null
   );
-  const [galleryImages, setGalleryImages] = useState<UploadedProductImage[]>([]);
+  const [galleryImages, setGalleryImages] = useState<UploadedProductImage[]>(
+    []
+  );
   const [files, setFiles] = useState<UploadedProductFile[]>([]);
   const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(false);
 
@@ -155,13 +157,14 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
     setSlug(slugifyProductName(name));
   }, [isInitialized, isSlugManuallyEdited, name]);
 
-  useEffect(() => {
-    return () => {
+  useEffect(
+    () => () => {
       for (const storageId of uploadedStorageIdsRef.current) {
         deleteUploadedFile({ storageId }).catch(() => undefined);
       }
-    };
-  }, [deleteUploadedFile]);
+    },
+    [deleteUploadedFile]
+  );
 
   const parseTags = () =>
     tagsInput
@@ -274,7 +277,10 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
   };
 
   const uploadGalleryImages = async (newFiles: File[]) => {
-    const availableSlots = Math.max(0, MAX_GALLERY_IMAGES - galleryImages.length);
+    const availableSlots = Math.max(
+      0,
+      MAX_GALLERY_IMAGES - galleryImages.length
+    );
 
     if (availableSlots <= 0) {
       toast.error(`Maximum ${MAX_GALLERY_IMAGES} gallery images allowed`);
@@ -460,7 +466,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
 
   if (product === null) {
     return (
-      <div className="rounded-lg border border-gray-200 bg-white p-6 text-gray-600 text-sm">
+      <div className="rounded-lg border border-gray-200 bg-white p-6 text-sm text-gray-600">
         Product not found.
       </div>
     );
@@ -518,10 +524,10 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div>
-            <h1 className="font-semibold text-gray-900 text-xl sm:text-2xl">
+            <h1 className="text-xl font-semibold text-gray-900 sm:text-2xl">
               Edit Product
             </h1>
-            <p className="hidden text-gray-500 text-sm sm:block">
+            <p className="hidden text-sm text-gray-500 sm:block">
               Update your product details
             </p>
           </div>
@@ -618,7 +624,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                   }}
                   value={slug}
                 />
-                <p className="text-gray-500 text-xs">
+                <p className="text-xs text-gray-500">
                   Public link:{" "}
                   <span className="font-medium text-gray-900">
                     /products/{slug || "your-product"}
@@ -629,7 +635,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
               <div className="space-y-2">
                 <Label htmlFor="description">Description</Label>
                 <textarea
-                  className="min-h-[150px] w-full resize-none rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm placeholder:text-gray-400 focus:border-gray-400 focus:outline-none focus:ring-0"
+                  className="min-h-[150px] w-full resize-none rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm placeholder:text-gray-400 focus:border-gray-400 focus:ring-0 focus:outline-none"
                   id="description"
                   onChange={(event) => setDescription(event.target.value)}
                   required={status === "active"}
@@ -710,13 +716,13 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                   ))}
                 </div>
               ) : (
-                <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50 px-4 py-6 text-center text-gray-500 text-sm">
+                <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50 px-4 py-6 text-center text-sm text-gray-500">
                   No extra gallery images yet.
                 </div>
               )}
 
               <button
-                className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-gray-200 border-dashed p-4 text-gray-500 transition-colors hover:border-gray-300 hover:bg-gray-50"
+                className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-gray-200 p-4 text-gray-500 transition-colors hover:border-gray-300 hover:bg-gray-50"
                 onClick={() => galleryInputRef.current?.click()}
                 type="button"
               >
@@ -758,7 +764,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
               </div>
             ) : (
               <button
-                className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-gray-200 border-dashed bg-gray-50 transition-colors hover:border-gray-300 hover:bg-gray-100"
+                className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 transition-colors hover:border-gray-300 hover:bg-gray-100"
                 onClick={() => coverInputRef.current?.click()}
                 type="button"
               >
@@ -766,10 +772,10 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                   <Upload className="h-5 w-5 text-gray-400" />
                 </div>
                 <div className="text-center">
-                  <p className="font-medium text-gray-700 text-sm">
+                  <p className="text-sm font-medium text-gray-700">
                     Click to upload cover image
                   </p>
-                  <p className="text-gray-400 text-xs">
+                  <p className="text-xs text-gray-400">
                     PNG, JPG, WEBP up to 10MB (1280x720 recommended)
                   </p>
                 </div>
@@ -798,10 +804,10 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                       <FileText className="h-5 w-5 text-gray-500" />
                     </div>
                     <div>
-                      <p className="font-medium text-gray-900 text-sm">
+                      <p className="text-sm font-medium text-gray-900">
                         {file.fileName}
                       </p>
-                      <p className="text-gray-400 text-xs">
+                      <p className="text-xs text-gray-400">
                         {(file.fileSize / (1024 * 1024)).toFixed(2)} MB
                       </p>
                     </div>
@@ -819,7 +825,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
               ))}
 
               <button
-                className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-gray-200 border-dashed p-4 text-gray-500 transition-colors hover:border-gray-300 hover:bg-gray-50"
+                className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-gray-200 p-4 text-gray-500 transition-colors hover:border-gray-300 hover:bg-gray-50"
                 onClick={() => fileInputRef.current?.click()}
                 type="button"
               >
@@ -895,7 +901,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                   type="radio"
                 />
                 <div>
-                  <span className="font-medium text-gray-900 text-sm">
+                  <span className="text-sm font-medium text-gray-900">
                     Published
                   </span>
                 </div>
@@ -908,7 +914,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                   type="radio"
                 />
                 <div>
-                  <span className="font-medium text-gray-900 text-sm">
+                  <span className="text-sm font-medium text-gray-900">
                     Draft
                   </span>
                 </div>

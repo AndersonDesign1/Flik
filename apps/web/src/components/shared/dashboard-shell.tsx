@@ -5,10 +5,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { NotificationDropdown } from "@/components/dashboard/notification-dropdown";
 import { ProfileMenu } from "@/components/dashboard/profile-menu";
-import {
-  CommandPalette,
-  type SearchRole,
-} from "@/components/shared/command-palette";
+import type { SearchRole } from "@/components/shared/command-palette";
+import { CommandPalette } from "@/components/shared/command-palette";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,7 +27,7 @@ function CartButton() {
       <Link href="/cart">
         <ShoppingCart className="h-5 w-5" />
         {totalItems > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary font-medium text-primary-foreground text-xs">
+          <span className="bg-primary text-primary-foreground absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full text-xs font-medium">
             {totalItems > 9 ? "9+" : totalItems}
           </span>
         )}
@@ -40,9 +38,9 @@ function CartButton() {
 
 interface DashboardShellProps {
   children: ReactNode;
+  searchRole?: SearchRole;
   sidebar: ReactNode;
   title: string;
-  searchRole?: SearchRole;
 }
 
 function DashboardContent({
@@ -61,16 +59,16 @@ function DashboardContent({
       <SidebarProvider>
         {sidebar}
         <SidebarInset>
-          <header className="flex h-14 items-center justify-between border-border/30 border-b bg-surface-1 px-4">
+          <header className="border-border/30 bg-surface-1 flex h-14 items-center justify-between border-b px-4">
             <div className="flex items-center gap-2">
               <SidebarTrigger className="-ml-1" />
               <div className="flex items-center gap-2">
-                <h1 className="font-semibold text-base text-foreground">
+                <h1 className="text-foreground text-base font-semibold">
                   {title}
                 </h1>
                 {showRoleBadge && !isRoleLoading && (
                   <Badge
-                    className="rounded-full px-2 py-0 text-[10px] uppercase tracking-[0.14em]"
+                    className="rounded-full px-2 py-0 text-[10px] tracking-[0.14em] uppercase"
                     variant={rolePresentation.badgeVariant}
                   >
                     {rolePresentation.label}
@@ -83,7 +81,7 @@ function DashboardContent({
               {isUser && (
                 <>
                   <Link
-                    className="font-medium text-muted-foreground text-sm hover:text-foreground"
+                    className="text-muted-foreground hover:text-foreground text-sm font-medium"
                     href="/categories"
                   >
                     Explore

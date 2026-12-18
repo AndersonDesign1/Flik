@@ -45,10 +45,10 @@ export default function StaffModerationPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h2 className="font-semibold text-2xl text-gray-900">
+        <h2 className="text-2xl font-semibold text-gray-900">
           Product Moderation
         </h2>
-        <p className="text-gray-500 text-sm">
+        <p className="text-sm text-gray-500">
           Review and approve new product submissions.
         </p>
       </div>
@@ -77,16 +77,16 @@ export default function StaffModerationPage() {
             <div className="p-4">
               <div className="mb-2 flex items-start justify-between">
                 <div>
-                  <h3 className="font-medium text-gray-900 text-sm">
+                  <h3 className="text-sm font-medium text-gray-900">
                     {product.name}
                   </h3>
-                  <p className="text-gray-500 text-xs">by {product.seller}</p>
+                  <p className="text-xs text-gray-500">by {product.seller}</p>
                 </div>
-                <span className="font-semibold text-gray-900 text-sm">
+                <span className="text-sm font-semibold text-gray-900">
                   {product.price}
                 </span>
               </div>
-              <p className="mb-4 text-gray-400 text-xs">
+              <p className="mb-4 text-xs text-gray-400">
                 Submitted {product.submitted}
               </p>
 

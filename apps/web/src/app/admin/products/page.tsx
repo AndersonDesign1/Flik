@@ -135,7 +135,7 @@ export default function AdminProductsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="font-semibold text-2xl text-foreground">Products</h2>
+        <h2 className="text-foreground text-2xl font-semibold">Products</h2>
         <p className="text-muted-foreground text-sm">
           Moderate and manage all products.
         </p>
@@ -168,17 +168,17 @@ export default function AdminProductsPage() {
         <Table>
           <TableHeader>
             <TableRow className="border-border/30 hover:bg-transparent">
-              <TableHead className="h-11 font-medium text-xs">
+              <TableHead className="h-11 text-xs font-medium">
                 Product
               </TableHead>
-              <TableHead className="h-11 font-medium text-xs">Seller</TableHead>
-              <TableHead className="h-11 text-right font-medium text-xs">
+              <TableHead className="h-11 text-xs font-medium">Seller</TableHead>
+              <TableHead className="h-11 text-right text-xs font-medium">
                 Price
               </TableHead>
-              <TableHead className="h-11 text-right font-medium text-xs">
+              <TableHead className="h-11 text-right text-xs font-medium">
                 Sales
               </TableHead>
-              <TableHead className="h-11 font-medium text-xs">Status</TableHead>
+              <TableHead className="h-11 text-xs font-medium">Status</TableHead>
               <TableHead className="h-11 w-12" />
             </TableRow>
           </TableHeader>
@@ -190,12 +190,12 @@ export default function AdminProductsPage() {
                 ];
               return (
                 <TableRow
-                  className="border-border/20 transition-colors hover:bg-muted/50"
+                  className="border-border/20 hover:bg-muted/50 transition-colors"
                   key={product.id}
                 >
                   <TableCell className="py-4">
                     <div className="flex items-center gap-3">
-                      <div className="relative size-10 overflow-hidden rounded-lg border border-border bg-muted">
+                      <div className="border-border bg-muted relative size-10 overflow-hidden rounded-lg border">
                         {product.image ? (
                           <Image
                             alt={product.name}
@@ -204,29 +204,29 @@ export default function AdminProductsPage() {
                             src={product.image}
                           />
                         ) : (
-                          <div className="flex size-full items-center justify-center text-muted-foreground text-xs">
+                          <div className="text-muted-foreground flex size-full items-center justify-center text-xs">
                             IMG
                           </div>
                         )}
                       </div>
-                      <p className="font-medium text-foreground text-sm">
+                      <p className="text-foreground text-sm font-medium">
                         {product.name}
                       </p>
                     </div>
                   </TableCell>
-                  <TableCell className="py-4 text-muted-foreground">
+                  <TableCell className="text-muted-foreground py-4">
                     {product.seller}
                   </TableCell>
                   <TableCell className="py-4 text-right font-semibold tabular-nums">
                     {product.price}
                   </TableCell>
-                  <TableCell className="py-4 text-right text-muted-foreground tabular-nums">
+                  <TableCell className="text-muted-foreground py-4 text-right tabular-nums">
                     {product.sales}
                   </TableCell>
                   <TableCell className="py-4">
                     <span
                       className={cn(
-                        "inline-flex items-center rounded-full border px-2.5 py-1 font-medium text-xs capitalize",
+                        "inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium capitalize",
                         status.bg,
                         status.text,
                         status.border

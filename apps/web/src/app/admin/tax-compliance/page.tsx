@@ -40,7 +40,7 @@ export default function TaxCompliancePage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="font-semibold text-2xl text-foreground">
+        <h2 className="text-foreground text-2xl font-semibold">
           Tax & Compliance
         </h2>
         <p className="text-muted-foreground text-sm">

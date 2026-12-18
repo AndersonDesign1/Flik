@@ -6,7 +6,7 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "rounded-xl border border-border/40 bg-surface-1 p-5",
+        "border-border/40 bg-surface-1 rounded-xl border p-5",
         className
       )}
       data-slot="card"
@@ -28,7 +28,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
 function CardTitle({ className, ...props }: React.ComponentProps<"h3">) {
   return (
     <h3
-      className={cn("font-medium text-muted-foreground text-sm", className)}
+      className={cn("text-muted-foreground text-sm font-medium", className)}
       data-slot="card-title"
       {...props}
     />
@@ -66,7 +66,7 @@ function CardNested({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "rounded-xl border border-border/40 bg-card p-4",
+        "border-border/40 bg-card rounded-xl border p-4",
         className
       )}
       data-slot="card-nested"
@@ -80,7 +80,7 @@ function CardList({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "divide-y divide-border/40 rounded-xl border border-border/40 bg-card",
+        "divide-border/40 border-border/40 bg-card divide-y rounded-xl border",
         className
       )}
       data-slot="card-list"
@@ -102,12 +102,12 @@ function CardListItem({ className, ...props }: React.ComponentProps<"div">) {
 
 export {
   Card,
-  CardHeader,
-  CardFooter,
-  CardTitle,
-  CardDescription,
   CardContent,
-  CardNested,
+  CardDescription,
+  CardFooter,
+  CardHeader,
   CardList,
   CardListItem,
+  CardNested,
+  CardTitle,
 };

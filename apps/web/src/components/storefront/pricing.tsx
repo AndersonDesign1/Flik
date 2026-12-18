@@ -60,13 +60,13 @@ export function Pricing() {
     <section className="w-full px-4 py-24 sm:px-6 lg:px-8" id="pricing">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-16">
         <div className="flex w-full max-w-2xl flex-col items-center gap-4 text-center sm:mx-auto">
-          <span className="inline-block rounded-full border border-border bg-muted px-3 py-1 font-medium text-muted-foreground text-sm">
+          <span className="border-border bg-muted text-muted-foreground inline-block rounded-full border px-3 py-1 text-sm font-medium">
             Pricing
           </span>
-          <h2 className="font-bold text-3xl text-foreground tracking-tight sm:text-4xl">
+          <h2 className="text-foreground text-3xl font-bold tracking-tight sm:text-4xl">
             Simple, transparent pricing
           </h2>
-          <p className="text-lg text-muted-foreground">
+          <p className="text-muted-foreground text-lg">
             Choose a plan that fits your needs. No hidden fees, cancel anytime.
           </p>
         </div>
@@ -76,21 +76,21 @@ export function Pricing() {
             <div
               className={`relative flex flex-col gap-6 rounded-2xl border p-8 ${
                 plan.popular
-                  ? "border-primary-violet bg-card shadow-xl ring-1 ring-primary-violet/20"
+                  ? "border-primary-violet bg-card ring-primary-violet/20 shadow-xl ring-1"
                   : "border-border bg-card"
               }`}
               key={plan.name}
             >
               {plan.popular && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <span className="rounded-full bg-primary-violet px-3 py-1 font-medium text-white text-xs">
+                  <span className="bg-primary-violet rounded-full px-3 py-1 text-xs font-medium text-white">
                     Most Popular
                   </span>
                 </div>
               )}
 
               <div className="flex flex-col gap-1">
-                <h3 className="font-semibold text-foreground text-xl">
+                <h3 className="text-foreground text-xl font-semibold">
                   {plan.name}
                 </h3>
                 <p className="text-muted-foreground text-sm">
@@ -100,7 +100,7 @@ export function Pricing() {
 
               <div className="flex flex-col gap-1">
                 <div className="flex items-baseline gap-1">
-                  <span className="font-bold text-4xl text-foreground">
+                  <span className="text-foreground text-4xl font-bold">
                     {plan.price}
                   </span>
                   <span className="text-muted-foreground">{plan.period}</span>
@@ -119,7 +119,7 @@ export function Pricing() {
               <ul className="flex flex-col gap-3">
                 {plan.features.map((feature) => (
                   <li className="flex items-center gap-3" key={feature}>
-                    <Check className="size-4 text-accent-teal" />
+                    <Check className="text-accent-teal size-4" />
                     <span className="text-muted-foreground text-sm">
                       {feature}
                     </span>

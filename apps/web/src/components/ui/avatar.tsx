@@ -41,7 +41,7 @@ function AvatarFallback({
   return (
     <AvatarPrimitive.Fallback
       className={cn(
-        "flex size-full items-center justify-center rounded-full bg-surface-2 font-medium text-muted-foreground text-xs",
+        "bg-surface-2 text-muted-foreground flex size-full items-center justify-center rounded-full text-xs font-medium",
         className
       )}
       data-slot="avatar-fallback"
@@ -50,4 +50,4 @@ function AvatarFallback({
   );
 }
 
-export { Avatar, AvatarImage, AvatarFallback };
+export { Avatar, AvatarFallback, AvatarImage };

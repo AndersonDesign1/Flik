@@ -5,10 +5,10 @@ import type { Customer } from "@/components/dashboard/customers/columns";
 import { Card } from "@/components/ui/card";
 
 interface CustomerLTVCardProps {
+  maxSpent?: number;
+  topCustomers: Customer[];
   totalLTV?: string;
   trend?: string;
-  topCustomers: Customer[];
-  maxSpent?: number;
 }
 
 export function CustomerLTVCard({
@@ -25,17 +25,17 @@ export function CustomerLTVCard({
     <Card className="lg:col-span-2">
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h3 className="font-medium text-muted-foreground text-sm">
+          <h3 className="text-muted-foreground text-sm font-medium">
             Customer Lifetime Value
           </h3>
           {totalLTV ? (
-            <div className="mt-1 font-bold text-2xl text-foreground tabular-nums tracking-tight">
+            <div className="text-foreground mt-1 text-2xl font-bold tracking-tight tabular-nums">
               {totalLTV}
             </div>
           ) : null}
           {trend ? (
             <div className="mt-0.5 flex items-center gap-1.5">
-              <span className="flex items-center gap-0.5 font-medium text-emerald-600 text-xs dark:text-emerald-400">
+              <span className="flex items-center gap-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
                 <TrendingUp className="h-3 w-3" />
                 {trend}
               </span>
@@ -48,7 +48,7 @@ export function CustomerLTVCard({
       </div>
 
       <div className="space-y-4">
-        <h4 className="font-medium text-muted-foreground text-xs uppercase tracking-wider">
+        <h4 className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
           Top Customers by LTV
         </h4>
         {sortedCustomers.length === 0 ? (
@@ -58,15 +58,15 @@ export function CustomerLTVCard({
         ) : (
           sortedCustomers.map((customer, index) => (
             <div className="flex items-center gap-4" key={customer.id}>
-              <span className="w-6 font-semibold text-muted-foreground text-sm">
+              <span className="text-muted-foreground w-6 text-sm font-semibold">
                 #{index + 1}
               </span>
               <div className="flex-1">
                 <div className="mb-1 flex items-center justify-between">
-                  <span className="font-medium text-foreground text-sm">
+                  <span className="text-foreground text-sm font-medium">
                     {customer.name}
                   </span>
-                  <span className="font-semibold text-foreground text-sm tabular-nums">
+                  <span className="text-foreground text-sm font-semibold tabular-nums">
                     ${customer.spent.toLocaleString()}
                   </span>
                 </div>

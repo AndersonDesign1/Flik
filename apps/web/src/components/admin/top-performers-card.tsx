@@ -6,15 +6,15 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 interface TopPerformer {
+  avatar: string;
+  category: string;
+  gmv: number;
   id: string;
   name: string;
-  avatar: string;
   products: number;
-  gmv: number;
   revenue: number;
-  trend: number;
   sales: number;
-  category: string;
+  trend: number;
 }
 
 interface TopPerformersCardProps {
@@ -38,12 +38,12 @@ function PerformerRow({
   const trendPositive = performer.trend >= 0;
 
   return (
-    <div className="flex items-center justify-between px-5 py-3 transition-colors hover:bg-muted/50">
+    <div className="hover:bg-muted/50 flex items-center justify-between px-5 py-3 transition-colors">
       <div className="flex items-center gap-3">
         <div className="relative">
           <div
             className={cn(
-              "flex size-9 items-center justify-center rounded-full font-medium text-sm text-white",
+              "flex size-9 items-center justify-center rounded-full text-sm font-medium text-white",
               getRankColor(index)
             )}
           >
@@ -52,7 +52,7 @@ function PerformerRow({
           {isTopThree && (
             <div
               className={cn(
-                "absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full font-bold text-[10px] text-white",
+                "absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full text-[10px] font-bold text-white",
                 getRankColor(index)
               )}
             >
@@ -61,16 +61,16 @@ function PerformerRow({
           )}
         </div>
         <div className="flex flex-col gap-0.5">
-          <p className="font-medium text-foreground text-sm">
+          <p className="text-foreground text-sm font-medium">
             {performer.name}
           </p>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-muted-foreground text-[10px]">
             {performer.products} products • {performer.category}
           </p>
         </div>
       </div>
       <div className="flex flex-col items-end gap-0.5">
-        <p className="font-semibold text-foreground text-sm tabular-nums">
+        <p className="text-foreground text-sm font-semibold tabular-nums">
           ${(performer.gmv / 1000).toFixed(1)}K
         </p>
         <div
@@ -97,15 +97,15 @@ function PerformerRow({
 export function TopPerformersCard({ performers }: TopPerformersCardProps) {
   return (
     <Card className="overflow-hidden p-0">
-      <div className="flex items-center justify-between border-border/30 border-b px-5 py-4">
+      <div className="border-border/30 flex items-center justify-between border-b px-5 py-4">
         <div className="flex items-center gap-2">
           <Crown className="size-4 text-amber-500" />
-          <h3 className="font-semibold text-foreground text-sm">
+          <h3 className="text-foreground text-sm font-semibold">
             Top Performers
           </h3>
         </div>
         <Link
-          className="flex items-center gap-1 font-medium text-muted-foreground text-xs hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-xs font-medium"
           href="/admin/sellers"
         >
           View all
@@ -113,7 +113,7 @@ export function TopPerformersCard({ performers }: TopPerformersCardProps) {
         </Link>
       </div>
 
-      <div className="divide-y divide-border/30">
+      <div className="divide-border/30 divide-y">
         {performers.slice(0, 5).map((performer, index) => (
           <PerformerRow
             index={index}

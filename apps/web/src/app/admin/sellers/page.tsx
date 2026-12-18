@@ -148,7 +148,7 @@ export default function AdminSellersPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="font-semibold text-2xl text-foreground">Sellers</h2>
+        <h2 className="text-foreground text-2xl font-semibold">Sellers</h2>
         <p className="text-muted-foreground text-sm">
           Manage all sellers on the platform.
         </p>
@@ -167,15 +167,15 @@ export default function AdminSellersPage() {
         <Table>
           <TableHeader>
             <TableRow className="border-border/30 hover:bg-transparent">
-              <TableHead className="h-11 font-medium text-xs">Seller</TableHead>
-              <TableHead className="h-11 font-medium text-xs">
+              <TableHead className="h-11 text-xs font-medium">Seller</TableHead>
+              <TableHead className="h-11 text-xs font-medium">
                 Products
               </TableHead>
-              <TableHead className="h-11 font-medium text-xs">
+              <TableHead className="h-11 text-xs font-medium">
                 Revenue
               </TableHead>
-              <TableHead className="h-11 font-medium text-xs">Status</TableHead>
-              <TableHead className="h-11 font-medium text-xs">Joined</TableHead>
+              <TableHead className="h-11 text-xs font-medium">Status</TableHead>
+              <TableHead className="h-11 text-xs font-medium">Joined</TableHead>
               <TableHead className="h-11 w-12" />
             </TableRow>
           </TableHeader>
@@ -187,17 +187,17 @@ export default function AdminSellersPage() {
                 ];
               return (
                 <TableRow
-                  className="cursor-pointer border-border/20 transition-colors hover:bg-muted/50"
+                  className="border-border/20 hover:bg-muted/50 cursor-pointer transition-colors"
                   key={seller.id}
                   onClick={() => setSelectedSeller(seller)}
                 >
                   <TableCell className="py-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex size-9 items-center justify-center rounded-full bg-primary-violet font-medium text-sm text-white">
+                      <div className="bg-primary-violet flex size-9 items-center justify-center rounded-full text-sm font-medium text-white">
                         {seller.name.charAt(0)}
                       </div>
                       <div className="flex flex-col gap-0.5">
-                        <p className="font-medium text-foreground text-sm">
+                        <p className="text-foreground text-sm font-medium">
                           {seller.name}
                         </p>
                         <p className="text-muted-foreground text-xs">
@@ -206,7 +206,7 @@ export default function AdminSellersPage() {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="py-4 text-muted-foreground">
+                  <TableCell className="text-muted-foreground py-4">
                     {seller.products}
                   </TableCell>
                   <TableCell className="py-4 font-semibold tabular-nums">
@@ -215,7 +215,7 @@ export default function AdminSellersPage() {
                   <TableCell className="py-4">
                     <span
                       className={cn(
-                        "inline-flex items-center rounded-full border px-2.5 py-1 font-medium text-xs capitalize",
+                        "inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium capitalize",
                         status.bg,
                         status.text,
                         status.border
@@ -224,7 +224,7 @@ export default function AdminSellersPage() {
                       {seller.status}
                     </span>
                   </TableCell>
-                  <TableCell className="py-4 text-muted-foreground">
+                  <TableCell className="text-muted-foreground py-4">
                     {seller.joined}
                   </TableCell>
                   <TableCell className="py-4">
@@ -265,24 +265,24 @@ export default function AdminSellersPage() {
               </SheetHeader>
               <div className="grid gap-4 py-6">
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="rounded-lg border border-border p-4">
+                  <div className="border-border rounded-lg border p-4">
                     <p className="text-muted-foreground text-xs">Products</p>
-                    <p className="font-bold text-foreground text-xl">
+                    <p className="text-foreground text-xl font-bold">
                       {selectedSeller.products}
                     </p>
                   </div>
-                  <div className="rounded-lg border border-border p-4">
+                  <div className="border-border rounded-lg border p-4">
                     <p className="text-muted-foreground text-xs">Revenue</p>
-                    <p className="font-bold text-foreground text-xl">
+                    <p className="text-foreground text-xl font-bold">
                       {selectedSeller.revenue}
                     </p>
                   </div>
                 </div>
-                <div className="rounded-lg border border-border p-4">
+                <div className="border-border rounded-lg border p-4">
                   <p className="text-muted-foreground text-xs">Status</p>
                   <span
                     className={cn(
-                      "mt-1 inline-flex items-center rounded-full border px-2.5 py-1 font-medium text-xs capitalize",
+                      "mt-1 inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium capitalize",
                       sellerStatusConfig[
                         selectedSeller.status as keyof typeof sellerStatusConfig
                       ].bg,
@@ -297,9 +297,9 @@ export default function AdminSellersPage() {
                     {selectedSeller.status}
                   </span>
                 </div>
-                <div className="rounded-lg border border-border p-4">
+                <div className="border-border rounded-lg border p-4">
                   <p className="text-muted-foreground text-xs">Joined</p>
-                  <p className="font-medium text-foreground text-sm">
+                  <p className="text-foreground text-sm font-medium">
                     {selectedSeller.joined}
                   </p>
                 </div>

@@ -10,8 +10,8 @@ import type { Product } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
 interface ProductCardProps {
-  product: Product;
   index: number;
+  product: Product;
 }
 
 export function ProductCard({ product, index }: ProductCardProps) {
@@ -22,9 +22,9 @@ export function ProductCard({ product, index }: ProductCardProps) {
       initial={{ opacity: 0, y: 20 }}
       transition={{ ...SPRING_PHYSICS.default, delay: index * 0.05 }}
     >
-      <div className="relative h-full overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all hover:bg-primary-violet-50">
+      <div className="border-border bg-card hover:bg-primary-violet-50 relative h-full overflow-hidden rounded-xl border shadow-sm transition-all">
         <Link className="flex h-full flex-col" href={`/p/${product.slug}`}>
-          <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
+          <div className="bg-muted relative aspect-[4/3] w-full overflow-hidden">
             <Image
               alt={product.title}
               className="h-full w-full object-cover transition-transform duration-500 will-change-transform group-hover:scale-105"
@@ -45,17 +45,17 @@ export function ProductCard({ product, index }: ProductCardProps) {
             </div>
           </div>
 
-          <div className="flex flex-col gap-1 bg-card p-4">
+          <div className="bg-card flex flex-col gap-1 p-4">
             <div className="flex items-start justify-between">
               <div>
-                <p className="font-medium text-muted-foreground text-xs uppercase tracking-wider">
+                <p className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
                   {product.category}
                 </p>
-                <h3 className="font-semibold text-foreground">
+                <h3 className="text-foreground font-semibold">
                   {product.title}
                 </h3>
               </div>
-              <span className="rounded-full bg-primary-violet-50 px-2.5 py-0.5 font-semibold text-primary-violet text-sm">
+              <span className="bg-primary-violet-50 text-primary-violet rounded-full px-2.5 py-0.5 text-sm font-semibold">
                 ${product.price}
               </span>
             </div>

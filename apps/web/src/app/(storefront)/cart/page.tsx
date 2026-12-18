@@ -30,7 +30,7 @@ export default function CartPage() {
         <div className="pointer-events-none absolute inset-0 -z-10">
           <motion.div
             animate={{ opacity: 1, scale: 1 }}
-            className="absolute top-0 left-1/2 h-[400px] w-[600px] -translate-x-1/2 rounded-full bg-gradient-to-b from-primary-violet-100/30 to-transparent blur-3xl"
+            className="from-primary-violet-100/30 absolute top-0 left-1/2 h-[400px] w-[600px] -translate-x-1/2 rounded-full bg-gradient-to-b to-transparent blur-3xl"
             initial={{ opacity: 0, scale: 0.8 }}
             transition={{ duration: DURATION.hero, ease: EASING.outExpo }}
           />
@@ -43,19 +43,19 @@ export default function CartPage() {
           variants={createStaggerContainer(STAGGERS.section, 0)}
         >
           <motion.div
-            className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-muted"
+            className="bg-muted mb-6 flex h-20 w-20 items-center justify-center rounded-full"
             variants={ENTRANCE_VARIANTS.scaleUp}
           >
-            <ShoppingBag className="h-10 w-10 text-muted-foreground" />
+            <ShoppingBag className="text-muted-foreground h-10 w-10" />
           </motion.div>
           <motion.h1
-            className="mb-2 font-bold text-2xl text-foreground"
+            className="text-foreground mb-2 text-2xl font-bold"
             variants={ENTRANCE_VARIANTS.slideUp}
           >
             Your cart is empty
           </motion.h1>
           <motion.p
-            className="mb-8 text-muted-foreground"
+            className="text-muted-foreground mb-8"
             variants={ENTRANCE_VARIANTS.fade}
           >
             Looks like you haven't added anything yet.
@@ -82,7 +82,7 @@ export default function CartPage() {
       <div className="pointer-events-none absolute inset-0 -z-10">
         <motion.div
           animate={{ opacity: 1, scale: 1 }}
-          className="absolute top-0 left-1/2 h-[400px] w-[600px] -translate-x-1/2 rounded-full bg-gradient-to-b from-primary-violet-100/30 to-transparent blur-3xl"
+          className="from-primary-violet-100/30 absolute top-0 left-1/2 h-[400px] w-[600px] -translate-x-1/2 rounded-full bg-gradient-to-b to-transparent blur-3xl"
           initial={{ opacity: 0, scale: 0.8 }}
           transition={{ duration: DURATION.hero, ease: EASING.outExpo }}
         />
@@ -100,7 +100,7 @@ export default function CartPage() {
           className="mb-8 flex items-center justify-between"
           variants={ENTRANCE_VARIANTS.slideUp}
         >
-          <h1 className="font-bold text-2xl text-foreground">
+          <h1 className="text-foreground text-2xl font-bold">
             Shopping Cart ({items.length})
           </h1>
           <Button
@@ -121,7 +121,7 @@ export default function CartPage() {
           >
             {items.map((item, index) => (
               <motion.div
-                className="flex gap-4 rounded-2xl border border-border bg-card p-4 transition-all hover:bg-primary-violet-50/50 dark:hover:bg-primary-violet-50/5"
+                className="border-border bg-card hover:bg-primary-violet-50/50 dark:hover:bg-primary-violet-50/5 flex gap-4 rounded-2xl border p-4 transition-all"
                 key={item.id}
                 variants={{
                   hidden: { opacity: 0, x: -20 },
@@ -137,7 +137,7 @@ export default function CartPage() {
                 }}
               >
                 {/* Image */}
-                <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-muted">
+                <div className="bg-muted relative h-24 w-24 shrink-0 overflow-hidden rounded-xl">
                   {item.image ? (
                     <Image
                       alt={item.name}
@@ -146,7 +146,7 @@ export default function CartPage() {
                       src={item.image}
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                    <div className="text-muted-foreground flex h-full w-full items-center justify-center">
                       <Box className="h-8 w-8" />
                     </div>
                   )}
@@ -155,17 +155,17 @@ export default function CartPage() {
                 {/* Details */}
                 <div className="flex flex-1 flex-col justify-between">
                   <div>
-                    <h3 className="font-medium text-foreground">{item.name}</h3>
+                    <h3 className="text-foreground font-medium">{item.name}</h3>
                     <p className="text-muted-foreground text-sm">
                       by {item.seller}
                     </p>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-foreground">
+                    <span className="text-foreground font-bold">
                       ${item.price.toFixed(2)}
                     </span>
                     <Button
-                      className="h-8 w-8 text-muted-foreground hover:text-red-500"
+                      className="text-muted-foreground h-8 w-8 hover:text-red-500"
                       onClick={() => removeItem(item.id)}
                       size="icon"
                       variant="ghost"
@@ -180,24 +180,24 @@ export default function CartPage() {
 
           {/* Order Summary */}
           <motion.div
-            className="h-fit rounded-2xl border border-border bg-card p-6"
+            className="border-border bg-card h-fit rounded-2xl border p-6"
             variants={ENTRANCE_VARIANTS.slideRight}
           >
-            <h2 className="mb-4 font-semibold text-foreground">
+            <h2 className="text-foreground mb-4 font-semibold">
               Order Summary
             </h2>
 
             {/* Coupon Code */}
             <div className="mb-4">
               <label
-                className="mb-2 block font-medium text-foreground text-sm"
+                className="text-foreground mb-2 block text-sm font-medium"
                 htmlFor="coupon-code"
               >
                 Coupon Code
               </label>
               <div className="flex gap-2">
                 <input
-                  className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-background px-3 text-foreground text-sm placeholder:text-muted-foreground focus:border-primary-violet focus:outline-none focus:ring-1 focus:ring-primary-violet disabled:cursor-not-allowed disabled:opacity-50"
+                  className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-primary-violet focus:ring-primary-violet h-9 min-w-0 flex-1 rounded-lg border px-3 text-sm focus:ring-1 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                   disabled
                   id="coupon-code"
                   placeholder="Enter code"
@@ -246,7 +246,7 @@ export default function CartPage() {
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
-            <p className="mt-4 text-center text-muted-foreground text-xs">
+            <p className="text-muted-foreground mt-4 text-center text-xs">
               Secure checkout powered by Stripe
             </p>
           </motion.div>
