@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { components } from "./_generated/api";
+import type { MutationCtx } from "./_generated/server";
 import { mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
 import { collectAllAuthUsers } from "./lib/directory";
@@ -10,14 +11,14 @@ import { inviteToRoleSchema, updateProfileSchema } from "./validation";
 const WHITESPACE_REGEX = /\s+/;
 
 async function mirrorBetterAuthRole(
-  // TODO(auth-role-migration): replace this escape hatch after Convex codegen
-  // includes Better Auth Admin's role fields in the component adapter types.
-  // biome-ignore lint/suspicious/noExplicitAny: Component adapter generated types lag plugin schema generation here.
-  ctx: any,
+  ctx: MutationCtx,
   userId: string,
   role: PlatformRole
 ) {
-  await ctx.runMutation(components.betterAuth.adapter.updateMany, {
+  // updateOne, not updateMany: updateMany is paginated and requires
+  // paginationOpts, so calling it without them failed validation and rolled
+  // back every role change.
+  await ctx.runMutation(components.betterAuth.adapter.updateOne, {
     input: {
       model: "user",
       update: {

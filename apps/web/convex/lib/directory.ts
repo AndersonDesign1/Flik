@@ -10,6 +10,8 @@ export interface DirectoryUser {
 
 export interface PaginatedUsersResponse {
   continueCursor: string | null;
+  /** True once the last page has been read. */
+  isDone: boolean;
   page: DirectoryUser[];
 }
 
@@ -35,15 +37,24 @@ export function parsePaginatedUsersResponse(
     throw makeError("Invalid Better Auth user page response");
   }
   const candidate = value as Record<string, unknown>;
-  const page = candidate.page;
-  const continueCursor = candidate.continueCursor;
+  const { continueCursor, isDone, page } = candidate;
   if (!(Array.isArray(page) && page.every(isDirectoryUser))) {
     throw makeError("Better Auth user page payload is malformed");
   }
   if (!(continueCursor === null || typeof continueCursor === "string")) {
     throw makeError("Better Auth pagination cursor is malformed");
   }
-  return { continueCursor, page };
+  if (!(isDone === undefined || typeof isDone === "boolean")) {
+    throw makeError("Better Auth pagination isDone flag is malformed");
+  }
+  // @convex-dev/better-auth >= 0.13 follows Convex pagination: the last page
+  // has `isDone: true` and a non-null `continueCursor`. Older versions ended
+  // with a null cursor and no `isDone`.
+  return {
+    continueCursor,
+    isDone: isDone === true || continueCursor === null,
+    page,
+  };
 }
 
 const USER_PAGE_SIZE = 5000;
@@ -78,7 +89,7 @@ export async function collectAllAuthUsers(
     );
     const response = parsePaginatedUsersResponse(rawResponse, makeError);
     users.push(...response.page);
-    if (!response.continueCursor) {
+    if (response.isDone || !response.continueCursor) {
       break;
     }
     cursor = response.continueCursor;
