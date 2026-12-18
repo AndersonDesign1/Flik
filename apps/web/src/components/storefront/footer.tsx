@@ -59,7 +59,7 @@ export function Footer() {
             © {new Date().getFullYear()} Flik. All rights reserved.
           </p>
           <p className="text-muted-foreground/60 text-sm">
-            Flik is a demo project. Payments are simulated.
+            Flik is a demo project. Payments run in Bachs test mode.
           </p>
         </div>
       </div>

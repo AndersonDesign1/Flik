@@ -1,100 +1,156 @@
-import { Download, FolderOpen, Package } from "lucide-react";
+"use client";
+
+import { useConvex, useQuery } from "convex/react";
+import { Download, FileText, Package } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { api } from "../../../../convex/_generated/api";
+import type { Id } from "../../../../convex/_generated/dataModel";
 
-const LIBRARY_ITEMS = [
-  {
-    id: "1",
-    name: "Cosmic Icon Pack",
-    seller: "Design Studio Co",
-    files: 3,
-    size: "24.5 MB",
-    lastDownload: "Dec 28, 2024",
-    image: "",
-  },
-  {
-    id: "2",
-    name: "Neo-Grid UI Kit",
-    seller: "Creative Assets",
-    files: 5,
-    size: "156.2 MB",
-    lastDownload: "Dec 22, 2024",
-    image: "",
-  },
-  {
-    id: "3",
-    name: "Linear Icons",
-    seller: "Icon Foundry",
-    files: 2,
-    size: "8.4 MB",
-    lastDownload: "Dec 18, 2024",
-    image: "",
-  },
-  {
-    id: "4",
-    name: "Prism Wallpapers",
-    seller: "UI Kit Pro",
-    files: 12,
-    size: "245.8 MB",
-    lastDownload: "Never",
-    image: "",
-  },
-];
+function formatBytes(bytes: number) {
+  if (bytes < 1024 * 1024) {
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  }
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
 
 export default function LibraryPage() {
+  const library = useQuery(api.payments.listMyLibrary);
+  const convex = useConvex();
+  const [downloading, setDownloading] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const download = async (productId: Id<"products">, fileIndex: number) => {
+    const key = `${productId}:${fileIndex}`;
+    setDownloading(key);
+    setError(null);
+    try {
+      const url = await convex.query(api.payments.getMyDownloadUrl, {
+        productId,
+        fileIndex,
+      });
+      if (url) {
+        window.open(url, "_blank", "noopener");
+      } else {
+        setError("We couldn't find that file. Try again.");
+      }
+    } catch {
+      setError("We couldn't start the download. Try again.");
+    } finally {
+      setDownloading(null);
+    }
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-semibold text-gray-900">Library</h2>
-          <p className="text-sm text-gray-500">
-            Everything you've bought, ready to download.
-          </p>
-        </div>
-        <Button className="gap-2" variant="outline">
-          <Download className="size-4" />
-          Download all
-        </Button>
+    <div className="flex flex-col gap-6">
+      <div>
+        <h2 className="text-foreground text-2xl font-semibold">Library</h2>
+        <p className="text-muted-foreground text-sm">
+          Everything you've bought, ready to download.
+        </p>
       </div>
 
-      {/* Library Grid */}
+      {error ? (
+        <p
+          className="bg-danger-subtle text-danger rounded-lg px-3 py-2 text-sm"
+          role="alert"
+        >
+          {error}
+        </p>
+      ) : null}
+
+      {library === undefined ? (
+        <p className="text-muted-foreground text-sm">Loading your library…</p>
+      ) : null}
+
+      {library?.length === 0 ? (
+        <Card className="flex flex-col items-center gap-3 p-10 text-center">
+          <Package className="text-muted-foreground size-10" />
+          <p className="text-foreground font-medium">Nothing here yet</p>
+          <p className="text-muted-foreground text-sm">
+            Products you buy show up here.
+          </p>
+          <Button asChild size="sm">
+            <Link href="/search">Browse products</Link>
+          </Button>
+        </Card>
+      ) : null}
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {LIBRARY_ITEMS.map((item) => (
-          <Card className="overflow-hidden" key={item.id}>
-            {/* Image */}
-            <div className="relative aspect-video bg-gray-100">
-              {item.image ? (
+        {library?.map((item) => (
+          <Card className="overflow-hidden" key={item.productId}>
+            <div className="bg-surface-2 relative aspect-video">
+              {item.coverUrl ? (
                 <Image
                   alt={item.name}
                   className="object-cover"
                   fill
-                  src={item.image}
+                  src={item.coverUrl}
+                  unoptimized
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-gray-300">
-                  <Package className="size-10 text-gray-500" />
+                <div className="flex size-full items-center justify-center">
+                  <Package className="text-muted-foreground size-10" />
                 </div>
               )}
             </div>
 
-            {/* Content */}
-            <div className="p-4">
-              <h3 className="text-sm font-medium text-gray-900">{item.name}</h3>
-              <p className="text-xs text-gray-500">by {item.seller}</p>
-
-              <div className="mt-3 flex items-center justify-between text-xs text-gray-500">
-                <span className="flex items-center gap-1">
-                  <FolderOpen className="size-3" />
-                  {item.files} files • {item.size}
-                </span>
+            <div className="flex flex-col gap-3 p-4">
+              <div>
+                <h3 className="text-foreground text-sm font-medium">
+                  {item.name}
+                </h3>
+                <p className="text-muted-foreground text-xs">
+                  {item.storeName ? `by ${item.storeName} · ` : ""}
+                  Bought {dateFormatter.format(item.purchasedAt)}
+                </p>
               </div>
 
-              <Button className="mt-4 w-full gap-2" size="sm">
-                <Download className="size-4" />
-                Download
-              </Button>
+              {item.files.length === 0 ? (
+                <p className="text-muted-foreground text-xs">
+                  The seller hasn't added files yet.
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-2">
+                  {item.files.map((file, index) => {
+                    const key = `${item.productId}:${index}`;
+                    return (
+                      <li
+                        className="flex items-center justify-between gap-2"
+                        key={key}
+                      >
+                        <span className="text-muted-foreground flex min-w-0 items-center gap-1 text-xs">
+                          <FileText className="size-3 shrink-0" />
+                          <span className="truncate">{file.fileName}</span>
+                          <span className="shrink-0">
+                            · {formatBytes(file.fileSize)}
+                          </span>
+                        </span>
+                        <Button
+                          aria-label={`Download ${file.fileName}`}
+                          className="gap-1"
+                          disabled={downloading === key}
+                          onClick={() => download(item.productId, index)}
+                          size="sm"
+                          variant="outline"
+                        >
+                          <Download className="size-4" />
+                          {downloading === key ? "Opening…" : "Download"}
+                        </Button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </div>
           </Card>
         ))}

@@ -2,28 +2,33 @@
 
 Features the marketing copy describes but the code doesn't build yet, and claims we removed from the site until they're real. Each entry says what it is, where it stands today, what it takes to build, and the copy to put back once it ships.
 
-Status as of December 2026. Flik is a showcase project: accounts, roles, stores and products are real (Convex + Better Auth). Payments, orders and payouts are simulated, and the analytics, customers and payouts screens read demo JSON from `src/data`.
+Status as of December 2026. Flik is a showcase project: accounts, roles, stores and products are real (Convex + Better Auth). Checkout, orders and the library are real, on Bachs in test mode (see 1 and 2). Seller payout history and the analytics, customers and payouts screens read demo JSON from `src/data`.
 
 **Status tags:** [removed] taken off the site · [on site] still described on the site, not built · [needed] never claimed, needed first
 
 ## Foundation: everything else depends on these
 
-### 1. Real checkout and payments [needed]
+### 1. Real checkout and payments [on site, test mode]
 
-- **Today:** `app/(storefront)/checkout/page.tsx` waits 2 seconds, empties the cart and shows the success page. A banner tells visitors that no payment is taken.
-- **Build:** Stripe Connect (Express accounts for creators), a Checkout Session or Payment Element per order, a webhook in `convex/http.ts` that creates the order. Flik's fee is the `application_fee_amount`.
-- **Unlocks:** orders, payouts, fees, tax, fraud checks, local currencies.
-- **Copy:** remove the demo banner at checkout and the "Payments are simulated" line in the footer.
+- **Done:** Bachs Connect destination charges (`convex/payments.ts`). The buyer pays Flik on Bachs' hosted checkout; Flik keeps its fee (`platform_fee`, 7% on Starter) and Bachs moves the seller's share to their connected account at settlement. Sellers connect from **Dashboard → Payouts**, which opens Bachs' hosted bank page. `checkout.completed` webhooks (`/bachs/webhook` in `convex/http.ts`) are signature-checked and de-duplicated, and mark the order paid. Free products skip Bachs.
+- **Next:**
+  - one store per checkout for now: a mixed cart needs a platform charge plus `POST /v1/transfers` per seller (see Bachs' "Money fields" doc);
+  - prices are USD only; add a currency per product (NGN, GHS, KES…) so local buyers aren't charged foreign-card fees;
+  - refunds (take the seller's share back with a transfer to self, then refund the charge);
+  - sellers outside Nigeria: the connected account is created with `country: "NG"`;
+  - the Bachs page shows the order id, not product names: create matching Bachs products (`POST /v1/products`) to show names;
+  - product pages under `/p/`, search, categories and discover still use demo data, so only `/products/<id>` pages can be bought; checkout turns away demo items with a clear message;
+  - go live: `sk_live_` key, `BACHS_API_BASE=https://api.bachs.io`, and a live webhook endpoint.
+- **Copy:** the footer and checkout say payments run in Bachs test mode. Remove both when live keys are in.
 
-### 2. Orders and the customer library [needed]
+### 2. Orders and the customer library [on site]
 
-- **Today:** no `orders` table. The purchases and library pages use demo data.
-- **Build:**
-  - an `orders` table: customer, store, items, amounts, fee, status;
-  - signed, expiring download links from Convex storage;
-  - library access for buyers;
-  - refunds through Stripe, following each creator's refund policy.
-- **Copy:** the FAQ already describes refunds ("When you approve a refund, Flik returns the money to your customer for you").
+- **Done:** `orders` and `purchases` tables. A paid order adds its products to the buyer's library (`/account/library`), which downloads files only for owners (`getMyDownloadUrl`). Product sales counts go up on payment.
+- **Next:**
+  - the purchases page and the seller's orders and customers screens still read demo data;
+  - download links are Convex storage URLs (unguessable, not expiring); make them expire if files need tighter control;
+  - refunds, following each creator's refund policy.
+- **Copy:** the FAQ already describes refunds ("When you approve a refund, Flik returns the money to your customer for you"). That stays true only once refunds ship.
 
 ### 3. Plans, fees and the Pro trial [on site]
 

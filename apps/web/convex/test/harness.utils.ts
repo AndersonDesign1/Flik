@@ -37,11 +37,12 @@ mock.module("../auth", () => ({
 const { convexTest } = await import("convex-test");
 const schema = (await import("../schema")).default;
 const betterAuthSchema = (await import("../betterAuth/schema")).default;
-export const { api, components } = await import("../_generated/api");
+export const { api, components, internal } = await import("../_generated/api");
 
 const appModules = {
   "../_generated/api.js": () => import("../_generated/api"),
   "../_generated/server.js": () => import("../_generated/server"),
+  "../payments.ts": () => import("../payments"),
   "../platform.ts": () => import("../platform"),
   "../products.ts": () => import("../products"),
   "../profiles.ts": () => import("../profiles"),
