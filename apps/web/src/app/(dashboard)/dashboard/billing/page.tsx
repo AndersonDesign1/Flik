@@ -170,7 +170,7 @@ export default function BillingPage() {
                   </div>
                   <div className="flex items-center gap-1">
                     {method.isDefault ? (
-                      <span className="bg-success-50 text-success-700 mr-2 rounded-full px-2 py-0.5 text-xs font-medium">
+                      <span className="bg-success-subtle text-success mr-2 rounded-full px-2 py-0.5 text-xs font-medium">
                         Default
                       </span>
                     ) : (
@@ -250,7 +250,7 @@ export default function BillingPage() {
                     <span className="text-foreground text-sm font-semibold tabular-nums">
                       {invoice.amount}
                     </span>
-                    <span className="bg-success-50 text-success-700 rounded-full px-2 py-0.5 text-xs font-medium">
+                    <span className="bg-success-subtle text-success rounded-full px-2 py-0.5 text-xs font-medium">
                       {invoice.status}
                     </span>
                     <Button size="icon" variant="ghost">

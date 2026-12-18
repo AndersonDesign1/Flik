@@ -82,7 +82,7 @@ export default function PricingPage() {
     <div className="flex flex-col gap-16 pt-20 pb-12 sm:gap-24 lg:pt-32 lg:pb-24">
       {/* Hero */}
       <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-        <h1 className="text-foreground text-3xl font-bold tracking-tight sm:text-5xl lg:text-7xl">
+        <h1 className="font-display text-foreground text-3xl font-bold tracking-tight sm:text-5xl lg:text-7xl">
           Simple pricing for{" "}
           <span className="text-primary-violet">limitless creators.</span>
         </h1>

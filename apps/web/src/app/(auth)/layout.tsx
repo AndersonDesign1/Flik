@@ -10,7 +10,7 @@ export default function AuthLayout({
       {/* Background gradients */}
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="from-primary-violet-100/50 dark:from-primary-violet-900/20 absolute top-0 left-1/2 h-[600px] w-[800px] -translate-x-1/2 rounded-full bg-gradient-to-b to-transparent blur-3xl" />
-        <div className="from-secondary-magenta-100/30 dark:from-secondary-magenta-900/10 absolute right-1/4 bottom-0 h-[400px] w-[600px] rounded-full bg-gradient-to-t to-transparent blur-3xl" />
+        <div className="from-secondary-magenta-100/30 dark:from-secondary-magenta-50/10 absolute right-1/4 bottom-0 h-[400px] w-[600px] rounded-full bg-gradient-to-t to-transparent blur-3xl" />
       </div>
 
       <Link className="mb-8 flex items-center gap-2.5" href="/">

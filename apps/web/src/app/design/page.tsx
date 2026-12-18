@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "motion/react";
+import { Moon, Plus, Sun } from "lucide-react";
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,198 +12,247 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { SPRING_PHYSICS } from "@/lib/design-system";
+import { Label } from "@/components/ui/label";
 
-export default function DesignSystemPage() {
+// Living reference for the Flik design system. The rules live in
+// docs/design-system; this page renders the real tokens and components.
+
+const COLOR_GROUPS: { title: string; tokens: string[] }[] = [
+  {
+    title: "Surfaces and text",
+    tokens: [
+      "background",
+      "surface-1",
+      "surface-2",
+      "foreground",
+      "muted-foreground",
+      "border",
+      "border-strong",
+    ],
+  },
+  {
+    title: "Brand",
+    tokens: [
+      "primary",
+      "primary-violet-50",
+      "primary-violet-900",
+      "secondary",
+      "secondary-strong",
+      "accent",
+      "accent-strong",
+    ],
+  },
+  {
+    title: "Status",
+    tokens: [
+      "success",
+      "success-subtle",
+      "warning",
+      "warning-subtle",
+      "danger",
+      "danger-subtle",
+      "info",
+      "info-subtle",
+    ],
+  },
+  {
+    title: "Charts",
+    tokens: ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"],
+  },
+];
+
+const TYPE_STYLES = [
+  {
+    name: "display-xl",
+    className:
+      "font-display text-6xl leading-[1.05] font-bold tracking-[-0.03em]",
+    sample: "Sell your digital products in a Flik.",
+  },
+  {
+    name: "display-md",
+    className: "font-display text-4xl leading-[1.15] font-semibold",
+    sample: "Simple pricing that scales with you",
+  },
+  {
+    name: "heading-2",
+    className: "text-[28px] leading-tight font-semibold tracking-tight",
+    sample: "Overview",
+  },
+  {
+    name: "heading-4",
+    className: "text-xl leading-snug font-semibold",
+    sample: "Payout settings",
+  },
+  {
+    name: "body",
+    className: "text-base",
+    sample: "Get your money in minutes, not days, with instant payouts.",
+  },
+  {
+    name: "body-sm",
+    className: "text-sm",
+    sample: "Regular payout schedule to your connected bank account.",
+  },
+  {
+    name: "caption",
+    className: "text-muted-foreground text-xs font-medium",
+    sample: "Updated 2 min ago",
+  },
+  {
+    name: "code",
+    className: "font-mono text-[13px]",
+    sample: "flik.store/flik-qa-store",
+  },
+];
+
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="bg-background text-foreground min-h-screen space-y-24 p-12">
-      {/* Header */}
-      <motion.div
-        animate={{ opacity: 1, y: 0 }}
-        className="space-y-4"
-        initial={{ opacity: 0, y: 20 }}
-        transition={SPRING_PHYSICS.slow}
-      >
-        <h1 className="text-4xl font-semibold tracking-tight">Design System</h1>
-        <p className="text-muted-foreground text-lg">
-          Foundation for property-dey.
-        </p>
-      </motion.div>
-
-      {/* Core Components (Stage 2) */}
-      <section className="space-y-8">
-        <h2 className="text-muted-foreground font-mono text-sm tracking-wider uppercase">
-          Core Components & Primitives
-        </h2>
-
-        {/* Buttons */}
-        <div className="space-y-4">
-          <h3 className="text-sm font-medium">Buttons & Badges</h3>
-          <div className="flex flex-wrap items-center gap-4">
-            <Button>Primary Action</Button>
-            <Button variant="secondary">Secondary</Button>
-            <Button variant="outline">Outline</Button>
-            <Button variant="ghost">Ghost</Button>
-            <Button variant="destructive">Destructive</Button>
-            <Button variant="glass">Glass Variant</Button>
-          </div>
-          <div className="flex gap-4">
-            <Badge>Default Badge</Badge>
-            <Badge variant="secondary">Secondary</Badge>
-            <Badge variant="outline">Outline</Badge>
-            <Badge variant="destructive">Destructive</Badge>
-          </div>
-        </div>
-
-        {/* Inputs */}
-        <div className="max-w-md space-y-4">
-          <h3 className="text-sm font-medium">Inputs</h3>
-          <div className="grid gap-4">
-            <Input placeholder="Default input..." />
-            <Input disabled placeholder="Disabled input..." />
-          </div>
-        </div>
-
-        {/* Cards */}
-        <div className="max-w-2xl space-y-4">
-          <h3 className="text-sm font-medium">Surfaces</h3>
-          <div className="grid gap-6 md:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle>Glass Card (Default)</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground text-sm">
-                  This card uses the default glass styles with subtle borders.
-                </p>
-              </CardContent>
-              <CardFooter>
-                <Button className="w-full" size="sm">
-                  Action
-                </Button>
-              </CardFooter>
-            </Card>
-
-            <Card className="bg-card/100 border-none shadow-md">
-              <CardHeader>
-                <CardTitle>Opaque Card</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground text-sm">
-                  An opaque variant if needed for overriding glass.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Colors */}
-      <section className="space-y-8">
-        <h2 className="text-muted-foreground font-mono text-sm tracking-wider uppercase">
-          Colors (oklch)
-        </h2>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          <ColorCard
-            className="border-border bg-background border"
-            label="Background"
-          />
-          <ColorCard className="border-border bg-card border" label="Card" />
-          <ColorCard
-            className="bg-primary text-primary-foreground"
-            label="Primary"
-          />
-          <ColorCard
-            className="bg-secondary text-secondary-foreground"
-            label="Secondary"
-          />
-          <ColorCard className="bg-muted text-muted-foreground" label="Muted" />
-          <ColorCard
-            className="bg-accent text-accent-foreground"
-            label="Accent"
-          />
-          <ColorCard
-            className="border-border border bg-transparent"
-            label="Border"
-          />
-          <ColorCard
-            className="border-input border bg-transparent"
-            label="Input"
-          />
-        </div>
-      </section>
-
-      {/* Typography */}
-      <section className="space-y-8">
-        <h2 className="text-muted-foreground font-mono text-sm tracking-wider uppercase">
-          Typography (Geist)
-        </h2>
-        <div className="border-border space-y-6 border-l-2 pl-6">
-          <div className="space-y-2">
-            <span className="text-muted-foreground text-xs">Display</span>
-            <h1 className="text-5xl font-bold tracking-tight">
-              The quick brown fox
-            </h1>
-          </div>
-          <div className="space-y-2">
-            <span className="text-muted-foreground text-xs">Heading 2</span>
-            <h2 className="text-3xl font-semibold tracking-tight">
-              The quick brown fox
-            </h2>
-          </div>
-          <div className="space-y-2">
-            <span className="text-muted-foreground text-xs">Body</span>
-            <p className="max-w-prose text-base leading-relaxed">
-              The quick brown fox jumps over the lazy dog. Design is not just
-              what it looks like and feels like. Design is how it works. Good
-              design is barely noticeable.
-            </p>
-          </div>
-          <div className="space-y-2">
-            <span className="text-muted-foreground text-xs">
-              Caption / Mono
-            </span>
-            <p className="text-muted-foreground font-mono text-sm">
-              src/components/design-system.tsx
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Physics / Motion */}
-      <section className="space-y-8">
-        <h2 className="text-muted-foreground font-mono text-sm tracking-wider uppercase">
-          Physics & Interaction
-        </h2>
-        <div className="flex flex-wrap gap-8">
-          {/* Hover Spring */}
-          <motion.div
-            className="bg-accent text-accent-foreground cursor-pointer rounded-md px-6 py-3 font-medium"
-            transition={SPRING_PHYSICS.fast}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            Pure Motion Box
-          </motion.div>
-
-          {/* Glass Card */}
-          <motion.div
-            className="glass flex h-32 w-64 items-center justify-center rounded-xl p-6 text-sm font-medium"
-            transition={SPRING_PHYSICS.default}
-            whileHover={{ y: -5 }}
-          >
-            Spring Glass Card
-          </motion.div>
-        </div>
-      </section>
-    </div>
+    <section className="space-y-6">
+      <h2 className="text-muted-foreground text-sm font-medium">{title}</h2>
+      {children}
+    </section>
   );
 }
 
-function ColorCard({ label, className }: { label: string; className: string }) {
+export default function DesignSystemPage() {
+  const [dark, setDark] = useState(false);
+
   return (
-    <div className={`flex h-32 items-end rounded-lg p-4 ${className}`}>
-      <span className="font-mono text-xs opacity-80">{label}</span>
+    <div className={dark ? "dark" : ""}>
+      <div className="bg-background text-foreground min-h-screen">
+        <div className="mx-auto max-w-6xl space-y-16 px-6 py-12">
+          <header className="flex flex-wrap items-end justify-between gap-6">
+            <div className="space-y-2">
+              <h1 className="font-display text-5xl font-bold tracking-tight">
+                Flik design system
+              </h1>
+              <p className="text-muted-foreground max-w-xl">
+                Tokens and components as they render in the app. Rules and
+                usage:{" "}
+                <code className="font-mono text-sm">docs/design-system</code>.
+              </p>
+            </div>
+            <Button
+              aria-label={dark ? "Show light theme" : "Show dark theme"}
+              onClick={() => setDark((d) => !d)}
+              variant="outline"
+            >
+              {dark ? <Sun /> : <Moon />}
+              {dark ? "Light theme" : "Dark theme"}
+            </Button>
+          </header>
+
+          <Section title="Colour">
+            <div className="space-y-8">
+              {COLOR_GROUPS.map((group) => (
+                <div className="space-y-3" key={group.title}>
+                  <h3 className="text-sm font-semibold">{group.title}</h3>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+                    {group.tokens.map((token) => (
+                      <div className="space-y-2" key={token}>
+                        <div
+                          className="border-border h-14 rounded-lg border"
+                          style={{
+                            background: `var(--${token}, var(--color-${token}))`,
+                          }}
+                        />
+                        <p className="font-mono text-xs">{token}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Section>
+
+          <Section title="Type">
+            <div className="divide-border divide-y">
+              {TYPE_STYLES.map((style) => (
+                <div
+                  className="grid gap-2 py-4 sm:grid-cols-[140px_1fr] sm:items-baseline"
+                  key={style.name}
+                >
+                  <span className="text-muted-foreground font-mono text-xs">
+                    {style.name}
+                  </span>
+                  <span className={style.className}>{style.sample}</span>
+                </div>
+              ))}
+            </div>
+          </Section>
+
+          <Section title="Buttons">
+            <div className="flex flex-wrap items-center gap-3">
+              <Button>Create product</Button>
+              <Button variant="secondary">Save draft</Button>
+              <Button variant="outline">Preview store</Button>
+              <Button variant="ghost">Cancel</Button>
+              <Button variant="destructive">Delete product</Button>
+              <Button variant="link">View all orders</Button>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button size="sm">Small</Button>
+              <Button>Default</Button>
+              <Button size="lg">Start selling</Button>
+              <Button aria-label="Add" size="icon" variant="outline">
+                <Plus />
+              </Button>
+              <Button disabled>Publishing…</Button>
+            </div>
+          </Section>
+
+          <Section title="Badges">
+            <div className="flex flex-wrap gap-2">
+              <Badge>New</Badge>
+              <Badge variant="secondary">Draft</Badge>
+              <Badge variant="outline">Digital</Badge>
+              <Badge variant="brand">Pro plan</Badge>
+              <Badge variant="success">Paid</Badge>
+              <Badge variant="warning">Pending payout</Badge>
+              <Badge variant="destructive">Refunded</Badge>
+              <Badge variant="info">Processing</Badge>
+            </div>
+          </Section>
+
+          <Section title="Cards and inputs">
+            <div className="grid gap-6 md:grid-cols-2">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Total revenue</CardTitle>
+                  <Badge variant="success">+12.4%</Badge>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-[28px] font-semibold tracking-tight tabular-nums">
+                    $12,480.00
+                  </p>
+                </CardContent>
+                <CardFooter className="text-muted-foreground text-sm">
+                  vs. $11,103.00 last month
+                </CardFooter>
+              </Card>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="ds-name">Product name</Label>
+                  <Input id="ds-name" placeholder="e.g. Notion Planner" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="ds-price">Price</Label>
+                  <Input aria-invalid defaultValue="0.50" id="ds-price" />
+                  <p className="text-destructive text-xs">
+                    Price must be at least $1.00.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </Section>
+        </div>
+      </div>
     </div>
   );
 }

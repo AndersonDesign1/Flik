@@ -232,7 +232,7 @@ export function OnboardingFlow() {
     <div className="bg-background relative flex min-h-screen flex-col overflow-hidden">
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="from-primary-violet-100/20 dark:from-primary-violet-900/10 absolute top-0 left-1/2 h-[600px] w-[800px] -translate-x-1/2 rounded-full bg-gradient-to-b to-transparent blur-3xl" />
-        <div className="from-secondary-magenta-100/10 dark:from-secondary-magenta-900/5 absolute right-1/4 bottom-0 h-[400px] w-[600px] rounded-full bg-gradient-to-t to-transparent blur-3xl" />
+        <div className="from-secondary-magenta-100/10 dark:from-secondary-magenta-50/5 absolute right-1/4 bottom-0 h-[400px] w-[600px] rounded-full bg-gradient-to-t to-transparent blur-3xl" />
       </div>
 
       <div className="flex items-center gap-4 px-6 py-4">

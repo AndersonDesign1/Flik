@@ -544,7 +544,7 @@ export function AddProductForm() {
             )}
           </Button>
           <Button
-            className="flex-1 gap-2 bg-gray-900 text-white hover:bg-gray-800 sm:flex-none"
+            className="flex-1 gap-2 sm:flex-none"
             disabled={isSubmitting || isSavingDraft}
             size="sm"
             type="submit"

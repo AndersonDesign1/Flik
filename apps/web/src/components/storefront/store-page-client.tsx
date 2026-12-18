@@ -139,7 +139,7 @@ export function StorePageClient({
             <p className="text-primary-violet mb-2 text-xs tracking-[0.22em] uppercase">
               Seller storefront
             </p>
-            <h1 className="text-foreground text-4xl font-bold tracking-tight sm:text-5xl">
+            <h1 className="font-display text-foreground text-4xl font-bold tracking-tight sm:text-5xl">
               {storeName}
             </h1>
             <p className="text-muted-foreground mt-3 max-w-2xl text-base sm:text-lg">

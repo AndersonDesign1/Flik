@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { api } from "../../../../convex/_generated/api";
 
 const primaryCtaClassName =
-  "bg-gray-950 text-white shadow-sm hover:bg-gray-900 disabled:bg-gray-200 disabled:text-gray-500";
+  "bg-primary text-primary-foreground shadow-sm hover:bg-primary-violet-800 disabled:bg-muted disabled:text-muted-foreground";
 
 function slugifyStoreName(input: string) {
   return input

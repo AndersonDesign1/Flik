@@ -570,7 +570,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
             </AlertDialogContent>
           </AlertDialog>
           <Button
-            className="flex-1 gap-2 bg-gray-900 text-white hover:bg-gray-800 sm:flex-none"
+            className="flex-1 gap-2 sm:flex-none"
             disabled={isSubmitting}
             size="sm"
             type="submit"

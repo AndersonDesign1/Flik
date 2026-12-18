@@ -69,7 +69,7 @@ export function RecentSales() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-success-600 dark:text-success-500 text-sm font-semibold tabular-nums">
+            <span className="text-success text-sm font-semibold tabular-nums">
               {sale.amount}
             </span>
             <DropdownMenu>

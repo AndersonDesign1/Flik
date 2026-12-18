@@ -39,8 +39,8 @@ export default function FeedbackPage() {
         </div>
 
         <Card className="flex flex-col items-center justify-center p-12 text-center">
-          <div className="bg-success-50 flex h-16 w-16 items-center justify-center rounded-full">
-            <MessageSquare className="text-success-600 h-8 w-8" />
+          <div className="bg-success-subtle flex h-16 w-16 items-center justify-center rounded-full">
+            <MessageSquare className="text-success h-8 w-8" />
           </div>
           <h3 className="text-foreground mt-4 text-lg font-semibold">
             Thank you for your feedback!

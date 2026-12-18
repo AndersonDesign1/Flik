@@ -27,6 +27,10 @@ bun run lint
 bun run typecheck
 ```
 
+## Design system
+
+UI rules, tokens and component guidelines live in [`docs/design-system`](docs/design-system/README.md). Run the app and open `/design` to see the tokens and components live in light and dark.
+
 ## License
 
 MIT

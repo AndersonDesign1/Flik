@@ -38,7 +38,7 @@ export function NotificationDropdown() {
         <Button className="relative h-8 w-8" size="icon" variant="ghost">
           <Bell className="h-4 w-4" />
           {unreadCount > 0 && (
-            <span className="bg-destructive-500 absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-medium text-white">
+            <span className="bg-destructive text-destructive-foreground absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-medium">
               {unreadCount}
             </span>
           )}

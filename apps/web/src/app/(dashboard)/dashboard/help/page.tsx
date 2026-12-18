@@ -162,8 +162,8 @@ export default async function HelpCenterPage() {
       <Card className="p-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="bg-accent-50 flex h-12 w-12 items-center justify-center rounded-lg">
-              <Mail className="text-accent-600 h-6 w-6" />
+            <div className="bg-primary-violet-50 flex h-12 w-12 items-center justify-center rounded-lg">
+              <Mail className="text-primary h-6 w-6" />
             </div>
             <div>
               <h4 className="text-foreground text-sm font-semibold">

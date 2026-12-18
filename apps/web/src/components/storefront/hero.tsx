@@ -81,7 +81,7 @@ export function Hero() {
 
         {/* Headline + Subline - Static for LCP */}
         <div className="flex w-full flex-col gap-6">
-          <h1 className="text-foreground text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+          <h1 className="font-display text-foreground text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
             Sell your digital products in a{" "}
             <span className="text-primary-violet">Flik.</span>
           </h1>

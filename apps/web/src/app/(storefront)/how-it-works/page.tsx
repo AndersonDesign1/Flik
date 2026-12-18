@@ -33,7 +33,7 @@ export default function HowItWorksPage() {
     <div className="flex flex-col gap-24 pt-24 pb-12 lg:pt-32 lg:pb-24">
       {/* Hero Section */}
       <div className="mx-auto max-w-4xl px-6 text-center">
-        <h1 className="text-foreground text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+        <h1 className="font-display text-foreground text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
           From idea to income.{" "}
           <span className="text-primary-violet">Just like that.</span>
         </h1>
