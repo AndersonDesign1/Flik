@@ -41,6 +41,8 @@ The tests run the real Convex queries and mutations against an in-memory backend
 - `convex/test/platform.test.ts`: which workspaces each role sees, and that admin data is locked to the right roles
 - `src/proxy.test.ts` and `src/lib/auth-permissions.test.ts`: login redirects, and what staff can do through Better Auth
 
+GitHub Actions (`.github/workflows/ci.yml`) runs the typechecks and tests on every pull request and push to `main`. It also lints the files a pull request changes. The rest of the repo still has older lint errors, so CI doesn't lint every file yet.
+
 `convex/test/harness.utils.ts` sets up the backend and lets a test pick the signed-in user with `signInAs`. When you add a mutation that checks who the caller is, add a test that a caller without access is refused.
 
 ## Design system
