@@ -101,7 +101,7 @@ export default function DiscoverPage() {
             className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700"
             href="/categories"
           >
-            View all <ArrowRight className="h-3 w-3" />
+            View all <ArrowRight className="size-3" />
           </Link>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -111,7 +111,7 @@ export default function DiscoverPage() {
               href={`/categories/${cat.slug}`}
               key={cat.slug}
             >
-              <cat.icon className="h-6 w-6 text-gray-600" />
+              <cat.icon className="size-6 text-gray-600" />
               <div>
                 <p className="font-medium text-gray-900">{cat.name}</p>
                 <p className="text-xs text-gray-500">{cat.count} products</p>
@@ -129,7 +129,7 @@ export default function DiscoverPage() {
             className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700"
             href="/search"
           >
-            View all <ArrowRight className="h-3 w-3" />
+            View all <ArrowRight className="size-3" />
           </Link>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -145,7 +145,7 @@ export default function DiscoverPage() {
               <div className="p-4">
                 <div className="mb-1 flex items-center gap-2">
                   <div className="flex items-center gap-1">
-                    <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                    <Star className="size-3 fill-yellow-400 text-yellow-400" />
                     <span className="text-xs text-gray-600">
                       {product.rating}
                     </span>
@@ -185,7 +185,7 @@ export default function DiscoverPage() {
                       }
                       size="sm"
                     >
-                      <ShoppingCart className="mr-1 h-3 w-3" />
+                      <ShoppingCart className="mr-1 size-3" />
                       Add
                     </Button>
                   )}

@@ -84,8 +84,8 @@ export default function PricingPage() {
           Pay when <span className="text-primary-violet">you sell.</span>
         </h1>
         <p className="text-muted-foreground mt-4 text-base sm:mt-8 sm:text-lg lg:text-xl">
-          Start free and pay a fee only when you make a sale. Move to Pro when
-          your fees add up to more than $29 a month.
+          Start free and pay a fee only when you make a sale. Pro saves you
+          money once you sell more than about $1,450 a month.
         </p>
       </div>
 

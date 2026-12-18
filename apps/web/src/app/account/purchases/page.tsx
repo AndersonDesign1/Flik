@@ -64,8 +64,8 @@ export default function PurchasesPage() {
               key={purchase.id}
             >
               <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-gray-100">
-                  <Package className="h-6 w-6 text-gray-500" />
+                <div className="flex size-12 items-center justify-center rounded-lg bg-gray-100">
+                  <Package className="size-6 text-gray-500" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
@@ -84,12 +84,12 @@ export default function PurchasesPage() {
                   {purchase.price}
                 </span>
                 <Button className="gap-1" size="sm" variant="outline">
-                  <Receipt className="h-3 w-3" />
+                  <Receipt className="size-3" />
                   Receipt
                 </Button>
                 {purchase.status === "completed" && (
                   <Button className="gap-1" size="sm">
-                    <Download className="h-3 w-3" />
+                    <Download className="size-3" />
                     Download
                   </Button>
                 )}

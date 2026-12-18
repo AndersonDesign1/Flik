@@ -7,7 +7,7 @@ const FOOTER_LINKS = {
     { label: "Pricing", href: "/pricing" },
   ],
   Explore: [
-    { label: "Browse products", href: "/products" },
+    { label: "Browse products", href: "/search" },
     { label: "Categories", href: "/categories" },
     { label: "Example store", href: "/store/designstudio" },
   ],

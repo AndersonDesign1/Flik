@@ -113,7 +113,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="space-y-6">
+    <section className="flex flex-col gap-6">
       <h2 className="text-muted-foreground text-sm font-medium">{title}</h2>
       {children}
     </section>
@@ -126,9 +126,9 @@ export default function DesignSystemPage() {
   return (
     <div className={dark ? "dark" : ""}>
       <div className="bg-background text-foreground min-h-screen">
-        <div className="mx-auto max-w-6xl space-y-16 px-6 py-12">
+        <div className="mx-auto flex max-w-6xl flex-col gap-16 px-6 py-12">
           <header className="flex flex-wrap items-end justify-between gap-6">
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               <h1 className="font-display text-5xl font-bold tracking-tight">
                 Flik design system
               </h1>
@@ -149,13 +149,13 @@ export default function DesignSystemPage() {
           </header>
 
           <Section title="Colour">
-            <div className="space-y-8">
+            <div className="flex flex-col gap-8">
               {COLOR_GROUPS.map((group) => (
-                <div className="space-y-3" key={group.title}>
+                <div className="flex flex-col gap-3" key={group.title}>
                   <h3 className="text-sm font-semibold">{group.title}</h3>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
                     {group.tokens.map((token) => (
-                      <div className="space-y-2" key={token}>
+                      <div className="flex flex-col gap-2" key={token}>
                         <div
                           className="border-border h-14 rounded-lg border"
                           style={{
@@ -236,12 +236,12 @@ export default function DesignSystemPage() {
                   vs. $11,103.00 last month
                 </CardFooter>
               </Card>
-              <div className="space-y-4">
-                <div className="space-y-2">
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-2">
                   <Label htmlFor="ds-name">Product name</Label>
-                  <Input id="ds-name" placeholder="e.g. Notion Planner" />
+                  <Input id="ds-name" placeholder="e.g. Notion Planner…" />
                 </div>
-                <div className="space-y-2">
+                <div className="flex flex-col gap-2">
                   <Label htmlFor="ds-price">Price</Label>
                   <Input aria-invalid defaultValue="0.50" id="ds-price" />
                   <p className="text-destructive text-xs">

@@ -54,7 +54,7 @@ export default function LibraryPage() {
           </p>
         </div>
         <Button className="gap-2" variant="outline">
-          <Download className="h-4 w-4" />
+          <Download className="size-4" />
           Download all
         </Button>
       </div>
@@ -74,7 +74,7 @@ export default function LibraryPage() {
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-gray-300">
-                  <Package className="h-10 w-10 text-gray-500" />
+                  <Package className="size-10 text-gray-500" />
                 </div>
               )}
             </div>
@@ -86,13 +86,13 @@ export default function LibraryPage() {
 
               <div className="mt-3 flex items-center justify-between text-xs text-gray-500">
                 <span className="flex items-center gap-1">
-                  <FolderOpen className="h-3 w-3" />
+                  <FolderOpen className="size-3" />
                   {item.files} files • {item.size}
                 </span>
               </div>
 
               <Button className="mt-4 w-full gap-2" size="sm">
-                <Download className="h-4 w-4" />
+                <Download className="size-4" />
                 Download
               </Button>
             </div>
