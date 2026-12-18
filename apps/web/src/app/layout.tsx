@@ -25,9 +25,9 @@ const bricolage = Bricolage_Grotesque({
 });
 
 export const metadata: Metadata = {
-  title: "Flik | The fastest way to sell digital goods",
+  title: "Flik · Sell your digital products in a Flik",
   description:
-    "The creator-friendly platform for selling digital products, memberships, and services.",
+    "Sell templates, courses, presets and merch from your own store. Free to start, and you pay a fee only when you make a sale.",
 };
 
 export default function RootLayout({

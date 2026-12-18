@@ -1,16 +1,24 @@
 "use client";
 
-import { ArrowRight, ShoppingCart, Star } from "lucide-react";
+import {
+  ArrowRight,
+  FileText,
+  Image as ImageIcon,
+  Palette,
+  ShoppingCart,
+  Sparkles,
+  Star,
+} from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useCart } from "@/contexts/cart-context";
 
 const CATEGORIES = [
-  { slug: "templates", name: "Templates", icon: "📄", count: 234 },
-  { slug: "ui-kits", name: "UI Kits", icon: "🎨", count: 156 },
-  { slug: "icons", name: "Icons", icon: "✨", count: 89 },
-  { slug: "illustrations", name: "Illustrations", icon: "🖼️", count: 123 },
+  { slug: "templates", name: "Templates", icon: FileText, count: 234 },
+  { slug: "ui-kits", name: "UI Kits", icon: Palette, count: 156 },
+  { slug: "icons", name: "Icons", icon: Sparkles, count: 89 },
+  { slug: "illustrations", name: "Illustrations", icon: ImageIcon, count: 123 },
 ];
 
 const FEATURED_PRODUCTS = [
@@ -78,10 +86,10 @@ export default function DiscoverPage() {
       {/* Header */}
       <div>
         <h2 className="text-2xl font-semibold text-gray-900">
-          Discover Products
+          Discover products
         </h2>
         <p className="text-sm text-gray-500">
-          Find the best digital products for your next project.
+          Find products from creators on Flik.
         </p>
       </div>
 
@@ -103,7 +111,7 @@ export default function DiscoverPage() {
               href={`/categories/${cat.slug}`}
               key={cat.slug}
             >
-              <span className="text-2xl">{cat.icon}</span>
+              <cat.icon className="h-6 w-6 text-gray-600" />
               <div>
                 <p className="font-medium text-gray-900">{cat.name}</p>
                 <p className="text-xs text-gray-500">{cat.count} products</p>
@@ -163,7 +171,7 @@ export default function DiscoverPage() {
                   </div>
                   {isInCart(product.id) ? (
                     <Button asChild size="sm" variant="outline">
-                      <Link href="/cart">In Cart</Link>
+                      <Link href="/cart">In cart</Link>
                     </Button>
                   ) : (
                     <Button

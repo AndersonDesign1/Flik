@@ -51,7 +51,7 @@ export function ProductsContent({
             href="/dashboard/products/new"
           >
             <Plus className="h-4 w-4" />
-            <span className="hidden sm:inline">Add Product</span>
+            <span className="hidden sm:inline">Add product</span>
             <span className="sm:hidden">Add</span>
           </Link>
         </Button>

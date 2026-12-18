@@ -71,9 +71,7 @@ export default function SettingsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-semibold text-gray-900">Settings</h2>
-          <p className="text-sm text-gray-500">
-            Manage your account preferences.
-          </p>
+          <p className="text-sm text-gray-500">Manage your account.</p>
         </div>
         <Button
           className="gap-2"
@@ -85,7 +83,7 @@ export default function SettingsPage() {
           ) : (
             <Save className="size-4" />
           )}
-          {isSavingProfile ? "Saving..." : "Save Changes"}
+          {isSavingProfile ? "Saving…" : "Save changes"}
         </Button>
       </div>
 
@@ -122,7 +120,7 @@ export default function SettingsPage() {
           <div className="flex-1 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="firstName">First Name</Label>
+                <Label htmlFor="firstName">First name</Label>
                 <Input
                   id="firstName"
                   onChange={(event) => setFirstName(event.target.value)}
@@ -130,7 +128,7 @@ export default function SettingsPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="lastName">Last Name</Label>
+                <Label htmlFor="lastName">Last name</Label>
                 <Input
                   id="lastName"
                   onChange={(event) => setLastName(event.target.value)}
@@ -147,7 +145,7 @@ export default function SettingsPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
+              <Label htmlFor="phone">Phone number</Label>
               <Input
                 id="phone"
                 onChange={(event) => setPhone(event.target.value)}
@@ -163,7 +161,7 @@ export default function SettingsPage() {
                 type="button"
                 variant="outline"
               >
-                Upload Image
+                Upload image
               </Button>
               <Button
                 disabled={
@@ -174,7 +172,7 @@ export default function SettingsPage() {
                 type="button"
                 variant="ghost"
               >
-                Remove Image
+                Remove image
               </Button>
             </div>
           </div>
@@ -185,7 +183,7 @@ export default function SettingsPage() {
         <h3 className="mb-4 font-semibold text-gray-900">Email</h3>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="email">Email Address</Label>
+            <Label htmlFor="email">Email address</Label>
             <Input id="email" readOnly type="email" value={user?.email ?? ""} />
           </div>
         </div>
@@ -196,7 +194,7 @@ export default function SettingsPage() {
         {canChangePassword ? (
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="currentPassword">Current Password</Label>
+              <Label htmlFor="currentPassword">Current password</Label>
               <PasswordInput
                 id="currentPassword"
                 onChange={(event) => setCurrentPassword(event.target.value)}
@@ -205,7 +203,7 @@ export default function SettingsPage() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="newPassword">New Password</Label>
+                <Label htmlFor="newPassword">New password</Label>
                 <PasswordInput
                   id="newPassword"
                   onChange={(event) => setNewPassword(event.target.value)}
@@ -213,7 +211,7 @@ export default function SettingsPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="confirmPassword">Confirm Password</Label>
+                <Label htmlFor="confirmPassword">Confirm password</Label>
                 <PasswordInput
                   id="confirmPassword"
                   onChange={(event) => setConfirmPassword(event.target.value)}
@@ -226,13 +224,13 @@ export default function SettingsPage() {
                 disabled={isChangingPassword}
                 onClick={handlePasswordSave}
               >
-                {isChangingPassword ? "Updating..." : "Update Password"}
+                {isChangingPassword ? "Updating…" : "Update password"}
               </Button>
             </div>
           </div>
         ) : (
           <p className="text-sm text-gray-500">
-            Password changes are managed by your Google or GitHub account.
+            Your Google or GitHub account manages your password.
           </p>
         )}
       </Card>
@@ -240,9 +238,9 @@ export default function SettingsPage() {
       <Card className="border-red-200 p-6">
         <h3 className="mb-2 font-semibold text-red-600">Danger Zone</h3>
         <p className="mb-4 text-sm text-gray-500">
-          Once you delete your account, there is no going back.
+          Deleting your account can't be undone.
         </p>
-        <Button variant="destructive">Delete Account</Button>
+        <Button variant="destructive">Delete account</Button>
       </Card>
     </div>
   );

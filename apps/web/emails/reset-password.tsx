@@ -28,20 +28,17 @@ export function ResetPassword({ url, userName }: ResetPasswordProps) {
             <Text style={logoText}>Flik</Text>
           </Section>
 
-          <Heading style={heading}>Reset Your Password</Heading>
+          <Heading style={heading}>Reset your password</Heading>
+
+          {userName ? <Text style={paragraph}>Hi {userName},</Text> : null}
 
           <Text style={paragraph}>
-            {userName ? `Hi ${userName},` : "Hi there,"}
-          </Text>
-
-          <Text style={paragraph}>
-            We received a request to reset your password. Click the button below
-            to choose a new password.
+            Use the button below to choose a new password.
           </Text>
 
           <Section style={buttonSection}>
             <Button href={url} style={button}>
-              Reset Password
+              Reset password
             </Button>
           </Section>
 
@@ -51,9 +48,11 @@ export function ResetPassword({ url, userName }: ResetPasswordProps) {
           </Link>
 
           <Text style={smallText}>
-            This link expires in 1 hour. If you didn't request a password reset,
-            you can safely ignore this email.
+            This link expires in 1 hour. If you didn't ask to reset your
+            password, you can ignore this email.
           </Text>
+
+          <Text style={paragraph}>— The Flik team</Text>
 
           <Text style={footer}>
             © {new Date().getFullYear()} Flik. All rights reserved.

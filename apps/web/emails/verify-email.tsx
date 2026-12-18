@@ -20,7 +20,7 @@ export function VerifyEmail({ url, userName }: VerifyEmailProps) {
   return (
     <Html>
       <Head />
-      <Preview>Verify your Flik email address</Preview>
+      <Preview>Confirm your Flik email</Preview>
       <Body style={main}>
         <Container style={container}>
           <Section style={logoSection}>
@@ -28,20 +28,15 @@ export function VerifyEmail({ url, userName }: VerifyEmailProps) {
             <Text style={logoText}>Flik</Text>
           </Section>
 
-          <Heading style={heading}>Verify Your Email</Heading>
+          <Heading style={heading}>Confirm your email</Heading>
 
-          <Text style={paragraph}>
-            {userName ? `Hi ${userName},` : "Hi there,"}
-          </Text>
+          {userName ? <Text style={paragraph}>Hi {userName},</Text> : null}
 
-          <Text style={paragraph}>
-            Thanks for signing up for Flik! Please verify your email address by
-            clicking the button below.
-          </Text>
+          <Text style={paragraph}>Confirm your email to start selling.</Text>
 
           <Section style={buttonSection}>
             <Button href={url} style={button}>
-              Verify Email
+              Confirm email
             </Button>
           </Section>
 
@@ -52,8 +47,10 @@ export function VerifyEmail({ url, userName }: VerifyEmailProps) {
 
           <Text style={smallText}>
             This link expires in 24 hours. If you didn't sign up for Flik, you
-            can safely ignore this email.
+            can ignore this email.
           </Text>
+
+          <Text style={paragraph}>— The Flik team</Text>
 
           <Text style={footer}>
             © {new Date().getFullYear()} Flik. All rights reserved.

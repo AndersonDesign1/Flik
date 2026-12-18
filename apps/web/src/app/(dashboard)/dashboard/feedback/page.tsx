@@ -14,9 +14,9 @@ import {
 } from "@/components/ui/select";
 
 const FEEDBACK_TYPES = [
-  { value: "bug", label: "Bug Report" },
-  { value: "feature", label: "Feature Request" },
-  { value: "improvement", label: "Improvement Suggestion" },
+  { value: "bug", label: "Bug report" },
+  { value: "feature", label: "Feature request" },
+  { value: "improvement", label: "Improvement suggestion" },
   { value: "other", label: "Other" },
 ];
 
@@ -74,7 +74,7 @@ export default function FeedbackPage() {
         <Card>
           <form className="space-y-6 p-6" onSubmit={handleSubmit}>
             <div className="space-y-2">
-              <Label htmlFor="type">Feedback Type</Label>
+              <Label htmlFor="type">Feedback type</Label>
               <Select defaultValue="feature">
                 <SelectTrigger>
                   <SelectValue placeholder="Select type" />
@@ -113,7 +113,7 @@ export default function FeedbackPage() {
             <div className="border-border/40 flex justify-end border-t pt-4">
               <Button className="gap-2" type="submit">
                 <Send className="h-4 w-4" />
-                Submit Feedback
+                Submit feedback
               </Button>
             </div>
           </form>

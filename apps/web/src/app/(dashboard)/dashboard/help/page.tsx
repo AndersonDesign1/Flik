@@ -14,28 +14,28 @@ import { getViewerDashboardMode } from "@/lib/dashboard-mode";
 const HELP_CATEGORIES = [
   {
     icon: Book,
-    title: "Getting Started",
+    title: "Getting started",
     description: "Learn the basics of setting up your store",
     articles: 12,
     href: "#",
   },
   {
     icon: FileText,
-    title: "Orders & Fulfillment",
+    title: "Orders and shipping",
     description: "Managing orders, shipping, and returns",
     articles: 18,
     href: "#",
   },
   {
     icon: MessageCircle,
-    title: "Customer Support",
+    title: "Customer support",
     description: "Best practices for customer communication",
     articles: 8,
     href: "#",
   },
   {
     icon: Video,
-    title: "Video Tutorials",
+    title: "Video tutorials",
     description: "Step-by-step video guides",
     articles: 24,
     href: "#",
@@ -45,7 +45,7 @@ const HELP_CATEGORIES = [
 const POPULAR_ARTICLES = [
   {
     title: "How to set up your first product",
-    category: "Getting Started",
+    category: "Getting started",
     href: "#",
   },
   {
@@ -76,7 +76,7 @@ export default async function HelpCenterPage() {
   return (
     <div className="flex-1 space-y-6">
       <div>
-        <h2 className="text-foreground text-lg font-semibold">Help Center</h2>
+        <h2 className="text-foreground text-lg font-semibold">Help centre</h2>
         <p className="text-muted-foreground text-sm">
           Find answers and get support for your store.
         </p>

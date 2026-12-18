@@ -18,7 +18,7 @@ export function OTPEmail({ otp, userName }: OTPEmailProps) {
   return (
     <Html>
       <Head />
-      <Preview>Your Flik verification code: {otp}</Preview>
+      <Preview>Your Flik code: {otp}</Preview>
       <Body style={main}>
         <Container style={container}>
           <Section style={logoSection}>
@@ -26,14 +26,12 @@ export function OTPEmail({ otp, userName }: OTPEmailProps) {
             <Text style={logoText}>Flik</Text>
           </Section>
 
-          <Heading style={heading}>Verification Code</Heading>
+          <Heading style={heading}>Your Flik code</Heading>
+
+          {userName ? <Text style={paragraph}>Hi {userName},</Text> : null}
 
           <Text style={paragraph}>
-            {userName ? `Hi ${userName},` : "Hi there,"}
-          </Text>
-
-          <Text style={paragraph}>
-            Enter the following code to verify your identity:
+            Enter this code to continue. It expires in 10 minutes.
           </Text>
 
           <Section style={codeSection}>
@@ -41,9 +39,10 @@ export function OTPEmail({ otp, userName }: OTPEmailProps) {
           </Section>
 
           <Text style={paragraph}>
-            This code expires in 10 minutes. If you didn't request this code,
-            you can safely ignore this email.
+            If you didn't ask for this code, you can ignore this email.
           </Text>
+
+          <Text style={paragraph}>— The Flik team</Text>
 
           <Text style={footer}>
             © {new Date().getFullYear()} Flik. All rights reserved.

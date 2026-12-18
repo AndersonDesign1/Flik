@@ -9,7 +9,7 @@ export default async function SuperAdminSellersPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h2 className="text-foreground text-2xl font-semibold">
-          Seller Performance
+          Seller performance
         </h2>
         <p className="text-muted-foreground text-sm">
           Cross-platform seller and store performance visibility.

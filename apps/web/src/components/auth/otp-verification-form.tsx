@@ -62,14 +62,17 @@ export function OTPVerificationForm() {
       });
 
       if (result.error) {
-        toast.error(result.error.message ?? "Invalid verification code");
+        toast.error(
+          result.error.message ??
+            "That code isn't right. Check it and try again."
+        );
         return;
       }
 
-      toast.success("Verified!");
+      toast.success("Code confirmed");
       router.push("/dashboard");
     } catch {
-      toast.error("Failed to verify code");
+      toast.error("We couldn't check your code. Try again in a moment.");
     } finally {
       setIsLoading(false);
     }
@@ -85,14 +88,17 @@ export function OTPVerificationForm() {
       const result = await authClient.twoFactor.sendOtp();
 
       if (result.error) {
-        toast.error(result.error.message ?? "Failed to resend code");
+        toast.error(
+          result.error.message ??
+            "We couldn't send a new code. Try again in a moment."
+        );
         return;
       }
 
-      toast.success("Code sent!");
+      toast.success("Code sent");
       setResendCooldown(60);
     } catch {
-      toast.error("Failed to resend code");
+      toast.error("We couldn't send a new code. Try again in a moment.");
     } finally {
       setIsResending(false);
     }
@@ -102,7 +108,7 @@ export function OTPVerificationForm() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1 text-center">
         <h1 className="text-foreground text-2xl font-semibold">
-          Verify your identity
+          Check your email
         </h1>
         <p className="text-muted-foreground text-sm">
           We've sent a 6-digit code to your email.
@@ -169,7 +175,7 @@ export function OTPVerificationForm() {
           className="text-primary-violet font-medium hover:underline"
           href="/login"
         >
-          ← Back to login
+          Back to log in
         </Link>
       </p>
     </div>

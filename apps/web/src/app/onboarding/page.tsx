@@ -8,9 +8,8 @@ import {
 import { api } from "../../../convex/_generated/api";
 
 export const metadata = {
-  title: "Get Started | Flik",
-  description:
-    "Tell us about yourself so we can personalize your Flik experience.",
+  title: "Welcome · Flik",
+  description: "Tell us what you want to do on Flik.",
 };
 
 export default async function OnboardingPage() {

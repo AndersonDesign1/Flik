@@ -101,7 +101,7 @@ export const columns: ColumnDef<DataTableFeatures, Customer>[] = [
   },
   {
     accessorKey: "spent",
-    header: () => <div className="text-right">Total Spent</div>,
+    header: () => <div className="text-right">Total spent</div>,
     cell: ({ row }) => {
       const amount = Number.parseFloat(row.getValue("spent"));
       const formatted = new Intl.NumberFormat("en-US", {
@@ -117,7 +117,7 @@ export const columns: ColumnDef<DataTableFeatures, Customer>[] = [
   },
   {
     accessorKey: "lastOrder",
-    header: () => <div className="text-right">Last Order</div>,
+    header: () => <div className="text-right">Last order</div>,
     cell: ({ row }) => (
       <div className="text-muted-foreground text-right text-sm">
         {row.getValue("lastOrder")}

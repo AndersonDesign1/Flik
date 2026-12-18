@@ -120,7 +120,7 @@ export function ProfileMenu() {
         <DropdownMenuItem asChild className="cursor-pointer gap-2">
           <Link href="/account">
             <ShoppingBag className="size-4" />
-            Buyer Workspace
+            Your purchases
           </Link>
         </DropdownMenuItem>
         {workspaceAccess?.canAccessSeller && (

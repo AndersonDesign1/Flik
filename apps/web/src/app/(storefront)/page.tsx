@@ -10,8 +10,8 @@ const FAQ = dynamic(() =>
 const FinalCTA = dynamic(() =>
   import("@/components/storefront/final-cta").then((mod) => mod.FinalCTA)
 );
-const Testimonials = dynamic(() =>
-  import("@/components/storefront/testimonials").then((mod) => mod.Testimonials)
+const UseCases = dynamic(() =>
+  import("@/components/storefront/use-cases").then((mod) => mod.UseCases)
 );
 
 export default function StorefrontPage() {
@@ -19,7 +19,7 @@ export default function StorefrontPage() {
     <div className="overflow-hidden">
       <Hero />
       <FeatureGrid />
-      <Testimonials />
+      <UseCases />
       <FAQ />
       <FinalCTA />
     </div>

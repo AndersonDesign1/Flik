@@ -1,4 +1,4 @@
-import { Download, FolderOpen } from "lucide-react";
+import { Download, FolderOpen, Package } from "lucide-react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -50,12 +50,12 @@ export default function LibraryPage() {
         <div>
           <h2 className="text-2xl font-semibold text-gray-900">Library</h2>
           <p className="text-sm text-gray-500">
-            All your purchased products ready to download.
+            Everything you've bought, ready to download.
           </p>
         </div>
         <Button className="gap-2" variant="outline">
           <Download className="h-4 w-4" />
-          Download All
+          Download all
         </Button>
       </div>
 
@@ -74,7 +74,7 @@ export default function LibraryPage() {
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-gray-300">
-                  <span className="text-4xl">📦</span>
+                  <Package className="h-10 w-10 text-gray-500" />
                 </div>
               )}
             </div>

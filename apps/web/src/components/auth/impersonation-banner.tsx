@@ -26,7 +26,9 @@ export function ImpersonationBanner() {
       const result = await authClient.admin.stopImpersonating();
 
       if (result.error) {
-        toast.error(result.error.message || "Could not stop impersonating");
+        toast.error(
+          result.error.message || "We couldn't stop impersonating. Try again."
+        );
         return;
       }
 

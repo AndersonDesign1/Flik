@@ -17,14 +17,11 @@ import {
 
 // Stats data
 const STATS = [
-  { value: "$50M+", label: "Paid to creators" },
-  { value: "100K+", label: "Creators" },
-  { value: "2M+", label: "Products sold" },
-  { value: "99.9%", label: "Uptime" },
+  { value: "$0", label: "To start" },
+  { value: "7%", label: "Per sale on Starter" },
+  { value: "24h", label: "Payouts on Pro" },
+  { value: "1 month", label: "Pro free trial" },
 ];
-
-// Company logos
-const COMPANIES = ["OpenAI", "Linear", "Figma", "Vercel", "Notion", "Stripe"];
 
 export function Hero() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -33,9 +30,6 @@ export function Hero() {
   });
   const { ref: imageRef, isInView: imageInView } = useScrollReveal({
     threshold: 0.2,
-  });
-  const { ref: logosRef, isInView: logosInView } = useScrollReveal({
-    threshold: 0.5,
   });
 
   // Parallax effect for dashboard image
@@ -74,7 +68,7 @@ export function Hero() {
             New
           </span>
           <span className="text-muted-foreground">
-            Instant payouts now available
+            Payouts within 24 hours on Pro
           </span>
           <ArrowRight className="text-muted-foreground size-3" />
         </motion.div>
@@ -87,8 +81,8 @@ export function Hero() {
           </h1>
 
           <p className="text-muted-foreground mx-auto max-w-2xl text-lg lg:text-xl">
-            A simplified platform designed to help you launch your store before
-            your coffee gets cold.
+            Templates, courses, presets and merch. Set up your store before your
+            coffee gets cold, and get paid when someone buys.
           </p>
         </div>
 
@@ -105,7 +99,7 @@ export function Hero() {
             className="h-12 rounded-full px-8 font-medium"
             size="lg"
           >
-            <Link href="/signup">Launch your store</Link>
+            <Link href="/signup">Start selling</Link>
           </Button>
           <Button
             asChild
@@ -113,7 +107,7 @@ export function Hero() {
             size="lg"
             variant="outline"
           >
-            <Link href="/how-it-works">How Flik works</Link>
+            <Link href="/how-it-works">See how it works</Link>
           </Button>
         </motion.div>
 
@@ -138,7 +132,7 @@ export function Hero() {
         </motion.div>
       </div>
 
-      {/* Dashboard image and logos */}
+      {/* Dashboard image */}
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-16 pt-16">
         {/* Dashboard screenshot with parallax */}
         <motion.div
@@ -167,44 +161,6 @@ export function Hero() {
             />
           </div>
           <div className="from-primary-violet-50 via-secondary-magenta-50 to-primary-violet-50 absolute -right-8 -bottom-8 -left-8 -z-10 h-32 rounded-3xl bg-gradient-to-r blur-2xl" />
-        </motion.div>
-
-        {/* Trusted by logos */}
-        <motion.div
-          animate={logosInView ? "visible" : "hidden"}
-          className="flex w-full flex-col items-center gap-8 text-center"
-          initial="hidden"
-          ref={logosRef}
-          variants={createStaggerContainer(STAGGERS.fast, 0)}
-        >
-          <motion.p
-            className="text-muted-foreground text-sm font-medium tracking-widest uppercase"
-            variants={ENTRANCE_VARIANTS.fade}
-          >
-            Trusted by creators at
-          </motion.p>
-          <div className="flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
-            {COMPANIES.map((company, index) => (
-              <motion.span
-                className="text-muted-foreground text-xl font-semibold opacity-60"
-                key={company}
-                variants={{
-                  hidden: { opacity: 0, y: 10 },
-                  visible: {
-                    opacity: 0.6,
-                    y: 0,
-                    transition: {
-                      duration: DURATION.slow,
-                      ease: EASING.outQuart,
-                      delay: index * STAGGERS.fast,
-                    },
-                  },
-                }}
-              >
-                {company}
-              </motion.span>
-            ))}
-          </div>
         </motion.div>
       </div>
     </section>

@@ -330,7 +330,11 @@ export function AuthAdminConsole() {
             });
             return success
               ? undefined
-              : { error: { message: "Failed to update role" } };
+              : {
+                  error: {
+                    message: "We couldn't change this role. Try again.",
+                  },
+                };
           },
           "Role updated",
           selectedUser.id

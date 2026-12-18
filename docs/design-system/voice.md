@@ -107,7 +107,7 @@ Errors never blame the person, never say "An unexpected error occurred" alone, a
 
 ## Rewrites
 
-Before → after for the copy that matters most. Facts in [brackets] wait on the decisions below.
+Before → after for the copy that matters most. These are the first proposals; the shipped copy follows _Facts the copy uses_ below.
 
 ### Landing
 
@@ -207,13 +207,17 @@ From a full read of `apps/web/src` and `apps/web/emails` (December 2026).
 - "Flik-Speed" is written three ways, one with ™.
 - Buzzwords: powerful, premium, beautiful, scale, limitless, "everything you need" (three times), "peace of mind", "journey".
 
-## Decisions needed
+## Facts the copy uses
 
-These are business facts the copy depends on. The code can't answer them.
+Decided in December 2026. Every page says these the same way.
 
-1. **Fees per plan.** Are 7% / 5% / 3% with $0 / $29 / $79 the real prices? What does the fee include: card processing, tax handling?
-2. **Payouts.** What is the real schedule per plan, and is there a minimum payout? Do we keep the name "Flik-Speed"?
-3. **Free trial.** Is there a 14-day trial on Pro, and does it need a card?
-4. **Scope.** Is Flik only for digital products (and memberships and services), or physical products too?
-5. **Proof.** Are there any real creators and numbers we can show? If not, launch without stats or testimonials.
-6. **Claims.** Which of these are real today: 135+ currencies, 195+ countries, tax/VAT handling, custom domains, AI insights, SSO?
+| Fact              | Copy                                                                                                                               |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Plans             | Starter: free, 7% per sale. Pro: $29/month and 5% per sale. Business: $79/month and 3% per sale.                                   |
+| Trial             | Pro is free for 1 month. A card is needed to start it. Starter needs no card.                                                      |
+| Payouts           | Standard: 3–5 business days. Flik-Speed (Pro and Business): within 24 hours. Write it "Flik-Speed", with no ™.                     |
+| What you can sell | Digital first, physical too: downloads, courses, memberships, plus prints and merch you ship yourself.                             |
+| Proof             | None yet. Flik is a showcase project, so there are no stats, logos or testimonials. The landing page shows "Who it's for" instead. |
+| Demo              | The footer says "Flik is a demo project. Payments are simulated." Checkout shows a warning not to enter real card details.         |
+
+Features that are described but not built, and claims we removed, are tracked in [the feature backlog](../specs/feature-backlog.md) with the copy to restore.

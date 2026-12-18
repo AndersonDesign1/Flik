@@ -20,11 +20,11 @@ export function LoginForm() {
 
   const getLoginErrorMessage = (message?: string) => {
     if (!message) {
-      return "Failed to sign in";
+      return "We couldn't log you in. Try again in a moment.";
     }
 
     if (message.toLowerCase().includes("user not found")) {
-      return "No account found for this email. Sign up first.";
+      return "We couldn't find an account for this email. Sign up first.";
     }
 
     return message;
@@ -42,7 +42,7 @@ export function LoginForm() {
 
       if (result.error) {
         if (result.error.status === 403) {
-          toast.error("Please verify your email first");
+          toast.error("Confirm your email first");
           router.push(
             `/verify-email?email=${encodeURIComponent(email.trim())}`
           );
@@ -52,10 +52,9 @@ export function LoginForm() {
         return;
       }
 
-      toast.success("Signed in successfully!");
       router.push("/dashboard");
     } catch {
-      toast.error("An unexpected error occurred");
+      toast.error("Something went wrong on our side. Try again in a moment.");
     } finally {
       setIsLoading(false);
     }
@@ -65,9 +64,7 @@ export function LoginForm() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1 text-center">
         <h1 className="text-foreground text-2xl font-semibold">Welcome back</h1>
-        <p className="text-muted-foreground text-sm">
-          Sign in to your account to continue
-        </p>
+        <p className="text-muted-foreground text-sm">Log in to your store</p>
       </div>
 
       <OAuthButtons isLoading={isLoading} />
@@ -120,7 +117,7 @@ export function LoginForm() {
           />
           {lastLoginMethod === "email" ? (
             <p className="text-muted-foreground text-xs">
-              Last signed in with email.
+              Last logged in with email.
             </p>
           ) : null}
         </div>
@@ -133,10 +130,10 @@ export function LoginForm() {
           {isLoading ? (
             <div className="flex items-center gap-2">
               <span className="size-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
-              Signing in…
+              Logging in…
             </div>
           ) : (
-            "Sign In"
+            "Log in"
           )}
         </Button>
       </form>
@@ -147,7 +144,7 @@ export function LoginForm() {
           className="text-primary-violet font-medium hover:underline"
           href="/signup"
         >
-          Sign Up
+          Sign up
         </Link>
       </p>
     </div>

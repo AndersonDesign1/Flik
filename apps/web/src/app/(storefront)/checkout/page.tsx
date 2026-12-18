@@ -64,7 +64,11 @@ export default function CheckoutPage() {
       <div className="grid gap-8 lg:grid-cols-2">
         {/* Checkout Form */}
         <div>
-          <h1 className="mb-6 text-2xl font-bold text-gray-900">Checkout</h1>
+          <h1 className="text-foreground mb-2 text-2xl font-bold">Checkout</h1>
+          <p className="bg-warning-subtle text-warning mb-6 rounded-lg px-3 py-2 text-sm">
+            Flik is a demo project. No payment is taken, so don't enter real
+            card details.
+          </p>
 
           <form className="space-y-6" onSubmit={handleSubmit}>
             {/* Email */}

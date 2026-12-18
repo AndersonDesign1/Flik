@@ -184,7 +184,7 @@ export function Navbar() {
                   Log in
                 </Link>
                 <Button asChild className="rounded-full px-5" size="sm">
-                  <Link href="/signup">Get Started</Link>
+                  <Link href="/signup">Start selling</Link>
                 </Button>
               </>
             )}
@@ -282,7 +282,7 @@ export function Navbar() {
                         className="h-12 w-full rounded-xl"
                         onClick={() => setIsOpen(false)}
                       >
-                        <Link href="/signup">Get Started</Link>
+                        <Link href="/signup">Start selling</Link>
                       </Button>
                     </>
                   )}

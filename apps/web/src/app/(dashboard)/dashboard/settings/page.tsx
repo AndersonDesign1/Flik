@@ -145,7 +145,7 @@ export default function SettingsPage() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label className="text-sm font-medium">Payout Schedule</Label>
+                <Label className="text-sm font-medium">Payout schedule</Label>
                 <Select
                   onValueChange={(value) =>
                     setStoreSettings((current) => ({
@@ -251,7 +251,7 @@ export default function SettingsPage() {
             </Button>
           </div>
           <div className="border-border/30 bg-surface-2/30 border-t px-5 py-4">
-            <Button size="sm">Save Changes</Button>
+            <Button size="sm">Save changes</Button>
           </div>
         </div>
       </div>

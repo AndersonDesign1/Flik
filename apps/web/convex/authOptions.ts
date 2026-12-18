@@ -141,9 +141,9 @@ export function createAuthOptions(
       emailOTP({
         async sendVerificationOTP({ email, otp, type }) {
           const { sendEmailWithResend } = await import("./authEmail");
-          let subject = "Your Flik verification code";
+          let subject = "Your Flik code";
           if (type === "email-verification") {
-            subject = "Verify your Flik email";
+            subject = "Confirm your Flik email";
           } else if (type === "forget-password") {
             subject = "Reset your Flik password";
           }
@@ -156,7 +156,7 @@ export function createAuthOptions(
             const { sendEmailWithResend } = await import("./authEmail");
             await sendEmailWithResend(
               user.email,
-              "Your Flik verification code",
+              "Your Flik code",
               otp,
               user.name
             );

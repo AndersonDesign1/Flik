@@ -112,7 +112,9 @@ export default function StaffUsersPage() {
       toast.success(`Role updated to ${role.replace("_", " ")}`);
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to update role"
+        error instanceof Error
+          ? error.message
+          : "We couldn't change this role. Try again."
       );
     }
   };
@@ -123,7 +125,9 @@ export default function StaffUsersPage() {
       toast.success("You are now a super admin");
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to elevate role"
+        error instanceof Error
+          ? error.message
+          : "We couldn't change this role. Try again."
       );
     }
   };

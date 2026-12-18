@@ -158,7 +158,7 @@ export default function WishlistPage() {
                     size="sm"
                   >
                     <ShoppingCart className="h-4 w-4" />
-                    Add to Cart
+                    Add to cart
                   </Button>
                 )}
               </div>

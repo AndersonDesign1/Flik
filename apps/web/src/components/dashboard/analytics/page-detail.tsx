@@ -74,7 +74,7 @@ export function PageDetail({ page }: PageDetailProps) {
             <div className="flex items-center justify-between p-4">
               <div className="text-muted-foreground flex items-center gap-2.5">
                 <BarChart3 className="h-4 w-4" />
-                <span className="text-sm">Bounce Rate</span>
+                <span className="text-sm">Bounce rate</span>
               </div>
               <span className="text-foreground text-sm font-medium">
                 {page.bounceRate}

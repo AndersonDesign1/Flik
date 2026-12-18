@@ -26,7 +26,7 @@ export default async function AccountLayout({
     <DashboardShell
       searchRole="user"
       sidebar={<AccountSidebar />}
-      title="My Account"
+      title="My account"
     >
       {children}
     </DashboardShell>

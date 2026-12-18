@@ -42,7 +42,7 @@ interface StepData {
 const STEPS: StepData[] = [
   {
     title: "What brings you to Flik?",
-    subtitle: "We'll personalize your experience based on your goals",
+    subtitle: "We'll tailor Flik to your goals",
     options: [
       {
         id: "sell",
@@ -66,7 +66,7 @@ const STEPS: StepData[] = [
   },
   {
     title: "Which model best describes your offer?",
-    subtitle: "This helps us tailor your dashboard and tools",
+    subtitle: "This sets up your dashboard",
     options: [
       {
         id: "courses",
@@ -182,10 +182,10 @@ export function OnboardingFlow() {
         userType,
         offerTypes: Array.isArray(selections[1]) ? selections[1] : [],
       });
-      toast.success("Profile updated!");
+      toast.success("Profile saved");
       router.push("/dashboard");
     } catch {
-      toast.error("Failed to save profile. Please try again.");
+      toast.error("We couldn't save your profile. Try again in a moment.");
     } finally {
       setIsSaving(false);
     }

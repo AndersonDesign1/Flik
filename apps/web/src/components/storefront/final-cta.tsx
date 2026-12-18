@@ -14,10 +14,10 @@ import {
 } from "@/lib/design-system";
 
 const benefits = [
-  "No monthly fees",
-  "5% transaction fee only",
-  "Instant payouts",
-  "Free forever starter plan",
+  "Free plan, no monthly fee",
+  "7% per sale on Starter",
+  "Lower fees on Pro and Business",
+  "Payouts in 3–5 business days",
 ];
 
 export function FinalCTA() {
@@ -75,7 +75,7 @@ export function FinalCTA() {
               className="border-border bg-muted text-muted-foreground inline-block rounded-full border px-3 py-1 text-sm font-medium"
               variants={ENTRANCE_VARIANTS.slideDown}
             >
-              Join 100,000+ creators
+              Free to start
             </motion.span>
 
             <motion.div
@@ -83,11 +83,11 @@ export function FinalCTA() {
               variants={ENTRANCE_VARIANTS.slideUp}
             >
               <h2 className="text-foreground text-3xl font-bold tracking-tight sm:text-4xl">
-                Ready to start selling?
+                Your first sale is closer than you think
               </h2>
               <p className="text-muted-foreground mx-auto max-w-xl text-lg">
-                Launch your digital product business today. No technical skills
-                required, no upfront costs, no complicated setup.
+                Add a product, share your link, get paid. You only pay a fee
+                when you make a sale.
               </p>
             </motion.div>
 
@@ -131,7 +131,7 @@ export function FinalCTA() {
               >
                 <Link className="inline-flex items-center gap-2" href="/signup">
                   <Zap className="size-4" />
-                  Get started free
+                  Start selling
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
@@ -141,7 +141,7 @@ export function FinalCTA() {
                 size="lg"
                 variant="outline"
               >
-                <Link href="/contact">Talk to sales</Link>
+                <Link href="/pricing">See pricing</Link>
               </Button>
             </motion.div>
 
@@ -152,15 +152,15 @@ export function FinalCTA() {
             >
               <p className="text-muted-foreground flex items-center gap-1.5 text-sm">
                 <CheckCircle2 className="size-4" />
-                No credit card required
+                No card needed for Starter
               </p>
               <p className="text-muted-foreground flex items-center gap-1.5 text-sm">
                 <CheckCircle2 className="size-4" />
-                Setup in under 5 minutes
+                Set up in minutes
               </p>
               <p className="text-muted-foreground flex items-center gap-1.5 text-sm">
                 <CheckCircle2 className="size-4" />
-                Cancel anytime
+                Cancel any time
               </p>
             </motion.div>
           </motion.div>

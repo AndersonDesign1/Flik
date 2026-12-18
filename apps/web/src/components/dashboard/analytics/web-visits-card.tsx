@@ -20,7 +20,7 @@ export function WebVisitsCard({
 }: WebVisitsCardProps) {
   return (
     <Card>
-      <h3 className="text-muted-foreground text-sm font-medium">Web Visits</h3>
+      <h3 className="text-muted-foreground text-sm font-medium">Web visits</h3>
       <div className="text-foreground mt-2 text-3xl font-bold tracking-tight tabular-nums">
         {totalVisits}
       </div>
@@ -51,7 +51,7 @@ export function WebVisitsCard({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Globe className="text-muted-foreground h-4 w-4" />
-            <span className="text-muted-foreground text-sm">Page Views</span>
+            <span className="text-muted-foreground text-sm">Page views</span>
           </div>
           <span className="text-foreground text-sm font-semibold tabular-nums">
             {pageViews}

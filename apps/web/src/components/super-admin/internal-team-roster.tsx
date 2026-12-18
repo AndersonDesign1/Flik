@@ -150,7 +150,9 @@ export function InternalTeamRoster() {
       );
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to update role"
+        error instanceof Error
+          ? error.message
+          : "We couldn't change this role. Try again."
       );
     } finally {
       setIsSubmitting(false);
@@ -163,7 +165,7 @@ export function InternalTeamRoster() {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-col gap-1">
           <h2 className="text-foreground text-2xl font-semibold">
-            Internal Team
+            Internal team
           </h2>
           <p className="text-muted-foreground text-sm">
             Monitor internal access and step in only when an override is needed.

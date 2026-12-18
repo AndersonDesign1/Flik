@@ -6,8 +6,8 @@ import {
   Globe,
   LayoutDashboard,
   LineChart,
+  Package,
   Shield,
-  Sparkles,
   Zap,
 } from "lucide-react";
 import { motion } from "motion/react";
@@ -23,39 +23,37 @@ import {
 const FEATURES = [
   {
     icon: Zap,
-    title: "Flik-Speed Payouts",
+    title: "Get paid fast",
     description:
-      "Get paid within 24 hours. No more waiting weeks for your money.",
+      "Flik-Speed payouts land in your bank within 24 hours on Pro and Business.",
   },
   {
     icon: LayoutDashboard,
-    title: "Beautiful Dashboard",
+    title: "See every sale",
     description:
-      "Track sales, customers, and revenue with a dashboard designed for creators.",
+      "Sales, customers and revenue in one dashboard, updated as orders come in.",
   },
   {
     icon: Globe,
-    title: "Sell Globally",
-    description:
-      "Accept payments from 195+ countries with automatic currency conversion.",
+    title: "Sell worldwide",
+    description: "Customers pay in their own currency. You get paid in yours.",
   },
   {
     icon: Download,
-    title: "Digital Delivery",
-    description:
-      "Secure file hosting and instant delivery for all your digital products.",
+    title: "Files delivered instantly",
+    description: "Customers get a secure download link the moment they pay.",
   },
   {
     icon: LineChart,
-    title: "Advanced Analytics",
+    title: "Know what's selling",
     description:
-      "Understand your audience with detailed insights on traffic, conversions, and revenue.",
+      "See where visitors come from, what they buy and what they skip.",
   },
   {
     icon: Shield,
-    title: "Fraud Protection",
+    title: "Fraud checks on every order",
     description:
-      "Built-in fraud detection and chargeback protection for peace of mind.",
+      "Suspicious payments are flagged before you ship a file or a parcel.",
   },
 ];
 
@@ -86,14 +84,13 @@ export function FeatureGrid() {
             className="dark:text-foreground text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl"
             variants={ENTRANCE_VARIANTS.slideUp}
           >
-            Everything you need to sell
+            Sell what you make, not what you manage
           </motion.h2>
           <motion.p
             className="dark:text-muted-foreground mt-4 text-lg text-gray-600"
             variants={ENTRANCE_VARIANTS.fade}
           >
-            From checkout to delivery, we handle the technical stuff so you can
-            focus on creating.
+            We handle checkout, delivery and payouts. You keep making things.
           </motion.p>
         </motion.div>
 
@@ -112,14 +109,14 @@ export function FeatureGrid() {
           >
             <div className="relative z-10">
               <div className="mb-4 inline-flex rounded-xl bg-white/10 p-3">
-                <Sparkles className="h-6 w-6" />
+                <Package className="h-6 w-6" />
               </div>
               <h3 className="mb-2 text-2xl font-semibold">
-                AI-Powered Insights
+                Digital first, physical too
               </h3>
               <p className="max-w-md text-gray-300">
-                Get personalized recommendations to grow your business faster.
-                Our AI analyzes your data and suggests the best strategies.
+                Sell downloads, courses and memberships next to prints, merch
+                and anything you ship. One store, one checkout.
               </p>
             </div>
             {/* Decorative elements */}
@@ -136,10 +133,10 @@ export function FeatureGrid() {
               <CreditCard className="group-hover:text-primary-violet dark:text-muted-foreground dark:group-hover:text-primary-violet size-5 text-gray-700 transition-colors" />
             </div>
             <h3 className="dark:text-foreground mb-2 text-lg font-semibold text-gray-900">
-              Multiple Payment Methods
+              Pay the way they like
             </h3>
             <p className="dark:text-muted-foreground text-sm text-gray-600">
-              Accept cards, Apple Pay, Google Pay, and regional payment methods.
+              Cards, Apple Pay and Google Pay at checkout.
             </p>
           </motion.div>
 
