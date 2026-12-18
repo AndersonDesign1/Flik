@@ -147,7 +147,7 @@ const USER_CATEGORIES: SearchCategory[] = [
 const SELLER_CATEGORIES: SearchCategory[] = [
   {
     id: "products",
-    label: "My Products",
+    label: "My products",
     icon: Box,
     items: [
       {
@@ -221,18 +221,18 @@ const SELLER_CATEGORIES: SearchCategory[] = [
 const STAFF_CATEGORIES: SearchCategory[] = [
   {
     id: "workspace",
-    label: "Operator Workspace",
+    label: "Operator dashboard",
     icon: Users,
     items: [
       {
         id: "sw1",
-        title: "Staff Overview",
+        title: "Staff overview",
         subtitle: "Marketplace operations snapshot",
         href: "/staff",
       },
       {
         id: "sw2",
-        title: "All Users",
+        title: "All users",
         subtitle: "People and access management",
         href: "/staff/users",
       },
@@ -261,13 +261,13 @@ const SUPER_ADMIN_CATEGORIES: SearchCategory[] = [
     items: [
       {
         id: "sg1",
-        title: "Internal Team",
+        title: "Internal team",
         subtitle: "Manage internal access",
         href: "/super-admin/admins",
       },
       {
         id: "sg2",
-        title: "Seller Performance",
+        title: "Seller performance",
         subtitle: "Cross-platform seller oversight",
         href: "/super-admin/sellers",
       },

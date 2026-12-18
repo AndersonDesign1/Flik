@@ -36,7 +36,7 @@ export default async function StaffDashboardPage() {
       icon: Box,
     },
     {
-      title: "Internal Team",
+      title: "Internal team",
       value: overview.internalTeam.toString(),
       change: "Staff + super admin",
       changeType: "neutral" as const,
@@ -48,7 +48,7 @@ export default async function StaffDashboardPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h2 className="text-foreground text-2xl font-semibold">
-          Staff Overview
+          Staff overview
         </h2>
         <p className="text-muted-foreground text-sm">
           Live operator visibility across people, sellers, and products.

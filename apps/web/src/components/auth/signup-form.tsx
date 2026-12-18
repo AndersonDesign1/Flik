@@ -26,7 +26,7 @@ export function SignupForm() {
     e.preventDefault();
 
     if (!termsAccepted) {
-      toast.error("Please accept the Terms of Service and Privacy Policy");
+      toast.error("Accept the Terms of Service and Privacy Policy to continue");
       return;
     }
 
@@ -45,7 +45,10 @@ export function SignupForm() {
       });
 
       if (result.error) {
-        toast.error(result.error.message ?? "Failed to create account");
+        toast.error(
+          result.error.message ??
+            "We couldn't create your account. Try again in a moment."
+        );
         return;
       }
 
@@ -57,18 +60,16 @@ export function SignupForm() {
 
       if (otpResult.error) {
         toast.error(
-          "Account created but failed to send verification email. Please try again from login."
+          "Your account is ready, but we couldn't send your code. Log in to try again."
         );
         router.push("/login");
         return;
       }
 
-      toast.success(
-        "Account created! Check your email for the verification code."
-      );
+      toast.success("Check your email for a 6-digit code");
       router.push(`/verify-email?email=${encodeURIComponent(email.trim())}`);
     } catch {
-      toast.error("An unexpected error occurred");
+      toast.error("Something went wrong on our side. Try again in a moment.");
     } finally {
       setIsLoading(false);
     }
@@ -78,10 +79,10 @@ export function SignupForm() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1 text-center">
         <h1 className="text-foreground text-2xl font-semibold">
-          Create an account
+          Create your account
         </h1>
         <p className="text-muted-foreground text-sm">
-          Start your journey with Flik
+          Start selling in minutes.
         </p>
       </div>
 
@@ -195,7 +196,7 @@ export function SignupForm() {
               Creating account…
             </div>
           ) : (
-            "Create Account"
+            "Sign up"
           )}
         </Button>
       </form>
@@ -206,7 +207,7 @@ export function SignupForm() {
           className="text-primary-violet font-medium hover:underline"
           href="/login"
         >
-          Sign In
+          Log in
         </Link>
       </p>
     </div>

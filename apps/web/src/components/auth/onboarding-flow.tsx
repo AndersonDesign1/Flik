@@ -42,7 +42,7 @@ interface StepData {
 const STEPS: StepData[] = [
   {
     title: "What brings you to Flik?",
-    subtitle: "We'll personalize your experience based on your goals",
+    subtitle: "We'll tailor Flik to your goals",
     options: [
       {
         id: "sell",
@@ -66,7 +66,7 @@ const STEPS: StepData[] = [
   },
   {
     title: "Which model best describes your offer?",
-    subtitle: "This helps us tailor your dashboard and tools",
+    subtitle: "This sets up your dashboard",
     options: [
       {
         id: "courses",
@@ -182,10 +182,10 @@ export function OnboardingFlow() {
         userType,
         offerTypes: Array.isArray(selections[1]) ? selections[1] : [],
       });
-      toast.success("Profile updated!");
+      toast.success("Profile saved");
       router.push("/dashboard");
     } catch {
-      toast.error("Failed to save profile. Please try again.");
+      toast.error("We couldn't save your profile. Try again in a moment.");
     } finally {
       setIsSaving(false);
     }
@@ -232,7 +232,7 @@ export function OnboardingFlow() {
     <div className="bg-background relative flex min-h-screen flex-col overflow-hidden">
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="from-primary-violet-100/20 dark:from-primary-violet-900/10 absolute top-0 left-1/2 h-[600px] w-[800px] -translate-x-1/2 rounded-full bg-gradient-to-b to-transparent blur-3xl" />
-        <div className="from-secondary-magenta-100/10 dark:from-secondary-magenta-900/5 absolute right-1/4 bottom-0 h-[400px] w-[600px] rounded-full bg-gradient-to-t to-transparent blur-3xl" />
+        <div className="from-secondary-magenta-100/10 dark:from-secondary-magenta-50/5 absolute right-1/4 bottom-0 h-[400px] w-[600px] rounded-full bg-gradient-to-t to-transparent blur-3xl" />
       </div>
 
       <div className="flex items-center gap-4 px-6 py-4">

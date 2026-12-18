@@ -38,43 +38,39 @@ interface FeatureSection {
 
 const FEATURES_COMPARISON: FeatureSection[] = [
   {
-    category: "Storefront",
+    category: "Your store",
     features: [
       {
-        name: "Unlimited Products",
-        description:
-          "List as many products as you want without any restrictions.",
+        name: "Unlimited products",
+        description: "Digital and physical, as many as you like.",
         starter: true,
         pro: true,
         business: true,
       },
       {
-        name: "Secure Checkout",
-        description:
-          "Lightning-fast, optimized checkout experience for your customers.",
+        name: "Secure checkout",
+        description: "Card, Apple Pay and Google Pay on one page.",
         starter: true,
         pro: true,
         business: true,
       },
       {
-        name: "Custom Themes",
-        description:
-          "Personalize your storefront with custom colors and layout options.",
+        name: "Custom themes",
+        description: "Your logo, colours and layout.",
         starter: false,
         pro: "Basic",
         business: "Advanced",
       },
       {
-        name: "Custom Domain",
-        description:
-          "Connect your own domain name (e.g., store.yourbrand.com).",
+        name: "Your own domain",
+        description: "Run your store on a domain like shop.yourname.com.",
         starter: false,
         pro: true,
         business: true,
       },
       {
-        name: "White-label Store",
-        description: "Remove all Flik branding for a fully custom experience.",
+        name: "No Flik branding",
+        description: "Remove the Flik badge from your store and emails.",
         starter: false,
         pro: "Basic",
         business: true,
@@ -82,42 +78,39 @@ const FEATURES_COMPARISON: FeatureSection[] = [
     ],
   },
   {
-    category: "Payments & Payouts",
+    category: "Payments and payouts",
     features: [
       {
-        name: "Transaction Fee",
-        description:
-          "Small percentage fee on each sale to cover platform costs.",
+        name: "Fee per sale",
+        description: "Taken from each sale. No fee when you don't sell.",
         starter: "7%",
         pro: "5%",
         business: "3%",
       },
       {
-        name: "Standard Payouts",
-        description: "Regular payout schedule to your connected bank account.",
+        name: "Standard payouts",
+        description: "Money reaches your bank in 3–5 business days.",
         starter: true,
         pro: true,
         business: true,
       },
       {
-        name: "Flik-Speed™ Payouts",
-        description:
-          "Get your money in minutes, not days, with instant payouts.",
+        name: "Flik-Speed payouts",
+        description: "Money reaches your bank within 24 hours.",
         starter: false,
         pro: true,
         business: true,
       },
       {
-        name: "Multi-currency Support",
-        description: "Sell to customers worldwide in over 135+ currencies.",
+        name: "Local currencies",
+        description: "Customers see prices in their own currency.",
         starter: true,
         pro: true,
         business: true,
       },
       {
-        name: "Tax Handling",
-        description:
-          "Automatic tax calculation and compliance for global sales.",
+        name: "Sales tax and VAT",
+        description: "Worked out at checkout for each customer's location.",
         starter: true,
         pro: true,
         business: true,
@@ -125,42 +118,39 @@ const FEATURES_COMPARISON: FeatureSection[] = [
     ],
   },
   {
-    category: "Marketing & Growth",
+    category: "Marketing",
     features: [
       {
-        name: "Discount Codes",
-        description: "Create custom percentage or fixed-amount discount codes.",
+        name: "Discount codes",
+        description: "Percentage or fixed-amount codes.",
         starter: true,
         pro: true,
         business: true,
       },
       {
-        name: "Affiliate Program",
-        description:
-          "Let others promote your products in exchange for a commission.",
+        name: "Affiliate links",
+        description: "Others share your products and earn a cut of each sale.",
         starter: false,
         pro: true,
         business: true,
       },
       {
-        name: "Email Marketing Tool",
-        description:
-          "Send automated emails to your customers directly from Flik.",
+        name: "Email marketing",
+        description: "Email your customers from Flik.",
         starter: false,
         pro: true,
         business: true,
       },
       {
-        name: "Upsells & Cross-sells",
-        description:
-          "Recommend related products to increase your average order value.",
+        name: "Upsells",
+        description: "Suggest a related product at checkout.",
         starter: false,
         pro: true,
         business: true,
       },
       {
         name: "Bundles",
-        description: "Group multiple products together for a discounted price.",
+        description: "Sell products together at a lower price.",
         starter: false,
         pro: true,
         business: true,
@@ -168,20 +158,18 @@ const FEATURES_COMPARISON: FeatureSection[] = [
     ],
   },
   {
-    category: "Support & Maintenance",
+    category: "Support",
     features: [
       {
-        name: "Email Support",
-        description:
-          "Get help from our expert support team whenever you need it.",
+        name: "Email support",
+        description: "How fast we reply.",
         starter: "Standard",
         pro: "Priority",
-        business: "24/7 Dedicated",
+        business: "Priority + chat",
       },
       {
-        name: "API Access",
-        description:
-          "Programmatically interact with your store using our REST API.",
+        name: "API access",
+        description: "Manage your store from your own code.",
         starter: false,
         pro: false,
         business: true,
@@ -189,15 +177,14 @@ const FEATURES_COMPARISON: FeatureSection[] = [
       {
         name: "Webhooks",
         description:
-          "Real-time notifications for events like new sales or payouts.",
+          "Get notified in your own app when a sale or payout happens.",
         starter: false,
         pro: false,
         business: true,
       },
       {
-        name: "Audit Logs",
-        description:
-          "Detailed history of all actions performed in your account.",
+        name: "Audit log",
+        description: "Who changed what in your store, and when.",
         starter: false,
         pro: false,
         business: true,

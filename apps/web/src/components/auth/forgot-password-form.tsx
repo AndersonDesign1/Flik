@@ -20,7 +20,8 @@ type Step = "email" | "otp" | "password";
 
 // Keep the pre-OTP error generic so a provider error (e.g. "user not found")
 // can't be used to probe whether an account exists.
-const GENERIC_SEND_CODE_ERROR = "Unable to send a code. Please try again.";
+const GENERIC_SEND_CODE_ERROR =
+  "We couldn't send a code. Try again in a moment.";
 
 export function ForgotPasswordForm() {
   const router = useRouter();
@@ -46,10 +47,10 @@ export function ForgotPasswordForm() {
         return;
       }
 
-      toast.success("If an account exists, a code has been sent.");
+      toast.success("If an account exists, we've sent a code");
       setStep("otp");
     } catch {
-      toast.error("Failed to send code");
+      toast.error("We couldn't send a code. Try again in a moment.");
     } finally {
       setIsLoading(false);
     }
@@ -78,10 +79,10 @@ export function ForgotPasswordForm() {
         return;
       }
 
-      toast.success("If an account exists, a new code has been sent.");
+      toast.success("If an account exists, we've sent a new code");
       setOtp("");
     } catch {
-      toast.error("Failed to resend code");
+      toast.error("We couldn't send a new code. Try again in a moment.");
     } finally {
       setIsLoading(false);
     }
@@ -91,7 +92,7 @@ export function ForgotPasswordForm() {
     e.preventDefault();
 
     if (password !== confirmPassword) {
-      toast.error("Passwords do not match");
+      toast.error("Passwords don't match");
       return;
     }
 
@@ -110,14 +111,17 @@ export function ForgotPasswordForm() {
       });
 
       if (result.error) {
-        toast.error(result.error.message ?? "Failed to reset password");
+        toast.error(
+          result.error.message ??
+            "We couldn't reset your password. Try again in a moment."
+        );
         return;
       }
 
-      toast.success("Password reset successfully!");
+      toast.success("Password reset");
       router.push("/login");
     } catch {
-      toast.error("Failed to reset password");
+      toast.error("We couldn't reset your password. Try again in a moment.");
     } finally {
       setIsLoading(false);
     }
@@ -132,7 +136,7 @@ export function ForgotPasswordForm() {
             Forgot password?
           </h1>
           <p className="text-muted-foreground text-sm">
-            We'll send you a verification code.
+            We'll email you a 6-digit code.
           </p>
         </div>
 
@@ -164,7 +168,7 @@ export function ForgotPasswordForm() {
                 Sending…
               </div>
             ) : (
-              "Send Code"
+              "Send code"
             )}
           </Button>
         </form>
@@ -174,7 +178,7 @@ export function ForgotPasswordForm() {
           href="/login"
         >
           <ArrowLeft className="size-4" />
-          Back to Sign In
+          Back to log in
         </Link>
       </div>
     );
@@ -186,7 +190,7 @@ export function ForgotPasswordForm() {
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-1 text-center">
           <h1 className="text-foreground text-2xl font-semibold">
-            Enter verification code
+            Enter your code
           </h1>
           <p className="text-muted-foreground text-sm">
             We've sent a 6-digit code to
@@ -238,7 +242,7 @@ export function ForgotPasswordForm() {
           type="button"
           variant="outline"
         >
-          Resend Code
+          Resend code
         </Button>
 
         <button
@@ -267,7 +271,7 @@ export function ForgotPasswordForm() {
 
       <form className="flex flex-col gap-4" onSubmit={handleResetPassword}>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="password">New Password</Label>
+          <Label htmlFor="password">New password</Label>
           <Input
             autoComplete="new-password"
             className="h-11"
@@ -282,7 +286,7 @@ export function ForgotPasswordForm() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="confirmPassword">Confirm Password</Label>
+          <Label htmlFor="confirmPassword">Confirm password</Label>
           <Input
             autoComplete="new-password"
             className="h-11"
@@ -307,7 +311,7 @@ export function ForgotPasswordForm() {
               Resetting…
             </div>
           ) : (
-            "Reset Password"
+            "Reset password"
           )}
         </Button>
       </form>

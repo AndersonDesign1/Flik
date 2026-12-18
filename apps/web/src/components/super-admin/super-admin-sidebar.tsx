@@ -6,7 +6,7 @@ import { RoleSidebar } from "@/components/shared/role-sidebar";
 const SUPER_ADMIN_NAV_ITEMS = [
   { href: "/super-admin", label: "Overview", icon: LayoutGrid },
   { href: "/super-admin/people", label: "People", icon: Users },
-  { href: "/super-admin/admins", label: "Internal Team", icon: ShieldCheck },
+  { href: "/super-admin/admins", label: "Internal team", icon: ShieldCheck },
   { href: "/super-admin/sellers", label: "Sellers", icon: Store },
 ];
 

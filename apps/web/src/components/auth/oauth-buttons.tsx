@@ -20,7 +20,7 @@ export function OAuthButtons({ isLoading }: OAuthButtonsProps) {
         callbackURL: "/onboarding",
       });
     } catch {
-      toast.error("Failed to sign in with Google");
+      toast.error("We couldn't log you in with Google. Try again in a moment.");
     }
   };
 
@@ -31,7 +31,7 @@ export function OAuthButtons({ isLoading }: OAuthButtonsProps) {
         callbackURL: "/onboarding",
       });
     } catch {
-      toast.error("Failed to sign in with GitHub");
+      toast.error("We couldn't log you in with GitHub. Try again in a moment.");
     }
   };
 

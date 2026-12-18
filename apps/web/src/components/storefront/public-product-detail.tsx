@@ -303,7 +303,7 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
               {inCart ? (
                 <Button
                   asChild
-                  className="bg-accent-teal hover:bg-accent-teal/90 h-12 flex-1 gap-2 rounded-full text-white"
+                  className="bg-accent-strong hover:bg-accent-strong/90 text-accent-foreground h-12 flex-1 gap-2 rounded-full"
                 >
                   <Link href="/cart">
                     <Check className="h-4 w-4" />

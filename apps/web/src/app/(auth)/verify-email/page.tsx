@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import { VerifyEmailForm } from "@/components/auth/verify-email-form";
 
 export const metadata = {
-  title: "Verify Email | Flik",
-  description: "Check your inbox to verify your email address.",
+  title: "Confirm your email · Flik",
+  description: "Check your inbox to confirm your email.",
 };
 
 function VerifyEmailLoading() {

@@ -219,13 +219,13 @@ export default function NotificationsPage() {
                     Close
                   </Button>
                   {selectedNotification.type === "order" && (
-                    <Button className="flex-1">View Order</Button>
+                    <Button className="flex-1">View order</Button>
                   )}
                   {selectedNotification.type === "customer" && (
-                    <Button className="flex-1">View Customer</Button>
+                    <Button className="flex-1">View customer</Button>
                   )}
                   {selectedNotification.type === "alert" && (
-                    <Button className="flex-1">Take Action</Button>
+                    <Button className="flex-1">Take action</Button>
                   )}
                 </div>
               </div>

@@ -31,7 +31,7 @@ export function GMVRevenueChart({ data }: GMVRevenueChartProps) {
   return (
     <ChartCard
       height={320}
-      subtitle="Platform gross merchandise value vs your 10% take rate"
+      subtitle="Total sales on Flik vs the fees Flik keeps (3–7% by plan)"
       title="GMV vs Net Revenue"
     >
       <ClientOnly

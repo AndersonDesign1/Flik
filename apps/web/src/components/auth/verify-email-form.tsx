@@ -60,14 +60,17 @@ export function VerifyEmailForm() {
       });
 
       if (result.error) {
-        toast.error(result.error.message ?? "Failed to send code");
+        toast.error(
+          result.error.message ??
+            "We couldn't send your code. Try again in a moment."
+        );
         return;
       }
 
-      toast.success("Verification code sent!");
+      toast.success("Code sent");
       setResendCooldown(60);
     } catch {
-      toast.error("Failed to send verification code");
+      toast.error("We couldn't send your code. Try again in a moment.");
     } finally {
       setIsResending(false);
     }
@@ -88,14 +91,17 @@ export function VerifyEmailForm() {
       });
 
       if (result.error) {
-        toast.error(result.error.message ?? "Invalid code");
+        toast.error(
+          result.error.message ??
+            "That code isn't right. Check it and try again."
+        );
         return;
       }
 
-      toast.success("Email verified! Welcome to Flik.");
+      toast.success("Email confirmed");
       router.push("/onboarding");
     } catch {
-      toast.error("Failed to verify code");
+      toast.error("We couldn't check your code. Try again in a moment.");
     } finally {
       setIsLoading(false);
     }
@@ -120,25 +126,23 @@ export function VerifyEmailForm() {
             <AlertTriangle className="text-error-red size-8" />
           </div>
         </div>
-        <h1 className="text-foreground text-2xl font-semibold">
-          Invalid Verification
-        </h1>
+        <h1 className="text-foreground text-2xl font-semibold">Wrong email</h1>
         <p className="text-muted-foreground text-sm">
-          You're signed in as{" "}
+          You're logged in as{" "}
           <span className="text-foreground font-medium">{user.email}</span> but
-          trying to verify{" "}
+          trying to confirm{" "}
           <span className="text-foreground font-medium">{email}</span>.
         </p>
         <div className="flex flex-col gap-3">
           <Button asChild className="h-11 w-full">
-            <Link href="/dashboard">Go to Dashboard</Link>
+            <Link href="/dashboard">Go to your dashboard</Link>
           </Button>
           <Button
             className="h-11 w-full"
             onClick={() => router.push(`/verify-email?email=${user.email}`)}
             variant="outline"
           >
-            Verify {user.email}
+            Confirm {user.email}
           </Button>
         </div>
       </div>
@@ -149,13 +153,13 @@ export function VerifyEmailForm() {
     return (
       <div className="flex flex-col gap-6 text-center">
         <h1 className="text-foreground text-2xl font-semibold">
-          Verification Required
+          Sign up first
         </h1>
         <p className="text-muted-foreground text-sm">
-          Please sign up first to verify your email.
+          Sign up first, then confirm your email.
         </p>
         <Button asChild className="h-11 w-full">
-          <Link href="/signup">Sign Up</Link>
+          <Link href="/signup">Sign up</Link>
         </Button>
       </div>
     );
@@ -165,7 +169,7 @@ export function VerifyEmailForm() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1 text-center">
         <h1 className="text-foreground text-2xl font-semibold">
-          Verify your email
+          Confirm your email
         </h1>
         <p className="text-muted-foreground text-sm">
           We've sent a 6-digit code to
@@ -202,10 +206,10 @@ export function VerifyEmailForm() {
           {isLoading ? (
             <div className="flex items-center gap-2">
               <span className="size-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
-              Verifying…
+              Confirming…
             </div>
           ) : (
-            "Verify Email"
+            "Confirm email"
           )}
         </Button>
       </form>

@@ -74,7 +74,7 @@ export default function CategoriesPage() {
           <span className="border-border bg-card text-muted-foreground mb-4 inline-block rounded-full border px-3 py-1 text-sm font-medium">
             Explore Categories
           </span>
-          <h1 className="text-foreground mb-4 text-4xl font-bold tracking-tight">
+          <h1 className="font-display text-foreground mb-4 text-4xl font-bold tracking-tight">
             Browse Categories
           </h1>
           <p className="text-muted-foreground mx-auto max-w-xl text-lg">

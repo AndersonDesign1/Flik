@@ -155,7 +155,9 @@ export function AddProductForm() {
     });
 
     if (!uploadResponse.ok) {
-      throw new Error("Failed to upload file");
+      throw new Error(
+        "We couldn't upload that file. Check the file and try again."
+      );
     }
 
     const { storageId } = (await uploadResponse.json()) as {
@@ -176,7 +178,7 @@ export function AddProductForm() {
       uploadedStorageIdsRef.current.add(storageId);
     } catch {
       await deleteUploadedFile({ storageId }).catch(() => undefined);
-      throw new Error("Failed to register uploaded file");
+      throw new Error("We couldn't attach that file. Try uploading it again.");
     }
 
     return storageId;
@@ -220,7 +222,7 @@ export function AddProductForm() {
       setCoverPreviewUrl(previewUrl);
       toast.success("Cover image uploaded");
     } catch {
-      toast.error("Failed to upload cover image");
+      toast.error("We couldn't upload the cover image. Try again.");
     }
   };
 
@@ -318,7 +320,7 @@ export function AddProductForm() {
       setFiles((prev) => prev.filter((_, i) => i !== index));
       toast.success("File removed");
     } catch {
-      toast.error("Failed to remove file");
+      toast.error("We couldn't remove that file. Try again.");
     }
   };
 
@@ -335,7 +337,7 @@ export function AddProductForm() {
       setGalleryImages((prev) => prev.filter((_, i) => i !== index));
       toast.success("Gallery image removed");
     } catch {
-      toast.error("Failed to remove gallery image");
+      toast.error("We couldn't remove that image. Try again.");
     }
   };
 
@@ -355,7 +357,7 @@ export function AddProductForm() {
       setCoverPreviewUrl(null);
       toast.success("Cover removed");
     } catch {
-      toast.error("Failed to remove cover");
+      toast.error("We couldn't remove the cover image. Try again.");
     }
   };
 
@@ -430,12 +432,14 @@ export function AddProductForm() {
 
       isSubmittedRef.current = true;
       uploadedStorageIdsRef.current.clear();
-      toast.success("Product published successfully");
+      toast.success("Product published");
       router.push("/dashboard/products");
       router.refresh();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to publish product"
+        error instanceof Error
+          ? error.message
+          : "We couldn't publish your product. Check the required fields and try again."
       );
     } finally {
       setIsSubmitting(false);
@@ -457,7 +461,9 @@ export function AddProductForm() {
       router.refresh();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to save draft"
+        error instanceof Error
+          ? error.message
+          : "We couldn't save your draft. Try again."
       );
     } finally {
       setIsSavingDraft(false);
@@ -540,11 +546,11 @@ export function AddProductForm() {
             {isSavingDraft ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              "Save Draft"
+              "Save draft"
             )}
           </Button>
           <Button
-            className="flex-1 gap-2 bg-gray-900 text-white hover:bg-gray-800 sm:flex-none"
+            className="flex-1 gap-2 sm:flex-none"
             disabled={isSubmitting || isSavingDraft}
             size="sm"
             type="submit"
@@ -557,7 +563,7 @@ export function AddProductForm() {
             ) : (
               <>
                 <span className="sm:hidden">Publish</span>
-                <span className="hidden sm:inline">Publish Product</span>
+                <span className="hidden sm:inline">Publish product</span>
               </>
             )}
           </Button>
@@ -583,7 +589,7 @@ export function AddProductForm() {
 
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="name">Product Name</Label>
+                <Label htmlFor="name">Product name</Label>
                 <Input
                   className="h-11"
                   id="name"
@@ -664,7 +670,7 @@ export function AddProductForm() {
                 <ImageIcon className="h-5 w-5 text-gray-600" />
               </div>
               <div>
-                <h2 className="font-semibold text-gray-900">Gallery Images</h2>
+                <h2 className="font-semibold text-gray-900">Gallery images</h2>
                 <p className="text-sm text-gray-500">
                   Add extra screenshots or product previews
                 </p>
@@ -719,7 +725,7 @@ export function AddProductForm() {
                 <ImageIcon className="h-5 w-5 text-gray-600" />
               </div>
               <div>
-                <h2 className="font-semibold text-gray-900">Cover Image</h2>
+                <h2 className="font-semibold text-gray-900">Cover image</h2>
                 <p className="text-sm text-gray-500">
                   This will be displayed on your product page
                 </p>
@@ -773,7 +779,7 @@ export function AddProductForm() {
                 <Upload className="h-5 w-5 text-gray-600" />
               </div>
               <div>
-                <h2 className="font-semibold text-gray-900">Product Files</h2>
+                <h2 className="font-semibold text-gray-900">Product files</h2>
                 <p className="text-sm text-gray-500">
                   Upload the files customers will download
                 </p>

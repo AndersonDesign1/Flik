@@ -166,7 +166,7 @@ export function Navbar() {
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
-                    className="text-destructive-600 focus:text-destructive-600 cursor-pointer gap-2"
+                    className="text-destructive focus:text-destructive cursor-pointer gap-2"
                     onClick={handleLogout}
                   >
                     <LogOut className="size-4" />
@@ -184,7 +184,7 @@ export function Navbar() {
                   Log in
                 </Link>
                 <Button asChild className="rounded-full px-5" size="sm">
-                  <Link href="/signup">Get Started</Link>
+                  <Link href="/signup">Start selling</Link>
                 </Button>
               </>
             )}
@@ -258,7 +258,7 @@ export function Navbar() {
                         Dashboard
                       </Link>
                       <button
-                        className="text-destructive-600 text-left text-lg font-medium"
+                        className="text-destructive text-left text-lg font-medium"
                         onClick={() => {
                           setIsOpen(false);
                           handleLogout();
@@ -282,7 +282,7 @@ export function Navbar() {
                         className="h-12 w-full rounded-xl"
                         onClick={() => setIsOpen(false)}
                       >
-                        <Link href="/signup">Get Started</Link>
+                        <Link href="/signup">Start selling</Link>
                       </Button>
                     </>
                   )}

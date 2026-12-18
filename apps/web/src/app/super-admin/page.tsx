@@ -61,7 +61,7 @@ export default async function SuperAdminPage() {
       icon: Users,
     },
     {
-      title: "Internal Team",
+      title: "Internal team",
       value: (overview.superAdmins + overview.staff).toString(),
       change: `${overview.superAdmins} super admin`,
       changeType: "neutral" as const,

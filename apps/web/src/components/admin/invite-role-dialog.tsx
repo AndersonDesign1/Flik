@@ -61,7 +61,9 @@ export function InviteRoleDialog() {
       setEmail("");
     } catch (error) {
       const errorMessage =
-        error instanceof Error ? error.message : "Failed to send invite";
+        error instanceof Error
+          ? error.message
+          : "We couldn't send the invite. Check the email and try again.";
       toast.error(errorMessage);
     }
     setIsLoading(false);
@@ -72,7 +74,7 @@ export function InviteRoleDialog() {
       await revokeInvite({ email: inviteEmail });
       toast.success("Invite revoked");
     } catch {
-      toast.error("Failed to revoke invite");
+      toast.error("We couldn't cancel the invite. Try again.");
     }
   };
 

@@ -18,27 +18,32 @@ const FAQ_ITEMS = [
   {
     question: "What kind of products can I sell?",
     answer:
-      "You can sell any digital product including ebooks, courses, templates, software, music, art, and more. We also support memberships and subscriptions.",
+      "Digital products like ebooks, courses, templates, presets, music and software, sold once or as a membership. You can also sell physical products, like prints and merch, and ship them yourself.",
   },
   {
     question: "How long does it take to get paid?",
     answer:
-      "With our instant payouts feature, you can receive your earnings within 24 hours. Standard payouts are processed within 3-5 business days.",
+      "Standard payouts reach your bank in 3–5 business days. On Pro and Business, Flik-Speed payouts arrive within 24 hours.",
   },
   {
-    question: "Do you offer custom packages?",
+    question: "What are the fees?",
     answer:
-      "Yes! For high-volume sellers or specific requirements, we offer custom enterprise plans. Contact our sales team to discuss your needs.",
+      "Starter is free with a 7% fee per sale. Pro is $29 a month and 5% per sale. Business is $79 a month and 3% per sale. You only pay the percentage when you make a sale.",
+  },
+  {
+    question: "Is there a free trial?",
+    answer:
+      "Yes, Pro is free for 1 month. You'll need a card to start the trial, and you can cancel before it ends. Starter is free with no card needed.",
   },
   {
     question: "What's the refund policy?",
     answer:
-      "You set your own refund policy for your products. We handle the refund process automatically based on your settings.",
+      "You set the refund policy for your products. When you approve a refund, Flik returns the money to your customer for you.",
   },
   {
     question: "Can I use my own domain?",
     answer:
-      "Yes! Pro and Business plans include custom domain support. You can connect your domain and create a fully branded storefront.",
+      "Yes, on Pro and Business. Connect a domain like shop.yourname.com and your store runs on it.",
   },
 ];
 
@@ -75,7 +80,7 @@ export function FAQ() {
             className="text-muted-foreground text-lg"
             variants={ENTRANCE_VARIANTS.fade}
           >
-            Everything you need to know about selling with Flik.
+            The questions creators ask before their first sale.
           </motion.p>
         </motion.div>
 

@@ -14,17 +14,17 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-gray-900 text-gray-50 shadow-sm hover:bg-gray-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-200",
+          "bg-primary text-primary-foreground hover:bg-primary-violet-800 dark:hover:bg-primary-violet-700 shadow-sm",
         primary:
-          "from-accent-500 to-accent-600 hover:from-accent-600 hover:to-accent-700 dark:from-accent-400 dark:to-accent-500 bg-gradient-to-r text-white shadow-md hover:shadow-lg dark:text-gray-950",
+          "bg-primary text-primary-foreground hover:bg-primary-violet-800 dark:hover:bg-primary-violet-700 shadow-sm",
         destructive:
-          "bg-destructive-500 hover:bg-destructive-600 dark:bg-destructive-500 dark:hover:bg-destructive-600 text-white",
+          "bg-destructive text-destructive-foreground hover:bg-danger dark:hover:bg-error-red-100 shadow-sm dark:hover:text-white",
         outline:
-          "border-border text-foreground hover:bg-primary-violet-50 border bg-transparent shadow-sm",
+          "border-border-strong text-foreground hover:bg-primary-violet-50 border bg-transparent shadow-sm",
         secondary:
           "bg-surface-2 text-foreground hover:bg-primary-violet-50 border border-transparent",
         ghost: "text-foreground hover:bg-primary-violet-50",
-        link: "text-accent-600 dark:text-accent-400 underline-offset-4 hover:underline",
+        link: "text-primary underline-offset-4 hover:underline",
         glass: "glass text-foreground hover:bg-primary-violet-50",
       },
       size: {

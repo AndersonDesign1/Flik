@@ -188,7 +188,9 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
     });
 
     if (!uploadResponse.ok) {
-      throw new Error("Failed to upload file");
+      throw new Error(
+        "We couldn't upload that file. Check the file and try again."
+      );
     }
 
     const { storageId } = (await uploadResponse.json()) as {
@@ -209,7 +211,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       uploadedStorageIdsRef.current.add(storageId);
     } catch {
       await deleteUploadedFile({ storageId }).catch(() => undefined);
-      throw new Error("Failed to register uploaded file");
+      throw new Error("We couldn't attach that file. Try uploading it again.");
     }
 
     return storageId;
@@ -239,7 +241,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       setCoverPreviewUrl(previewUrl);
       toast.success("Cover image uploaded");
     } catch {
-      toast.error("Failed to upload cover image");
+      toast.error("We couldn't upload the cover image. Try again.");
     }
   };
 
@@ -332,7 +334,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       }
       setFiles((prev) => prev.filter((_, i) => i !== index));
     } catch {
-      toast.error("Failed to remove file");
+      toast.error("We couldn't remove that file. Try again.");
     }
   };
 
@@ -353,7 +355,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       setGalleryImages((prev) => prev.filter((_, i) => i !== index));
       toast.success("Gallery image removed");
     } catch {
-      toast.error("Failed to remove gallery image");
+      toast.error("We couldn't remove that image. Try again.");
     }
   };
 
@@ -371,7 +373,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       setCoverStorageId(null);
       setCoverPreviewUrl(null);
     } catch {
-      toast.error("Failed to remove cover");
+      toast.error("We couldn't remove the cover image. Try again.");
     }
   };
 
@@ -421,12 +423,14 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
         files,
       });
       uploadedStorageIdsRef.current.clear();
-      toast.success("Product updated successfully");
+      toast.success("Product updated");
       router.push("/dashboard/products");
       router.refresh();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to update product"
+        error instanceof Error
+          ? error.message
+          : "We couldn't save your changes. Try again."
       );
     } finally {
       setIsSubmitting(false);
@@ -444,12 +448,14 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
 
     try {
       await deleteProduct({ productId: product._id });
-      toast.success("Product deleted successfully");
+      toast.success("Product deleted");
       router.push("/dashboard/products");
       router.refresh();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to delete product"
+        error instanceof Error
+          ? error.message
+          : "We couldn't delete this product. Try again."
       );
     } finally {
       setIsDeleting(false);
@@ -564,13 +570,13 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                   className="bg-red-600 hover:bg-red-700"
                   onClick={handleDelete}
                 >
-                  Delete Product
+                  Delete product
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
           <Button
-            className="flex-1 gap-2 bg-gray-900 text-white hover:bg-gray-800 sm:flex-none"
+            className="flex-1 gap-2 sm:flex-none"
             disabled={isSubmitting}
             size="sm"
             type="submit"
@@ -581,7 +587,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                 <span className="hidden sm:inline">Saving...</span>
               </>
             ) : (
-              <span>Save Changes</span>
+              <span>Save changes</span>
             )}
           </Button>
         </div>
@@ -603,7 +609,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
 
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="name">Product Name</Label>
+                <Label htmlFor="name">Product name</Label>
                 <Input
                   className="h-11"
                   id="name"
@@ -680,7 +686,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                 <ImageIcon className="h-5 w-5 text-gray-600" />
               </div>
               <div>
-                <h2 className="font-semibold text-gray-900">Gallery Images</h2>
+                <h2 className="font-semibold text-gray-900">Gallery images</h2>
               </div>
             </div>
 
@@ -738,7 +744,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                 <ImageIcon className="h-5 w-5 text-gray-600" />
               </div>
               <div>
-                <h2 className="font-semibold text-gray-900">Cover Image</h2>
+                <h2 className="font-semibold text-gray-900">Cover image</h2>
               </div>
             </div>
 
@@ -789,7 +795,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                 <Upload className="h-5 w-5 text-gray-600" />
               </div>
               <div>
-                <h2 className="font-semibold text-gray-900">Product Files</h2>
+                <h2 className="font-semibold text-gray-900">Product files</h2>
               </div>
             </div>
 
@@ -891,7 +897,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
           </Card>
 
           <Card className="p-6">
-            <h3 className="mb-4 font-semibold text-gray-900">Product Status</h3>
+            <h3 className="mb-4 font-semibold text-gray-900">Product status</h3>
             <div className="space-y-3">
               <label className="flex items-center gap-3">
                 <input

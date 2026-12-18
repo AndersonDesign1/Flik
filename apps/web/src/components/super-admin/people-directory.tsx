@@ -195,7 +195,7 @@ export function PeopleDirectory({ people, summary }: PeopleDirectoryProps) {
       icon: Store,
     },
     {
-      title: "Internal Team",
+      title: "Internal team",
       value: summary.internalTeam.toString(),
       change: "Staff and super admins",
       changeType: "neutral" as const,

@@ -9,19 +9,17 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          "border-transparent bg-gray-900 text-gray-50 dark:bg-gray-100 dark:text-gray-900",
-        secondary:
-          "border-gray-200 bg-gray-100 text-gray-700 dark:border-gray-300 dark:bg-gray-200 dark:text-gray-600",
-        destructive:
-          "border-destructive-200 bg-destructive-50 text-destructive-700 dark:border-destructive-100 dark:bg-destructive-50 dark:text-destructive-500",
-        success:
-          "border-success-200 bg-success-50 text-success-700 dark:border-success-100 dark:bg-success-50 dark:text-success-500",
-        warning:
-          "border-warning-100 bg-warning-50 text-warning-600 dark:border-warning-100 dark:bg-warning-50 dark:text-warning-500",
+        default: "bg-foreground text-background border-transparent",
+        secondary: "border-border bg-muted text-foreground",
+        brand:
+          "border-primary-violet-200 bg-primary-violet-50 text-primary-violet-900 dark:text-primary-violet-700",
+        destructive: "bg-danger-subtle text-danger border-transparent",
+        success: "bg-success-subtle text-success border-transparent",
+        warning: "bg-warning-subtle text-warning border-transparent",
+        info: "bg-info-subtle text-info border-transparent",
         accent:
-          "border-accent-200 bg-accent-50 text-accent-700 dark:border-accent-100 dark:bg-accent-50 dark:text-accent-400",
-        outline: "border-border text-foreground bg-transparent",
+          "border-accent-teal-200 bg-accent-teal-50 text-accent-teal-700 dark:text-accent-teal-700",
+        outline: "border-border-strong text-foreground bg-transparent",
       },
     },
     defaultVariants: {

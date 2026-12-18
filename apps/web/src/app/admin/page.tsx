@@ -40,7 +40,7 @@ const ADMIN_METRICS = [
     icon: DollarSign,
   },
   {
-    title: "Net Revenue (10% Take)",
+    title: "Net revenue (platform fees)",
     value: adminData.platformMetrics.netRevenue.formattedValue,
     change: `+${adminData.platformMetrics.netRevenue.change}% from last month`,
     changeType: "positive" as const,

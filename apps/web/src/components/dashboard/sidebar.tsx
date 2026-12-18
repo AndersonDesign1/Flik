@@ -32,7 +32,7 @@ const NAV_ITEMS = [
   { href: "/dashboard/products", label: "Products", icon: Box },
   {
     href: "/dashboard/analytics",
-    label: "Reports & Analytics",
+    label: "Analytics",
     icon: BarChart3,
   },
   { href: "/dashboard/customers", label: "Customers", icon: Users },
@@ -40,8 +40,8 @@ const NAV_ITEMS = [
 ];
 
 const FOOTER_ITEMS = [
-  { href: "/account", label: "Buyer Workspace", icon: BriefcaseBusiness },
-  { href: "/dashboard/help", label: "Help Center", icon: HelpCircle },
+  { href: "/account", label: "Your purchases", icon: BriefcaseBusiness },
+  { href: "/dashboard/help", label: "Help centre", icon: HelpCircle },
   { href: "/dashboard/feedback", label: "Feedback", icon: MessageSquare },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];

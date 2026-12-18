@@ -24,23 +24,23 @@ export default async function AccountDashboardPage() {
 
   const userMetrics = [
     {
-      title: "Total Purchases",
+      title: "Total purchases",
       value: "0",
-      change: "Connected to live account",
+      change: "From your account",
       changeType: "neutral" as const,
       icon: ShoppingBag,
     },
     {
-      title: "Library Items",
+      title: "Library products",
       value: "0",
-      change: "Synced from your account",
+      change: "From your account",
       changeType: "neutral" as const,
       icon: Download,
     },
     {
       title: "Wishlist",
       value: "0",
-      change: "Synced from your account",
+      change: "From your account",
       changeType: "neutral" as const,
       icon: Heart,
     },
@@ -50,10 +50,10 @@ export default async function AccountDashboardPage() {
     <div className="space-y-6">
       <div>
         <h2 className="text-foreground text-2xl font-semibold">
-          Welcome back, {displayName}! 👋
+          Welcome back, {displayName}
         </h2>
         <p className="text-muted-foreground text-sm">
-          Your dashboard is now connected to your account profile.
+          Your purchases, library and wishlist live here.
         </p>
       </div>
 
@@ -66,10 +66,10 @@ export default async function AccountDashboardPage() {
               <Store className="size-4" />
               <span className="font-medium">
                 {hasSellerWorkspace && hasStore
-                  ? "Seller workspace active"
+                  ? "Your store is live"
                   : hasSellerWorkspace
-                    ? "Finish your storefront"
-                    : "Expand into selling"}
+                    ? "Finish your store"
+                    : "Start selling"}
               </span>
             </div>
             <h3 className="text-foreground text-xl font-semibold">
@@ -81,10 +81,10 @@ export default async function AccountDashboardPage() {
             </h3>
             <p className="text-muted-foreground max-w-2xl text-sm">
               {hasSellerWorkspace && hasStore
-                ? "Your buyer account stays active while you sell through a separate workspace."
+                ? "Your customer account stays active while you sell. Manage your store from your dashboard."
                 : hasSellerWorkspace
-                  ? "Your seller role is enabled, but you still need to create a store before your storefront can go live."
-                  : "Launch a seller workspace without creating a second account. Buyers and sellers can coexist on one profile."}
+                  ? "Selling is on for your account. Create your store to go live."
+                  : "Open a store with the account you already have. No second account needed."}
             </p>
           </div>
           <Link
@@ -96,10 +96,10 @@ export default async function AccountDashboardPage() {
             }
           >
             {hasSellerWorkspace && hasStore
-              ? "Open Seller Workspace"
+              ? "Go to your dashboard"
               : hasSellerWorkspace
-                ? "Finish Store Setup"
-                : "Start Selling"}
+                ? "Finish store setup"
+                : "Start selling"}
             <ArrowRight className="size-4" />
           </Link>
         </div>
@@ -107,7 +107,7 @@ export default async function AccountDashboardPage() {
 
       <Card className="p-6">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-foreground font-semibold">Recent Purchases</h3>
+          <h3 className="text-foreground font-semibold">Recent purchases</h3>
           <Link
             className="text-muted-foreground hover:text-foreground text-sm font-medium"
             href="/account/purchases"
@@ -118,10 +118,10 @@ export default async function AccountDashboardPage() {
 
         <div className="border-border rounded-lg border border-dashed p-6 text-center">
           <p className="text-foreground text-sm font-medium">
-            No purchases yet
+            No purchases yet.
           </p>
           <p className="text-muted-foreground mt-1 text-xs">
-            Once you buy products, they&apos;ll appear here automatically.
+            Products you buy will show up here.
           </p>
           <Link
             className="text-primary-violet mt-4 inline-flex text-xs font-medium hover:underline"

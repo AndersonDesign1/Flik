@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { ImpersonationBanner } from "@/components/auth/impersonation-banner";
 import { DevTools } from "@/components/dev/dev-tools";
@@ -17,10 +17,17 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Display face for storefront and marketing headings only (see docs/design-system).
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin"],
+  axes: ["opsz"],
+});
+
 export const metadata: Metadata = {
-  title: "Flik | The fastest way to sell digital goods",
+  title: "Flik · Sell your digital products in a Flik",
   description:
-    "The creator-friendly platform for selling digital products, memberships, and services.",
+    "Sell templates, courses, presets and merch from your own store. Free to start, and you pay a fee only when you make a sale.",
 };
 
 export default function RootLayout({
@@ -31,7 +38,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} antialiased`}
         suppressHydrationWarning
       >
         <ConvexClientProvider>

@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { api } from "../../../../convex/_generated/api";
 
 const primaryCtaClassName =
-  "bg-gray-950 text-white shadow-sm hover:bg-gray-900 disabled:bg-gray-200 disabled:text-gray-500";
+  "bg-primary text-primary-foreground shadow-sm hover:bg-primary-violet-800 disabled:bg-muted disabled:text-muted-foreground";
 
 function slugifyStoreName(input: string) {
   return input
@@ -57,12 +57,14 @@ export default function StartSellingPage() {
         name: storeName,
         slug: storeSlug.trim() || undefined,
       });
-      toast.success("Seller workspace is ready");
+      toast.success("Your store is ready");
       router.push("/dashboard");
       router.refresh();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to create store"
+        error instanceof Error
+          ? error.message
+          : "We couldn't create your store. Try a different name or try again."
       );
     } finally {
       setIsSubmitting(false);
@@ -77,11 +79,11 @@ export default function StartSellingPage() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h2 className="text-foreground text-2xl font-semibold">
-          Start Selling on Flik
+          Open your store
         </h2>
         <p className="text-muted-foreground max-w-2xl text-sm">
-          Keep the same account for buying and selling. Create your store once,
-          then switch between buyer and seller workspaces whenever you need.
+          Use one account for buying and selling. Create your store once, then
+          switch between shopping and your dashboard whenever you need.
         </p>
       </div>
 
@@ -90,12 +92,12 @@ export default function StartSellingPage() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
               <p className="text-foreground text-base font-semibold">
-                Your seller access is enabled, but your storefront is not
-                created yet.
+                Selling is on for your account, but your store isn't created
+                yet.
               </p>
               <p className="text-muted-foreground text-sm">
-                Add a store name below, then use the create button to finish
-                setup and continue to the dashboard.
+                Add a store name below, then create your store to go to your
+                dashboard.
               </p>
             </div>
             <Button
@@ -104,7 +106,7 @@ export default function StartSellingPage() {
               form="create-store-form"
               type="submit"
             >
-              {isSubmitting ? "Creating Store..." : "Create Store & Continue"}
+              {isSubmitting ? "Creating store…" : "Create store"}
               <ArrowRight className="size-4" />
             </Button>
           </div>
@@ -121,7 +123,7 @@ export default function StartSellingPage() {
                 </div>
                 <div className="space-y-1">
                   <h3 className="text-foreground text-lg font-semibold">
-                    Your seller workspace is active
+                    Your store is live
                   </h3>
                   <p className="text-muted-foreground text-sm">
                     {myStore.name} is already connected to this account.
@@ -141,7 +143,7 @@ export default function StartSellingPage() {
                   router.refresh();
                 }}
               >
-                Open Seller Workspace
+                Go to your dashboard
                 <ArrowRight className="size-4" />
               </Button>
             </div>
@@ -197,7 +199,7 @@ export default function StartSellingPage() {
                 <Textarea
                   id="store-description"
                   onChange={(event) => setDescription(event.target.value)}
-                  placeholder="Tell buyers what you sell and why your store is worth following."
+                  placeholder="Tell customers what you sell and why your store is worth following."
                   rows={4}
                   value={description}
                 />
@@ -208,7 +210,7 @@ export default function StartSellingPage() {
                 disabled={isSubmitting || !canSubmit}
                 type="submit"
               >
-                {isSubmitting ? "Creating Store..." : "Create Store & Continue"}
+                {isSubmitting ? "Creating store…" : "Create store"}
                 <ArrowRight className="size-4" />
               </Button>
               {canSubmit ? null : (
@@ -228,29 +230,27 @@ export default function StartSellingPage() {
             </div>
             <div>
               <h3 className="text-foreground text-lg font-semibold">
-                One account, two workspaces
+                One account, two sides
               </h3>
               <p className="text-muted-foreground text-sm">
-                Buyer features stay available after seller activation.
+                Shopping stays available after you start selling.
               </p>
             </div>
           </div>
 
           <div className="border-border/50 bg-muted/30 space-y-3 rounded-xl border p-4">
             <div>
-              <p className="text-foreground text-sm font-medium">
-                Buyer workspace
-              </p>
+              <p className="text-foreground text-sm font-medium">Shopping</p>
               <p className="text-muted-foreground text-xs">
-                Purchases, library, wishlist, profile, and discovery.
+                Purchases, library, wishlist, profile and discovery.
               </p>
             </div>
             <div>
               <p className="text-foreground text-sm font-medium">
-                Seller workspace
+                Your dashboard
               </p>
               <p className="text-muted-foreground text-xs">
-                Products, analytics, payouts, customers, and store settings.
+                Products, analytics, payouts, customers and store settings.
               </p>
             </div>
           </div>
@@ -260,14 +260,14 @@ export default function StartSellingPage() {
               className="text-primary-violet font-medium hover:underline"
               href="/account"
             >
-              Return to buyer account
+              Back to your account
             </Link>
             {hasStore && hasSellerWorkspace && (
               <Link
                 className="text-primary-violet font-medium hover:underline"
                 href="/dashboard"
               >
-                Open seller workspace
+                Go to your dashboard
               </Link>
             )}
           </div>

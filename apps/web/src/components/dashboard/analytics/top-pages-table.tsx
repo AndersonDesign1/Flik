@@ -54,7 +54,7 @@ export function TopPagesTable({ pages, onRowClick }: TopPagesTableProps) {
               Views
             </TableHead>
             <TableHead className="h-11 text-right text-xs font-medium">
-              Bounce Rate
+              Bounce rate
             </TableHead>
             <TableHead className="h-11 text-right text-xs font-medium">
               Avg. Time

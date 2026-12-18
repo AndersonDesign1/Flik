@@ -155,7 +155,7 @@ export default function ProfilePage() {
           <div className="space-y-4 p-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="firstName">First Name</Label>
+                <Label htmlFor="firstName">First name</Label>
                 <div className="relative">
                   <User className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
                   <Input
@@ -167,7 +167,7 @@ export default function ProfilePage() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="lastName">Last Name</Label>
+                <Label htmlFor="lastName">Last name</Label>
                 <Input
                   id="lastName"
                   onChange={(event) => setLastName(event.target.value)}
@@ -177,7 +177,7 @@ export default function ProfilePage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="email">Email Address</Label>
+              <Label htmlFor="email">Email address</Label>
               <div className="relative">
                 <Mail className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
                 <Input
@@ -191,7 +191,7 @@ export default function ProfilePage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
+              <Label htmlFor="phone">Phone number</Label>
               <div className="relative">
                 <Phone className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
                 <Input
@@ -223,7 +223,7 @@ export default function ProfilePage() {
               onClick={saveProfile}
               size="sm"
             >
-              {isSavingProfile ? "Saving..." : "Save Changes"}
+              {isSavingProfile ? "Saving..." : "Save changes"}
             </Button>
           </div>
         </Card>
@@ -241,7 +241,7 @@ export default function ProfilePage() {
             <>
               <div className="space-y-4 p-5">
                 <div className="space-y-2">
-                  <Label htmlFor="currentPassword">Current Password</Label>
+                  <Label htmlFor="currentPassword">Current password</Label>
                   <PasswordInput
                     id="currentPassword"
                     onChange={(event) => setCurrentPassword(event.target.value)}
@@ -250,7 +250,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="newPassword">New Password</Label>
+                    <Label htmlFor="newPassword">New password</Label>
                     <PasswordInput
                       id="newPassword"
                       onChange={(event) => setNewPassword(event.target.value)}
@@ -258,7 +258,7 @@ export default function ProfilePage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="confirmPassword">Confirm Password</Label>
+                    <Label htmlFor="confirmPassword">Confirm password</Label>
                     <PasswordInput
                       id="confirmPassword"
                       onChange={(event) =>

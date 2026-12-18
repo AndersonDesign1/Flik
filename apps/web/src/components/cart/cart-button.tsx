@@ -13,7 +13,7 @@ export function CartButton() {
       <Link href="/cart">
         <ShoppingCart className="h-5 w-5" />
         {totalItems > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-gray-900 text-xs font-medium text-white">
+          <span className="bg-primary text-primary-foreground absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full text-xs font-medium">
             {totalItems > 9 ? "9+" : totalItems}
           </span>
         )}

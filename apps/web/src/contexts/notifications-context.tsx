@@ -96,13 +96,13 @@ export const notificationTypeConfig: Record<
   },
   success: {
     icon: TrendingUp,
-    bgColor: "bg-success-50 dark:bg-success-950/50",
-    iconColor: "text-success-600 dark:text-success-400",
+    bgColor: "bg-success-subtle",
+    iconColor: "text-success",
   },
   alert: {
     icon: AlertCircle,
-    bgColor: "bg-warning-50 dark:bg-warning-950/50",
-    iconColor: "text-warning-600 dark:text-warning-400",
+    bgColor: "bg-warning-subtle",
+    iconColor: "text-warning",
   },
   info: {
     icon: Info,

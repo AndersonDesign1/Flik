@@ -47,7 +47,7 @@ export function FeatureHero({ title, subtitle, badge }: FeatureHeroProps) {
           className="flex w-full flex-col gap-6"
           variants={ENTRANCE_VARIANTS.slideUp}
         >
-          <h1 className="text-foreground text-4xl font-bold tracking-tight sm:text-5xl lg:text-7xl">
+          <h1 className="font-display text-foreground text-4xl font-bold tracking-tight sm:text-5xl lg:text-7xl">
             {title}
           </h1>
 

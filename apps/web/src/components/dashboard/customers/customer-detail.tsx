@@ -70,7 +70,7 @@ export function CustomerDetail({ customer }: CustomerDetailProps) {
           <div className="border-border/40 bg-card rounded-xl border p-4">
             <div className="text-muted-foreground mb-2 flex items-center gap-2">
               <DollarSign className="h-4 w-4" />
-              <span className="text-xs font-medium">Lifetime Value</span>
+              <span className="text-xs font-medium">Lifetime value</span>
             </div>
             <div className="text-xl font-bold tabular-nums">
               {formattedSpent}
@@ -79,7 +79,7 @@ export function CustomerDetail({ customer }: CustomerDetailProps) {
           <div className="border-border/40 bg-card rounded-xl border p-4">
             <div className="text-muted-foreground mb-2 flex items-center gap-2">
               <Package className="h-4 w-4" />
-              <span className="text-xs font-medium">Last Order</span>
+              <span className="text-xs font-medium">Last order</span>
             </div>
             <div className="text-xl font-bold tabular-nums">
               {customer.lastOrder}
@@ -104,7 +104,7 @@ export function CustomerDetail({ customer }: CustomerDetailProps) {
             <div className="flex items-center justify-between p-4">
               <div className="text-muted-foreground flex items-center gap-2.5">
                 <Calendar className="h-4 w-4" />
-                <span className="text-sm">Customer Since</span>
+                <span className="text-sm">Customer since</span>
               </div>
               <span className="text-foreground text-sm font-medium">
                 {customer.customerSince ?? "Not available"}
@@ -113,7 +113,7 @@ export function CustomerDetail({ customer }: CustomerDetailProps) {
             <div className="flex items-center justify-between p-4">
               <div className="text-muted-foreground flex items-center gap-2.5">
                 <Package className="h-4 w-4" />
-                <span className="text-sm">Total Orders</span>
+                <span className="text-sm">Total orders</span>
               </div>
               <span className="text-foreground text-sm font-medium">
                 {customer.totalOrders ?? "Not available"}

@@ -26,7 +26,9 @@ export function ImpersonationBanner() {
       const result = await authClient.admin.stopImpersonating();
 
       if (result.error) {
-        toast.error(result.error.message || "Could not stop impersonating");
+        toast.error(
+          result.error.message || "We couldn't stop impersonating. Try again."
+        );
         return;
       }
 
@@ -38,7 +40,7 @@ export function ImpersonationBanner() {
   };
 
   return (
-    <div className="border-warning-100 bg-warning-50 text-warning-700 sticky top-0 z-50 flex items-center justify-between gap-3 border-b px-4 py-2 text-sm">
+    <div className="border-warning/30 bg-warning-subtle text-warning sticky top-0 z-50 flex items-center justify-between gap-3 border-b px-4 py-2 text-sm">
       <span className="font-medium">
         You are impersonating another account.
       </span>

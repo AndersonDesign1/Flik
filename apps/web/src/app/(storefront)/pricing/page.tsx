@@ -6,71 +6,69 @@ import { PricingComparisonTable } from "@/components/storefront/pricing-comparis
 import { Button } from "@/components/ui/button";
 
 export const metadata = {
-  title: "Pricing | Flik",
+  title: "Pricing · Flik",
   description:
-    "Simple, transparent pricing for creators of all sizes. Choose a plan that fits your ambition.",
+    "Start free and pay a fee only when you sell. Starter 7% per sale, Pro $29/month and 5%, Business $79/month and 3%.",
 };
 
 const PLANS = [
   {
     name: "Starter",
-    description: "Perfect for new creators launching their first products.",
+    description: "For your first product.",
     price: "$0",
     period: "/month",
-    fee: "7% per transaction",
+    fee: "7% per sale",
     features: [
       "Unlimited products",
+      "Digital and physical products",
       "Secure checkout",
-      "Instant digital delivery",
-      "Basic analytics dashboard",
+      "Instant file delivery",
+      "Sales dashboard",
       "Email support",
-      "Standard payouts",
+      "Payouts in 3–5 business days",
     ],
-    cta: "Start Selling for Free",
+    cta: "Start free",
     href: "/signup",
     popular: false,
     color: "violet",
   },
   {
     name: "Pro",
-    description: "For growing creators who want more control and lower fees.",
+    description:
+      "For a steady income. Pays for itself above about $1,450 a month in sales.",
     price: "$29",
     period: "/month",
-    fee: "5% per transaction",
+    fee: "5% per sale",
     features: [
       "Everything in Starter",
-      "Flik-Speed™ Payouts",
-      "Custom branding & themes",
-      "Custom domain support",
-      "Basic white-labeled store",
-      "Affiliate marketing tools",
-      "Advanced analytics & export",
+      "Flik-Speed payouts within 24 hours",
+      "Your logo, colours and themes",
+      "Your own domain",
+      "Discount codes",
+      "Affiliate links",
+      "Abandoned cart emails",
+      "Analytics with CSV export",
       "Priority email support",
-      "Discount & coupon codes",
-      "Abandoned cart recovery",
     ],
-
-    cta: "Start 14-day Free Trial",
+    cta: "Try Pro free for 1 month",
     href: "/signup",
     popular: true,
     color: "magenta",
   },
   {
     name: "Business",
-    description: "For high-volume sellers and professional creative teams.",
+    description: "For a full catalogue and a team.",
     price: "$79",
     period: "/month",
-    fee: "3% per transaction",
+    fee: "3% per sale",
     features: [
       "Everything in Pro",
-      "Team member access",
-      "API & Webhook access",
-      "Dedicated account manager",
-      "SSO & SAML support",
-      "White-label storefront",
+      "Team members",
+      "API and webhooks",
+      "No Flik branding on your store",
       "Early access to new features",
     ],
-    cta: "Scale Your Business",
+    cta: "Choose Business",
     href: "/signup",
     popular: false,
     color: "dark",
@@ -82,13 +80,12 @@ export default function PricingPage() {
     <div className="flex flex-col gap-16 pt-20 pb-12 sm:gap-24 lg:pt-32 lg:pb-24">
       {/* Hero */}
       <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-        <h1 className="text-foreground text-3xl font-bold tracking-tight sm:text-5xl lg:text-7xl">
-          Simple pricing for{" "}
-          <span className="text-primary-violet">limitless creators.</span>
+        <h1 className="font-display text-foreground text-3xl font-bold tracking-tight sm:text-5xl lg:text-7xl">
+          Pay when <span className="text-primary-violet">you sell.</span>
         </h1>
         <p className="text-muted-foreground mt-4 text-base sm:mt-8 sm:text-lg lg:text-xl">
-          Scale from your first sale to your first million without the
-          complexity. No hidden fees. Every feature is built for speed.
+          Start free and pay a fee only when you make a sale. Pro saves you
+          money once you sell more than about $1,450 a month.
         </p>
       </div>
 
@@ -107,7 +104,7 @@ export default function PricingPage() {
               {plan.popular && (
                 <div className="absolute -top-4 left-1/2 -translate-x-1/2">
                   <span className="bg-primary-violet rounded-full px-4 py-1 text-xs font-bold tracking-wider text-white uppercase">
-                    Most Popular
+                    Most popular
                   </span>
                 </div>
               )}
@@ -175,7 +172,7 @@ export default function PricingPage() {
             Compare every feature
           </h2>
           <p className="text-muted-foreground mt-3 text-base sm:mt-6 sm:text-lg lg:text-xl">
-            See exactly what's included in each plan.
+            What you get on each plan.
           </p>
         </div>
 
@@ -191,12 +188,12 @@ export default function PricingPage() {
             </div>
             <div className="flex flex-col gap-2 sm:gap-4">
               <h2 className="text-foreground text-xl font-bold tracking-tight sm:text-3xl">
-                Need something special?
+                Selling a lot?
               </h2>
               <p className="text-muted-foreground mx-auto max-w-2xl text-sm sm:text-lg">
-                For high-volume sellers (over $1M/year), non-profits, or
-                educational institutions, we offer custom transaction rates and
-                dedicated support structures.
+                If you sell more than $1M a year, or you run a non-profit or a
+                school, we can set a lower fee for you. Start on any plan and
+                ask from your dashboard.
               </p>
             </div>
             <Button
@@ -205,7 +202,7 @@ export default function PricingPage() {
               size="lg"
               variant="outline"
             >
-              <Link href="/contact">Contact Our Sales Team</Link>
+              <Link href="/signup">Start free</Link>
             </Button>
           </div>
           <div className="bg-primary-violet/5 absolute top-0 right-0 hidden h-64 w-64 translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl sm:block" />

@@ -1,26 +1,15 @@
 import Link from "next/link";
-import { FaGithub, FaTwitter } from "react-icons/fa";
 
 const FOOTER_LINKS = {
   Product: [
     { label: "Features", href: "/features" },
+    { label: "How it works", href: "/how-it-works" },
     { label: "Pricing", href: "/pricing" },
-    { label: "Examples", href: "/store/designstudio" },
   ],
-  Company: [
-    { label: "About", href: "#" },
-    { label: "Blog", href: "#" },
-    { label: "Careers", href: "#" },
-  ],
-  Resources: [
-    { label: "Help Center", href: "#" },
-    { label: "Documentation", href: "#" },
-    { label: "Guides", href: "#" },
-  ],
-  Legal: [
-    { label: "Privacy", href: "#" },
-    { label: "Terms", href: "#" },
-    { label: "Cookies", href: "#" },
+  Explore: [
+    { label: "Browse products", href: "/search" },
+    { label: "Categories", href: "/categories" },
+    { label: "Example store", href: "/store/designstudio" },
   ],
 };
 
@@ -28,7 +17,7 @@ export function Footer() {
   return (
     <footer className="border-border bg-muted border-t py-16">
       <div className="mx-auto flex max-w-7xl flex-col gap-12 px-6">
-        <div className="grid grid-cols-2 gap-8 md:grid-cols-6">
+        <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
           <div className="col-span-2 flex flex-col gap-4">
             <Link
               className="text-foreground flex items-center gap-2 text-lg font-bold"
@@ -40,23 +29,8 @@ export function Footer() {
               Flik
             </Link>
             <p className="text-muted-foreground max-w-xs text-sm">
-              The creator-friendly platform for selling digital products,
-              memberships, and services.
+              Sell your digital products in a Flik. Physical products too.
             </p>
-            <div className="flex gap-4">
-              <Link
-                className="text-muted-foreground hover:text-foreground transition-colors"
-                href="#"
-              >
-                <FaTwitter className="size-5" />
-              </Link>
-              <Link
-                className="text-muted-foreground hover:text-foreground transition-colors"
-                href="#"
-              >
-                <FaGithub className="size-5" />
-              </Link>
-            </div>
           </div>
 
           {Object.entries(FOOTER_LINKS).map(([category, links]) => (
@@ -85,7 +59,7 @@ export function Footer() {
             © {new Date().getFullYear()} Flik. All rights reserved.
           </p>
           <p className="text-muted-foreground/60 text-sm">
-            Made with ❤️ for creators everywhere
+            Flik is a demo project. Payments are simulated.
           </p>
         </div>
       </div>

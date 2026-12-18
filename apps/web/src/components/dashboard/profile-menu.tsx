@@ -120,7 +120,7 @@ export function ProfileMenu() {
         <DropdownMenuItem asChild className="cursor-pointer gap-2">
           <Link href="/account">
             <ShoppingBag className="size-4" />
-            Buyer Workspace
+            Your purchases
           </Link>
         </DropdownMenuItem>
         {workspaceAccess?.canAccessSeller && (
@@ -156,7 +156,7 @@ export function ProfileMenu() {
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          className="text-destructive-600 focus:text-destructive-600 dark:text-destructive-500 cursor-pointer gap-2"
+          className="text-destructive focus:text-destructive cursor-pointer gap-2"
           onClick={handleLogout}
         >
           <LogOut className="size-4" />

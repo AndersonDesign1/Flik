@@ -125,7 +125,7 @@ export function TransactionDetail({ transaction }: TransactionDetailProps) {
                 <div className="text-foreground truncate font-medium">
                   {transaction.product}
                 </div>
-                <div className="text-muted-foreground text-xs">Single Item</div>
+                <div className="text-muted-foreground text-xs">Single item</div>
               </div>
             </div>
           </div>
