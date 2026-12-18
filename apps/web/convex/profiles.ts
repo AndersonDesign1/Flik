@@ -535,9 +535,11 @@ export const revokeInvite = mutation({
       throw new Error("Only staff or super admins can revoke invites");
     }
 
+    // Invites are stored lowercased (see inviteToRoleSchema).
+    const email = args.email.trim().toLowerCase();
     const invite = await ctx.db
       .query("role_invites")
-      .withIndex("by_email", (q) => q.eq("email", args.email))
+      .withIndex("by_email", (q) => q.eq("email", email))
       .first();
 
     if (invite) {

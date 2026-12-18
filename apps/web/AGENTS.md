@@ -2,6 +2,10 @@
 
 Before building or restyling UI, read `docs/design-system/README.md` (repo root). Use the semantic tokens from `src/app/globals.css` (`bg-surface-1`, `text-muted-foreground`, `bg-success-subtle text-success`, `font-display`…) and the components in `src/components/ui`, not raw palette classes or hex values. Change `globals.css` and `docs/design-system/tokens.json` together. `bun test` fails on colour classes that point at undefined colours.
 
+## Tests
+
+Run `bun test` in `apps/web`. Convex functions are tested against an in-memory backend in `convex/test/` (see `harness.utils.ts`: `createTestBackend`, `createUser`, `signInAs`). Any new mutation or query that checks the caller's role or ownership needs a test showing that a caller without access is refused.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

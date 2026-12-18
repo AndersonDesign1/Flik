@@ -65,6 +65,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "babel-plugin-react-compiler": "1.0.0",
+    "convex-test": "^0.0.76",
     "lint-staged": "^17.7.0",
     "tailwindcss": "^4.3.5",
     "tailwindcss-animate": "^1.0.7",
