@@ -162,7 +162,7 @@ export function InternalTeamRoster() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-col gap-1">
-          <h2 className="font-semibold text-2xl text-foreground">
+          <h2 className="text-foreground text-2xl font-semibold">
             Internal Team
           </h2>
           <p className="text-muted-foreground text-sm">
@@ -171,7 +171,7 @@ export function InternalTeamRoster() {
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="flex w-full max-w-sm items-center gap-2">
-            <Users className="size-4 text-muted-foreground" />
+            <Users className="text-muted-foreground size-4" />
             <Input
               className="h-10"
               onChange={(event) => setSearchValue(event.target.value)}
@@ -186,10 +186,10 @@ export function InternalTeamRoster() {
       <div className="grid gap-4 md:grid-cols-3">
         {metrics.map((metric) => (
           <Card className="p-4" key={metric.label}>
-            <p className="font-medium text-muted-foreground text-sm">
+            <p className="text-muted-foreground text-sm font-medium">
               {metric.label}
             </p>
-            <p className="mt-2 font-semibold text-3xl text-foreground">
+            <p className="text-foreground mt-2 text-3xl font-semibold">
               {metric.value}
             </p>
           </Card>
@@ -197,9 +197,9 @@ export function InternalTeamRoster() {
       </div>
 
       <Card className="overflow-hidden p-0">
-        <div className="flex items-center justify-between border-border/30 border-b px-6 py-4">
+        <div className="border-border/30 flex items-center justify-between border-b px-6 py-4">
           <div>
-            <h3 className="font-semibold text-foreground text-sm">
+            <h3 className="text-foreground text-sm font-semibold">
               Internal access roster
             </h3>
             <p className="text-muted-foreground text-xs">
@@ -207,7 +207,7 @@ export function InternalTeamRoster() {
               leaving governance.
             </p>
           </div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-border/40 bg-muted/30 px-3 py-1.5 text-muted-foreground text-xs">
+          <div className="border-border/40 bg-muted/30 text-muted-foreground inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs">
             <ShieldCheck className="size-3.5" />
             Owner oversight only
           </div>
@@ -226,7 +226,7 @@ export function InternalTeamRoster() {
             {filteredUsers.length === 0 ? (
               <TableRow>
                 <TableCell
-                  className="px-6 py-10 text-center text-muted-foreground"
+                  className="text-muted-foreground px-6 py-10 text-center"
                   colSpan={4}
                 >
                   {internalUsers.length === 0
@@ -252,14 +252,14 @@ export function InternalTeamRoster() {
                         </Avatar>
                         <div className="flex min-w-0 flex-col gap-0.5">
                           <div className="flex items-center gap-2">
-                            <span className="font-medium text-foreground text-sm">
+                            <span className="text-foreground text-sm font-medium">
                               {user.name ?? "Unnamed User"}
                             </span>
                             {isCurrentUser && (
                               <Badge variant="outline">You</Badge>
                             )}
                           </div>
-                          <span className="truncate text-muted-foreground text-xs">
+                          <span className="text-muted-foreground truncate text-xs">
                             {user.email}
                           </span>
                         </div>
@@ -270,7 +270,7 @@ export function InternalTeamRoster() {
                         {user.role.replace("_", " ")}
                       </Badge>
                     </TableCell>
-                    <TableCell className="py-4 text-muted-foreground text-sm">
+                    <TableCell className="text-muted-foreground py-4 text-sm">
                       {formatDate(user.createdAt)}
                     </TableCell>
                     <TableCell className="px-6 py-4">

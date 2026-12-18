@@ -1,7 +1,8 @@
 "use client";
 
 import { Camera, Mail, MapPin, Phone, User } from "lucide-react";
-import { type ChangeEvent, useRef, useState } from "react";
+import type { ChangeEvent } from "react";
+import { useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -68,7 +69,7 @@ export default function ProfilePage() {
   return (
     <div className="flex-1 space-y-6">
       <div>
-        <h2 className="font-semibold text-foreground text-lg">Profile</h2>
+        <h2 className="text-foreground text-lg font-semibold">Profile</h2>
         <p className="text-muted-foreground text-sm">
           Manage your personal information and preferences.
         </p>
@@ -77,10 +78,10 @@ export default function ProfilePage() {
       <div className="max-w-2xl space-y-6">
         <Card>
           <div className="border-border/30 border-b px-5 py-4">
-            <h3 className="font-semibold text-foreground text-sm">
+            <h3 className="text-foreground text-sm font-semibold">
               Profile Picture
             </h3>
-            <p className="mt-0.5 text-muted-foreground text-xs">
+            <p className="text-muted-foreground mt-0.5 text-xs">
               This will be displayed on your profile.
             </p>
           </div>
@@ -96,12 +97,12 @@ export default function ProfilePage() {
                 </AvatarFallback>
               </Avatar>
               <button
-                className="absolute right-0 bottom-0 flex size-7 items-center justify-center rounded-full border border-border bg-background shadow-sm transition-colors hover:bg-muted"
+                className="border-border bg-background hover:bg-muted absolute right-0 bottom-0 flex size-7 items-center justify-center rounded-full border shadow-sm transition-colors"
                 disabled={isUploadingAvatar}
                 onClick={() => fileInputRef.current?.click()}
                 type="button"
               >
-                <Camera className="size-3.5 text-foreground" />
+                <Camera className="text-foreground size-3.5" />
               </button>
               <input
                 accept="image/*"
@@ -112,7 +113,7 @@ export default function ProfilePage() {
               />
             </div>
             <div>
-              <p className="font-medium text-foreground text-sm">
+              <p className="text-foreground text-sm font-medium">
                 {fullName || user?.name || "Unnamed User"}
               </p>
               <p className="text-muted-foreground text-xs">
@@ -144,10 +145,10 @@ export default function ProfilePage() {
 
         <Card>
           <div className="border-border/30 border-b px-5 py-4">
-            <h3 className="font-semibold text-foreground text-sm">
+            <h3 className="text-foreground text-sm font-semibold">
               Personal Information
             </h3>
-            <p className="mt-0.5 text-muted-foreground text-xs">
+            <p className="text-muted-foreground mt-0.5 text-xs">
               Update your personal details.
             </p>
           </div>
@@ -156,7 +157,7 @@ export default function ProfilePage() {
               <div className="space-y-2">
                 <Label htmlFor="firstName">First Name</Label>
                 <div className="relative">
-                  <User className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <User className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
                   <Input
                     className="pl-9"
                     id="firstName"
@@ -178,7 +179,7 @@ export default function ProfilePage() {
             <div className="space-y-2">
               <Label htmlFor="email">Email Address</Label>
               <div className="relative">
-                <Mail className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Mail className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
                 <Input
                   className="pl-9"
                   id="email"
@@ -192,7 +193,7 @@ export default function ProfilePage() {
             <div className="space-y-2">
               <Label htmlFor="phone">Phone Number</Label>
               <div className="relative">
-                <Phone className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Phone className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
                 <Input
                   className="pl-9"
                   id="phone"
@@ -206,7 +207,7 @@ export default function ProfilePage() {
             <div className="space-y-2">
               <Label htmlFor="location">Location</Label>
               <div className="relative">
-                <MapPin className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                <MapPin className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
                 <Input
                   className="pl-9"
                   id="location"
@@ -216,7 +217,7 @@ export default function ProfilePage() {
               </div>
             </div>
           </div>
-          <div className="border-border/30 border-t bg-surface-2/30 px-5 py-4">
+          <div className="border-border/30 bg-surface-2/30 border-t px-5 py-4">
             <Button
               disabled={isSavingProfile || !isProfileReady}
               onClick={saveProfile}
@@ -229,8 +230,8 @@ export default function ProfilePage() {
 
         <Card>
           <div className="border-border/30 border-b px-5 py-4">
-            <h3 className="font-semibold text-foreground text-sm">Password</h3>
-            <p className="mt-0.5 text-muted-foreground text-xs">
+            <h3 className="text-foreground text-sm font-semibold">Password</h3>
+            <p className="text-muted-foreground mt-0.5 text-xs">
               {canChangePassword
                 ? "Update your password to keep your account secure."
                 : "Password is managed by your sign-in provider."}
@@ -268,7 +269,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
               </div>
-              <div className="border-border/30 border-t bg-surface-2/30 px-5 py-4">
+              <div className="border-border/30 bg-surface-2/30 border-t px-5 py-4">
                 <Button
                   disabled={isChangingPassword}
                   onClick={handlePasswordSubmit}
@@ -279,7 +280,7 @@ export default function ProfilePage() {
               </div>
             </>
           ) : (
-            <div className="p-5 text-muted-foreground text-sm">
+            <div className="text-muted-foreground p-5 text-sm">
               You signed in with Google or GitHub. Manage your password there.
             </div>
           )}

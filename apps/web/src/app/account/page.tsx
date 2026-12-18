@@ -49,7 +49,7 @@ export default async function AccountDashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-semibold text-2xl text-foreground">
+        <h2 className="text-foreground text-2xl font-semibold">
           Welcome back, {displayName}! 👋
         </h2>
         <p className="text-muted-foreground text-sm">
@@ -62,7 +62,7 @@ export default async function AccountDashboardPage() {
       <Card className="p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-primary-violet text-sm">
+            <div className="text-primary-violet flex items-center gap-2 text-sm">
               <Store className="size-4" />
               <span className="font-medium">
                 {hasSellerWorkspace && hasStore
@@ -72,23 +72,23 @@ export default async function AccountDashboardPage() {
                     : "Expand into selling"}
               </span>
             </div>
-            <h3 className="font-semibold text-foreground text-xl">
+            <h3 className="text-foreground text-xl font-semibold">
               {hasSellerWorkspace && hasStore
                 ? (myStore?.name ?? "Manage your store")
                 : hasSellerWorkspace
                   ? "Create your store"
-                : "Create your store"}
+                  : "Create your store"}
             </h3>
-            <p className="max-w-2xl text-muted-foreground text-sm">
+            <p className="text-muted-foreground max-w-2xl text-sm">
               {hasSellerWorkspace && hasStore
                 ? "Your buyer account stays active while you sell through a separate workspace."
                 : hasSellerWorkspace
                   ? "Your seller role is enabled, but you still need to create a store before your storefront can go live."
-                : "Launch a seller workspace without creating a second account. Buyers and sellers can coexist on one profile."}
+                  : "Launch a seller workspace without creating a second account. Buyers and sellers can coexist on one profile."}
             </p>
           </div>
           <Link
-            className="inline-flex items-center gap-2 rounded-lg bg-primary-violet px-4 py-2 font-medium text-sm text-white transition-colors hover:bg-primary-violet/90"
+            className="bg-primary-violet hover:bg-primary-violet/90 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors"
             href={
               hasSellerWorkspace && hasStore
                 ? "/dashboard"
@@ -107,24 +107,24 @@ export default async function AccountDashboardPage() {
 
       <Card className="p-6">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="font-semibold text-foreground">Recent Purchases</h3>
+          <h3 className="text-foreground font-semibold">Recent Purchases</h3>
           <Link
-            className="font-medium text-muted-foreground text-sm hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground text-sm font-medium"
             href="/account/purchases"
           >
             View all →
           </Link>
         </div>
 
-        <div className="rounded-lg border border-border border-dashed p-6 text-center">
-          <p className="font-medium text-foreground text-sm">
+        <div className="border-border rounded-lg border border-dashed p-6 text-center">
+          <p className="text-foreground text-sm font-medium">
             No purchases yet
           </p>
-          <p className="mt-1 text-muted-foreground text-xs">
+          <p className="text-muted-foreground mt-1 text-xs">
             Once you buy products, they&apos;ll appear here automatically.
           </p>
           <Link
-            className="mt-4 inline-flex font-medium text-primary-violet text-xs hover:underline"
+            className="text-primary-violet mt-4 inline-flex text-xs font-medium hover:underline"
             href="/account/discover"
           >
             Discover products

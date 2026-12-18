@@ -115,7 +115,7 @@ export function StaffProductsTable({ products }: StaffProductsTableProps) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="font-semibold text-2xl text-foreground">Products</h2>
+        <h2 className="text-foreground text-2xl font-semibold">Products</h2>
         <p className="text-muted-foreground text-sm">
           Live catalog oversight for draft, active, and archived products.
         </p>
@@ -126,7 +126,7 @@ export function StaffProductsTable({ products }: StaffProductsTableProps) {
       <Card className="p-6">
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-2">
-            <Search className="size-4 text-muted-foreground" />
+            <Search className="text-muted-foreground size-4" />
             <Input
               className="h-10"
               onChange={(event) => setSearchValue(event.target.value)}
@@ -166,7 +166,7 @@ export function StaffProductsTable({ products }: StaffProductsTableProps) {
             {filteredProducts.length === 0 ? (
               <TableRow>
                 <TableCell
-                  className="px-6 py-10 text-center text-muted-foreground"
+                  className="text-muted-foreground px-6 py-10 text-center"
                   colSpan={6}
                 >
                   No products match the current filters.
@@ -180,7 +180,7 @@ export function StaffProductsTable({ products }: StaffProductsTableProps) {
                 >
                   <TableCell className="px-6 py-4">
                     <div className="flex flex-col gap-0.5">
-                      <span className="font-medium text-foreground text-sm">
+                      <span className="text-foreground text-sm font-medium">
                         {product.name}
                       </span>
                       <span className="text-muted-foreground text-xs">
@@ -190,7 +190,7 @@ export function StaffProductsTable({ products }: StaffProductsTableProps) {
                   </TableCell>
                   <TableCell className="py-4">
                     <div className="flex flex-col gap-0.5">
-                      <span className="font-medium text-foreground text-sm">
+                      <span className="text-foreground text-sm font-medium">
                         {product.ownerName}
                       </span>
                       <span className="text-muted-foreground text-xs">
@@ -201,7 +201,7 @@ export function StaffProductsTable({ products }: StaffProductsTableProps) {
                   <TableCell className="py-4">
                     {product.storeSlug ? (
                       <Link
-                        className="font-medium text-primary-violet text-sm hover:underline"
+                        className="text-primary-violet text-sm font-medium hover:underline"
                         href={`/store/${product.storeSlug}`}
                         target="_blank"
                       >
@@ -218,10 +218,10 @@ export function StaffProductsTable({ products }: StaffProductsTableProps) {
                       {product.status}
                     </Badge>
                   </TableCell>
-                  <TableCell className="py-4 font-medium text-foreground text-sm">
+                  <TableCell className="text-foreground py-4 text-sm font-medium">
                     ${product.price.toFixed(2)}
                   </TableCell>
-                  <TableCell className="py-4 text-muted-foreground text-sm">
+                  <TableCell className="text-muted-foreground py-4 text-sm">
                     {formatDate(product.createdAt)}
                   </TableCell>
                 </TableRow>

@@ -15,7 +15,7 @@ import { SPRING_PHYSICS } from "@/lib/design-system";
 
 export default function DesignSystemPage() {
   return (
-    <div className="min-h-screen space-y-24 bg-background p-12 text-foreground">
+    <div className="bg-background text-foreground min-h-screen space-y-24 p-12">
       {/* Header */}
       <motion.div
         animate={{ opacity: 1, y: 0 }}
@@ -23,21 +23,21 @@ export default function DesignSystemPage() {
         initial={{ opacity: 0, y: 20 }}
         transition={SPRING_PHYSICS.slow}
       >
-        <h1 className="font-semibold text-4xl tracking-tight">Design System</h1>
-        <p className="text-lg text-muted-foreground">
+        <h1 className="text-4xl font-semibold tracking-tight">Design System</h1>
+        <p className="text-muted-foreground text-lg">
           Foundation for property-dey.
         </p>
       </motion.div>
 
       {/* Core Components (Stage 2) */}
       <section className="space-y-8">
-        <h2 className="font-mono text-muted-foreground text-sm uppercase tracking-wider">
+        <h2 className="text-muted-foreground font-mono text-sm tracking-wider uppercase">
           Core Components & Primitives
         </h2>
 
         {/* Buttons */}
         <div className="space-y-4">
-          <h3 className="font-medium text-sm">Buttons & Badges</h3>
+          <h3 className="text-sm font-medium">Buttons & Badges</h3>
           <div className="flex flex-wrap items-center gap-4">
             <Button>Primary Action</Button>
             <Button variant="secondary">Secondary</Button>
@@ -56,7 +56,7 @@ export default function DesignSystemPage() {
 
         {/* Inputs */}
         <div className="max-w-md space-y-4">
-          <h3 className="font-medium text-sm">Inputs</h3>
+          <h3 className="text-sm font-medium">Inputs</h3>
           <div className="grid gap-4">
             <Input placeholder="Default input..." />
             <Input disabled placeholder="Disabled input..." />
@@ -65,7 +65,7 @@ export default function DesignSystemPage() {
 
         {/* Cards */}
         <div className="max-w-2xl space-y-4">
-          <h3 className="font-medium text-sm">Surfaces</h3>
+          <h3 className="text-sm font-medium">Surfaces</h3>
           <div className="grid gap-6 md:grid-cols-2">
             <Card>
               <CardHeader>
@@ -83,7 +83,7 @@ export default function DesignSystemPage() {
               </CardFooter>
             </Card>
 
-            <Card className="border-none bg-card/100 shadow-md">
+            <Card className="bg-card/100 border-none shadow-md">
               <CardHeader>
                 <CardTitle>Opaque Card</CardTitle>
               </CardHeader>
@@ -99,15 +99,15 @@ export default function DesignSystemPage() {
 
       {/* Colors */}
       <section className="space-y-8">
-        <h2 className="font-mono text-muted-foreground text-sm uppercase tracking-wider">
+        <h2 className="text-muted-foreground font-mono text-sm tracking-wider uppercase">
           Colors (oklch)
         </h2>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           <ColorCard
-            className="border border-border bg-background"
+            className="border-border bg-background border"
             label="Background"
           />
-          <ColorCard className="border border-border bg-card" label="Card" />
+          <ColorCard className="border-border bg-card border" label="Card" />
           <ColorCard
             className="bg-primary text-primary-foreground"
             label="Primary"
@@ -122,11 +122,11 @@ export default function DesignSystemPage() {
             label="Accent"
           />
           <ColorCard
-            className="border border-border bg-transparent"
+            className="border-border border bg-transparent"
             label="Border"
           />
           <ColorCard
-            className="border border-input bg-transparent"
+            className="border-input border bg-transparent"
             label="Input"
           />
         </div>
@@ -134,19 +134,19 @@ export default function DesignSystemPage() {
 
       {/* Typography */}
       <section className="space-y-8">
-        <h2 className="font-mono text-muted-foreground text-sm uppercase tracking-wider">
+        <h2 className="text-muted-foreground font-mono text-sm tracking-wider uppercase">
           Typography (Geist)
         </h2>
-        <div className="space-y-6 border-border border-l-2 pl-6">
+        <div className="border-border space-y-6 border-l-2 pl-6">
           <div className="space-y-2">
             <span className="text-muted-foreground text-xs">Display</span>
-            <h1 className="font-bold text-5xl tracking-tight">
+            <h1 className="text-5xl font-bold tracking-tight">
               The quick brown fox
             </h1>
           </div>
           <div className="space-y-2">
             <span className="text-muted-foreground text-xs">Heading 2</span>
-            <h2 className="font-semibold text-3xl tracking-tight">
+            <h2 className="text-3xl font-semibold tracking-tight">
               The quick brown fox
             </h2>
           </div>
@@ -162,7 +162,7 @@ export default function DesignSystemPage() {
             <span className="text-muted-foreground text-xs">
               Caption / Mono
             </span>
-            <p className="font-mono text-muted-foreground text-sm">
+            <p className="text-muted-foreground font-mono text-sm">
               src/components/design-system.tsx
             </p>
           </div>
@@ -171,13 +171,13 @@ export default function DesignSystemPage() {
 
       {/* Physics / Motion */}
       <section className="space-y-8">
-        <h2 className="font-mono text-muted-foreground text-sm uppercase tracking-wider">
+        <h2 className="text-muted-foreground font-mono text-sm tracking-wider uppercase">
           Physics & Interaction
         </h2>
         <div className="flex flex-wrap gap-8">
           {/* Hover Spring */}
           <motion.div
-            className="cursor-pointer rounded-md bg-accent px-6 py-3 font-medium text-accent-foreground"
+            className="bg-accent text-accent-foreground cursor-pointer rounded-md px-6 py-3 font-medium"
             transition={SPRING_PHYSICS.fast}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
@@ -187,7 +187,7 @@ export default function DesignSystemPage() {
 
           {/* Glass Card */}
           <motion.div
-            className="glass flex h-32 w-64 items-center justify-center rounded-xl p-6 font-medium text-sm"
+            className="glass flex h-32 w-64 items-center justify-center rounded-xl p-6 text-sm font-medium"
             transition={SPRING_PHYSICS.default}
             whileHover={{ y: -5 }}
           >

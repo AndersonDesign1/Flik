@@ -88,7 +88,7 @@ export default async function SuperAdminPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="font-semibold text-2xl text-foreground">
+        <h2 className="text-foreground text-2xl font-semibold">
           Governance Overview
         </h2>
         <p className="text-muted-foreground text-sm">
@@ -103,14 +103,14 @@ export default async function SuperAdminPage() {
         <Card className="p-6">
           <div className="mb-4 flex items-start justify-between gap-4">
             <div>
-              <h3 className="font-semibold text-foreground">Platform mix</h3>
+              <h3 className="text-foreground font-semibold">Platform mix</h3>
               <p className="text-muted-foreground text-sm">
                 High-level visibility across buyers, seller-enabled accounts,
                 and the internal team.
               </p>
             </div>
             <Link
-              className="inline-flex items-center gap-1 font-medium text-primary-violet text-sm hover:underline"
+              className="text-primary-violet inline-flex items-center gap-1 text-sm font-medium hover:underline"
               href="/super-admin/admins"
             >
               Internal roster
@@ -120,19 +120,19 @@ export default async function SuperAdminPage() {
           <div className="grid gap-4 md:grid-cols-3">
             {userMix.map((segment) => (
               <div
-                className="rounded-xl border border-border/40 bg-muted/20 p-4"
+                className="border-border/40 bg-muted/20 rounded-xl border p-4"
                 key={segment.label}
               >
                 <div className="flex items-center justify-between gap-3">
-                  <p className="font-medium text-foreground text-sm">
+                  <p className="text-foreground text-sm font-medium">
                     {segment.label}
                   </p>
                   <Badge variant={segment.tone}>{segment.value}</Badge>
                 </div>
-                <p className="mt-4 font-semibold text-3xl text-foreground">
+                <p className="text-foreground mt-4 text-3xl font-semibold">
                   {segment.value}
                 </p>
-                <p className="mt-2 text-muted-foreground text-xs">
+                <p className="text-muted-foreground mt-2 text-xs">
                   {overview.totalUsers === 0
                     ? "No account data yet"
                     : `${Math.round((segment.value / overview.totalUsers) * 100)}% of platform accounts`}
@@ -145,14 +145,14 @@ export default async function SuperAdminPage() {
         <Card className="p-6">
           <div className="mb-4 flex items-start justify-between gap-4">
             <div>
-              <h3 className="font-semibold text-foreground">Internal team</h3>
+              <h3 className="text-foreground font-semibold">Internal team</h3>
               <p className="text-muted-foreground text-sm">
                 Preview the latest internal access assignments without leaving
                 the governance dashboard.
               </p>
             </div>
             <Link
-              className="inline-flex items-center gap-1 font-medium text-primary-violet text-sm hover:underline"
+              className="text-primary-violet inline-flex items-center gap-1 text-sm font-medium hover:underline"
               href="/super-admin/admins"
             >
               Manage access
@@ -167,14 +167,14 @@ export default async function SuperAdminPage() {
             ) : (
               internalTeam.map((member) => (
                 <div
-                  className="flex items-center justify-between rounded-lg border border-border/40 p-3"
+                  className="border-border/40 flex items-center justify-between rounded-lg border p-3"
                   key={`${member.email}-${member.role}`}
                 >
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-foreground text-sm">
+                    <p className="text-foreground truncate text-sm font-medium">
                       {member.name}
                     </p>
-                    <p className="truncate text-muted-foreground text-xs">
+                    <p className="text-muted-foreground truncate text-xs">
                       {member.email}
                     </p>
                   </div>
@@ -191,9 +191,9 @@ export default async function SuperAdminPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="font-semibold text-foreground">Recent Stores</h3>
+            <h3 className="text-foreground font-semibold">Recent Stores</h3>
             <Link
-              className="font-medium text-primary-violet text-sm hover:underline"
+              className="text-primary-violet text-sm font-medium hover:underline"
               href="/super-admin/sellers"
             >
               View all
@@ -207,11 +207,11 @@ export default async function SuperAdminPage() {
             ) : (
               overview.recentStores.map((store) => (
                 <div
-                  className="flex items-center justify-between rounded-lg border border-border/40 p-3"
+                  className="border-border/40 flex items-center justify-between rounded-lg border p-3"
                   key={store.slug}
                 >
                   <div>
-                    <p className="font-medium text-foreground text-sm">
+                    <p className="text-foreground text-sm font-medium">
                       {store.name}
                     </p>
                     <p className="text-muted-foreground text-xs">
@@ -229,9 +229,9 @@ export default async function SuperAdminPage() {
 
         <Card className="p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="font-semibold text-foreground">Seller Snapshot</h3>
+            <h3 className="text-foreground font-semibold">Seller Snapshot</h3>
             <Link
-              className="font-medium text-primary-violet text-sm hover:underline"
+              className="text-primary-violet text-sm font-medium hover:underline"
               href="/super-admin/sellers"
             >
               View sellers
@@ -245,11 +245,11 @@ export default async function SuperAdminPage() {
             ) : (
               recentSellers.map((seller) => (
                 <div
-                  className="flex items-center justify-between rounded-lg border border-border/40 p-3"
+                  className="border-border/40 flex items-center justify-between rounded-lg border p-3"
                   key={seller.slug}
                 >
                   <div>
-                    <p className="font-medium text-foreground text-sm">
+                    <p className="text-foreground text-sm font-medium">
                       {seller.name}
                     </p>
                     <p className="text-muted-foreground text-xs">
@@ -268,7 +268,7 @@ export default async function SuperAdminPage() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-medium text-foreground text-sm">
+                    <p className="text-foreground text-sm font-medium">
                       {seller.activeProducts} live
                     </p>
                     <p className="text-muted-foreground text-xs">

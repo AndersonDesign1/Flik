@@ -76,7 +76,7 @@ export default async function HelpCenterPage() {
   return (
     <div className="flex-1 space-y-6">
       <div>
-        <h2 className="font-semibold text-foreground text-lg">Help Center</h2>
+        <h2 className="text-foreground text-lg font-semibold">Help Center</h2>
         <p className="text-muted-foreground text-sm">
           Find answers and get support for your store.
         </p>
@@ -84,13 +84,13 @@ export default async function HelpCenterPage() {
 
       <Card className="p-6">
         <div className="mx-auto max-w-xl text-center">
-          <HelpCircle className="mx-auto h-12 w-12 text-muted-foreground/50" />
-          <h3 className="mt-4 font-semibold text-foreground text-lg">
+          <HelpCircle className="text-muted-foreground/50 mx-auto h-12 w-12" />
+          <h3 className="text-foreground mt-4 text-lg font-semibold">
             How can we help you?
           </h3>
           <div className="relative mt-4">
             <input
-              className="h-12 w-full rounded-lg border border-input bg-background px-4 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+              className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus:ring-ring h-12 w-full rounded-lg border px-4 text-sm focus:ring-2 focus:ring-offset-2 focus:outline-none"
               placeholder="Search for articles, guides, and more..."
               type="text"
             />
@@ -101,21 +101,21 @@ export default async function HelpCenterPage() {
       {dashboardMode === "demo" ? (
         <>
           <div>
-            <h3 className="mb-4 font-medium text-foreground text-sm">
+            <h3 className="text-foreground mb-4 text-sm font-medium">
               Browse by Category
             </h3>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {HELP_CATEGORIES.map((category) => (
                 <Link href={category.href} key={category.title}>
-                  <Card className="h-full p-5 transition-all hover:bg-primary-violet-50">
-                    <category.icon className="h-8 w-8 text-muted-foreground" />
-                    <h4 className="mt-3 font-semibold text-foreground text-sm">
+                  <Card className="hover:bg-primary-violet-50 h-full p-5 transition-all">
+                    <category.icon className="text-muted-foreground h-8 w-8" />
+                    <h4 className="text-foreground mt-3 text-sm font-semibold">
                       {category.title}
                     </h4>
-                    <p className="mt-1 text-muted-foreground text-xs">
+                    <p className="text-muted-foreground mt-1 text-xs">
                       {category.description}
                     </p>
-                    <p className="mt-3 text-muted-foreground/60 text-xs">
+                    <p className="text-muted-foreground/60 mt-3 text-xs">
                       {category.articles} articles
                     </p>
                   </Card>
@@ -125,26 +125,26 @@ export default async function HelpCenterPage() {
           </div>
 
           <div>
-            <h3 className="mb-4 font-medium text-foreground text-sm">
+            <h3 className="text-foreground mb-4 text-sm font-medium">
               Popular Articles
             </h3>
             <Card>
-              <div className="divide-y divide-border/40">
+              <div className="divide-border/40 divide-y">
                 {POPULAR_ARTICLES.map((article) => (
                   <Link
-                    className="flex items-center justify-between p-4 transition-colors hover:bg-muted/50"
+                    className="hover:bg-muted/50 flex items-center justify-between p-4 transition-colors"
                     href={article.href}
                     key={article.title}
                   >
                     <div>
-                      <p className="font-medium text-foreground text-sm">
+                      <p className="text-foreground text-sm font-medium">
                         {article.title}
                       </p>
-                      <p className="mt-0.5 text-muted-foreground text-xs">
+                      <p className="text-muted-foreground mt-0.5 text-xs">
                         {article.category}
                       </p>
                     </div>
-                    <ExternalLink className="h-4 w-4 text-muted-foreground" />
+                    <ExternalLink className="text-muted-foreground h-4 w-4" />
                   </Link>
                 ))}
               </div>
@@ -162,11 +162,11 @@ export default async function HelpCenterPage() {
       <Card className="p-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-accent-50">
-              <Mail className="h-6 w-6 text-accent-600" />
+            <div className="bg-accent-50 flex h-12 w-12 items-center justify-center rounded-lg">
+              <Mail className="text-accent-600 h-6 w-6" />
             </div>
             <div>
-              <h4 className="font-semibold text-foreground text-sm">
+              <h4 className="text-foreground text-sm font-semibold">
                 Need more help?
               </h4>
               <p className="text-muted-foreground text-xs">
@@ -175,7 +175,7 @@ export default async function HelpCenterPage() {
             </div>
           </div>
           <Link
-            className="rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground text-sm transition-colors hover:bg-primary/90"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg px-4 py-2 text-sm font-medium transition-colors"
             href="mailto:support@flik.shop"
           >
             Contact Support

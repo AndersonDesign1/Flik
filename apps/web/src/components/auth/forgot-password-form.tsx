@@ -128,7 +128,7 @@ export function ForgotPasswordForm() {
     return (
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-1 text-center">
-          <h1 className="font-semibold text-2xl text-foreground">
+          <h1 className="text-foreground text-2xl font-semibold">
             Forgot password?
           </h1>
           <p className="text-muted-foreground text-sm">
@@ -154,7 +154,7 @@ export function ForgotPasswordForm() {
           </div>
 
           <Button
-            className="h-11 w-full bg-primary-violet text-white shadow-md shadow-primary-violet/25 hover:bg-primary-violet-700"
+            className="bg-primary-violet shadow-primary-violet/25 hover:bg-primary-violet-700 h-11 w-full text-white shadow-md"
             disabled={isLoading}
             type="submit"
           >
@@ -170,7 +170,7 @@ export function ForgotPasswordForm() {
         </form>
 
         <Link
-          className="flex items-center justify-center gap-2 font-medium text-muted-foreground text-sm hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground flex items-center justify-center gap-2 text-sm font-medium"
           href="/login"
         >
           <ArrowLeft className="size-4" />
@@ -185,13 +185,13 @@ export function ForgotPasswordForm() {
     return (
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-1 text-center">
-          <h1 className="font-semibold text-2xl text-foreground">
+          <h1 className="text-foreground text-2xl font-semibold">
             Enter verification code
           </h1>
           <p className="text-muted-foreground text-sm">
             We've sent a 6-digit code to
             <br />
-            <span className="font-medium text-foreground">{email}</span>
+            <span className="text-foreground font-medium">{email}</span>
           </p>
         </div>
 
@@ -216,7 +216,7 @@ export function ForgotPasswordForm() {
           </div>
 
           <Button
-            className="h-11 w-full bg-primary-violet text-white shadow-md shadow-primary-violet/25 hover:bg-primary-violet-700"
+            className="bg-primary-violet shadow-primary-violet/25 hover:bg-primary-violet-700 h-11 w-full text-white shadow-md"
             disabled={otp.length !== 6 || isLoading}
             type="submit"
           >
@@ -242,7 +242,7 @@ export function ForgotPasswordForm() {
         </Button>
 
         <button
-          className="text-center font-medium text-muted-foreground text-sm hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground text-center text-sm font-medium"
           onClick={() => setStep("email")}
           type="button"
         >
@@ -257,7 +257,7 @@ export function ForgotPasswordForm() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1 text-center">
-        <h1 className="font-semibold text-2xl text-foreground">
+        <h1 className="text-foreground text-2xl font-semibold">
           Set new password
         </h1>
         <p className="text-muted-foreground text-sm">
@@ -297,7 +297,7 @@ export function ForgotPasswordForm() {
         </div>
 
         <Button
-          className="h-11 w-full bg-primary-violet text-white shadow-md shadow-primary-violet/25 hover:bg-primary-violet-700"
+          className="bg-primary-violet shadow-primary-violet/25 hover:bg-primary-violet-700 h-11 w-full text-white shadow-md"
           disabled={isLoading}
           type="submit"
         >
@@ -313,7 +313,7 @@ export function ForgotPasswordForm() {
       </form>
 
       <button
-        className="text-center font-medium text-muted-foreground text-sm hover:text-foreground"
+        className="text-muted-foreground hover:text-foreground text-center text-sm font-medium"
         onClick={() => setStep("otp")}
         type="button"
       >

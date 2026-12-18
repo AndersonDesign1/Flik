@@ -10,7 +10,7 @@ export default function OrderSuccessPage() {
         <CheckCircle className="h-10 w-10 text-green-600" />
       </div>
 
-      <h1 className="mb-2 font-bold text-3xl text-gray-900">
+      <h1 className="mb-2 text-3xl font-bold text-gray-900">
         Payment Successful!
       </h1>
       <p className="mb-8 max-w-md text-gray-600">
@@ -24,10 +24,10 @@ export default function OrderSuccessPage() {
           <div className="flex items-center gap-3 text-left">
             <Mail className="h-5 w-5 text-gray-400" />
             <div>
-              <p className="font-medium text-gray-900 text-sm">
+              <p className="text-sm font-medium text-gray-900">
                 Check your email
               </p>
-              <p className="text-gray-500 text-xs">
+              <p className="text-xs text-gray-500">
                 Download links sent to your inbox
               </p>
             </div>
@@ -35,10 +35,10 @@ export default function OrderSuccessPage() {
           <div className="flex items-center gap-3 text-left">
             <Download className="h-5 w-5 text-gray-400" />
             <div>
-              <p className="font-medium text-gray-900 text-sm">
+              <p className="text-sm font-medium text-gray-900">
                 Access your library
               </p>
-              <p className="text-gray-500 text-xs">
+              <p className="text-xs text-gray-500">
                 Download anytime from your account
               </p>
             </div>

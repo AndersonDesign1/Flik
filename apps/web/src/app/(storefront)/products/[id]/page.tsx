@@ -1,9 +1,7 @@
 import { fetchQuery } from "convex/nextjs";
 import { notFound } from "next/navigation";
-import {
-  PublicProductDetail,
-  type PublicProductDetailData,
-} from "@/components/storefront/public-product-detail";
+import type { PublicProductDetailData } from "@/components/storefront/public-product-detail";
+import { PublicProductDetail } from "@/components/storefront/public-product-detail";
 import { api } from "../../../../../convex/_generated/api";
 
 interface ProductPageProps {

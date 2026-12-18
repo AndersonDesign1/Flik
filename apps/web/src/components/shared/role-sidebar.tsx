@@ -21,15 +21,15 @@ import { getRolePresentation } from "@/lib/roles";
 
 export interface NavItem {
   href: string;
-  label: string;
   icon: LucideIcon;
+  label: string;
 }
 
 export interface RoleSidebarProps {
+  footerItems?: NavItem[];
+  navItems: NavItem[];
   title: string;
   titleShort: string;
-  navItems: NavItem[];
-  footerItems?: NavItem[];
 }
 
 const EMPTY_NAV_ITEMS: NavItem[] = [];
@@ -48,19 +48,19 @@ export function RoleSidebar({
     <Sidebar>
       <SidebarHeader className="border-sidebar-border/30 border-b px-4 py-3">
         <Link
-          className="flex items-center gap-2.5 font-semibold text-foreground tracking-tight transition-all duration-200 hover:opacity-80"
+          className="text-foreground flex items-center gap-2.5 font-semibold tracking-tight transition-all duration-200 hover:opacity-80"
           href="/"
         >
-          <div className="flex size-7 items-center justify-center rounded-lg bg-primary-violet text-white">
-            <span className="font-bold text-xs">{titleShort}</span>
+          <div className="bg-primary-violet flex size-7 items-center justify-center rounded-lg text-white">
+            <span className="text-xs font-bold">{titleShort}</span>
           </div>
           <div className="flex min-w-0 flex-col gap-1 group-data-[collapsible=icon]:hidden">
-            <span className="font-semibold text-sm">{title}</span>
+            <span className="text-sm font-semibold">{title}</span>
             {isLoading ? (
-              <div className="h-5 w-16 animate-pulse rounded-full bg-muted" />
+              <div className="bg-muted h-5 w-16 animate-pulse rounded-full" />
             ) : (
               <Badge
-                className="w-fit rounded-full px-2 py-0 text-[10px] uppercase tracking-[0.14em]"
+                className="w-fit rounded-full px-2 py-0 text-[10px] tracking-[0.14em] uppercase"
                 variant={rolePresentation.badgeVariant}
               >
                 {rolePresentation.label}

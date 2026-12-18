@@ -4,14 +4,14 @@ import { Download, Filter, Search as SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface TableToolbarProps {
-  title: string;
+  onExport?: () => void;
+  onFilter?: () => void;
+  onSearchChange?: (value: string) => void;
   searchPlaceholder?: string;
   searchValue?: string;
-  onSearchChange?: (value: string) => void;
-  onFilter?: () => void;
-  onExport?: () => void;
-  showFilter?: boolean;
   showExport?: boolean;
+  showFilter?: boolean;
+  title: string;
 }
 
 export function TableToolbar({
@@ -25,13 +25,13 @@ export function TableToolbar({
   showExport = true,
 }: TableToolbarProps) {
   return (
-    <div className="flex items-center justify-between border-border/30 border-b px-5 py-4">
-      <h3 className="font-semibold text-foreground text-sm">{title}</h3>
+    <div className="border-border/30 flex items-center justify-between border-b px-5 py-4">
+      <h3 className="text-foreground text-sm font-semibold">{title}</h3>
       <div className="flex items-center gap-3">
         <div className="relative">
-          <SearchIcon className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <SearchIcon className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
           <input
-            className="h-9 w-44 rounded-lg border border-border bg-background pr-3 pl-9 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1"
+            className="border-border bg-background placeholder:text-muted-foreground focus:ring-ring h-9 w-44 rounded-lg border pr-3 pl-9 text-sm focus:ring-2 focus:ring-offset-1 focus:outline-none"
             onChange={(e) => onSearchChange?.(e.target.value)}
             placeholder={searchPlaceholder}
             type="text"

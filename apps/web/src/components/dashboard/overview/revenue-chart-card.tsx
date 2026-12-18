@@ -7,8 +7,8 @@ import { Card } from "@/components/ui/card";
 import type { ChartPoint } from "@/lib/data";
 
 interface RevenueChartCardProps {
-  totalRevenue: string;
   series: ChartPoint[];
+  totalRevenue: string;
 }
 
 export function RevenueChartCard({
@@ -19,10 +19,10 @@ export function RevenueChartCard({
     <Card className="lg:col-span-2">
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h3 className="font-medium text-muted-foreground text-sm">
+          <h3 className="text-muted-foreground text-sm font-medium">
             Total Revenue
           </h3>
-          <div className="mt-1 font-bold text-2xl text-foreground tabular-nums tracking-tight">
+          <div className="text-foreground mt-1 text-2xl font-bold tracking-tight tabular-nums">
             {totalRevenue}
           </div>
         </div>

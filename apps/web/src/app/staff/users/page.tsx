@@ -176,7 +176,7 @@ export default function StaffUsersPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-2">
         <div className="flex flex-col gap-1">
-          <h2 className="font-semibold text-2xl text-foreground">Users</h2>
+          <h2 className="text-foreground text-2xl font-semibold">Users</h2>
           <p className="text-muted-foreground text-sm">
             Manage platform people and internal access from the staff workspace.
           </p>
@@ -209,9 +209,9 @@ export default function StaffUsersPage() {
         <Table>
           <TableHeader>
             <TableRow className="border-border/30 hover:bg-transparent">
-              <TableHead className="h-11 font-medium text-xs">User</TableHead>
-              <TableHead className="h-11 font-medium text-xs">Role</TableHead>
-              <TableHead className="h-11 font-medium text-xs">Joined</TableHead>
+              <TableHead className="h-11 text-xs font-medium">User</TableHead>
+              <TableHead className="h-11 text-xs font-medium">Role</TableHead>
+              <TableHead className="h-11 text-xs font-medium">Joined</TableHead>
               <TableHead className="h-11 w-12" />
             </TableRow>
           </TableHeader>
@@ -219,7 +219,7 @@ export default function StaffUsersPage() {
             {filteredUsers.length === 0 ? (
               <TableRow>
                 <TableCell
-                  className="py-8 text-center text-muted-foreground"
+                  className="text-muted-foreground py-8 text-center"
                   colSpan={4}
                 >
                   {users.length === 0 ? "No users found" : "No matching users"}
@@ -233,16 +233,16 @@ export default function StaffUsersPage() {
 
                 return (
                   <TableRow
-                    className="border-border/20 transition-colors hover:bg-muted/50"
+                    className="border-border/20 hover:bg-muted/50 transition-colors"
                     key={user._id}
                   >
                     <TableCell className="py-4">
                       <div className="flex items-center gap-3">
-                        <div className="flex size-9 items-center justify-center rounded-full bg-primary-violet font-medium text-sm text-white">
+                        <div className="bg-primary-violet flex size-9 items-center justify-center rounded-full text-sm font-medium text-white">
                           {(user.name ?? user.email).charAt(0).toUpperCase()}
                         </div>
                         <div className="flex flex-col gap-0.5">
-                          <p className="font-medium text-foreground text-sm">
+                          <p className="text-foreground text-sm font-medium">
                             {user.name ?? "Unnamed User"}
                           </p>
                           <p className="text-muted-foreground text-xs">
@@ -254,7 +254,7 @@ export default function StaffUsersPage() {
                     <TableCell className="py-4">
                       <span
                         className={cn(
-                          "inline-flex items-center rounded-full border px-2.5 py-1 font-medium text-xs capitalize",
+                          "inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium capitalize",
                           role.bg,
                           role.text,
                           role.border
@@ -263,7 +263,7 @@ export default function StaffUsersPage() {
                         {user.role.replace("_", " ")}
                       </span>
                     </TableCell>
-                    <TableCell className="py-4 text-muted-foreground">
+                    <TableCell className="text-muted-foreground py-4">
                       {formatDate(user.createdAt)}
                     </TableCell>
                     <TableCell className="py-4">

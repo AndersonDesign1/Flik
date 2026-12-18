@@ -17,8 +17,8 @@ import {
 import { ClientOnly } from "@/components/shared/client-only";
 
 interface DataPoint {
-  month: string;
   gmv: number;
+  month: string;
   revenue: number;
   transactions: number;
 }
@@ -35,7 +35,7 @@ export function GMVRevenueChart({ data }: GMVRevenueChartProps) {
       title="GMV vs Net Revenue"
     >
       <ClientOnly
-        fallback={<div className="h-full w-full animate-pulse bg-muted/20" />}
+        fallback={<div className="bg-muted/20 h-full w-full animate-pulse" />}
       >
         <ResponsiveContainer
           height="100%"

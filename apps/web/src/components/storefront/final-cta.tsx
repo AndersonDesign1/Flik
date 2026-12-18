@@ -28,7 +28,7 @@ export function FinalCTA() {
       <div className="mx-auto w-full max-w-4xl">
         <motion.div
           animate={isInView ? "visible" : "hidden"}
-          className="relative overflow-hidden rounded-2xl border border-border bg-card p-8 sm:p-12 lg:p-16"
+          className="border-border bg-card relative overflow-hidden rounded-2xl border p-8 sm:p-12 lg:p-16"
           initial="hidden"
           ref={ref}
           variants={{
@@ -51,7 +51,7 @@ export function FinalCTA() {
                 ? { opacity: 1, scale: 1, x: "50%", y: "-50%" }
                 : { opacity: 0, scale: 0.8, x: "40%", y: "-40%" }
             }
-            className="pointer-events-none absolute top-0 right-0 size-64 rounded-full bg-primary-violet/10 blur-3xl"
+            className="bg-primary-violet/10 pointer-events-none absolute top-0 right-0 size-64 rounded-full blur-3xl"
             initial={{ opacity: 0, scale: 0.8, x: "40%", y: "-40%" }}
             transition={{ duration: 0.8, ease: EASING.outQuart }}
           />
@@ -61,7 +61,7 @@ export function FinalCTA() {
                 ? { opacity: 1, scale: 1, x: "-33%", y: "33%" }
                 : { opacity: 0, scale: 0.8, x: "-25%", y: "25%" }
             }
-            className="pointer-events-none absolute bottom-0 left-0 size-48 rounded-full bg-secondary-magenta/10 blur-3xl"
+            className="bg-secondary-magenta/10 pointer-events-none absolute bottom-0 left-0 size-48 rounded-full blur-3xl"
             initial={{ opacity: 0, scale: 0.8, x: "-25%", y: "25%" }}
             transition={{ duration: 0.8, delay: 0.1, ease: EASING.outQuart }}
           />
@@ -72,7 +72,7 @@ export function FinalCTA() {
             variants={createStaggerContainer(STAGGERS.section, 0.1)}
           >
             <motion.span
-              className="inline-block rounded-full border border-border bg-muted px-3 py-1 font-medium text-muted-foreground text-sm"
+              className="border-border bg-muted text-muted-foreground inline-block rounded-full border px-3 py-1 text-sm font-medium"
               variants={ENTRANCE_VARIANTS.slideDown}
             >
               Join 100,000+ creators
@@ -82,10 +82,10 @@ export function FinalCTA() {
               className="flex flex-col gap-4"
               variants={ENTRANCE_VARIANTS.slideUp}
             >
-              <h2 className="font-bold text-3xl text-foreground tracking-tight sm:text-4xl">
+              <h2 className="text-foreground text-3xl font-bold tracking-tight sm:text-4xl">
                 Ready to start selling?
               </h2>
-              <p className="mx-auto max-w-xl text-lg text-muted-foreground">
+              <p className="text-muted-foreground mx-auto max-w-xl text-lg">
                 Launch your digital product business today. No technical skills
                 required, no upfront costs, no complicated setup.
               </p>
@@ -98,7 +98,7 @@ export function FinalCTA() {
             >
               {benefits.map((benefit, index) => (
                 <motion.div
-                  className="flex items-center gap-2 rounded-xl border border-border bg-muted/50 px-4 py-3"
+                  className="border-border bg-muted/50 flex items-center gap-2 rounded-xl border px-4 py-3"
                   key={benefit}
                   variants={{
                     hidden: { opacity: 0, x: -10 },
@@ -113,7 +113,7 @@ export function FinalCTA() {
                     },
                   }}
                 >
-                  <CheckCircle2 className="size-4 shrink-0 text-accent-teal" />
+                  <CheckCircle2 className="text-accent-teal size-4 shrink-0" />
                   <span className="text-foreground text-sm">{benefit}</span>
                 </motion.div>
               ))}
@@ -150,15 +150,15 @@ export function FinalCTA() {
               className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2"
               variants={ENTRANCE_VARIANTS.fade}
             >
-              <p className="flex items-center gap-1.5 text-muted-foreground text-sm">
+              <p className="text-muted-foreground flex items-center gap-1.5 text-sm">
                 <CheckCircle2 className="size-4" />
                 No credit card required
               </p>
-              <p className="flex items-center gap-1.5 text-muted-foreground text-sm">
+              <p className="text-muted-foreground flex items-center gap-1.5 text-sm">
                 <CheckCircle2 className="size-4" />
                 Setup in under 5 minutes
               </p>
-              <p className="flex items-center gap-1.5 text-muted-foreground text-sm">
+              <p className="text-muted-foreground flex items-center gap-1.5 text-sm">
                 <CheckCircle2 className="size-4" />
                 Cancel anytime
               </p>

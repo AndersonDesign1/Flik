@@ -70,7 +70,7 @@ export function DevRoleSwitcher() {
                 <role.icon className={cn("h-4 w-4", role.color)} />
                 <span>{role.name}</span>
                 {pathname.startsWith(role.path) && (
-                  <span className="ml-auto text-gray-400 text-xs">●</span>
+                  <span className="ml-auto text-xs text-gray-400">●</span>
                 )}
               </Link>
             </DropdownMenuItem>

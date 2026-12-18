@@ -77,10 +77,10 @@ export default function DiscoverPage() {
     <div className="space-y-8">
       {/* Header */}
       <div>
-        <h2 className="font-semibold text-2xl text-gray-900">
+        <h2 className="text-2xl font-semibold text-gray-900">
           Discover Products
         </h2>
-        <p className="text-gray-500 text-sm">
+        <p className="text-sm text-gray-500">
           Find the best digital products for your next project.
         </p>
       </div>
@@ -90,7 +90,7 @@ export default function DiscoverPage() {
         <div className="mb-4 flex items-center justify-between">
           <h3 className="font-semibold text-gray-900">Browse Categories</h3>
           <Link
-            className="flex items-center gap-1 text-gray-500 text-sm hover:text-gray-700"
+            className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700"
             href="/categories"
           >
             View all <ArrowRight className="h-3 w-3" />
@@ -99,14 +99,14 @@ export default function DiscoverPage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {CATEGORIES.map((cat) => (
             <Link
-              className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 transition-all hover:bg-primary-violet-50"
+              className="hover:bg-primary-violet-50 flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 transition-all"
               href={`/categories/${cat.slug}`}
               key={cat.slug}
             >
               <span className="text-2xl">{cat.icon}</span>
               <div>
                 <p className="font-medium text-gray-900">{cat.name}</p>
-                <p className="text-gray-500 text-xs">{cat.count} products</p>
+                <p className="text-xs text-gray-500">{cat.count} products</p>
               </div>
             </Link>
           ))}
@@ -118,7 +118,7 @@ export default function DiscoverPage() {
         <div className="mb-4 flex items-center justify-between">
           <h3 className="font-semibold text-gray-900">Featured Products</h3>
           <Link
-            className="flex items-center gap-1 text-gray-500 text-sm hover:text-gray-700"
+            className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700"
             href="/search"
           >
             View all <ArrowRight className="h-3 w-3" />
@@ -138,11 +138,11 @@ export default function DiscoverPage() {
                 <div className="mb-1 flex items-center gap-2">
                   <div className="flex items-center gap-1">
                     <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                    <span className="text-gray-600 text-xs">
+                    <span className="text-xs text-gray-600">
                       {product.rating}
                     </span>
                   </div>
-                  <span className="text-gray-400 text-xs">
+                  <span className="text-xs text-gray-400">
                     ({product.sales} sales)
                   </span>
                 </div>
@@ -151,13 +151,13 @@ export default function DiscoverPage() {
                     {product.name}
                   </h4>
                 </Link>
-                <p className="text-gray-500 text-sm">by {product.seller}</p>
+                <p className="text-sm text-gray-500">by {product.seller}</p>
                 <div className="mt-3 flex items-center justify-between">
                   <div className="flex items-baseline gap-2">
                     <span className="font-bold text-gray-900">
                       ${product.price}
                     </span>
-                    <span className="text-gray-400 text-sm line-through">
+                    <span className="text-sm text-gray-400 line-through">
                       ${product.originalPrice}
                     </span>
                   </div>

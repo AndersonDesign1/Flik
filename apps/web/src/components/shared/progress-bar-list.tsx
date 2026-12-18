@@ -6,23 +6,23 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 export interface ProgressBarItem {
-  name: string;
-  value: number;
-  percent: number;
   color: string;
   icon?: LucideIcon | string;
+  name: string;
+  percent: number;
+  value: number;
 }
 
 interface ProgressBarListProps {
+  emptyMessage?: string;
+  formatValue?: (value: number) => string;
+  items: ProgressBarItem[];
+  onViewAll?: () => void;
   title: string;
   totalValue?: string;
   trend?: string;
   trendLabel?: string;
-  items: ProgressBarItem[];
   viewAllLabel?: string;
-  onViewAll?: () => void;
-  formatValue?: (value: number) => string;
-  emptyMessage?: string;
 }
 
 export function ProgressBarList({
@@ -39,10 +39,10 @@ export function ProgressBarList({
   return (
     <Card>
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="font-medium text-muted-foreground text-sm">{title}</h3>
+        <h3 className="text-muted-foreground text-sm font-medium">{title}</h3>
         {onViewAll && (
           <button
-            className="flex items-center gap-1 font-medium text-muted-foreground text-xs transition-colors hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-xs font-medium transition-colors"
             onClick={onViewAll}
             type="button"
           >
@@ -53,14 +53,14 @@ export function ProgressBarList({
       </div>
 
       {totalValue && (
-        <div className="font-bold text-2xl text-foreground tabular-nums tracking-tight">
+        <div className="text-foreground text-2xl font-bold tracking-tight tabular-nums">
           {totalValue}
         </div>
       )}
 
       {trend && (
         <div className="mt-0.5 flex items-center gap-1.5">
-          <span className="flex items-center gap-0.5 font-medium text-emerald-600 text-xs dark:text-emerald-400">
+          <span className="flex items-center gap-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
             <TrendingUp className="h-3 w-3" />
             {trend}
           </span>
@@ -80,7 +80,7 @@ export function ProgressBarList({
                 return <span className="text-base">{item.icon}</span>;
               }
               if (item.icon) {
-                return <item.icon className="h-4 w-4 text-muted-foreground" />;
+                return <item.icon className="text-muted-foreground h-4 w-4" />;
               }
               return null;
             };
@@ -89,7 +89,7 @@ export function ProgressBarList({
                 <div className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2">
                     {renderIcon()}
-                    <span className="font-medium text-foreground">
+                    <span className="text-foreground font-medium">
                       {item.name}
                     </span>
                   </div>

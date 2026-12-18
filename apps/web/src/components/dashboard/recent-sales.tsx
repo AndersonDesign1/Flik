@@ -51,25 +51,25 @@ export function RecentSales() {
     <div className="space-y-1">
       {recentSalesData.map((sale) => (
         <div
-          className="group -mx-3 flex items-center justify-between rounded-lg p-3 transition-colors hover:bg-surface-2"
+          className="group hover:bg-surface-2 -mx-3 flex items-center justify-between rounded-lg p-3 transition-colors"
           key={sale.email}
         >
           <div className="flex items-center gap-3">
-            <Avatar className="h-9 w-9 border border-border/30">
+            <Avatar className="border-border/30 h-9 w-9 border">
               <AvatarImage alt={sale.name} src={sale.avatar} />
-              <AvatarFallback className="bg-surface-2 font-medium text-muted-foreground text-xs">
+              <AvatarFallback className="bg-surface-2 text-muted-foreground text-xs font-medium">
                 {sale.initials}
               </AvatarFallback>
             </Avatar>
             <div className="space-y-0.5">
-              <p className="font-medium text-foreground text-sm leading-none">
+              <p className="text-foreground text-sm leading-none font-medium">
                 {sale.name}
               </p>
               <p className="text-muted-foreground text-xs">{sale.email}</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <span className="font-semibold text-sm text-success-600 tabular-nums dark:text-success-500">
+            <span className="text-success-600 dark:text-success-500 text-sm font-semibold tabular-nums">
               {sale.amount}
             </span>
             <DropdownMenu>
@@ -79,7 +79,7 @@ export function RecentSales() {
                   variant="ghost"
                 >
                   <span className="sr-only">Open menu</span>
-                  <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
+                  <MoreHorizontal className="text-muted-foreground h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-[160px]">

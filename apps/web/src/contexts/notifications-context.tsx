@@ -18,20 +18,20 @@ import {
 import { useDashboardMode } from "@/components/dashboard/dashboard-mode-context";
 
 export interface Notification {
-  id: string;
-  type: "order" | "customer" | "alert" | "info" | "success";
-  title: string;
   description: string;
-  time: string;
-  read: boolean;
   details?: string;
+  id: string;
+  read: boolean;
+  time: string;
+  title: string;
+  type: "order" | "customer" | "alert" | "info" | "success";
 }
 
 interface NotificationsContextType {
+  markAllAsRead: () => void;
+  markAsRead: (id: string) => void;
   notifications: Notification[];
   unreadCount: number;
-  markAsRead: (id: string) => void;
-  markAllAsRead: () => void;
 }
 
 const NotificationsContext = createContext<NotificationsContextType | null>(

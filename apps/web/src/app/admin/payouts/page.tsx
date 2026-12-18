@@ -13,10 +13,8 @@ import { useState } from "react";
 import { PayoutStatusChart } from "@/components/admin/charts/payout-status-chart";
 import { StatsGrid } from "@/components/shared/stats-grid";
 import { TableToolbar } from "@/components/shared/table-toolbar";
-import {
-  type TimeframeOption,
-  TimeframeSelector,
-} from "@/components/shared/timeframe-selector";
+import type { TimeframeOption } from "@/components/shared/timeframe-selector";
+import { TimeframeSelector } from "@/components/shared/timeframe-selector";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -133,7 +131,7 @@ export default function PayoutsPage() {
     <div className="flex w-full min-w-0 flex-col gap-6">
       <div className="flex items-center justify-between">
         <div className="flex flex-col gap-1">
-          <h2 className="font-semibold text-2xl text-foreground">Payouts</h2>
+          <h2 className="text-foreground text-2xl font-semibold">Payouts</h2>
           <p className="text-muted-foreground text-sm">
             Manage creator payouts, track processing status, and resolve failed
             transfers.
@@ -154,14 +152,14 @@ export default function PayoutsPage() {
 
         {/* Failed Payouts Card */}
         <Card className="overflow-hidden p-0">
-          <div className="flex items-center justify-between border-border/30 border-b px-5 py-4">
+          <div className="border-border/30 flex items-center justify-between border-b px-5 py-4">
             <div className="flex items-center gap-2">
               <AlertCircle className="size-4 text-red-500" />
-              <h3 className="font-semibold text-foreground text-sm">
+              <h3 className="text-foreground text-sm font-semibold">
                 Failed Payouts
               </h3>
             </div>
-            <span className="rounded-full bg-red-100 px-2 py-0.5 font-medium text-red-600 text-xs dark:bg-red-500/10 dark:text-red-400">
+            <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-600 dark:bg-red-500/10 dark:text-red-400">
               {adminData.payoutQueue.failedPayouts.length} require attention
             </span>
           </div>
@@ -173,7 +171,7 @@ export default function PayoutsPage() {
               >
                 <div className="flex items-start justify-between">
                   <div className="flex flex-col gap-0.5">
-                    <span className="font-medium text-foreground text-sm">
+                    <span className="text-foreground text-sm font-medium">
                       {payout.seller}
                     </span>
                     <span className="text-muted-foreground text-xs">
@@ -181,7 +179,7 @@ export default function PayoutsPage() {
                     </span>
                   </div>
                   <div className="flex flex-col items-end gap-0.5">
-                    <span className="font-semibold text-foreground text-sm tabular-nums">
+                    <span className="text-foreground text-sm font-semibold tabular-nums">
                       ${payout.amount.toLocaleString()}
                     </span>
                     <span className="text-muted-foreground text-xs">
@@ -224,13 +222,13 @@ export default function PayoutsPage() {
         <Table>
           <TableHeader>
             <TableRow className="border-border/30 hover:bg-transparent">
-              <TableHead className="h-11 font-medium text-xs">Seller</TableHead>
-              <TableHead className="h-11 text-right font-medium text-xs">
+              <TableHead className="h-11 text-xs font-medium">Seller</TableHead>
+              <TableHead className="h-11 text-right text-xs font-medium">
                 Amount
               </TableHead>
-              <TableHead className="h-11 font-medium text-xs">Method</TableHead>
-              <TableHead className="h-11 font-medium text-xs">Status</TableHead>
-              <TableHead className="h-11 font-medium text-xs">
+              <TableHead className="h-11 text-xs font-medium">Method</TableHead>
+              <TableHead className="h-11 text-xs font-medium">Status</TableHead>
+              <TableHead className="h-11 text-xs font-medium">
                 Initiated
               </TableHead>
               <TableHead className="h-11 w-12" />
@@ -242,16 +240,16 @@ export default function PayoutsPage() {
               const StatusIcon = config.icon;
               return (
                 <TableRow
-                  className="border-border/20 transition-colors hover:bg-muted/50"
+                  className="border-border/20 hover:bg-muted/50 transition-colors"
                   key={payout.id}
                 >
                   <TableCell className="py-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex size-9 items-center justify-center rounded-full bg-primary-violet font-medium text-sm text-white">
+                      <div className="bg-primary-violet flex size-9 items-center justify-center rounded-full text-sm font-medium text-white">
                         {payout.seller.charAt(0)}
                       </div>
                       <div className="flex flex-col gap-0.5">
-                        <p className="font-medium text-foreground text-sm">
+                        <p className="text-foreground text-sm font-medium">
                           {payout.seller}
                         </p>
                         <p className="text-muted-foreground text-xs">
@@ -265,7 +263,7 @@ export default function PayoutsPage() {
                   <TableCell className="py-4 text-right font-semibold tabular-nums">
                     ${payout.amount.toLocaleString()}
                   </TableCell>
-                  <TableCell className="py-4 text-muted-foreground capitalize">
+                  <TableCell className="text-muted-foreground py-4 capitalize">
                     <div className="flex items-center gap-1.5">
                       <CreditCard className="size-3.5" />
                       {payout.method.replace("_", " ")}
@@ -274,7 +272,7 @@ export default function PayoutsPage() {
                   <TableCell className="py-4">
                     <span
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-medium text-xs capitalize",
+                        "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium capitalize",
                         config.bg,
                         config.text,
                         config.border
@@ -284,7 +282,7 @@ export default function PayoutsPage() {
                       {payout.status}
                     </span>
                   </TableCell>
-                  <TableCell className="py-4 text-muted-foreground text-sm">
+                  <TableCell className="text-muted-foreground py-4 text-sm">
                     {formatDate(payout.initiatedAt)}
                   </TableCell>
                   <TableCell className="py-4">

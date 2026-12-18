@@ -10,18 +10,18 @@ import {
 
 export interface CartItem {
   id: string;
+  image?: string;
   name: string;
   price: number;
-  image?: string;
   seller: string;
 }
 
 interface CartContextType {
-  items: CartItem[];
   addItem: (item: CartItem) => void;
-  removeItem: (id: string) => void;
   clearCart: () => void;
   isInCart: (id: string) => boolean;
+  items: CartItem[];
+  removeItem: (id: string) => void;
   totalItems: number;
   totalPrice: number;
 }

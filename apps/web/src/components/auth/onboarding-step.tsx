@@ -5,19 +5,19 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 interface OnboardingOption {
-  id: string;
-  icon: ReactNode;
-  title: string;
   description: string;
+  icon: ReactNode;
+  id: string;
+  title: string;
 }
 
 interface OnboardingStepProps {
-  title: string;
-  subtitle: string;
+  currentStep: number;
+  onSelect: (id: string) => void;
   options: OnboardingOption[];
   selectedId: string | null;
-  onSelect: (id: string) => void;
-  currentStep: number;
+  subtitle: string;
+  title: string;
   totalSteps: number;
 }
 
@@ -74,10 +74,10 @@ export function OnboardingStep({
 
       {/* Header */}
       <div className="flex flex-col gap-2 text-center">
-        <h1 className="font-bold text-3xl text-foreground tracking-tight sm:text-4xl">
+        <h1 className="text-foreground text-3xl font-bold tracking-tight sm:text-4xl">
           {title}
         </h1>
-        <p className="text-lg text-muted-foreground">{subtitle}</p>
+        <p className="text-muted-foreground text-lg">{subtitle}</p>
       </div>
 
       {/* Options */}
@@ -155,7 +155,7 @@ export function OnboardingStep({
 
             {/* Content */}
             <div className="flex flex-col gap-1">
-              <h3 className="font-semibold text-foreground">{option.title}</h3>
+              <h3 className="text-foreground font-semibold">{option.title}</h3>
               <p className="text-muted-foreground text-sm">
                 {option.description}
               </p>

@@ -6,10 +6,10 @@ import { ClientOnly } from "@/components/shared/client-only";
 import { Card } from "@/components/ui/card";
 
 interface PayoutSummary {
-  pending: { count: number; amount: number };
-  processing: { count: number; amount: number };
   completed: { count: number; amount: number };
   failed: { count: number; amount: number };
+  pending: { count: number; amount: number };
+  processing: { count: number; amount: number };
 }
 
 interface PayoutStatusChartProps {
@@ -43,9 +43,9 @@ export function PayoutStatusChart({
 
   return (
     <Card className="overflow-hidden p-0">
-      <div className="flex items-center justify-between border-border/30 border-b px-5 py-4">
+      <div className="border-border/30 flex items-center justify-between border-b px-5 py-4">
         <div className="flex flex-col gap-0.5">
-          <h3 className="font-semibold text-foreground text-sm">
+          <h3 className="text-foreground text-sm font-semibold">
             Payout Queue
           </h3>
           <p className="text-muted-foreground text-xs">
@@ -54,7 +54,7 @@ export function PayoutStatusChart({
         </div>
         {showViewMore && (
           <Link
-            className="font-medium text-muted-foreground text-xs hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground text-xs font-medium"
             href="/admin/payouts"
           >
             View all →
@@ -66,7 +66,7 @@ export function PayoutStatusChart({
           <div className="relative flex-1">
             <ClientOnly
               fallback={
-                <div className="h-full w-full animate-pulse bg-muted/20" />
+                <div className="bg-muted/20 h-full w-full animate-pulse" />
               }
             >
               <ResponsiveContainer
@@ -97,13 +97,13 @@ export function PayoutStatusChart({
                       }
                       const item = payload[0].payload as (typeof chartData)[0];
                       return (
-                        <div className="rounded-lg border border-border bg-background px-3 py-2 shadow-lg">
+                        <div className="border-border bg-background rounded-lg border px-3 py-2 shadow-lg">
                           <div className="flex items-center gap-2">
                             <div
                               className="size-2 rounded-full"
                               style={{ backgroundColor: item.color }}
                             />
-                            <span className="font-medium text-foreground text-xs">
+                            <span className="text-foreground text-xs font-medium">
                               {item.name}: {item.value}
                             </span>
                           </div>
@@ -115,7 +115,7 @@ export function PayoutStatusChart({
               </ResponsiveContainer>
             </ClientOnly>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="font-bold text-foreground text-lg tabular-nums">
+              <span className="text-foreground text-lg font-bold tabular-nums">
                 ${(totalPending / 1000).toFixed(0)}K
               </span>
               <span className="text-muted-foreground text-xs">Pending</span>
@@ -131,7 +131,7 @@ export function PayoutStatusChart({
                 <span className="text-muted-foreground text-xs">
                   {item.name}
                 </span>
-                <span className="font-medium text-foreground text-xs tabular-nums">
+                <span className="text-foreground text-xs font-medium tabular-nums">
                   {item.value}
                 </span>
               </div>

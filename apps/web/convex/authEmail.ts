@@ -1,6 +1,6 @@
 "use node";
 
-import { render } from "@react-email/render";
+import { render } from "react-email";
 import { Resend } from "resend";
 import { OTPEmail } from "../emails/otp-email";
 

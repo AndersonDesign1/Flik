@@ -1,15 +1,13 @@
 "use client";
 
-import {
-  type ProgressBarItem,
-  ProgressBarList,
-} from "@/components/shared/progress-bar-list";
+import type { ProgressBarItem } from "@/components/shared/progress-bar-list";
+import { ProgressBarList } from "@/components/shared/progress-bar-list";
 
 interface CustomerSegment {
-  name: string;
-  value: number;
-  percent: number;
   color: string;
+  name: string;
+  percent: number;
+  value: number;
 }
 
 interface CustomerSegmentsCardProps {

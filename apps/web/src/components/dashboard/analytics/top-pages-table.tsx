@@ -24,8 +24,8 @@ import { cn } from "@/lib/utils";
 import type { PageData } from "./page-detail";
 
 interface TopPagesTableProps {
-  pages: PageData[];
   onRowClick: (page: PageData) => void;
+  pages: PageData[];
 }
 
 export function TopPagesTable({ pages, onRowClick }: TopPagesTableProps) {
@@ -49,20 +49,20 @@ export function TopPagesTable({ pages, onRowClick }: TopPagesTableProps) {
       <Table>
         <TableHeader>
           <TableRow className="border-border/30 hover:bg-transparent">
-            <TableHead className="h-11 font-medium text-xs">Page</TableHead>
-            <TableHead className="h-11 text-right font-medium text-xs">
+            <TableHead className="h-11 text-xs font-medium">Page</TableHead>
+            <TableHead className="h-11 text-right text-xs font-medium">
               Views
             </TableHead>
-            <TableHead className="h-11 text-right font-medium text-xs">
+            <TableHead className="h-11 text-right text-xs font-medium">
               Bounce Rate
             </TableHead>
-            <TableHead className="h-11 text-right font-medium text-xs">
+            <TableHead className="h-11 text-right text-xs font-medium">
               Avg. Time
             </TableHead>
-            <TableHead className="h-11 text-right font-medium text-xs">
+            <TableHead className="h-11 text-right text-xs font-medium">
               Trend
             </TableHead>
-            <TableHead className="h-11 text-right font-medium text-xs">
+            <TableHead className="h-11 text-right text-xs font-medium">
               Action
             </TableHead>
           </TableRow>
@@ -70,13 +70,13 @@ export function TopPagesTable({ pages, onRowClick }: TopPagesTableProps) {
         <TableBody>
           {filteredPages.map((page) => (
             <TableRow
-              className="cursor-pointer border-border/20 transition-colors hover:bg-muted/50"
+              className="border-border/20 hover:bg-muted/50 cursor-pointer transition-colors"
               key={page.path}
               onClick={() => onRowClick(page)}
             >
               <TableCell className="py-4">
                 <div>
-                  <div className="font-medium text-foreground">
+                  <div className="text-foreground font-medium">
                     {page.title}
                   </div>
                   <div className="text-muted-foreground text-xs">
@@ -87,16 +87,16 @@ export function TopPagesTable({ pages, onRowClick }: TopPagesTableProps) {
               <TableCell className="py-4 text-right font-semibold tabular-nums">
                 {page.views}
               </TableCell>
-              <TableCell className="py-4 text-right text-muted-foreground tabular-nums">
+              <TableCell className="text-muted-foreground py-4 text-right tabular-nums">
                 {page.bounceRate}
               </TableCell>
-              <TableCell className="py-4 text-right text-muted-foreground tabular-nums">
+              <TableCell className="text-muted-foreground py-4 text-right tabular-nums">
                 {page.avgTime}
               </TableCell>
               <TableCell className="py-4 text-right">
                 <span
                   className={cn(
-                    "font-medium text-xs",
+                    "text-xs font-medium",
                     page.trend.startsWith("+")
                       ? "text-emerald-600 dark:text-emerald-400"
                       : "text-red-500"
@@ -109,7 +109,7 @@ export function TopPagesTable({ pages, onRowClick }: TopPagesTableProps) {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
-                      className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                      className="text-muted-foreground hover:text-foreground h-8 w-8"
                       onClick={(e) => e.stopPropagation()}
                       size="icon"
                       variant="ghost"

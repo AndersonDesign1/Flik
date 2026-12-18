@@ -4,7 +4,8 @@ import { useMutation, useQuery } from "convex/react";
 import { ArrowRight, BadgeCheck, Store } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import type { FormEvent } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -69,30 +70,32 @@ export default function StartSellingPage() {
   };
 
   if (workspaceAccess === undefined || myStore === undefined) {
-    return <div className="h-40 animate-pulse rounded-xl bg-muted/40" />;
+    return <div className="bg-muted/40 h-40 animate-pulse rounded-xl" />;
   }
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h2 className="font-semibold text-2xl text-foreground">
+        <h2 className="text-foreground text-2xl font-semibold">
           Start Selling on Flik
         </h2>
-        <p className="max-w-2xl text-muted-foreground text-sm">
+        <p className="text-muted-foreground max-w-2xl text-sm">
           Keep the same account for buying and selling. Create your store once,
           then switch between buyer and seller workspaces whenever you need.
         </p>
       </div>
 
-      {!hasStore ? (
+      {hasStore ? null : (
         <Card className="border-primary-violet/20 bg-primary-violet-50/40 p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
-              <p className="font-semibold text-foreground text-base">
-                Your seller access is enabled, but your storefront is not created yet.
+              <p className="text-foreground text-base font-semibold">
+                Your seller access is enabled, but your storefront is not
+                created yet.
               </p>
               <p className="text-muted-foreground text-sm">
-                Add a store name below, then use the create button to finish setup and continue to the dashboard.
+                Add a store name below, then use the create button to finish
+                setup and continue to the dashboard.
               </p>
             </div>
             <Button
@@ -106,7 +109,7 @@ export default function StartSellingPage() {
             </Button>
           </div>
         </Card>
-      ) : null}
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         <Card className="p-6">
@@ -117,7 +120,7 @@ export default function StartSellingPage() {
                   <BadgeCheck className="size-5" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="font-semibold text-foreground text-lg">
+                  <h3 className="text-foreground text-lg font-semibold">
                     Your seller workspace is active
                   </h3>
                   <p className="text-muted-foreground text-sm">
@@ -125,9 +128,9 @@ export default function StartSellingPage() {
                   </p>
                 </div>
               </div>
-              <div className="rounded-xl border border-border/50 bg-muted/30 p-4">
-                <p className="font-medium text-foreground text-sm">Store URL</p>
-                <p className="mt-1 text-muted-foreground text-sm">
+              <div className="border-border/50 bg-muted/30 rounded-xl border p-4">
+                <p className="text-foreground text-sm font-medium">Store URL</p>
+                <p className="text-muted-foreground mt-1 text-sm">
                   /store/{myStore.slug}
                 </p>
               </div>
@@ -150,7 +153,7 @@ export default function StartSellingPage() {
             >
               <div className="space-y-2">
                 <label
-                  className="font-medium text-foreground text-sm"
+                  className="text-foreground text-sm font-medium"
                   htmlFor="store-name"
                 >
                   Store name
@@ -165,7 +168,7 @@ export default function StartSellingPage() {
 
               <div className="space-y-2">
                 <label
-                  className="font-medium text-foreground text-sm"
+                  className="text-foreground text-sm font-medium"
                   htmlFor="store-slug"
                 >
                   Store URL
@@ -178,7 +181,7 @@ export default function StartSellingPage() {
                 />
                 <p className="text-muted-foreground text-xs">
                   Your public store will appear at{" "}
-                  <span className="font-medium text-foreground">
+                  <span className="text-foreground font-medium">
                     /store/{derivedSlug || "your-store"}
                   </span>
                 </p>
@@ -186,7 +189,7 @@ export default function StartSellingPage() {
 
               <div className="space-y-2">
                 <label
-                  className="font-medium text-foreground text-sm"
+                  className="text-foreground text-sm font-medium"
                   htmlFor="store-description"
                 >
                   Short description
@@ -208,22 +211,23 @@ export default function StartSellingPage() {
                 {isSubmitting ? "Creating Store..." : "Create Store & Continue"}
                 <ArrowRight className="size-4" />
               </Button>
-              {!canSubmit ? (
+              {canSubmit ? null : (
                 <p className="text-muted-foreground text-xs">
-                  Enter at least 2 characters for the store name to enable the button.
+                  Enter at least 2 characters for the store name to enable the
+                  button.
                 </p>
-              ) : null}
+              )}
             </form>
           )}
         </Card>
 
         <Card className="flex flex-col gap-4 p-6">
           <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-primary-violet/10 p-2 text-primary-violet">
+            <div className="bg-primary-violet/10 text-primary-violet rounded-xl p-2">
               <Store className="size-5" />
             </div>
             <div>
-              <h3 className="font-semibold text-foreground text-lg">
+              <h3 className="text-foreground text-lg font-semibold">
                 One account, two workspaces
               </h3>
               <p className="text-muted-foreground text-sm">
@@ -232,9 +236,9 @@ export default function StartSellingPage() {
             </div>
           </div>
 
-          <div className="space-y-3 rounded-xl border border-border/50 bg-muted/30 p-4">
+          <div className="border-border/50 bg-muted/30 space-y-3 rounded-xl border p-4">
             <div>
-              <p className="font-medium text-foreground text-sm">
+              <p className="text-foreground text-sm font-medium">
                 Buyer workspace
               </p>
               <p className="text-muted-foreground text-xs">
@@ -242,7 +246,7 @@ export default function StartSellingPage() {
               </p>
             </div>
             <div>
-              <p className="font-medium text-foreground text-sm">
+              <p className="text-foreground text-sm font-medium">
                 Seller workspace
               </p>
               <p className="text-muted-foreground text-xs">
@@ -253,14 +257,14 @@ export default function StartSellingPage() {
 
           <div className="flex flex-col gap-2 text-sm">
             <Link
-              className="font-medium text-primary-violet hover:underline"
+              className="text-primary-violet font-medium hover:underline"
               href="/account"
             >
               Return to buyer account
             </Link>
             {hasStore && hasSellerWorkspace && (
               <Link
-                className="font-medium text-primary-violet hover:underline"
+                className="text-primary-violet font-medium hover:underline"
                 href="/dashboard"
               >
                 Open seller workspace

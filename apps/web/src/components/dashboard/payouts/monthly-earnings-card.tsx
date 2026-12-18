@@ -4,9 +4,9 @@ import { TrendingUp } from "lucide-react";
 import { Card } from "@/components/ui/card";
 
 interface WeekData {
-  week: string;
   amount: number;
   percent: number;
+  week: string;
 }
 
 interface MonthlyEarningsCardProps {
@@ -26,15 +26,15 @@ export function MonthlyEarningsCard({
     <Card className="lg:col-span-2">
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h3 className="font-medium text-muted-foreground text-sm">
+          <h3 className="text-muted-foreground text-sm font-medium">
             Monthly Earnings
           </h3>
-          <div className="mt-1 font-bold text-2xl text-foreground tabular-nums tracking-tight">
+          <div className="text-foreground mt-1 text-2xl font-bold tracking-tight tabular-nums">
             {totalEarnings}
           </div>
           {trend ? (
             <div className="mt-0.5 flex items-center gap-1.5">
-              <span className="flex items-center gap-0.5 font-medium text-emerald-600 text-xs dark:text-emerald-400">
+              <span className="flex items-center gap-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
                 <TrendingUp className="h-3 w-3" />
                 {trend}
               </span>
@@ -49,7 +49,7 @@ export function MonthlyEarningsCard({
       </div>
 
       <div className="space-y-4">
-        <h4 className="font-medium text-muted-foreground text-xs uppercase tracking-wider">
+        <h4 className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
           Weekly Breakdown
         </h4>
         {weeks.length === 0 ? (
@@ -57,7 +57,7 @@ export function MonthlyEarningsCard({
         ) : (
           weeks.map((week) => (
             <div className="flex items-center gap-4" key={week.week}>
-              <span className="w-16 text-muted-foreground text-sm">
+              <span className="text-muted-foreground w-16 text-sm">
                 {week.week}
               </span>
               <div className="flex-1">
@@ -68,7 +68,7 @@ export function MonthlyEarningsCard({
                   />
                 </div>
               </div>
-              <span className="w-20 text-right font-semibold text-foreground text-sm tabular-nums">
+              <span className="text-foreground w-20 text-right text-sm font-semibold tabular-nums">
                 ${week.amount.toLocaleString()}
               </span>
             </div>

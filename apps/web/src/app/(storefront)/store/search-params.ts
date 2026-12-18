@@ -24,8 +24,9 @@ export const storeSearchParamParsers = {
   view: parseAsStringLiteral(STORE_VIEW_OPTIONS).withDefault("grid"),
 };
 
-export const storeSearchParamsCache =
-  createSearchParamsCache(storeSearchParamParsers);
+export const storeSearchParamsCache = createSearchParamsCache(
+  storeSearchParamParsers
+);
 
 export type StoreSortOption = (typeof STORE_SORT_OPTIONS)[number];
 export type StoreViewOption = (typeof STORE_VIEW_OPTIONS)[number];

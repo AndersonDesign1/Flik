@@ -56,19 +56,19 @@ export function Testimonials() {
           variants={createStaggerContainer(STAGGERS.section, 0)}
         >
           <motion.span
-            className="inline-block rounded-full border border-border bg-muted px-3 py-1 font-medium text-muted-foreground text-sm"
+            className="border-border bg-muted text-muted-foreground inline-block rounded-full border px-3 py-1 text-sm font-medium"
             variants={ENTRANCE_VARIANTS.slideDown}
           >
             Testimonials
           </motion.span>
           <motion.h2
-            className="font-bold text-3xl text-foreground tracking-tight sm:text-4xl"
+            className="text-foreground text-3xl font-bold tracking-tight sm:text-4xl"
             variants={ENTRANCE_VARIANTS.slideUp}
           >
             Loved by creators worldwide
           </motion.h2>
           <motion.p
-            className="text-lg text-muted-foreground"
+            className="text-muted-foreground text-lg"
             variants={ENTRANCE_VARIANTS.fade}
           >
             Join thousands of creators who are already selling with Flik.
@@ -85,7 +85,7 @@ export function Testimonials() {
         >
           {TESTIMONIALS.map((testimonial, index) => (
             <motion.div
-              className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6 transition-all hover:bg-primary-violet-50"
+              className="border-border bg-card hover:bg-primary-violet-50 flex flex-col gap-4 rounded-2xl border p-6 transition-all"
               key={testimonial.author}
               variants={{
                 hidden: { opacity: 0, y: 24, scale: 0.98 },
@@ -127,11 +127,11 @@ export function Testimonials() {
               </p>
 
               <div className="flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-full bg-primary-violet font-medium text-sm text-white">
+                <div className="bg-primary-violet flex size-10 items-center justify-center rounded-full text-sm font-medium text-white">
                   {testimonial.avatar}
                 </div>
                 <div className="flex flex-col">
-                  <p className="font-medium text-foreground text-sm">
+                  <p className="text-foreground text-sm font-medium">
                     {testimonial.author}
                   </p>
                   <p className="text-muted-foreground text-xs">

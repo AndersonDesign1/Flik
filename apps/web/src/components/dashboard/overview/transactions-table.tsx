@@ -2,10 +2,8 @@
 
 import { MoreHorizontal } from "lucide-react";
 import { useState } from "react";
-import {
-  type StatusType,
-  statusConfig,
-} from "@/components/shared/status-config";
+import type { StatusType } from "@/components/shared/status-config";
+import { statusConfig } from "@/components/shared/status-config";
 import { TableToolbar } from "@/components/shared/table-toolbar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -27,19 +25,19 @@ import {
 import { cn } from "@/lib/utils";
 
 export interface Transaction {
-  id: string;
-  customer: string;
-  product: string;
   amount: string;
-  status: StatusType;
-  payment: string;
+  customer: string;
   date: string;
+  id: string;
+  payment: string;
+  product: string;
+  status: StatusType;
   time: string;
 }
 
 interface TransactionsTableProps {
-  transactions: Transaction[];
   onRowClick: (transaction: Transaction) => void;
+  transactions: Transaction[];
 }
 
 export function TransactionsTable({
@@ -67,22 +65,22 @@ export function TransactionsTable({
       <Table>
         <TableHeader>
           <TableRow className="border-border/30 hover:bg-transparent">
-            <TableHead className="h-11 w-[100px] font-medium text-xs">
+            <TableHead className="h-11 w-[100px] text-xs font-medium">
               ID ↕
             </TableHead>
-            <TableHead className="h-11 font-medium text-xs">
+            <TableHead className="h-11 text-xs font-medium">
               Customer ↕
             </TableHead>
-            <TableHead className="h-11 font-medium text-xs">
+            <TableHead className="h-11 text-xs font-medium">
               Product ↕
             </TableHead>
-            <TableHead className="h-11 font-medium text-xs">Amount ↕</TableHead>
-            <TableHead className="h-11 font-medium text-xs">Status ↕</TableHead>
-            <TableHead className="h-11 font-medium text-xs">
+            <TableHead className="h-11 text-xs font-medium">Amount ↕</TableHead>
+            <TableHead className="h-11 text-xs font-medium">Status ↕</TableHead>
+            <TableHead className="h-11 text-xs font-medium">
               Payment ↕
             </TableHead>
-            <TableHead className="h-11 font-medium text-xs">Date ↕</TableHead>
-            <TableHead className="h-11 text-right font-medium text-xs">
+            <TableHead className="h-11 text-xs font-medium">Date ↕</TableHead>
+            <TableHead className="h-11 text-right text-xs font-medium">
               Action
             </TableHead>
           </TableRow>
@@ -92,13 +90,13 @@ export function TransactionsTable({
             const status = statusConfig[tx.status];
             return (
               <TableRow
-                className="cursor-pointer border-border/20 transition-colors hover:bg-muted/50"
+                className="border-border/20 hover:bg-muted/50 cursor-pointer transition-colors"
                 key={tx.id}
                 onClick={() => onRowClick(tx)}
               >
                 <TableCell className="py-4 font-medium">{tx.id}</TableCell>
                 <TableCell className="py-4">{tx.customer}</TableCell>
-                <TableCell className="py-4 text-muted-foreground">
+                <TableCell className="text-muted-foreground py-4">
                   {tx.product}
                 </TableCell>
                 <TableCell className="py-4 font-semibold tabular-nums">
@@ -107,7 +105,7 @@ export function TransactionsTable({
                 <TableCell className="py-4">
                   <span
                     className={cn(
-                      "inline-flex items-center rounded-full border px-2.5 py-1 font-medium text-xs",
+                      "inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium",
                       status.bg,
                       status.text,
                       status.border
@@ -116,12 +114,12 @@ export function TransactionsTable({
                     {tx.status}
                   </span>
                 </TableCell>
-                <TableCell className="py-4 text-muted-foreground">
+                <TableCell className="text-muted-foreground py-4">
                   {tx.payment}
                 </TableCell>
                 <TableCell className="py-4">
                   <span className="text-foreground">{tx.date}</span>
-                  <span className="ml-1.5 text-muted-foreground text-xs">
+                  <span className="text-muted-foreground ml-1.5 text-xs">
                     {tx.time}
                   </span>
                 </TableCell>
@@ -129,7 +127,7 @@ export function TransactionsTable({
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button
-                        className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                        className="text-muted-foreground hover:text-foreground h-8 w-8"
                         onClick={(e) => e.stopPropagation()}
                         size="icon"
                         variant="ghost"

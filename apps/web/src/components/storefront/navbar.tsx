@@ -54,40 +54,40 @@ export function Navbar() {
   };
 
   return (
-    <nav className="fixed top-0 right-0 left-0 z-50 h-16 border-border border-b bg-background/80 backdrop-blur-lg">
+    <nav className="border-border bg-background/80 fixed top-0 right-0 left-0 z-50 h-16 border-b backdrop-blur-lg">
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-6">
         <Link
-          className="flex items-center gap-2 font-bold text-foreground text-lg tracking-tight"
+          className="text-foreground flex items-center gap-2 text-lg font-bold tracking-tight"
           href="/"
         >
-          <div className="flex size-8 items-center justify-center rounded-lg bg-primary-violet text-white">
-            <span className="font-bold text-sm">F</span>
+          <div className="bg-primary-violet flex size-8 items-center justify-center rounded-lg text-white">
+            <span className="text-sm font-bold">F</span>
           </div>
           Flik
         </Link>
 
         <div className="hidden items-center gap-8 md:flex">
           <Link
-            className="font-medium text-muted-foreground text-sm transition-colors hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors"
             href="/categories"
           >
             Browse
           </Link>
           <Link
-            className="font-medium text-muted-foreground text-sm transition-colors hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors"
             href="/features"
           >
             Features
           </Link>
           <Link
-            className="font-medium text-muted-foreground text-sm transition-colors hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors"
             href="/how-it-works"
           >
             How it works
           </Link>
 
           <Link
-            className="font-medium text-muted-foreground text-sm transition-colors hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors"
             href="/pricing"
           >
             Pricing
@@ -99,15 +99,15 @@ export function Navbar() {
           <div className="hidden items-center gap-3 sm:flex">
             {isLoading ? (
               <div className="flex items-center gap-3">
-                <div className="h-5 w-12 animate-pulse rounded bg-muted" />
-                <div className="h-8 w-24 animate-pulse rounded-full bg-muted" />
+                <div className="bg-muted h-5 w-12 animate-pulse rounded" />
+                <div className="bg-muted h-8 w-24 animate-pulse rounded-full" />
               </div>
             ) : null}
             {!isLoading && user && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
-                    className="relative flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-primary-violet to-secondary-magenta font-semibold text-white text-xs ring-offset-background transition-all hover:ring-2 hover:ring-ring hover:ring-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    className="from-primary-violet to-secondary-magenta ring-offset-background hover:ring-ring focus-visible:ring-ring relative flex size-8 items-center justify-center rounded-full bg-gradient-to-br text-xs font-semibold text-white transition-all hover:ring-2 hover:ring-offset-2 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                     type="button"
                   >
                     <Avatar className="size-8">
@@ -115,7 +115,7 @@ export function Navbar() {
                         alt={user.name}
                         src={user.image ?? undefined}
                       />
-                      <AvatarFallback className="bg-gradient-to-br from-primary-violet to-secondary-magenta text-white">
+                      <AvatarFallback className="from-primary-violet to-secondary-magenta bg-gradient-to-br text-white">
                         {getInitials(user.name)}
                       </AvatarFallback>
                     </Avatar>
@@ -125,7 +125,7 @@ export function Navbar() {
                 <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuLabel className="font-normal">
                     <div className="flex flex-col gap-1">
-                      <p className="font-medium text-sm leading-none">
+                      <p className="text-sm leading-none font-medium">
                         {user.name}
                       </p>
                       <p className="text-muted-foreground text-xs leading-none">
@@ -166,7 +166,7 @@ export function Navbar() {
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
-                    className="cursor-pointer gap-2 text-destructive-600 focus:text-destructive-600"
+                    className="text-destructive-600 focus:text-destructive-600 cursor-pointer gap-2"
                     onClick={handleLogout}
                   >
                     <LogOut className="size-4" />
@@ -178,7 +178,7 @@ export function Navbar() {
             {!(isLoading || user) && (
               <>
                 <Link
-                  className="font-medium text-muted-foreground text-sm transition-colors hover:text-foreground"
+                  className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors"
                   href="/login"
                 >
                   Log in
@@ -203,28 +203,28 @@ export function Navbar() {
                 </SheetHeader>
                 <div className="flex flex-col gap-6 pt-8">
                   <Link
-                    className="font-medium text-lg text-muted-foreground"
+                    className="text-muted-foreground text-lg font-medium"
                     href="/categories"
                     onClick={() => setIsOpen(false)}
                   >
                     Browse
                   </Link>
                   <Link
-                    className="font-medium text-lg text-muted-foreground"
+                    className="text-muted-foreground text-lg font-medium"
                     href="/features"
                     onClick={() => setIsOpen(false)}
                   >
                     Features
                   </Link>
                   <Link
-                    className="font-medium text-lg text-muted-foreground"
+                    className="text-muted-foreground text-lg font-medium"
                     href="/how-it-works"
                     onClick={() => setIsOpen(false)}
                   >
                     How it works
                   </Link>
                   <Link
-                    className="font-medium text-lg text-muted-foreground"
+                    className="text-muted-foreground text-lg font-medium"
                     href="/pricing"
                     onClick={() => setIsOpen(false)}
                   >
@@ -239,26 +239,26 @@ export function Navbar() {
                             alt={user.name}
                             src={user.image ?? undefined}
                           />
-                          <AvatarFallback className="bg-gradient-to-br from-primary-violet to-secondary-magenta text-white">
+                          <AvatarFallback className="from-primary-violet to-secondary-magenta bg-gradient-to-br text-white">
                             {getInitials(user.name)}
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col gap-0.5">
-                          <p className="font-medium text-sm">{user.name}</p>
+                          <p className="text-sm font-medium">{user.name}</p>
                           <p className="text-muted-foreground text-xs">
                             {user.email}
                           </p>
                         </div>
                       </div>
                       <Link
-                        className="font-medium text-lg text-muted-foreground"
+                        className="text-muted-foreground text-lg font-medium"
                         href="/dashboard"
                         onClick={() => setIsOpen(false)}
                       >
                         Dashboard
                       </Link>
                       <button
-                        className="text-left font-medium text-destructive-600 text-lg"
+                        className="text-destructive-600 text-left text-lg font-medium"
                         onClick={() => {
                           setIsOpen(false);
                           handleLogout();
@@ -271,7 +271,7 @@ export function Navbar() {
                   ) : (
                     <>
                       <Link
-                        className="font-medium text-lg text-muted-foreground"
+                        className="text-muted-foreground text-lg font-medium"
                         href="/login"
                         onClick={() => setIsOpen(false)}
                       >

@@ -1,21 +1,23 @@
 "use client";
 
+import type {
+  CustomerStatusType,
+  OrderStatusType,
+  ProductStatusType,
+  StatusType,
+} from "@/components/shared/status-config";
 import {
-  type CustomerStatusType,
   customerStatusConfig,
-  type OrderStatusType,
   orderStatusConfig,
-  type ProductStatusType,
   productStatusConfig,
-  type StatusType,
   statusConfig,
 } from "@/components/shared/status-config";
 import { cn } from "@/lib/utils";
 
 interface StatusBadgeProps {
+  className?: string;
   status: StatusType | ProductStatusType | CustomerStatusType | OrderStatusType;
   type?: "general" | "product" | "customer" | "order";
-  className?: string;
 }
 
 export function StatusBadge({
@@ -32,7 +34,7 @@ export function StatusBadge({
     return (
       <span
         className={cn(
-          "inline-flex items-center rounded-full border px-2.5 py-1 font-medium text-xs",
+          "inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium",
           config.bg,
           config.text,
           config.border,
@@ -53,7 +55,7 @@ export function StatusBadge({
     return (
       <span
         className={cn(
-          "inline-flex items-center rounded-full border px-2.5 py-1 font-medium text-xs",
+          "inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium",
           config.bg,
           config.text,
           config.border,
@@ -74,7 +76,7 @@ export function StatusBadge({
     return (
       <span
         className={cn(
-          "inline-flex items-center rounded-full border px-2.5 py-1 font-medium text-xs",
+          "inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium",
           config.bg,
           config.text,
           config.border,
@@ -94,7 +96,7 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-1 font-medium text-xs",
+        "inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium",
         config.bg,
         config.text,
         config.border,

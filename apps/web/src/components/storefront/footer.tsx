@@ -26,32 +26,32 @@ const FOOTER_LINKS = {
 
 export function Footer() {
   return (
-    <footer className="border-border border-t bg-muted py-16">
+    <footer className="border-border bg-muted border-t py-16">
       <div className="mx-auto flex max-w-7xl flex-col gap-12 px-6">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-6">
           <div className="col-span-2 flex flex-col gap-4">
             <Link
-              className="flex items-center gap-2 font-bold text-foreground text-lg"
+              className="text-foreground flex items-center gap-2 text-lg font-bold"
               href="/"
             >
-              <div className="flex size-8 items-center justify-center rounded-lg bg-primary-violet text-white">
-                <span className="font-bold text-sm">F</span>
+              <div className="bg-primary-violet flex size-8 items-center justify-center rounded-lg text-white">
+                <span className="text-sm font-bold">F</span>
               </div>
               Flik
             </Link>
-            <p className="max-w-xs text-muted-foreground text-sm">
+            <p className="text-muted-foreground max-w-xs text-sm">
               The creator-friendly platform for selling digital products,
               memberships, and services.
             </p>
             <div className="flex gap-4">
               <Link
-                className="text-muted-foreground transition-colors hover:text-foreground"
+                className="text-muted-foreground hover:text-foreground transition-colors"
                 href="#"
               >
                 <FaTwitter className="size-5" />
               </Link>
               <Link
-                className="text-muted-foreground transition-colors hover:text-foreground"
+                className="text-muted-foreground hover:text-foreground transition-colors"
                 href="#"
               >
                 <FaGithub className="size-5" />
@@ -61,14 +61,14 @@ export function Footer() {
 
           {Object.entries(FOOTER_LINKS).map(([category, links]) => (
             <div className="flex flex-col gap-4" key={category}>
-              <h4 className="font-semibold text-foreground text-sm">
+              <h4 className="text-foreground text-sm font-semibold">
                 {category}
               </h4>
               <ul className="flex flex-col gap-3">
                 {links.map((link) => (
                   <li key={link.label}>
                     <Link
-                      className="text-muted-foreground text-sm transition-colors hover:text-foreground"
+                      className="text-muted-foreground hover:text-foreground text-sm transition-colors"
                       href={link.href}
                     >
                       {link.label}
@@ -80,7 +80,7 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-4 border-border border-t pt-8 md:flex-row">
+        <div className="border-border flex flex-col items-center justify-between gap-4 border-t pt-8 md:flex-row">
           <p className="text-muted-foreground text-sm">
             © {new Date().getFullYear()} Flik. All rights reserved.
           </p>

@@ -24,11 +24,11 @@ const PLANS = [
 ] as const;
 
 interface Feature {
-  name: string;
-  description: string;
-  starter: boolean | string;
-  pro: boolean | string;
   business: boolean | string;
+  description: string;
+  name: string;
+  pro: boolean | string;
+  starter: boolean | string;
 }
 
 interface FeatureSection {
@@ -216,7 +216,7 @@ function FeatureValue({
   if (typeof value === "boolean") {
     return value ? (
       <Check
-        className={cn("size-4 text-primary-violet md:size-5", className)}
+        className={cn("text-primary-violet size-4 md:size-5", className)}
       />
     ) : (
       <span className="text-muted-foreground/50">—</span>
@@ -225,7 +225,7 @@ function FeatureValue({
   return (
     <span
       className={cn(
-        "font-medium text-foreground text-xs md:text-sm",
+        "text-foreground text-xs font-medium md:text-sm",
         className
       )}
     >
@@ -237,12 +237,12 @@ function FeatureValue({
 function MobileFeatureValue({ value }: { value: boolean | string }) {
   if (typeof value === "boolean") {
     return value ? (
-      <Check className="size-4 text-primary-violet" />
+      <Check className="text-primary-violet size-4" />
     ) : (
       <span className="text-muted-foreground/50">—</span>
     );
   }
-  return <span className="font-medium text-foreground text-sm">{value}</span>;
+  return <span className="text-foreground text-sm font-medium">{value}</span>;
 }
 
 // Mobile compact layout component
@@ -253,9 +253,9 @@ function MobileComparisonTable() {
         <div key={section.category}>
           {/* Category Header */}
           <div
-            className={`border-border border-y bg-muted/30 px-4 py-3 ${sectionIndex > 0 ? "mt-6" : ""}`}
+            className={`border-border bg-muted/30 border-y px-4 py-3 ${sectionIndex > 0 ? "mt-6" : ""}`}
           >
-            <span className="font-bold text-primary-violet text-xs uppercase tracking-[0.15em]">
+            <span className="text-primary-violet text-xs font-bold tracking-[0.15em] uppercase">
               {section.category}
             </span>
           </div>
@@ -267,15 +267,15 @@ function MobileComparisonTable() {
               key={feature.name}
             >
               {/* Feature Name Header */}
-              <div className="flex items-center gap-2 border-border border-b bg-muted/10 px-4 py-3">
-                <span className="font-semibold text-foreground text-sm">
+              <div className="border-border bg-muted/10 flex items-center gap-2 border-b px-4 py-3">
+                <span className="text-foreground text-sm font-semibold">
                   {feature.name}
                 </span>
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <button
-                        className="inline-flex cursor-help items-center text-muted-foreground/50 transition-colors hover:text-muted-foreground"
+                        className="text-muted-foreground/50 hover:text-muted-foreground inline-flex cursor-help items-center transition-colors"
                         type="button"
                       >
                         <HelpCircle className="size-3.5" />
@@ -283,7 +283,7 @@ function MobileComparisonTable() {
                       </button>
                     </TooltipTrigger>
                     <TooltipContent
-                      className="max-w-[200px] border bg-popover text-center text-popover-foreground shadow-sm"
+                      className="bg-popover text-popover-foreground max-w-[200px] border text-center shadow-sm"
                       sideOffset={8}
                     >
                       <p>{feature.description}</p>
@@ -295,7 +295,7 @@ function MobileComparisonTable() {
               {/* Plan rows for this feature */}
               {PLANS.map((plan) => (
                 <div
-                  className="flex items-center justify-between border-border border-b px-4 py-2.5 last:border-b-0"
+                  className="border-border flex items-center justify-between border-b px-4 py-2.5 last:border-b-0"
                   key={plan.key}
                 >
                   <span className="text-muted-foreground text-sm">
@@ -325,16 +325,16 @@ function DesktopComparisonTable() {
       <Table className="w-full table-fixed border-collapse text-left">
         <TableHeader>
           <TableRow className="border-border border-b-2 hover:bg-transparent">
-            <TableHead className="w-[280px] py-10 font-bold text-foreground text-xl">
+            <TableHead className="text-foreground w-[280px] py-10 text-xl font-bold">
               Features
             </TableHead>
-            <TableHead className="w-[120px] py-10 text-center font-bold text-foreground text-xl">
+            <TableHead className="text-foreground w-[120px] py-10 text-center text-xl font-bold">
               Starter
             </TableHead>
-            <TableHead className="w-[120px] py-10 text-center font-bold text-foreground text-xl">
+            <TableHead className="text-foreground w-[120px] py-10 text-center text-xl font-bold">
               Pro
             </TableHead>
-            <TableHead className="w-[120px] py-10 text-center font-bold text-foreground text-xl">
+            <TableHead className="text-foreground w-[120px] py-10 text-center text-xl font-bold">
               Business
             </TableHead>
           </TableRow>
@@ -343,7 +343,7 @@ function DesktopComparisonTable() {
           <TableBody key={section.category}>
             <TableRow className="hover:bg-transparent">
               <TableCell
-                className="px-2 py-16 font-bold text-primary-violet text-sm uppercase tracking-[0.2em]"
+                className="text-primary-violet px-2 py-16 text-sm font-bold tracking-[0.2em] uppercase"
                 colSpan={4}
               >
                 {section.category}
@@ -351,19 +351,19 @@ function DesktopComparisonTable() {
             </TableRow>
             {section.features.map((feature) => (
               <TableRow
-                className="border-border border-b transition-colors hover:bg-muted/5"
+                className="border-border hover:bg-muted/5 border-b transition-colors"
                 key={feature.name}
               >
                 <TableCell className="py-12 pr-6">
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-foreground text-lg">
+                    <span className="text-foreground text-lg font-semibold">
                       {feature.name}
                     </span>
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <button
-                            className="inline-flex cursor-help items-center text-muted-foreground/50 transition-colors hover:text-muted-foreground"
+                            className="text-muted-foreground/50 hover:text-muted-foreground inline-flex cursor-help items-center transition-colors"
                             type="button"
                           >
                             <HelpCircle className="size-4" />
@@ -373,7 +373,7 @@ function DesktopComparisonTable() {
                           </button>
                         </TooltipTrigger>
                         <TooltipContent
-                          className="max-w-[200px] border bg-popover text-center text-popover-foreground shadow-sm"
+                          className="bg-popover text-popover-foreground max-w-[200px] border text-center shadow-sm"
                           sideOffset={8}
                         >
                           <p>{feature.description}</p>

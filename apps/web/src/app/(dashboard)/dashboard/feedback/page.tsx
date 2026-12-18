@@ -32,20 +32,20 @@ export default function FeedbackPage() {
     return (
       <div className="flex-1 space-y-6">
         <div>
-          <h2 className="font-semibold text-foreground text-lg">Feedback</h2>
+          <h2 className="text-foreground text-lg font-semibold">Feedback</h2>
           <p className="text-muted-foreground text-sm">
             Help us improve Andy Commerce.
           </p>
         </div>
 
         <Card className="flex flex-col items-center justify-center p-12 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-success-50">
-            <MessageSquare className="h-8 w-8 text-success-600" />
+          <div className="bg-success-50 flex h-16 w-16 items-center justify-center rounded-full">
+            <MessageSquare className="text-success-600 h-8 w-8" />
           </div>
-          <h3 className="mt-4 font-semibold text-foreground text-lg">
+          <h3 className="text-foreground mt-4 text-lg font-semibold">
             Thank you for your feedback!
           </h3>
-          <p className="mt-2 max-w-md text-muted-foreground text-sm">
+          <p className="text-muted-foreground mt-2 max-w-md text-sm">
             We appreciate you taking the time to share your thoughts. Our team
             will review your feedback and use it to improve the platform.
           </p>
@@ -64,7 +64,7 @@ export default function FeedbackPage() {
   return (
     <div className="flex-1 space-y-6">
       <div>
-        <h2 className="font-semibold text-foreground text-lg">Feedback</h2>
+        <h2 className="text-foreground text-lg font-semibold">Feedback</h2>
         <p className="text-muted-foreground text-sm">
           Help us improve Andy Commerce.
         </p>
@@ -92,7 +92,7 @@ export default function FeedbackPage() {
             <div className="space-y-2">
               <Label htmlFor="subject">Subject</Label>
               <input
-                className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus:ring-ring flex h-10 w-full rounded-lg border px-3 py-2 text-sm focus:ring-2 focus:ring-offset-2 focus:outline-none"
                 id="subject"
                 placeholder="Brief description of your feedback"
                 required
@@ -103,14 +103,14 @@ export default function FeedbackPage() {
             <div className="space-y-2">
               <Label htmlFor="message">Message</Label>
               <textarea
-                className="flex min-h-[150px] w-full rounded-lg border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus:ring-ring flex min-h-[150px] w-full rounded-lg border px-3 py-2 text-sm focus:ring-2 focus:ring-offset-2 focus:outline-none"
                 id="message"
                 placeholder="Please provide as much detail as possible..."
                 required
               />
             </div>
 
-            <div className="flex justify-end border-border/40 border-t pt-4">
+            <div className="border-border/40 flex justify-end border-t pt-4">
               <Button className="gap-2" type="submit">
                 <Send className="h-4 w-4" />
                 Submit Feedback

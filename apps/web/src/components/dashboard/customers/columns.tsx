@@ -2,6 +2,7 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
+import type { DataTableFeatures } from "@/components/dashboard/data-table-features";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -16,18 +17,18 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export interface Customer {
-  id: string;
-  name: string;
-  email: string;
-  spent: number;
-  lastOrder: string;
-  status: "active" | "inactive";
-  image?: string;
   customerSince?: string;
+  email: string;
+  id: string;
+  image?: string;
+  lastOrder: string;
+  name: string;
+  spent: number;
+  status: "active" | "inactive";
   totalOrders?: number;
 }
 
-export const columns: ColumnDef<Customer>[] = [
+export const columns: ColumnDef<DataTableFeatures, Customer>[] = [
   {
     id: "select",
     header: ({ table }) => (
@@ -53,41 +54,37 @@ export const columns: ColumnDef<Customer>[] = [
   {
     accessorKey: "name",
     header: "Customer",
-    cell: ({ row }) => {
-      return (
-        <div className="flex items-center gap-3">
-          <Avatar className="h-9 w-9 border border-border/30">
-            <AvatarImage src={row.original.image} />
-            <AvatarFallback className="bg-surface-2 font-medium text-muted-foreground text-xs">
-              {row.original.name.substring(0, 2).toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-          <div>
-            <div className="font-medium text-foreground text-sm">
-              {row.getValue("name")}
-            </div>
-            <div className="text-muted-foreground text-xs">
-              {row.original.email}
-            </div>
+    cell: ({ row }) => (
+      <div className="flex items-center gap-3">
+        <Avatar className="border-border/30 h-9 w-9 border">
+          <AvatarImage src={row.original.image} />
+          <AvatarFallback className="bg-surface-2 text-muted-foreground text-xs font-medium">
+            {row.original.name.substring(0, 2).toUpperCase()}
+          </AvatarFallback>
+        </Avatar>
+        <div>
+          <div className="text-foreground text-sm font-medium">
+            {row.getValue("name")}
+          </div>
+          <div className="text-muted-foreground text-xs">
+            {row.original.email}
           </div>
         </div>
-      );
-    },
+      </div>
+    ),
   },
   {
     accessorKey: "email",
-    header: ({ column }) => {
-      return (
-        <Button
-          className="-ml-3 h-8 font-semibold text-muted-foreground text-xs uppercase tracking-wider hover:text-foreground"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          variant="ghost"
-        >
-          Email
-          <ArrowUpDown className="ml-1.5 h-3 w-3" />
-        </Button>
-      );
-    },
+    header: ({ column }) => (
+      <Button
+        className="text-muted-foreground hover:text-foreground -ml-3 h-8 text-xs font-semibold tracking-wider uppercase"
+        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        variant="ghost"
+      >
+        Email
+        <ArrowUpDown className="ml-1.5 h-3 w-3" />
+      </Button>
+    ),
     cell: ({ row }) => (
       <div className="text-muted-foreground text-sm">
         {row.getValue("email")}
@@ -112,7 +109,7 @@ export const columns: ColumnDef<Customer>[] = [
         currency: "USD",
       }).format(amount);
       return (
-        <div className="text-right font-semibold text-foreground tabular-nums">
+        <div className="text-foreground text-right font-semibold tabular-nums">
           {formatted}
         </div>
       );
@@ -122,7 +119,7 @@ export const columns: ColumnDef<Customer>[] = [
     accessorKey: "lastOrder",
     header: () => <div className="text-right">Last Order</div>,
     cell: ({ row }) => (
-      <div className="text-right text-muted-foreground text-sm">
+      <div className="text-muted-foreground text-right text-sm">
         {row.getValue("lastOrder")}
       </div>
     ),
@@ -137,11 +134,11 @@ export const columns: ColumnDef<Customer>[] = [
           <DropdownMenuTrigger asChild>
             <Button className="h-8 w-8 p-0" variant="ghost">
               <span className="sr-only">Open menu</span>
-              <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
+              <MoreHorizontal className="text-muted-foreground h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel className="font-normal text-muted-foreground text-xs">
+            <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
               Actions
             </DropdownMenuLabel>
             <DropdownMenuItem

@@ -11,14 +11,14 @@ import type { Id } from "../../convex/_generated/dataModel";
 const WHITESPACE_REGEX = /\s+/;
 
 interface PasswordInput {
+  confirmPassword: string;
   currentPassword: string;
   newPassword: string;
-  confirmPassword: string;
 }
 
 interface LinkedAccount {
-  providerId?: string;
   password?: string | null;
+  providerId?: string;
 }
 
 function extractLinkedAccounts(value: unknown): LinkedAccount[] {

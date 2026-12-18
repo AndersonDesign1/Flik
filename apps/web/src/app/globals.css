@@ -410,34 +410,34 @@
 
   @keyframes slideUp {
     from {
-      transform: translateY(12px);
       opacity: 0;
+      transform: translateY(12px);
     }
     to {
-      transform: translateY(0);
       opacity: 1;
+      transform: translateY(0);
     }
   }
 
   @keyframes slideDown {
     from {
-      transform: translateY(-8px);
       opacity: 0;
+      transform: translateY(-8px);
     }
     to {
-      transform: translateY(0);
       opacity: 1;
+      transform: translateY(0);
     }
   }
 
   @keyframes scaleIn {
     from {
-      transform: scale(0.95);
       opacity: 0;
+      transform: scale(0.95);
     }
     to {
-      transform: scale(1);
       opacity: 1;
+      transform: scale(1);
     }
   }
 
@@ -484,26 +484,26 @@
 
   @keyframes successCheckmark {
     0% {
-      transform: scale(0.8);
       opacity: 0;
+      transform: scale(0.8);
     }
     50% {
       transform: scale(1.1);
     }
     100% {
-      transform: scale(1);
       opacity: 1;
+      transform: scale(1);
     }
   }
 
   @keyframes cardLift {
     from {
-      transform: translateY(0);
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      transform: translateY(0);
     }
     to {
-      transform: translateY(-4px);
       box-shadow: var(--shadow-card-hover);
+      transform: translateY(-4px);
     }
   }
 
@@ -562,7 +562,6 @@
   }
 
   .animate-shimmer {
-    animation: shimmer 2s infinite;
     background: linear-gradient(
       90deg,
       var(--color-neutral-cream-100) 0%,
@@ -570,6 +569,7 @@
       var(--color-neutral-cream-100) 100%
     );
     background-size: 1000px 100%;
+    animation: shimmer 2s infinite;
   }
 
   .animate-spin-smooth {
@@ -653,12 +653,12 @@
 
   .card-lift-hover {
     @apply transition-all;
-    transition-duration: var(--duration-normal);
     transition-timing-function: var(--easing-out);
+    transition-duration: var(--duration-normal);
   }
   .card-lift-hover:hover {
-    transform: translateY(-4px);
     box-shadow: var(--shadow-card-hover);
+    transform: translateY(-4px);
   }
 
   .text-violet-primary {
@@ -719,8 +719,8 @@
     border: 1px solid var(--color-accent-teal-200);
   }
   .badge-warning {
-    background-color: #fef3c7;
     color: #b45309;
+    background-color: #fef3c7;
     border: 1px solid #fcd34d;
   }
   .badge-destructive {
@@ -741,8 +741,8 @@
     border-color: var(--color-accent-teal-100);
   }
   .dark .badge-warning {
-    background-color: #78350f;
     color: #fbbf24;
+    background-color: #78350f;
     border-color: #92400e;
   }
   .dark .badge-destructive {
@@ -789,12 +789,12 @@
     transform: translateY(-2px);
   }
   .metric-card::before {
-    content: "";
     position: absolute;
     top: 0;
-    left: 0;
     right: 0;
+    left: 0;
     height: 1px;
+    content: "";
     background: linear-gradient(
       90deg,
       transparent,
@@ -872,10 +872,10 @@
     *,
     *::before,
     *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
     }
   }
 }

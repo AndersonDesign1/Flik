@@ -3,10 +3,8 @@
 import { useState } from "react";
 import { CountryStats } from "@/components/dashboard/overview/country-stats";
 import { RevenueChartCard } from "@/components/dashboard/overview/revenue-chart-card";
-import {
-  type Transaction,
-  TransactionsTable,
-} from "@/components/dashboard/overview/transactions-table";
+import type { Transaction } from "@/components/dashboard/overview/transactions-table";
+import { TransactionsTable } from "@/components/dashboard/overview/transactions-table";
 import { TransactionDetail } from "@/components/dashboard/transaction-detail";
 import { MetricCard } from "@/components/shared/metric-card";
 import { Sheet, SheetContent } from "@/components/ui/sheet";

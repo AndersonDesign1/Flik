@@ -60,14 +60,14 @@ export function DashboardSidebar() {
     <Sidebar>
       <SidebarHeader className="border-border border-b px-4 py-3">
         <Link
-          className="flex items-center gap-2.5 font-semibold text-foreground tracking-tight transition-all duration-200 hover:opacity-80"
+          className="text-foreground flex items-center gap-2.5 font-semibold tracking-tight transition-all duration-200 hover:opacity-80"
           href="/"
           onClick={handleLinkClick}
         >
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-violet text-white">
-            <span className="font-bold text-xs">F</span>
+          <div className="bg-primary-violet flex h-7 w-7 items-center justify-center rounded-lg text-white">
+            <span className="text-xs font-bold">F</span>
           </div>
-          <span className="font-semibold text-sm group-data-[collapsible=icon]:hidden">
+          <span className="text-sm font-semibold group-data-[collapsible=icon]:hidden">
             Flik
           </span>
         </Link>

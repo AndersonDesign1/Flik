@@ -54,7 +54,7 @@ export function Hero() {
       <div className="pointer-events-none absolute inset-0 -z-10">
         <motion.div
           animate={{ opacity: 1, scale: 1 }}
-          className="absolute top-0 left-1/2 h-[600px] w-[800px] -translate-x-1/2 rounded-full bg-gradient-to-b from-primary-violet-100/50 to-transparent blur-3xl"
+          className="from-primary-violet-100/50 absolute top-0 left-1/2 h-[600px] w-[800px] -translate-x-1/2 rounded-full bg-gradient-to-b to-transparent blur-3xl"
           initial={{ opacity: 0, scale: 0.8 }}
           transition={{ duration: DURATION.hero, ease: EASING.outExpo }}
         />
@@ -65,28 +65,28 @@ export function Hero() {
         {/* Badge */}
         <motion.div
           animate="visible"
-          className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-sm shadow-sm"
+          className="border-border bg-card inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm shadow-sm"
           initial="hidden"
           transition={{ delay: 0.1 }}
           variants={ENTRANCE_VARIANTS.slideDown}
         >
-          <span className="rounded-full bg-primary-violet px-2 py-0.5 font-medium text-white text-xs">
+          <span className="bg-primary-violet rounded-full px-2 py-0.5 text-xs font-medium text-white">
             New
           </span>
           <span className="text-muted-foreground">
             Instant payouts now available
           </span>
-          <ArrowRight className="size-3 text-muted-foreground" />
+          <ArrowRight className="text-muted-foreground size-3" />
         </motion.div>
 
         {/* Headline + Subline - Static for LCP */}
         <div className="flex w-full flex-col gap-6">
-          <h1 className="font-bold text-4xl text-foreground tracking-tight sm:text-5xl lg:text-6xl">
+          <h1 className="text-foreground text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
             Sell your digital products in a{" "}
             <span className="text-primary-violet">Flik.</span>
           </h1>
 
-          <p className="mx-auto max-w-2xl text-lg text-muted-foreground lg:text-xl">
+          <p className="text-muted-foreground mx-auto max-w-2xl text-lg lg:text-xl">
             A simplified platform designed to help you launch your store before
             your coffee gets cold.
           </p>
@@ -120,7 +120,7 @@ export function Hero() {
         {/* Stats */}
         <motion.div
           animate={statsInView ? "visible" : "hidden"}
-          className="grid w-full grid-cols-2 gap-x-6 gap-y-6 border-border border-y py-8 sm:grid-cols-4 sm:gap-x-8 lg:gap-x-12"
+          className="border-border grid w-full grid-cols-2 gap-x-6 gap-y-6 border-y py-8 sm:grid-cols-4 sm:gap-x-8 lg:gap-x-12"
           initial="hidden"
           ref={statsRef}
           variants={createStaggerContainer(STAGGERS.fast, 0)}
@@ -131,7 +131,7 @@ export function Hero() {
               key={stat.label}
               variants={ENTRANCE_VARIANTS.slideUp}
             >
-              <p className="font-bold text-3xl text-foreground">{stat.value}</p>
+              <p className="text-foreground text-3xl font-bold">{stat.value}</p>
               <p className="text-muted-foreground text-sm">{stat.label}</p>
             </motion.div>
           ))}
@@ -156,7 +156,7 @@ export function Hero() {
             ease: EASING.outExpo,
           }}
         >
-          <div className="overflow-hidden rounded-xl border border-border bg-card shadow-2xl shadow-primary-violet/10">
+          <div className="border-border bg-card shadow-primary-violet/10 overflow-hidden rounded-xl border shadow-2xl">
             <Image
               alt="Dashboard screenshot showing analytics and revenue overview"
               className="w-full"
@@ -166,7 +166,7 @@ export function Hero() {
               width={1200}
             />
           </div>
-          <div className="absolute -right-8 -bottom-8 -left-8 -z-10 h-32 rounded-3xl bg-gradient-to-r from-primary-violet-50 via-secondary-magenta-50 to-primary-violet-50 blur-2xl" />
+          <div className="from-primary-violet-50 via-secondary-magenta-50 to-primary-violet-50 absolute -right-8 -bottom-8 -left-8 -z-10 h-32 rounded-3xl bg-gradient-to-r blur-2xl" />
         </motion.div>
 
         {/* Trusted by logos */}
@@ -178,7 +178,7 @@ export function Hero() {
           variants={createStaggerContainer(STAGGERS.fast, 0)}
         >
           <motion.p
-            className="font-medium text-muted-foreground text-sm uppercase tracking-widest"
+            className="text-muted-foreground text-sm font-medium tracking-widest uppercase"
             variants={ENTRANCE_VARIANTS.fade}
           >
             Trusted by creators at
@@ -186,7 +186,7 @@ export function Hero() {
           <div className="flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
             {COMPANIES.map((company, index) => (
               <motion.span
-                className="font-semibold text-muted-foreground text-xl opacity-60"
+                className="text-muted-foreground text-xl font-semibold opacity-60"
                 key={company}
                 variants={{
                   hidden: { opacity: 0, y: 10 },

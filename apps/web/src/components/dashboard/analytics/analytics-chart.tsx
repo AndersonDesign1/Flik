@@ -18,12 +18,12 @@ interface AnalyticsChartProps {
 
 export function AnalyticsChart({ data }: AnalyticsChartProps) {
   if (data.length === 0) {
-    return <div className="h-[280px] rounded-lg bg-muted/20" />;
+    return <div className="bg-muted/20 h-[280px] rounded-lg" />;
   }
 
   return (
     <ClientOnly
-      fallback={<div className="h-[280px] w-full animate-pulse bg-muted/20" />}
+      fallback={<div className="bg-muted/20 h-[280px] w-full animate-pulse" />}
     >
       <ResponsiveContainer height={280} minHeight={0} minWidth={0} width="100%">
         <BarChart
@@ -64,8 +64,8 @@ export function AnalyticsChart({ data }: AnalyticsChartProps) {
             content={({ active, payload }) => {
               if (active && payload && payload.length) {
                 return (
-                  <div className="rounded-lg border border-border bg-background px-3 py-2 shadow-lg">
-                    <span className="font-bold text-foreground text-sm tabular-nums">
+                  <div className="border-border bg-background rounded-lg border px-3 py-2 shadow-lg">
+                    <span className="text-foreground text-sm font-bold tabular-nums">
                       ${payload[0].value?.toLocaleString()}
                     </span>
                   </div>

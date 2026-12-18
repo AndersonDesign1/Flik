@@ -17,10 +17,10 @@ import {
 import { ClientOnly } from "@/components/shared/client-only";
 
 interface DataPoint {
-  month: string;
-  signups: number;
   active: number;
   churned: number;
+  month: string;
+  signups: number;
 }
 
 interface CreatorGrowthChartProps {
@@ -40,7 +40,7 @@ export function CreatorGrowthChart({ data }: CreatorGrowthChartProps) {
       title="Creator Growth"
     >
       <ClientOnly
-        fallback={<div className="h-full w-full animate-pulse bg-muted/20" />}
+        fallback={<div className="bg-muted/20 h-full w-full animate-pulse" />}
       >
         <ResponsiveContainer
           height="100%"

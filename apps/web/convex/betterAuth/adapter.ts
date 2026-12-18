@@ -10,6 +10,8 @@ export const {
   updateMany,
   deleteOne,
   deleteMany,
+  consumeOne,
+  incrementOne,
 } = createApi(schema, (ctx) =>
   // `forAdapterInit` builds the options object the CRUD adapter needs for
   // table/schema resolution without requiring the full runtime env. The CRUD

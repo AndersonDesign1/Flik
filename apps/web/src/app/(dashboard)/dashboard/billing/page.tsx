@@ -53,7 +53,7 @@ export default function BillingPage() {
   return (
     <div className="flex-1 space-y-6">
       <div>
-        <h2 className="font-semibold text-foreground text-lg">Billing</h2>
+        <h2 className="text-foreground text-lg font-semibold">Billing</h2>
         <p className="text-muted-foreground text-sm">
           Manage your subscription and payment methods.
         </p>
@@ -62,7 +62,7 @@ export default function BillingPage() {
       <div className="max-w-3xl space-y-6">
         <Card>
           <div className="border-border/30 border-b px-5 py-4">
-            <h3 className="font-semibold text-foreground text-sm">
+            <h3 className="text-foreground text-sm font-semibold">
               Current Plan
             </h3>
           </div>
@@ -111,12 +111,12 @@ export default function BillingPage() {
         </Card>
 
         <Card>
-          <div className="flex items-center justify-between border-border/30 border-b px-5 py-4">
+          <div className="border-border/30 flex items-center justify-between border-b px-5 py-4">
             <div>
-              <h3 className="font-semibold text-foreground text-sm">
+              <h3 className="text-foreground text-sm font-semibold">
                 Payment Methods
               </h3>
-              <p className="mt-0.5 text-muted-foreground text-xs">
+              <p className="text-muted-foreground mt-0.5 text-xs">
                 Manage your payment methods.
               </p>
             </div>
@@ -142,24 +142,24 @@ export default function BillingPage() {
             </Button>
           </div>
           {paymentMethods.length === 0 ? (
-            <div className="p-4 text-muted-foreground text-sm">
+            <div className="text-muted-foreground p-4 text-sm">
               No payment methods added.
             </div>
           ) : (
-            <div className="divide-y divide-border/40">
+            <div className="divide-border/40 divide-y">
               {paymentMethods.map((method) => (
                 <div
                   className="flex items-center justify-between p-4"
                   key={method.id}
                 >
                   <div className="flex items-center gap-4">
-                    <div className="flex h-10 w-16 items-center justify-center rounded-md border border-border bg-white">
-                      <span className="font-bold text-sm">
+                    <div className="border-border flex h-10 w-16 items-center justify-center rounded-md border bg-white">
+                      <span className="text-sm font-bold">
                         {method.brand || "CARD"}
                       </span>
                     </div>
                     <div>
-                      <p className="font-medium text-foreground text-sm">
+                      <p className="text-foreground text-sm font-medium">
                         {method.brand || "Card"} ending in{" "}
                         {method.last4 || "----"}
                       </p>
@@ -170,7 +170,7 @@ export default function BillingPage() {
                   </div>
                   <div className="flex items-center gap-1">
                     {method.isDefault ? (
-                      <span className="mr-2 rounded-full bg-success-50 px-2 py-0.5 font-medium text-success-700 text-xs">
+                      <span className="bg-success-50 text-success-700 mr-2 rounded-full px-2 py-0.5 text-xs font-medium">
                         Default
                       </span>
                     ) : (
@@ -208,12 +208,12 @@ export default function BillingPage() {
         </Card>
 
         <Card>
-          <div className="flex items-center justify-between border-border/30 border-b px-5 py-4">
+          <div className="border-border/30 flex items-center justify-between border-b px-5 py-4">
             <div>
-              <h3 className="font-semibold text-foreground text-sm">
+              <h3 className="text-foreground text-sm font-semibold">
                 Billing History
               </h3>
-              <p className="mt-0.5 text-muted-foreground text-xs">
+              <p className="text-muted-foreground mt-0.5 text-xs">
                 Download your invoices and receipts.
               </p>
             </div>
@@ -223,22 +223,22 @@ export default function BillingPage() {
             </Button>
           </div>
           {invoices.length === 0 ? (
-            <div className="p-4 text-muted-foreground text-sm">
+            <div className="text-muted-foreground p-4 text-sm">
               No invoices yet.
             </div>
           ) : (
-            <div className="divide-y divide-border/40">
+            <div className="divide-border/40 divide-y">
               {invoices.map((invoice) => (
                 <div
                   className="flex items-center justify-between p-4"
                   key={invoice.id}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
-                      <Receipt className="h-4 w-4 text-muted-foreground" />
+                    <div className="bg-muted flex h-10 w-10 items-center justify-center rounded-lg">
+                      <Receipt className="text-muted-foreground h-4 w-4" />
                     </div>
                     <div>
-                      <p className="font-medium text-foreground text-sm">
+                      <p className="text-foreground text-sm font-medium">
                         {invoice.id}
                       </p>
                       <p className="text-muted-foreground text-xs">
@@ -247,10 +247,10 @@ export default function BillingPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
-                    <span className="font-semibold text-foreground text-sm tabular-nums">
+                    <span className="text-foreground text-sm font-semibold tabular-nums">
                       {invoice.amount}
                     </span>
-                    <span className="rounded-full bg-success-50 px-2 py-0.5 font-medium text-success-700 text-xs">
+                    <span className="bg-success-50 text-success-700 rounded-full px-2 py-0.5 text-xs font-medium">
                       {invoice.status}
                     </span>
                     <Button size="icon" variant="ghost">

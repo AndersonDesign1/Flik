@@ -69,8 +69,8 @@ export default function WishlistPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-semibold text-2xl text-gray-900">Wishlist</h2>
-          <p className="text-gray-500 text-sm">
+          <h2 className="text-2xl font-semibold text-gray-900">Wishlist</h2>
+          <p className="text-sm text-gray-500">
             {items.length} items saved for later.
           </p>
         </div>
@@ -84,7 +84,7 @@ export default function WishlistPage() {
             <Card className="group relative overflow-hidden" key={item.id}>
               {/* Sale Badge */}
               {item.onSale && (
-                <div className="absolute top-3 left-3 z-10 rounded-full bg-red-500 px-2 py-1 font-medium text-white text-xs">
+                <div className="absolute top-3 left-3 z-10 rounded-full bg-red-500 px-2 py-1 text-xs font-medium text-white">
                   Sale
                 </div>
               )}
@@ -116,17 +116,17 @@ export default function WishlistPage() {
 
               {/* Content */}
               <div className="p-4">
-                <h3 className="font-medium text-gray-900 text-sm">
+                <h3 className="text-sm font-medium text-gray-900">
                   {item.name}
                 </h3>
-                <p className="text-gray-500 text-xs">by {item.seller}</p>
+                <p className="text-xs text-gray-500">by {item.seller}</p>
 
                 <div className="mt-3 flex items-center gap-2">
                   <span className="font-bold text-gray-900">
                     ${item.price.toFixed(2)}
                   </span>
                   {item.originalPrice && (
-                    <span className="text-gray-400 text-sm line-through">
+                    <span className="text-sm text-gray-400 line-through">
                       ${item.originalPrice.toFixed(2)}
                     </span>
                   )}

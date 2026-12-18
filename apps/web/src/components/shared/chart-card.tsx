@@ -1,17 +1,18 @@
 "use client";
 
 import type { ReactNode } from "react";
+import type { TooltipPayload } from "recharts";
 import { CartesianGrid, XAxis, YAxis } from "recharts";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 interface ChartCardProps {
-  title: string;
-  subtitle?: string;
   children: ReactNode;
   className?: string;
   headerAction?: ReactNode;
   height?: number;
+  subtitle?: string;
+  title: string;
 }
 
 export function ChartCard({
@@ -24,9 +25,9 @@ export function ChartCard({
 }: ChartCardProps) {
   return (
     <Card className={cn("overflow-hidden p-0", className)}>
-      <div className="flex items-center justify-between border-border/30 border-b px-5 py-4">
+      <div className="border-border/30 flex items-center justify-between border-b px-5 py-4">
         <div className="flex flex-col gap-0.5">
-          <h3 className="font-semibold text-foreground text-sm">{title}</h3>
+          <h3 className="text-foreground text-sm font-semibold">{title}</h3>
           {subtitle && (
             <p className="text-muted-foreground text-xs">{subtitle}</p>
           )}
@@ -42,8 +43,8 @@ export function ChartCard({
 
 interface ChartTooltipProps {
   active?: boolean;
-  payload?: ReadonlyArray<{ value?: number; name?: string; color?: string }>;
   formatter?: (value: number, name: string) => string;
+  payload?: TooltipPayload;
 }
 
 export function ChartTooltip({
@@ -56,19 +57,19 @@ export function ChartTooltip({
   }
 
   return (
-    <div className="rounded-lg border border-border bg-background px-3 py-2 shadow-lg">
+    <div className="border-border bg-background rounded-lg border px-3 py-2 shadow-lg">
       <div className="flex flex-col gap-1">
         {payload.map((item) => (
-          <div className="flex items-center gap-2" key={item.name}>
+          <div className="flex items-center gap-2" key={String(item.name)}>
             <div
               className="size-2 rounded-full"
               style={{ backgroundColor: item.color }}
             />
-            <span className="font-medium text-foreground text-xs capitalize">
+            <span className="text-foreground text-xs font-medium capitalize">
               {item.name}:
             </span>
-            <span className="font-bold text-foreground text-xs tabular-nums">
-              {formatter(item.value ?? 0, item.name ?? "")}
+            <span className="text-foreground text-xs font-bold tabular-nums">
+              {formatter(Number(item.value ?? 0), String(item.name ?? ""))}
             </span>
           </div>
         ))}

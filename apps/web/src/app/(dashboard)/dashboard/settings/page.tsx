@@ -1,7 +1,8 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
-import { type ChangeEvent, useState } from "react";
+import type { ChangeEvent } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,26 +45,26 @@ export default function SettingsPage() {
   return (
     <div className="flex-1 space-y-6">
       <div>
-        <h2 className="font-semibold text-foreground text-lg">Settings</h2>
+        <h2 className="text-foreground text-lg font-semibold">Settings</h2>
         <p className="text-muted-foreground text-sm">
           Manage your store settings and preferences.
         </p>
       </div>
 
       <div className="max-w-2xl space-y-6">
-        <div className="overflow-hidden rounded-xl border border-border/40 bg-surface-1">
+        <div className="border-border/40 bg-surface-1 overflow-hidden rounded-xl border">
           <div className="border-border/30 border-b px-5 py-4">
-            <h3 className="font-semibold text-foreground text-sm">
+            <h3 className="text-foreground text-sm font-semibold">
               Store Profile
             </h3>
-            <p className="mt-0.5 text-muted-foreground text-xs">
+            <p className="text-muted-foreground mt-0.5 text-xs">
               Your store's public information.
             </p>
           </div>
           <div className="space-y-4 p-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label className="font-medium text-sm" htmlFor="name">
+                <Label className="text-sm font-medium" htmlFor="name">
                   Store Name
                 </Label>
                 <Input
@@ -73,7 +74,7 @@ export default function SettingsPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label className="font-medium text-sm" htmlFor="url">
+                <Label className="text-sm font-medium" htmlFor="url">
                   Store URL
                 </Label>
                 <Input
@@ -85,7 +86,7 @@ export default function SettingsPage() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label className="font-medium text-sm" htmlFor="email">
+                <Label className="text-sm font-medium" htmlFor="email">
                   Support Email
                 </Label>
                 <Input
@@ -96,7 +97,7 @@ export default function SettingsPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label className="font-medium text-sm" htmlFor="phone">
+                <Label className="text-sm font-medium" htmlFor="phone">
                   Support Phone
                 </Label>
                 <Input
@@ -110,19 +111,19 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-border/40 bg-surface-1">
+        <div className="border-border/40 bg-surface-1 overflow-hidden rounded-xl border">
           <div className="border-border/30 border-b px-5 py-4">
-            <h3 className="font-semibold text-foreground text-sm">
+            <h3 className="text-foreground text-sm font-semibold">
               Payment Settings
             </h3>
-            <p className="mt-0.5 text-muted-foreground text-xs">
+            <p className="text-muted-foreground mt-0.5 text-xs">
               Configure currency and payout preferences.
             </p>
           </div>
           <div className="space-y-4 p-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label className="font-medium text-sm">Currency</Label>
+                <Label className="text-sm font-medium">Currency</Label>
                 <Select
                   onValueChange={(value) =>
                     setStoreSettings((current) => ({
@@ -144,7 +145,7 @@ export default function SettingsPage() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label className="font-medium text-sm">Payout Schedule</Label>
+                <Label className="text-sm font-medium">Payout Schedule</Label>
                 <Select
                   onValueChange={(value) =>
                     setStoreSettings((current) => ({
@@ -167,7 +168,7 @@ export default function SettingsPage() {
               </div>
             </div>
             <div className="space-y-2">
-              <Label className="font-medium text-sm" htmlFor="payout-threshold">
+              <Label className="text-sm font-medium" htmlFor="payout-threshold">
                 Minimum Payout Threshold
               </Label>
               <Input
@@ -183,12 +184,12 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-border/40 bg-surface-1">
+        <div className="border-border/40 bg-surface-1 overflow-hidden rounded-xl border">
           <div className="border-border/30 border-b px-5 py-4">
-            <h3 className="font-semibold text-foreground text-sm">
+            <h3 className="text-foreground text-sm font-semibold">
               Notifications
             </h3>
-            <p className="mt-0.5 text-muted-foreground text-xs">
+            <p className="text-muted-foreground mt-0.5 text-xs">
               Manage email notifications for your store.
             </p>
           </div>
@@ -197,7 +198,7 @@ export default function SettingsPage() {
               <div className="flex items-end gap-2" key={email.id}>
                 <div className="flex-1 space-y-2">
                   <Label
-                    className="font-medium text-sm"
+                    className="text-sm font-medium"
                     htmlFor={`order-email-${index + 1}`}
                   >
                     Order Notifications Email {index + 1}
@@ -249,7 +250,7 @@ export default function SettingsPage() {
               Add Email
             </Button>
           </div>
-          <div className="border-border/30 border-t bg-surface-2/30 px-5 py-4">
+          <div className="border-border/30 bg-surface-2/30 border-t px-5 py-4">
             <Button size="sm">Save Changes</Button>
           </div>
         </div>

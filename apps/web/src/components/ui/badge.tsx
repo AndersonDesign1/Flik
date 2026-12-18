@@ -1,10 +1,11 @@
-import { cva, type VariantProps } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
 import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold text-xs transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "focus:ring-ring inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:ring-2 focus:ring-offset-2 focus:outline-none",
   {
     variants: {
       variant: {
@@ -20,7 +21,7 @@ const badgeVariants = cva(
           "border-warning-100 bg-warning-50 text-warning-600 dark:border-warning-100 dark:bg-warning-50 dark:text-warning-500",
         accent:
           "border-accent-200 bg-accent-50 text-accent-700 dark:border-accent-100 dark:bg-accent-50 dark:text-accent-400",
-        outline: "border-border bg-transparent text-foreground",
+        outline: "border-border text-foreground bg-transparent",
       },
     },
     defaultVariants: {

@@ -4,10 +4,8 @@ import { TrendingDown } from "lucide-react";
 import { useState } from "react";
 import { AnalyticsChart } from "@/components/dashboard/analytics/analytics-chart";
 import { LeadsByStatusCard } from "@/components/dashboard/analytics/leads-by-status-card";
-import {
-  type PageData,
-  PageDetail,
-} from "@/components/dashboard/analytics/page-detail";
+import type { PageData } from "@/components/dashboard/analytics/page-detail";
+import { PageDetail } from "@/components/dashboard/analytics/page-detail";
 import { TopPagesTable } from "@/components/dashboard/analytics/top-pages-table";
 import { TrafficSourcesCard } from "@/components/dashboard/analytics/traffic-sources-card";
 import { WebVisitsCard } from "@/components/dashboard/analytics/web-visits-card";
@@ -35,15 +33,15 @@ export function AnalyticsContent({ data }: AnalyticsContentProps) {
         <Card className="lg:col-span-2">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h3 className="font-medium text-muted-foreground text-sm">
+              <h3 className="text-muted-foreground text-sm font-medium">
                 Sales Revenue
               </h3>
-              <div className="mt-1 font-bold text-2xl text-foreground tabular-nums tracking-tight">
+              <div className="text-foreground mt-1 text-2xl font-bold tracking-tight tabular-nums">
                 {data.salesRevenue}
               </div>
               {data.salesRevenueTrend ? (
                 <div className="mt-0.5 flex items-center gap-1.5">
-                  <span className="flex items-center gap-0.5 font-medium text-red-500 text-xs">
+                  <span className="flex items-center gap-0.5 text-xs font-medium text-red-500">
                     <TrendingDown className="h-3 w-3" />
                     {data.salesRevenueTrend}
                   </span>
@@ -57,21 +55,21 @@ export function AnalyticsContent({ data }: AnalyticsContentProps) {
             </div>
             <div className="flex items-center gap-2">
               {data.growth3m ? (
-                <div className="rounded-lg border border-border/40 bg-surface-2 px-3 py-1.5">
+                <div className="border-border/40 bg-surface-2 rounded-lg border px-3 py-1.5">
                   <span className="text-muted-foreground text-xs">
                     3m growth
                   </span>
-                  <div className="font-semibold text-emerald-600 text-sm dark:text-emerald-400">
+                  <div className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
                     {data.growth3m}
                   </div>
                 </div>
               ) : null}
               {data.growth6m ? (
-                <div className="rounded-lg border border-border/40 bg-surface-2 px-3 py-1.5">
+                <div className="border-border/40 bg-surface-2 rounded-lg border px-3 py-1.5">
                   <span className="text-muted-foreground text-xs">
                     6m growth
                   </span>
-                  <div className="font-semibold text-emerald-600 text-sm dark:text-emerald-400">
+                  <div className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
                     {data.growth6m}
                   </div>
                 </div>
