@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Typecheck, test and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # Full history so Biome can tell which files a PR changed.
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          # Same Bun version as the Cloudflare build (BUN_VERSION).
+          bun-version: 1.3.10
+
+      - name: Install
+        working-directory: .
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck app
+        run: bun x tsc --noEmit
+
+      - name: Typecheck Convex
+        run: bun x tsc --noEmit -p convex
+
+      - name: Test
+        run: bun test
+
+      # The repo still has older lint errors, so only files this PR changes
+      # are linted. That keeps new errors out while old ones get fixed.
+      - name: Lint changed files
+        if: github.event_name == 'pull_request'
+        run: bun x biome ci --changed --since=origin/${{ github.base_ref }} --no-errors-on-unmatched .
