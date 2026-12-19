@@ -205,3 +205,17 @@ export interface BachsCheckoutSession {
   payment_status?: string;
   status: string;
 }
+
+// The checkout.completed webhook says `paid`, while GET /v1/checkout-sessions
+// reports the charge's own status, `succeeded`. Both mean the money is in.
+const PAID_SESSION_STATUSES = new Set(["paid", "succeeded"]);
+
+/** Whether a checkout session fetched from the API has been paid. */
+export function isCheckoutSessionPaid(
+  session: Pick<BachsCheckoutSession, "status" | "payment_status">
+) {
+  return (
+    session.status === "completed" &&
+    PAID_SESSION_STATUSES.has(session.payment_status ?? "")
+  );
+}

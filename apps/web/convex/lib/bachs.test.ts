@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   computePlatformFee,
   formatMinorUnits,
+  isCheckoutSessionPaid,
   parseMoney,
   signPayload,
   toMinorUnits,
@@ -122,6 +123,41 @@ describe("verifyBachsSignature", () => {
         rawBody,
         secret: "",
         nowSeconds: now,
+      })
+    ).toBe(false);
+  });
+});
+
+describe("isCheckoutSessionPaid", () => {
+  test("a completed session the API reports as succeeded is paid", () => {
+    expect(
+      isCheckoutSessionPaid({
+        status: "completed",
+        payment_status: "succeeded",
+      })
+    ).toBe(true);
+  });
+
+  test("a completed session reported as paid is paid", () => {
+    expect(
+      isCheckoutSessionPaid({ status: "completed", payment_status: "paid" })
+    ).toBe(true);
+  });
+
+  test("open, free or unpaid sessions are not paid", () => {
+    expect(
+      isCheckoutSessionPaid({ status: "open", payment_status: "succeeded" })
+    ).toBe(false);
+    expect(
+      isCheckoutSessionPaid({
+        status: "completed",
+        payment_status: "no_payment_required",
+      })
+    ).toBe(false);
+    expect(
+      isCheckoutSessionPaid({
+        status: "completed",
+        payment_status: "requires_payment_method",
       })
     ).toBe(false);
   });

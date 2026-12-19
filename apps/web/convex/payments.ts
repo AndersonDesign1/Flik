@@ -26,6 +26,7 @@ import {
   computePlatformFee,
   DEFAULT_CURRENCY,
   formatMinorUnits,
+  isCheckoutSessionPaid,
   parseMoney,
   STARTER_FEE_RATE,
   toMinorUnits,
@@ -524,7 +525,7 @@ export const syncMyOrder = action({
     const session = await bachsRequest<BachsCheckoutSession>(
       `/v1/checkout-sessions/${encodeURIComponent(order.checkoutId)}`
     );
-    if (session.status === "completed" && session.payment_status === "paid") {
+    if (isCheckoutSessionPaid(session)) {
       const result: PaidResult = await ctx.runMutation(
         internal.payments.applyCheckoutSession,
         {

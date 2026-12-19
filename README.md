@@ -67,14 +67,14 @@ Set these on each Convex deployment (`bunx convex env set NAME value`):
 | `BACHS_API_BASE` | Optional. Defaults to `https://sandbox-api.bachs.io`; set `https://api.bachs.io` to go live |
 | `SITE_URL` | Public address of the web app. Bachs sends buyers back here |
 
-In the Bachs dashboard, add a webhook endpoint at `https://<deployment>.convex.site/bachs/webhook` with at least the `checkout.completed` event, and copy its signing secret into `BACHS_WEBHOOK_SECRET`.
+In the Bachs dashboard, add a webhook endpoint at `https://<deployment>.convex.site/bachs/webhook` with at least the `checkout.completed` event, and copy its signing secret into `BACHS_WEBHOOK_SECRET`. Set its event source to **All** (`event_source: "all"`). Flik takes payments as the platform, so `checkout.completed` is a platform event: an endpoint set to **Connect** only hears about sellers' accounts and never learns that an order was paid.
 
 Current setup (Bachs sandbox account):
 
 | Convex deployment | Webhook endpoint | Status |
 | --- | --- | --- |
 | Dev, `tough-bullfrog-76` | `https://tough-bullfrog-76.convex.site/bachs/webhook` | Live. A test purchase was paid and delivered end to end |
-| Production, `peaceful-capybara-929` | `https://peaceful-capybara-929.convex.site/bachs/webhook` | Endpoint and variables added. Run `npx convex deploy` after merging, since the webhook route and new tables ship with that deploy |
+| Production, `peaceful-capybara-929` | `https://peaceful-capybara-929.convex.site/bachs/webhook` | Live. A test purchase on flikapp.xyz was paid, delivered and downloaded end to end |
 
 To check a deployment's webhook route, send it an unsigned request. It should answer `400`; a `404` means the payments code isn't deployed there yet:
 
