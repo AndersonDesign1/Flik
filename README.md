@@ -69,6 +69,19 @@ Set these on each Convex deployment (`bunx convex env set NAME value`):
 
 In the Bachs dashboard, add a webhook endpoint at `https://<deployment>.convex.site/bachs/webhook` with at least the `checkout.completed` event, and copy its signing secret into `BACHS_WEBHOOK_SECRET`.
 
+Current setup (Bachs sandbox account):
+
+| Convex deployment | Webhook endpoint | Status |
+| --- | --- | --- |
+| Dev, `tough-bullfrog-76` | `https://tough-bullfrog-76.convex.site/bachs/webhook` | Live. A test purchase was paid and delivered end to end |
+| Production, `peaceful-capybara-929` | `https://peaceful-capybara-929.convex.site/bachs/webhook` | Endpoint and variables added. Run `npx convex deploy` after merging, since the webhook route and new tables ship with that deploy |
+
+To check a deployment's webhook route, send it an unsigned request. It should answer `400`; a `404` means the payments code isn't deployed there yet:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://<deployment>.convex.site/bachs/webhook -d '{}'
+```
+
 Bachs refuses `localhost` return addresses. To try checkout locally, set `SITE_URL` to a public tunnel to your dev server (or to the deployed site, then open `/order/success?order=<id>` on localhost yourself). Pay with test card `4242 4242 4242 4242`, any future date and any CVC.
 
 ## Design system
