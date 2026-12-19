@@ -1,18 +1,10 @@
 "use client";
 
-import {
-  ArrowLeft,
-  Check,
-  Download,
-  ExternalLink,
-  ShoppingCart,
-  Store,
-  Tag,
-} from "lucide-react";
+import { ArrowLeft, Download, ExternalLink, Store, Tag } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { useCart } from "@/contexts/cart-context";
+import { ProductBuyActions } from "@/components/storefront/product-buy-actions";
 
 export interface PublicProductDetailData {
   _id: string;
@@ -54,9 +46,11 @@ function formatCurrency(value: number) {
   }).format(value);
 }
 
+const WHITESPACE = /\s+/u;
+
 function getInitials(name: string) {
   const initials = name
-    .split(/\s+/)
+    .split(WHITESPACE)
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
@@ -89,19 +83,13 @@ function getCategoryLabel(category: string) {
 }
 
 export function PublicProductDetail({ product }: PublicProductDetailProps) {
-  const { addItem, isInCart } = useCart();
-  const inCart = isInCart(product._id);
-  const compareAtPrice = product.compareAtPrice;
-  const hasDiscount =
-    compareAtPrice !== undefined && compareAtPrice > product.price;
+  const { compareAtPrice } = product;
   const discountPercentage =
-    hasDiscount && compareAtPrice !== undefined
+    compareAtPrice !== undefined && compareAtPrice > product.price
       ? Math.round(((compareAtPrice - product.price) / compareAtPrice) * 100)
       : null;
+  const hasDiscount = discountPercentage !== null;
   const categoryLabel = getCategoryLabel(product.category);
-  const galleryUrlsKey = product.galleryImages
-    .map((image) => image.url ?? "")
-    .join(",");
   const mediaItems = useMemo(
     () => [
       ...(product.coverUrl
@@ -119,7 +107,7 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
           label: image.fileName,
         })),
     ],
-    [galleryUrlsKey, product.coverUrl, product.name]
+    [product.coverUrl, product.galleryImages, product.name]
   );
   const [selectedImage, setSelectedImage] = useState<string | null>(
     mediaItems[0]?.url ?? null
@@ -127,7 +115,7 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
 
   useEffect(() => {
     setSelectedImage(mediaItems[0]?.url ?? null);
-  }, [mediaItems, product._id]);
+  }, [mediaItems]);
 
   const details = [
     product.category ? `Category: ${categoryLabel}` : null,
@@ -139,16 +127,6 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
       : "Fixed price purchase",
   ].filter((item): item is string => Boolean(item));
 
-  const handleAddToCart = () => {
-    addItem({
-      id: product._id,
-      name: product.name,
-      price: product.price,
-      seller: product.sellerName,
-      image: product.coverUrl,
-    });
-  };
-
   return (
     <section className="relative w-full overflow-hidden px-4 py-12 sm:px-6 lg:px-8">
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top,rgba(139,92,246,0.14),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(6,182,212,0.10),transparent_26%)]" />
@@ -158,18 +136,21 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
           className="text-muted-foreground hover:text-foreground mb-8 inline-flex items-center gap-2 text-sm transition-colors"
           href="/"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="size-4" />
           Back to products
         </Link>
 
         <div className="grid gap-12 lg:grid-cols-2">
           <div>
-            <div className="border-border bg-card shadow-primary-violet/5 aspect-video overflow-hidden rounded-2xl border shadow-lg">
+            <div className="border-border bg-card shadow-primary-violet/5 relative aspect-video overflow-hidden rounded-2xl border shadow-lg">
               {selectedImage ? (
-                <img
+                <Image
                   alt={product.name}
-                  className="h-full w-full object-cover"
+                  className="object-cover"
+                  fill
+                  sizes="(min-width: 1024px) 50vw, 100vw"
                   src={selectedImage}
+                  unoptimized
                 />
               ) : (
                 <div className="from-primary-violet-100 via-background to-accent-teal/10 text-muted-foreground flex h-full items-center justify-center bg-gradient-to-br">
@@ -184,7 +165,7 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
                   const isSelected = image.url === selectedImage;
                   return (
                     <button
-                      className={`overflow-hidden rounded-2xl border transition ${
+                      className={`relative aspect-square overflow-hidden rounded-2xl border transition ${
                         isSelected
                           ? "border-primary-violet shadow-primary-violet/15 shadow-md"
                           : "border-border hover:border-primary-violet/40"
@@ -193,10 +174,13 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
                       onClick={() => setSelectedImage(image.url)}
                       type="button"
                     >
-                      <img
+                      <Image
                         alt={image.label}
-                        className="aspect-square h-full w-full object-cover"
+                        className="object-cover"
+                        fill
+                        sizes="25vw"
                         src={image.url}
+                        unoptimized
                       />
                     </button>
                   );
@@ -238,13 +222,13 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
                   <div className="bg-[linear-gradient(135deg,rgba(139,92,246,0.14),rgba(6,182,212,0.08))] p-4">
                     <div className="mb-3 flex items-center justify-between">
                       <span className="text-muted-foreground inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/80 px-3 py-1 text-[11px] tracking-[0.18em] uppercase">
-                        <Store className="h-3.5 w-3.5" />
+                        <Store className="size-3.5" />
                         Storefront
                       </span>
-                      <ExternalLink className="text-muted-foreground h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                      <ExternalLink className="text-muted-foreground size-4 transition-transform group-hover:translate-x-0.5" />
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className="bg-primary-violet flex h-12 w-12 items-center justify-center rounded-2xl text-sm font-semibold text-white shadow-sm">
+                      <div className="bg-primary-violet flex size-12 items-center justify-center rounded-2xl text-sm font-semibold text-white shadow-sm">
                         {getInitials(product.sellerName)}
                       </div>
                       <div className="min-w-0">
@@ -268,7 +252,7 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
                 </Link>
               ) : (
                 <div className="border-border bg-card flex items-center gap-3 rounded-xl border p-3">
-                  <div className="bg-primary-violet flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold text-white">
+                  <div className="bg-primary-violet flex size-10 items-center justify-center rounded-full text-sm font-semibold text-white">
                     {getInitials(product.sellerName)}
                   </div>
                   <div>
@@ -287,7 +271,7 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
               <span className="text-foreground text-4xl font-bold">
                 {formatCurrency(product.price)}
               </span>
-              {hasDiscount ? (
+              {hasDiscount && compareAtPrice !== undefined ? (
                 <>
                   <span className="text-muted-foreground text-xl line-through">
                     {formatCurrency(compareAtPrice)}
@@ -299,27 +283,15 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
               ) : null}
             </div>
 
-            <div className="flex gap-3">
-              {inCart ? (
-                <Button
-                  asChild
-                  className="bg-accent-strong hover:bg-accent-strong/90 text-accent-foreground h-12 flex-1 gap-2 rounded-full"
-                >
-                  <Link href="/cart">
-                    <Check className="h-4 w-4" />
-                    In Cart - View Cart
-                  </Link>
-                </Button>
-              ) : (
-                <Button
-                  className="h-12 flex-1 gap-2 rounded-full"
-                  onClick={handleAddToCart}
-                >
-                  <ShoppingCart className="h-4 w-4" />
-                  Add to Cart
-                </Button>
-              )}
-            </div>
+            <ProductBuyActions
+              product={{
+                id: product._id,
+                name: product.name,
+                price: product.price,
+                seller: product.sellerName,
+                image: product.coverUrl,
+              }}
+            />
 
             <div className="border-border bg-card rounded-2xl border p-6">
               <h2 className="text-foreground mb-4 font-semibold">
@@ -331,7 +303,7 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
                     className="text-muted-foreground flex items-center gap-3"
                     key={detail}
                   >
-                    <Store className="text-primary-violet h-4 w-4" />
+                    <Store className="text-primary-violet size-4" />
                     {detail}
                   </li>
                 ))}
@@ -350,8 +322,8 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
                       key={`${file.fileName}-${file.fileSize}`}
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="bg-primary-violet-100 text-primary-violet-700 flex h-9 w-9 items-center justify-center rounded-full">
-                          <Download className="h-4 w-4" />
+                        <div className="bg-primary-violet-100 text-primary-violet-700 flex size-9 items-center justify-center rounded-full">
+                          <Download className="size-4" />
                         </div>
                         <div className="min-w-0">
                           <p className="text-foreground truncate text-sm font-medium">
@@ -380,7 +352,7 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
                       className="border-border bg-muted/40 text-muted-foreground inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm"
                       key={tag}
                     >
-                      <Tag className="h-3.5 w-3.5" />
+                      <Tag className="size-3.5" />
                       {tag}
                     </span>
                   ))}

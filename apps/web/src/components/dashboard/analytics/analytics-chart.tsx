@@ -11,6 +11,7 @@ import {
 } from "recharts";
 import { ClientOnly } from "@/components/shared/client-only";
 import type { ChartPoint } from "@/lib/data";
+import { formatCompactMoney, formatMoney } from "@/lib/seller-stats";
 
 interface AnalyticsChartProps {
   data: ChartPoint[];
@@ -26,10 +27,7 @@ export function AnalyticsChart({ data }: AnalyticsChartProps) {
       fallback={<div className="bg-muted/20 h-[280px] w-full animate-pulse" />}
     >
       <ResponsiveContainer height={280} minHeight={0} minWidth={0} width="100%">
-        <BarChart
-          data={data}
-          margin={{ top: 5, right: 5, left: -25, bottom: 0 }}
-        >
+        <BarChart data={data} margin={{ top: 5, right: 5, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="barGradient" x1="0" x2="0" y1="0" y2="1">
               <stop offset="0%" stopColor="#f97316" stopOpacity={1} />
@@ -56,17 +54,19 @@ export function AnalyticsChart({ data }: AnalyticsChartProps) {
             fontSize={11}
             fontWeight={400}
             stroke="var(--gray-400)"
-            tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
+            tickFormatter={(value: number) => formatCompactMoney(value)}
             tickLine={false}
-            width={50}
+            width={48}
           />
           <Tooltip
             content={({ active, payload }) => {
-              if (active && payload && payload.length) {
+              if (active && payload?.length) {
                 return (
                   <div className="border-border bg-background rounded-lg border px-3 py-2 shadow-lg">
                     <span className="text-foreground text-sm font-bold tabular-nums">
-                      ${payload[0].value?.toLocaleString()}
+                      {formatMoney(
+                        Math.round(Number(payload[0].value ?? 0) * 100)
+                      )}
                     </span>
                   </div>
                 );

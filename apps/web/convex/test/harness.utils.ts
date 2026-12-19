@@ -42,6 +42,7 @@ export const { api, components, internal } = await import("../_generated/api");
 const appModules = {
   "../_generated/api.js": () => import("../_generated/api"),
   "../_generated/server.js": () => import("../_generated/server"),
+  "../dashboard.ts": () => import("../dashboard"),
   "../payments.ts": () => import("../payments"),
   "../platform.ts": () => import("../platform"),
   "../products.ts": () => import("../products"),

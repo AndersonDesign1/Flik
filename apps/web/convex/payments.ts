@@ -787,6 +787,34 @@ export const listMyLibrary = query({
 });
 
 /** A download link, only for buyers who own the product (or its seller). */
+/** Whether the signed-in visitor already has this product, so the product
+ * page can offer the library instead of the cart. */
+export const getMyProductAccess = query({
+  args: { productId: v.string() },
+  returns: v.union(v.literal("seller"), v.literal("owned"), v.null()),
+  handler: async (ctx, args) => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+    const productId = ctx.db.normalizeId("products", args.productId);
+    if (!(user && productId)) {
+      return null;
+    }
+    const product = await ctx.db.get(productId);
+    if (!product) {
+      return null;
+    }
+    if (product.userId === user._id) {
+      return "seller" as const;
+    }
+    const purchase = await ctx.db
+      .query("purchases")
+      .withIndex("by_buyer_id_product_id", (q) =>
+        q.eq("buyerId", user._id).eq("productId", productId)
+      )
+      .first();
+    return purchase ? ("owned" as const) : null;
+  },
+});
+
 export const getMyDownloadUrl = query({
   args: { productId: v.id("products"), fileIndex: v.number() },
   returns: v.union(v.string(), v.null()),

@@ -27,7 +27,7 @@ const COPY: Record<
   },
   bankPending: {
     title: "Finish adding your bank",
-    body: "Your Bachs account is ready, but it has no bank to pay into yet. Buyers can't pay your store until you add one.",
+    body: "Your store takes payments, and your earnings wait in your Bachs balance. Add a bank so they can be paid out to you.",
     button: "Finish adding your bank",
   },
   ready: {

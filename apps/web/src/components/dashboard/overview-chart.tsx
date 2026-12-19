@@ -11,6 +11,7 @@ import {
 } from "recharts";
 import { ClientOnly } from "@/components/shared/client-only";
 import type { ChartPoint } from "@/lib/data";
+import { formatCompactMoney, formatMoney } from "@/lib/seller-stats";
 
 interface OverviewChartProps {
   data: ChartPoint[];
@@ -28,7 +29,7 @@ export function OverviewChart({ data }: OverviewChartProps) {
       <ResponsiveContainer height={220} minHeight={0} minWidth={0} width="100%">
         <AreaChart
           data={data}
-          margin={{ top: 5, right: 5, left: -25, bottom: 0 }}
+          margin={{ top: 5, right: 5, left: 0, bottom: 0 }}
         >
           <defs>
             <linearGradient id="colorTotal" x1="0" x2="0" y1="0" y2="1">
@@ -60,17 +61,19 @@ export function OverviewChart({ data }: OverviewChartProps) {
             fontSize={10}
             fontWeight={400}
             stroke="var(--gray-400)"
-            tickFormatter={(value) => `${(value / 1000).toFixed(0)}k`}
+            tickFormatter={(value: number) => formatCompactMoney(value)}
             tickLine={false}
-            width={40}
+            width={48}
           />
           <Tooltip
             content={({ active, payload }) => {
-              if (active && payload && payload.length) {
+              if (active && payload?.length) {
                 return (
                   <div className="rounded-md border border-gray-800 bg-gray-900 px-2.5 py-1.5 shadow-lg dark:border-gray-200 dark:bg-gray-100">
                     <span className="text-xs font-semibold text-gray-50 tabular-nums dark:text-gray-900">
-                      ${payload[0].value?.toLocaleString()}
+                      {formatMoney(
+                        Math.round(Number(payload[0].value ?? 0) * 100)
+                      )}
                     </span>
                   </div>
                 );
