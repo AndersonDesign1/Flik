@@ -26,10 +26,10 @@ function slugifyProductName(input: string) {
   return input
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
+    .replace(/[^a-z0-9\s-]/gu, "")
+    .replace(/\s+/gu, "-")
+    .replace(/-+/gu, "-")
+    .replace(/^-|-$/gu, "");
 }
 
 function getProductSlugForId(name: string, productId: Id<"products"> | string) {
@@ -490,7 +490,7 @@ export const getPublicProductBySlug = query({
         .withIndex("by_slug", (q) => q.eq("slug", normalizedSlugOrId))
         .first());
 
-    if (!product || product.status !== "active") {
+    if (product?.status !== "active") {
       return null;
     }
 
@@ -685,7 +685,7 @@ export const deleteProduct = mutation({
   args: {
     productId: v.id("products"),
   },
-  returns: v.null(),
+  returns: v.union(v.literal("deleted"), v.literal("archived")),
   handler: async (ctx, args) => {
     const user = await authComponent.getAuthUser(ctx);
     if (!user) {
@@ -694,8 +694,22 @@ export const deleteProduct = mutation({
     await assertSellerWorkspaceAccess(ctx, user._id);
 
     const product = await getOwnedProductOrThrow(ctx, user._id, args.productId);
-    const storageIds = getStorageIdsFromProduct(product);
 
+    // Buyers keep what they paid for: a sold product is archived (off the
+    // store, still in their library with its files), never deleted.
+    const sold = await ctx.db
+      .query("purchases")
+      .withIndex("by_product_id", (q) => q.eq("productId", product._id))
+      .first();
+    if (sold) {
+      await ctx.db.patch(product._id, {
+        status: "archived",
+        updatedAt: Date.now(),
+      });
+      return "archived" as const;
+    }
+
+    const storageIds = getStorageIdsFromProduct(product);
     await ctx.db.delete(args.productId);
 
     await Promise.all(
@@ -704,6 +718,6 @@ export const deleteProduct = mutation({
       })
     );
 
-    return null;
+    return "deleted" as const;
   },
 });

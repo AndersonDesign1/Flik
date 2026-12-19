@@ -58,9 +58,10 @@ function timingSafeEqual(a: string, b: string) {
     return false;
   }
   let diff = 0;
-  for (let index = 0; index < a.length; index += 1) {
+  // Visit every character, whatever matches, so timing reveals nothing.
+  for (const [index, char] of [...a].entries()) {
     // biome-ignore lint/suspicious/noBitwiseOperators: constant-time compare
-    diff |= a.charCodeAt(index) ^ b.charCodeAt(index);
+    diff |= char.charCodeAt(0) ^ b.charCodeAt(index);
   }
   return diff === 0;
 }

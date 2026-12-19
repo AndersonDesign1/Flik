@@ -11,7 +11,7 @@
 import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import type { MutationCtx } from "./_generated/server";
+import type { ActionCtx, MutationCtx } from "./_generated/server";
 import {
   action,
   internalMutation,
@@ -34,9 +34,16 @@ import {
 
 const MAX_ITEMS_PER_ORDER = 20;
 
-function fail(code: string, message: string): never {
-  throw new ConvexError({ code, message });
+function fail(
+  code: string,
+  message: string,
+  extra: Record<string, string> = {}
+): never {
+  throw new ConvexError({ code, message, ...extra });
 }
+
+/** A checkout that never got a Bachs session is abandoned after this long. */
+const STALE_UNSTARTED_ORDER_MS = 2 * 60 * 1000;
 
 const TRAILING_SLASHES = /\/+$/u;
 
@@ -151,6 +158,25 @@ async function markOrderPaid(
   return "paid";
 }
 
+async function markPayoutsReady(ctx: MutationCtx, bachsAccountId: string) {
+  const store = await ctx.db
+    .query("stores")
+    .withIndex("by_bachs_account_id", (q) =>
+      q.eq("bachsAccountId", bachsAccountId)
+    )
+    .first();
+  if (!store) {
+    return "not_found";
+  }
+  if (!store.bachsPayoutsReady) {
+    await ctx.db.patch(store._id, {
+      bachsPayoutsReady: true,
+      updatedAt: Date.now(),
+    });
+  }
+  return "payouts_ready";
+}
+
 // ---------------------------------------------------------------------------
 // Checkout
 // ---------------------------------------------------------------------------
@@ -246,6 +272,25 @@ export const createPendingOrder = internalMutation({
       );
     }
 
+    // startCheckout settles the buyer's earlier checkouts first, so a pending
+    // order that overlaps this cart here was started in another tab just now.
+    const wanted = new Set(productIds);
+    const pending = await ctx.db
+      .query("orders")
+      .withIndex("by_buyer_id", (q) => q.eq("buyerId", buyer._id))
+      .filter((q) => q.eq(q.field("status"), "pending"))
+      .collect();
+    if (
+      pending.some((pendingOrder) =>
+        pendingOrder.items.some((item) => wanted.has(item.productId))
+      )
+    ) {
+      fail(
+        "CHECKOUT_IN_PROGRESS",
+        "Checkout is already opening for this in another tab. Finish it there, or try again in a minute."
+      );
+    }
+
     const now = Date.now();
     const orderId = await ctx.db.insert("orders", {
       buyerId: buyer._id,
@@ -287,12 +332,68 @@ export const createPendingOrder = internalMutation({
 });
 
 export const attachCheckout = internalMutation({
-  args: { orderId: v.id("orders"), checkoutId: v.string() },
+  args: {
+    orderId: v.id("orders"),
+    checkoutId: v.string(),
+    checkoutUrl: v.string(),
+  },
   handler: async (ctx, args) => {
     await ctx.db.patch(args.orderId, {
       bachsCheckoutId: args.checkoutId,
+      bachsCheckoutUrl: args.checkoutUrl,
       updatedAt: Date.now(),
     });
+  },
+});
+
+/** The buyer's unpaid orders that share a product with this cart. */
+export const findOpenOrdersForCart = internalQuery({
+  args: { productIds: v.array(v.string()) },
+  handler: async (
+    ctx,
+    args
+  ): Promise<
+    Array<{
+      orderId: Id<"orders">;
+      checkoutId: string | null;
+      createdAt: number;
+      sameItems: boolean;
+    }>
+  > => {
+    const buyer = await authComponent.safeGetAuthUser(ctx);
+    if (!buyer) {
+      return [];
+    }
+    const wanted = new Set(args.productIds);
+    const pending = await ctx.db
+      .query("orders")
+      .withIndex("by_buyer_id", (q) => q.eq("buyerId", buyer._id))
+      .filter((q) => q.eq(q.field("status"), "pending"))
+      .collect();
+    return pending
+      .filter((order) => order.items.some((item) => wanted.has(item.productId)))
+      .map((order) => ({
+        orderId: order._id,
+        checkoutId: order.bachsCheckoutId ?? null,
+        createdAt: order.createdAt,
+        sameItems:
+          order.items.length === wanted.size &&
+          order.items.every((item) => wanted.has(item.productId)),
+      }));
+  },
+});
+
+/** Releases an unpaid order. A late payment for it is still accepted. */
+export const markOrderCancelled = internalMutation({
+  args: { orderId: v.id("orders") },
+  handler: async (ctx, args) => {
+    const order = await ctx.db.get(args.orderId);
+    if (order?.status === "pending") {
+      await ctx.db.patch(args.orderId, {
+        status: "cancelled",
+        updatedAt: Date.now(),
+      });
+    }
   },
 });
 
@@ -309,6 +410,70 @@ export const markOrderFailed = internalMutation({
   },
 });
 
+/**
+ * One open checkout per product: a second tab or a retry gets the same Bachs
+ * page back instead of a second one it could also pay. Earlier checkouts that
+ * were paid are recorded; expired or abandoned ones are cancelled.
+ */
+async function settleOpenCheckouts(
+  ctx: ActionCtx,
+  productIds: string[]
+): Promise<{ orderId: Id<"orders">; checkoutUrl: string } | null> {
+  const openOrders: Array<{
+    orderId: Id<"orders">;
+    checkoutId: string | null;
+    createdAt: number;
+    sameItems: boolean;
+  }> = await ctx.runQuery(internal.payments.findOpenOrdersForCart, {
+    productIds,
+  });
+  for (const open of openOrders) {
+    if (!open.checkoutId) {
+      if (Date.now() - open.createdAt < STALE_UNSTARTED_ORDER_MS) {
+        fail(
+          "CHECKOUT_IN_PROGRESS",
+          "Checkout is already opening for this in another tab. Finish it there, or try again in a minute."
+        );
+      }
+      // biome-ignore lint/performance/noAwaitInLoops: a buyer has few open orders, settled one by one
+      await ctx.runMutation(internal.payments.markOrderCancelled, {
+        orderId: open.orderId,
+      });
+      continue;
+    }
+    const session = await bachsRequest<BachsCheckoutSession>(
+      `/v1/checkout-sessions/${encodeURIComponent(open.checkoutId)}`
+    );
+    if (isCheckoutSessionPaid(session)) {
+      // Paid but the webhook hasn't landed: record it, so the new order
+      // then stops the buyer paying again ("You already own…").
+      await ctx.runMutation(internal.payments.applyCheckoutSession, {
+        orderId: open.orderId,
+        checkoutId: session.checkout_id,
+        chargeId: session.charge?.payment_id ?? session.charge?.id,
+        amount: session.amount,
+        currency: session.currency,
+      });
+      continue;
+    }
+    if (session.status === "open" && session.checkout_url) {
+      if (open.sameItems) {
+        return { orderId: open.orderId, checkoutUrl: session.checkout_url };
+      }
+      fail(
+        "CHECKOUT_OPEN",
+        "You already have a checkout open with some of these products. Finish or leave that one first.",
+        { checkoutUrl: session.checkout_url }
+      );
+    }
+    // Expired or closed without payment.
+    await ctx.runMutation(internal.payments.markOrderCancelled, {
+      orderId: open.orderId,
+    });
+  }
+  return null;
+}
+
 export const startCheckout = action({
   // Plain strings: carts kept in the browser can hold ids that no longer
   // exist, and those should get a clear message, not a validator error.
@@ -321,6 +486,11 @@ export const startCheckout = action({
     ctx,
     args
   ): Promise<{ orderId: Id<"orders">; checkoutUrl: string | null }> => {
+    const reused = await settleOpenCheckouts(ctx, args.productIds);
+    if (reused) {
+      return reused;
+    }
+
     const order: PendingOrder = await ctx.runMutation(
       internal.payments.createPendingOrder,
       args
@@ -359,6 +529,7 @@ export const startCheckout = action({
       await ctx.runMutation(internal.payments.attachCheckout, {
         orderId: order.orderId,
         checkoutId: session.checkout_id,
+        checkoutUrl: session.checkout_url,
       });
       return { orderId: order.orderId, checkoutUrl: session.checkout_url };
     } catch (error) {
@@ -384,6 +555,7 @@ export const handleBachsEvent = internalMutation({
   args: {
     eventId: v.string(),
     type: v.string(),
+    account: v.optional(v.string()),
     data: v.any(),
   },
   returns: v.string(),
@@ -401,6 +573,12 @@ export const handleBachsEvent = internalMutation({
       receivedAt: Date.now(),
     });
 
+    if (args.type === "payout_destination.approved") {
+      const usable = (args.data as { is_usable?: boolean } | null)?.is_usable;
+      return usable && args.account
+        ? await markPayoutsReady(ctx, args.account)
+        : "ignored";
+    }
     if (args.type !== "checkout.completed") {
       return "ignored";
     }
@@ -640,18 +818,25 @@ export const getMyPayoutStatus = query({
   args: {},
   returns: v.object({
     hasStore: v.boolean(),
+    /** A Bachs account exists for the store. */
     connected: v.boolean(),
+    /** Bachs confirmed a bank (payout destination) was saved. */
+    bankAdded: v.boolean(),
   }),
   handler: async (ctx) => {
     const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
-      return { hasStore: false, connected: false };
+      return { hasStore: false, connected: false, bankAdded: false };
     }
     const store = await ctx.db
       .query("stores")
       .withIndex("by_owner_id", (q) => q.eq("ownerId", user._id))
       .first();
-    return { hasStore: !!store, connected: !!store?.bachsAccountId };
+    return {
+      hasStore: !!store,
+      connected: !!store?.bachsAccountId,
+      bankAdded: !!store?.bachsPayoutsReady,
+    };
   },
 });
 
@@ -744,5 +929,42 @@ export const startPayoutSetup = action({
       }
     );
     return { url: link.url };
+  },
+});
+
+export const savePayoutsReady = internalMutation({
+  args: { bachsAccountId: v.string() },
+  handler: async (ctx, args) => {
+    await markPayoutsReady(ctx, args.bachsAccountId);
+  },
+});
+
+/**
+ * Asks Bachs whether the seller has saved a usable bank. Called when they come
+ * back from the bank page, in case the webhook hasn't arrived yet.
+ */
+export const refreshPayoutStatus = action({
+  args: {},
+  returns: v.boolean(),
+  handler: async (ctx): Promise<boolean> => {
+    const store: PayoutStore | null = await ctx.runQuery(
+      internal.payments.getMyStoreForPayouts,
+      {}
+    );
+    if (!store?.bachsAccountId) {
+      return false;
+    }
+    const result = await bachsRequest<{
+      destinations?: Array<{ is_usable?: boolean }>;
+    }>("/v1/payouts/destinations", { accountId: store.bachsAccountId });
+    const ready = (result.destinations ?? []).some(
+      (destination) => destination.is_usable
+    );
+    if (ready) {
+      await ctx.runMutation(internal.payments.savePayoutsReady, {
+        bachsAccountId: store.bachsAccountId,
+      });
+    }
+    return ready;
   },
 });

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import type { Id } from "../_generated/dataModel";
 import type { TestBackend, TestUser } from "./harness.utils";
 import {
@@ -84,6 +84,7 @@ async function pendingOrderWithCheckout(productId: Id<"products">) {
   await t.mutation(internal.payments.attachCheckout, {
     orderId,
     checkoutId: "cs_test",
+    checkoutUrl: "https://checkout.test/cs_test",
   });
   return orderId;
 }
@@ -328,5 +329,181 @@ describe("connected stores", () => {
     const store = await t.query(api.stores.getMyStore, {});
     expect(store?._id).toBe(storeId);
     expect(store?.bachsAccountId).toBe("acct_test");
+  });
+});
+
+describe("one open checkout per product", () => {
+  const realFetch = globalThis.fetch;
+  let sessions: Record<string, Record<string, unknown>>;
+  let created: number;
+
+  beforeEach(() => {
+    process.env.BACHS_API_KEY = "sk_test_dummy";
+    process.env.SITE_URL = "https://flik.test";
+    created = 0;
+    sessions = {};
+    globalThis.fetch = ((input: string | URL | Request, init?: RequestInit) => {
+      const url = String(input);
+      if (init?.method === "POST" && url.endsWith("/v1/checkout-sessions")) {
+        created += 1;
+        const id = `cs_new_${created}`;
+        return Promise.resolve(
+          Response.json({
+            checkout_id: id,
+            status: "open",
+            checkout_url: `https://checkout.test/${id}`,
+          })
+        );
+      }
+      const id = decodeURIComponent(url.split("/").pop() ?? "");
+      return Promise.resolve(
+        Response.json(sessions[id] ?? { checkout_id: id, status: "expired" })
+      );
+    }) as typeof fetch;
+  });
+
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+  });
+
+  function startCheckout(productIds: Id<"products">[]) {
+    return t.action(api.payments.startCheckout, { productIds });
+  }
+
+  test("a second tab gets the same open checkout back", async () => {
+    const productId = await addProduct(seller);
+    signInAs(buyer);
+    const first = await startCheckout([productId]);
+    sessions.cs_new_1 = {
+      checkout_id: "cs_new_1",
+      status: "open",
+      checkout_url: "https://checkout.test/cs_new_1",
+    };
+
+    const second = await startCheckout([productId]);
+
+    expect(second).toEqual(first);
+    expect(created).toBe(1);
+  });
+
+  test("an open checkout with other items blocks a new one and links to it", async () => {
+    const productId = await addProduct(seller);
+    const otherId = await addProduct(seller);
+    signInAs(buyer);
+    await startCheckout([productId]);
+    sessions.cs_new_1 = {
+      checkout_id: "cs_new_1",
+      status: "open",
+      checkout_url: "https://checkout.test/cs_new_1",
+    };
+
+    const error = await startCheckout([productId, otherId]).catch((e) => e);
+
+    expect(error.data).toMatchObject({
+      code: "CHECKOUT_OPEN",
+      checkoutUrl: "https://checkout.test/cs_new_1",
+    });
+    expect(created).toBe(1);
+  });
+
+  test("an expired checkout is cancelled and a new one opens", async () => {
+    const productId = await addProduct(seller);
+    signInAs(buyer);
+    const first = await startCheckout([productId]);
+
+    const second = await startCheckout([productId]);
+
+    expect(second.orderId).not.toBe(first.orderId);
+    expect((await getOrder(first.orderId))?.status).toBe("cancelled");
+    expect(created).toBe(2);
+  });
+
+  test("a checkout paid before its webhook is recorded, not paid again", async () => {
+    const productId = await addProduct(seller);
+    signInAs(buyer);
+    const first = await startCheckout([productId]);
+    sessions.cs_new_1 = {
+      checkout_id: "cs_new_1",
+      status: "completed",
+      payment_status: "succeeded",
+      amount: "12.00",
+      currency: "USD",
+      charge: { payment_id: "pay_test" },
+    };
+
+    await expect(startCheckout([productId])).rejects.toThrow("already own");
+    expect((await getOrder(first.orderId))?.status).toBe("paid");
+    expect(created).toBe(1);
+  });
+
+  test("a checkout still being created blocks a second one", async () => {
+    const productId = await addProduct(seller);
+    signInAs(buyer);
+    await order([productId]);
+
+    const error = await startCheckout([productId]).catch((e) => e);
+
+    expect(error.data).toMatchObject({ code: "CHECKOUT_IN_PROGRESS" });
+  });
+
+  test("a late payment still completes a cancelled order", async () => {
+    const productId = await addProduct(seller);
+    const orderId = await pendingOrderWithCheckout(productId);
+    await t.mutation(internal.payments.markOrderCancelled, { orderId });
+
+    const result = await t.mutation(internal.payments.handleBachsEvent, {
+      eventId: "evt_late",
+      type: "checkout.completed",
+      data: completed(orderId),
+    });
+
+    expect(result).toBe("paid");
+    expect((await getOrder(orderId))?.status).toBe("paid");
+  });
+});
+
+describe("createPendingOrder race guard", () => {
+  test("a second pending order for the same product is refused", async () => {
+    const productId = await addProduct(seller);
+    signInAs(buyer);
+    await order([productId]);
+
+    await expect(order([productId])).rejects.toThrow("already opening");
+  });
+});
+
+describe("payout status", () => {
+  test("a connected store has no bank until Bachs approves one", async () => {
+    signInAs(seller);
+    expect(await t.query(api.payments.getMyPayoutStatus, {})).toEqual({
+      hasStore: true,
+      connected: true,
+      bankAdded: false,
+    });
+
+    await t.mutation(internal.payments.handleBachsEvent, {
+      eventId: "evt_bank",
+      type: "payout_destination.approved",
+      account: "acct_test",
+      data: { is_usable: true },
+    });
+
+    expect(await t.query(api.payments.getMyPayoutStatus, {})).toMatchObject({
+      bankAdded: true,
+    });
+  });
+
+  test("an unusable destination doesn't count as a bank", async () => {
+    await t.mutation(internal.payments.handleBachsEvent, {
+      eventId: "evt_bank",
+      type: "payout_destination.approved",
+      account: "acct_test",
+      data: { is_usable: false },
+    });
+
+    signInAs(seller);
+    expect(await t.query(api.payments.getMyPayoutStatus, {})).toMatchObject({
+      bankAdded: false,
+    });
   });
 });

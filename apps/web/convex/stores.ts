@@ -57,6 +57,7 @@ export const getMyStore = query({
       status: STORE_STATUS_VALIDATOR,
       updatedAt: v.number(),
       bachsAccountId: v.optional(v.string()),
+      bachsPayoutsReady: v.optional(v.boolean()),
     }),
     v.null()
   ),

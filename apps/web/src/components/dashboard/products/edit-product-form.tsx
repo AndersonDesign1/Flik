@@ -12,6 +12,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -65,10 +66,10 @@ function slugifyProductName(input: string) {
   return input
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
+    .replace(/[^a-z0-9\s-]/gu, "")
+    .replace(/\s+/gu, "-")
+    .replace(/-+/gu, "-")
+    .replace(/^-|-$/gu, "");
 }
 
 function normalizeCategoryValue(input: string) {
@@ -209,9 +210,11 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
         mimeType: file.type || undefined,
       });
       uploadedStorageIdsRef.current.add(storageId);
-    } catch {
+    } catch (error) {
       await deleteUploadedFile({ storageId }).catch(() => undefined);
-      throw new Error("We couldn't attach that file. Try uploading it again.");
+      throw new Error("We couldn't attach that file. Try uploading it again.", {
+        cause: error,
+      });
     }
 
     return storageId;
@@ -262,6 +265,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       }
 
       try {
+        // biome-ignore lint/performance/noAwaitInLoops: uploads run one at a time so large files don't compete for bandwidth
         const uploadedStorageId = await uploadFileToConvex(file);
         setFiles((prev) => [
           ...prev,
@@ -303,6 +307,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       }
 
       try {
+        // biome-ignore lint/performance/noAwaitInLoops: uploads run one at a time so large files don't compete for bandwidth
         const uploadedStorageId = await uploadFileToConvex(file);
         const previewUrl = URL.createObjectURL(file);
         setGalleryImages((prev) => [
@@ -447,8 +452,12 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
     }
 
     try {
-      await deleteProduct({ productId: product._id });
-      toast.success("Product deleted");
+      const result = await deleteProduct({ productId: product._id });
+      toast.success(
+        result === "archived"
+          ? "Product archived. Buyers keep their downloads."
+          : "Product deleted"
+      );
       router.push("/dashboard/products");
       router.refresh();
     } catch (error) {
@@ -560,8 +569,9 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
               <AlertDialogHeader>
                 <AlertDialogTitle>Delete this product?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This action cannot be undone. This will permanently delete the
-                  product and all associated files.
+                  If nobody has bought it, the product and its files are deleted
+                  for good. If it has sales, it's archived instead, so buyers
+                  keep their downloads.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -699,10 +709,13 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                       key={image.storageId}
                     >
                       {image.url ? (
-                        <img
+                        <Image
                           alt={image.fileName}
                           className="aspect-[4/3] h-full w-full object-cover"
+                          height={300}
                           src={image.url}
+                          unoptimized
+                          width={400}
                         />
                       ) : (
                         <div className="flex aspect-[4/3] items-center justify-center text-gray-300">
