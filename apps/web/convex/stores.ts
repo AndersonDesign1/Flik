@@ -9,10 +9,10 @@ function slugifyStoreName(input: string) {
   return input
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
+    .replace(/[^a-z0-9\s-]/gu, "")
+    .replace(/\s+/gu, "-")
+    .replace(/-+/gu, "-")
+    .replace(/^-|-$/gu, "");
 }
 
 function getProductSlug(name: string, productId: string) {
@@ -20,10 +20,10 @@ function getProductSlug(name: string, productId: string) {
     name
       .trim()
       .toLowerCase()
-      .replace(/[^a-z0-9\s-]/g, "")
-      .replace(/\s+/g, "-")
-      .replace(/-+/g, "-")
-      .replace(/^-|-$/g, "") || "product";
+      .replace(/[^a-z0-9\s-]/gu, "")
+      .replace(/\s+/gu, "-")
+      .replace(/-+/gu, "-")
+      .replace(/^-|-$/gu, "") || "product";
 
   return `${baseSlug}-${productId.slice(-6).toLowerCase()}`;
 }
@@ -56,6 +56,7 @@ export const getMyStore = query({
       slug: v.string(),
       status: STORE_STATUS_VALIDATOR,
       updatedAt: v.number(),
+      bachsAccountId: v.optional(v.string()),
     }),
     v.null()
   ),
@@ -123,7 +124,7 @@ export const getStoreBySlug = query({
       .withIndex("by_slug", (q) => q.eq("slug", args.slug.toLowerCase()))
       .first();
 
-    if (!store || store.status !== "active") {
+    if (store?.status !== "active") {
       return null;
     }
 
@@ -182,7 +183,6 @@ export const getStoreBySlug = query({
           return right.createdAt - left.createdAt;
         case "best_selling":
           return (right.sales ?? 0) - (left.sales ?? 0);
-        case "featured":
         default:
           return (
             (right.sales ?? 0) - (left.sales ?? 0) ||
