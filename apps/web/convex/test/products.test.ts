@@ -210,10 +210,59 @@ describe("editing and deleting", () => {
       productArgs({ files: [fileEntry(file)] })
     );
 
-    await t.mutation(api.products.deleteProduct, { productId });
+    expect(await t.mutation(api.products.deleteProduct, { productId })).toBe(
+      "deleted"
+    );
 
     expect(await t.run(async (ctx) => ctx.db.get(productId))).toBeNull();
     expect(await storageExists(file)).toBe(false);
+  });
+
+  test("a product with sales is archived, and buyers keep the file", async () => {
+    const file = await uploadFile(t, seller);
+    const productId = await t.mutation(
+      api.products.createProduct,
+      productArgs({ files: [fileEntry(file)] })
+    );
+    const buyer = await createUser(t);
+    await t.run(async (ctx) => {
+      const now = Date.now();
+      const storeId = await ctx.db.insert("stores", {
+        name: "Store",
+        slug: "store",
+        ownerId: seller._id,
+        status: "active",
+        createdAt: now,
+        updatedAt: now,
+      });
+      const orderId = await ctx.db.insert("orders", {
+        buyerId: buyer._id,
+        sellerId: seller._id,
+        storeId,
+        items: [{ productId, name: "Product", price: 10 }],
+        currency: "USD",
+        amountMinor: 1000,
+        platformFeeMinor: 70,
+        feeRate: 0.07,
+        status: "paid",
+        createdAt: now,
+        updatedAt: now,
+      });
+      await ctx.db.insert("purchases", {
+        buyerId: buyer._id,
+        productId,
+        orderId,
+        createdAt: now,
+      });
+    });
+
+    expect(await t.mutation(api.products.deleteProduct, { productId })).toBe(
+      "archived"
+    );
+
+    const product = await t.run(async (ctx) => ctx.db.get(productId));
+    expect(product?.status).toBe("archived");
+    expect(await storageExists(file)).toBe(true);
   });
 });
 

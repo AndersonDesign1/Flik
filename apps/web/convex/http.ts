@@ -27,7 +27,12 @@ http.route({
       return new Response("Invalid signature", { status: 400 });
     }
 
-    let event: { id?: string; type?: string; data?: unknown };
+    let event: {
+      id?: string;
+      type?: string;
+      account?: string | null;
+      data?: unknown;
+    };
     try {
       event = JSON.parse(rawBody);
     } catch {
@@ -41,6 +46,7 @@ http.route({
       await ctx.runMutation(internal.payments.handleBachsEvent, {
         eventId: event.id,
         type: event.type,
+        account: event.account ?? undefined,
         data: event.data ?? null,
       });
     } catch (error) {

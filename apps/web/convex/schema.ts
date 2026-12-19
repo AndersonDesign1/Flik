@@ -42,8 +42,11 @@ export default defineSchema({
     updatedAt: v.float64(),
     /** The seller's Bachs connected account, which receives their share. */
     bachsAccountId: v.optional(v.string()),
+    /** Set once Bachs confirms the seller saved a bank (payout destination). */
+    bachsPayoutsReady: v.optional(v.boolean()),
   })
     .index("by_owner_id", ["ownerId"])
+    .index("by_bachs_account_id", ["bachsAccountId"])
     .index("by_slug", ["slug"])
     .index("by_status", ["status"]),
 
@@ -126,6 +129,8 @@ export default defineSchema({
       v.literal("cancelled")
     ),
     bachsCheckoutId: v.optional(v.string()),
+    /** Hosted checkout page, so a second tab can reuse an open checkout. */
+    bachsCheckoutUrl: v.optional(v.string()),
     bachsChargeId: v.optional(v.string()),
     createdAt: v.float64(),
     updatedAt: v.float64(),
@@ -143,7 +148,8 @@ export default defineSchema({
     createdAt: v.float64(),
   })
     .index("by_buyer_id", ["buyerId"])
-    .index("by_buyer_id_product_id", ["buyerId", "productId"]),
+    .index("by_buyer_id_product_id", ["buyerId", "productId"])
+    .index("by_product_id", ["productId"]),
 
   /** Bachs delivers webhooks at least once, so each event id is handled once. */
   bachs_events: defineTable({

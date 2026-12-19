@@ -23,7 +23,7 @@ function OrderStatus() {
   const orderId = useSearchParams().get("order") ?? "";
   const order = useQuery(api.payments.getMyOrder, { orderId });
   const syncMyOrder = useAction(api.payments.syncMyOrder);
-  const { clearCart } = useCart();
+  const { removeItem } = useCart();
   const attempts = useRef(0);
 
   // The webhook normally marks the order paid within seconds. If it hasn't
@@ -45,11 +45,17 @@ function OrderStatus() {
     return () => clearInterval(timer);
   }, [order?._id, order?.status, syncMyOrder]);
 
+  // Take only this order's products out of the cart: an old success link
+  // must not wipe a cart the buyer has filled since.
+  const paidProductIds =
+    order?.status === "paid"
+      ? order.items.map((item) => item.productId).join(",")
+      : "";
   useEffect(() => {
-    if (order?.status === "paid") {
-      clearCart();
+    for (const productId of paidProductIds.split(",").filter(Boolean)) {
+      removeItem(productId);
     }
-  }, [order?.status, clearCart]);
+  }, [paidProductIds, removeItem]);
 
   if (order === undefined) {
     return <p className="text-muted-foreground">Loading your order…</p>;
@@ -101,23 +107,32 @@ function OrderStatus() {
       >
         <Icon className="size-10" />
       </div>
-      <h1 className="font-display text-foreground text-3xl font-bold">
-        {heading}
-      </h1>
-      <p className="text-muted-foreground max-w-md">{body}</p>
+      {/* Announced when the payment is confirmed or fails. */}
+      <div
+        aria-live="polite"
+        className="flex flex-col items-center gap-6"
+        role="status"
+      >
+        <h1 className="font-display text-foreground text-3xl font-bold">
+          {heading}
+        </h1>
+        <p className="text-muted-foreground max-w-md">{body}</p>
+      </div>
 
-      <div className="border-border bg-surface-1 w-full max-w-sm rounded-xl border p-6 text-left">
-        <p className="text-muted-foreground mb-3 text-xs">
-          {order.storeName ? `From ${order.storeName}` : "Your order"}
-        </p>
-        <ul className="flex flex-col gap-2">
-          {order.items.map((item) => (
-            <li className="text-foreground text-sm" key={item.productId}>
-              {item.name}
-            </li>
-          ))}
-        </ul>
-        <div className="border-border mt-4 flex justify-between border-t pt-3 text-sm font-semibold">
+      <div className="border-border bg-surface-1 flex w-full max-w-sm flex-col gap-4 rounded-xl border p-6 text-left">
+        <div className="flex flex-col gap-3">
+          <p className="text-muted-foreground text-xs">
+            {order.storeName ? `From ${order.storeName}` : "Your order"}
+          </p>
+          <ul className="flex flex-col gap-2">
+            {order.items.map((item) => (
+              <li className="text-foreground text-sm" key={item.productId}>
+                {item.name}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="border-border flex justify-between border-t pt-3 text-sm font-semibold">
           <span>Total</span>
           <span>{formatPrice(order.amount, order.currency)}</span>
         </div>

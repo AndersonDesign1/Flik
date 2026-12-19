@@ -1,7 +1,7 @@
 "use client";
 
 import { useConvex, useQuery } from "convex/react";
-import { Download, FileText, Package } from "lucide-react";
+import { Download, FileText, Loader2, Package } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -136,15 +136,23 @@ export default function LibraryPage() {
                           </span>
                         </span>
                         <Button
+                          aria-busy={downloading === key}
                           aria-label={`Download ${file.fileName}`}
-                          className="gap-1"
+                          className="min-h-11 shrink-0 gap-1 sm:min-h-8"
                           disabled={downloading === key}
                           onClick={() => download(item.productId, index)}
                           size="sm"
                           variant="outline"
                         >
-                          <Download className="size-4" />
-                          {downloading === key ? "Opening…" : "Download"}
+                          {downloading === key ? (
+                            <Loader2
+                              aria-hidden
+                              className="size-4 animate-spin"
+                            />
+                          ) : (
+                            <Download aria-hidden className="size-4" />
+                          )}
+                          Download
                         </Button>
                       </li>
                     );

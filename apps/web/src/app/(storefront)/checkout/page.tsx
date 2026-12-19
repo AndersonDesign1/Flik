@@ -2,7 +2,7 @@
 
 import { useAction, useConvexAuth } from "convex/react";
 import { ConvexError } from "convex/values";
-import { ArrowLeft, Lock } from "lucide-react";
+import { ArrowLeft, Loader2, Lock } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -17,12 +17,24 @@ function formatPrice(amount: number) {
   }).format(amount);
 }
 
-function errorMessage(error: unknown) {
+interface CheckoutError {
+  /** Set when the buyer already has an open checkout for these products. */
+  checkoutUrl?: string;
+  message: string;
+}
+
+function readError(error: unknown): CheckoutError {
+  const fallback = "We couldn't start checkout. Try again.";
   if (error instanceof ConvexError) {
-    const data = error.data as { message?: string } | string;
-    return typeof data === "string" ? data : (data.message ?? null);
+    const data = error.data as
+      | { message?: string; checkoutUrl?: string }
+      | string;
+    if (typeof data === "string") {
+      return { message: data };
+    }
+    return { message: data.message ?? fallback, checkoutUrl: data.checkoutUrl };
   }
-  return null;
+  return { message: fallback };
 }
 
 export default function CheckoutPage() {
@@ -31,7 +43,7 @@ export default function CheckoutPage() {
   const startCheckout = useAction(api.payments.startCheckout);
   const router = useRouter();
   const [isStarting, setIsStarting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<CheckoutError | null>(null);
 
   const sellers = new Set(items.map((item) => item.seller));
   const hasManyStores = sellers.size > 1;
@@ -53,9 +65,7 @@ export default function CheckoutPage() {
       clearCart();
       router.push(`/order/success?order=${orderId}`);
     } catch (caught) {
-      setError(
-        errorMessage(caught) ?? "We couldn't start checkout. Try again."
-      );
+      setError(readError(caught));
       setIsStarting(false);
     }
   };
@@ -66,20 +76,22 @@ export default function CheckoutPage() {
         <h1 className="font-display text-foreground text-2xl font-bold">
           Your cart is empty
         </h1>
-        <p className="text-muted-foreground mb-6">
-          Add a product to your cart to check out.
-        </p>
-        <Button asChild>
-          <Link href="/search">Browse products</Link>
-        </Button>
+        <div className="flex flex-col items-center gap-6">
+          <p className="text-muted-foreground">
+            Add a product to your cart to check out.
+          </p>
+          <Button asChild>
+            <Link href="/search">Browse products</Link>
+          </Button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-12">
+    <div className="mx-auto flex max-w-4xl flex-col gap-8 px-6 py-12">
       <Link
-        className="text-muted-foreground hover:text-foreground mb-8 inline-flex items-center gap-2 text-sm"
+        className="text-muted-foreground hover:text-foreground inline-flex w-fit items-center gap-2 text-sm"
         href="/cart"
       >
         <ArrowLeft className="size-4" />
@@ -112,12 +124,20 @@ export default function CheckoutPage() {
           ) : null}
 
           {error ? (
-            <p
-              className="bg-danger-subtle text-danger rounded-lg px-3 py-2 text-sm"
+            <div
+              className="bg-danger-subtle text-danger flex flex-col items-start gap-2 rounded-lg px-3 py-2 text-sm"
               role="alert"
             >
-              {error}
-            </p>
+              <p>{error.message}</p>
+              {error.checkoutUrl ? (
+                <a
+                  className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+                  href={error.checkoutUrl}
+                >
+                  Continue that checkout
+                </a>
+              ) : null}
+            </div>
           ) : null}
 
           {isAuthenticated || isLoading ? (
@@ -127,10 +147,12 @@ export default function CheckoutPage() {
               onClick={handlePay}
               size="lg"
             >
-              <Lock className="size-4" />
-              {isStarting
-                ? "Opening checkout…"
-                : `Pay ${formatPrice(totalPrice)}`}
+              {isStarting ? (
+                <Loader2 aria-hidden className="size-4 animate-spin" />
+              ) : (
+                <Lock aria-hidden className="size-4" />
+              )}
+              {`Pay ${formatPrice(totalPrice)}`}
             </Button>
           ) : (
             <div className="flex flex-col gap-3">
@@ -153,8 +175,8 @@ export default function CheckoutPage() {
           </p>
         </div>
 
-        <div className="border-border bg-surface-1 h-fit rounded-xl border p-6">
-          <h2 className="text-foreground mb-4 font-semibold">Order summary</h2>
+        <div className="border-border bg-surface-1 flex h-fit flex-col gap-4 rounded-xl border p-6">
+          <h2 className="text-foreground font-semibold">Order summary</h2>
           <div className="flex flex-col gap-4">
             {items.map((item) => (
               <div className="flex justify-between gap-4" key={item.id}>
@@ -172,7 +194,7 @@ export default function CheckoutPage() {
               </div>
             ))}
           </div>
-          <div className="border-border mt-6 flex justify-between border-t pt-4 font-semibold">
+          <div className="border-border flex justify-between border-t pt-4 font-semibold">
             <span>Total</span>
             <span>{formatPrice(totalPrice)}</span>
           </div>

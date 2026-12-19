@@ -2,10 +2,10 @@
 
 import { useAction, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
-import { Banknote, CheckCircle } from "lucide-react";
+import { Banknote, CheckCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { api } from "../../../../convex/_generated/api";
@@ -14,12 +14,54 @@ import { api } from "../../../../convex/_generated/api";
  * Connects the seller's store to Bachs so buyers can pay it. Bachs hosts the
  * page where the seller adds their bank; Flik never sees bank details.
  */
+type PayoutState = "noAccount" | "bankPending" | "ready";
+
+const COPY: Record<
+  PayoutState,
+  { title: string; body: string; button: string }
+> = {
+  noAccount: {
+    title: "Set up payouts to start selling",
+    body: "Add the bank account you want to be paid to. Bachs hosts this step, so Flik never sees your bank details.",
+    button: "Add your bank",
+  },
+  bankPending: {
+    title: "Finish adding your bank",
+    body: "Your Bachs account is ready, but it has no bank to pay into yet. Buyers can't pay your store until you add one.",
+    button: "Finish adding your bank",
+  },
+  ready: {
+    title: "Your store takes payments",
+    body: "Buyers pay through Bachs. Your share lands in your Bachs balance when a payment settles, then goes to your bank.",
+    button: "Change bank account",
+  },
+};
+
+/**
+ * Connects the seller's store to Bachs so buyers can pay it. Bachs hosts the
+ * page where the seller adds their bank; Flik never sees bank details.
+ */
 export function PayoutSetupCard() {
   const status = useQuery(api.payments.getMyPayoutStatus);
   const startPayoutSetup = useAction(api.payments.startPayoutSetup);
+  const refreshPayoutStatus = useAction(api.payments.refreshPayoutStatus);
   const justAddedBank = useSearchParams().get("bank") === "done";
   const [isOpening, setIsOpening] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const shouldRefresh = status?.connected === true && !status.bankAdded;
+
+  // Ask Bachs directly whether a bank is in: the webhook can land after the
+  // seller is redirected back, and stores connected before we tracked banks
+  // have no flag yet.
+  useEffect(() => {
+    if (!shouldRefresh) {
+      return;
+    }
+    refreshPayoutStatus({}).catch(() => {
+      // The webhook still marks the bank as added when it arrives.
+    });
+  }, [shouldRefresh, refreshPayoutStatus]);
 
   if (status === undefined) {
     return null;
@@ -44,7 +86,7 @@ export function PayoutSetupCard() {
   if (!status.hasStore) {
     return (
       <Card className="flex flex-col gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+        <div className="flex flex-col gap-1">
           <p className="text-foreground font-medium">Open a store first</p>
           <p className="text-muted-foreground text-sm">
             Payouts need a store to pay into.
@@ -57,41 +99,38 @@ export function PayoutSetupCard() {
     );
   }
 
-  let buttonLabel = status.connected ? "Change bank account" : "Add your bank";
-  if (isOpening) {
-    buttonLabel = "Opening Bachs…";
+  let state: PayoutState = "noAccount";
+  if (status.bankAdded) {
+    state = "ready";
+  } else if (status.connected) {
+    state = "bankPending";
   }
+  const copy = COPY[state];
+  const isReady = state === "ready";
 
   return (
     <Card className="flex flex-col gap-4 p-6">
       <div className="flex items-start gap-3">
         <div
           className={`flex size-10 shrink-0 items-center justify-center rounded-full ${
-            status.connected
+            isReady
               ? "bg-success-subtle text-success"
               : "bg-primary-violet-50 text-primary"
           }`}
         >
-          {status.connected ? (
-            <CheckCircle className="size-5" />
+          {isReady ? (
+            <CheckCircle aria-hidden className="size-5" />
           ) : (
-            <Banknote className="size-5" />
+            <Banknote aria-hidden className="size-5" />
           )}
         </div>
-        <div className="flex flex-col gap-1">
-          <p className="text-foreground font-medium">
-            {status.connected
-              ? "Your store takes payments"
-              : "Set up payouts to start selling"}
-          </p>
-          <p className="text-muted-foreground text-sm">
-            {status.connected
-              ? "Buyers pay through Bachs. Your share lands in your Bachs balance when a payment settles, then goes to your bank."
-              : "Add the bank account you want to be paid to. Bachs hosts this step, so Flik never sees your bank details."}
-          </p>
-          {justAddedBank ? (
-            <p className="text-success text-sm">
-              Thanks. Bachs is checking your bank details.
+        <div aria-live="polite" className="flex flex-col gap-1" role="status">
+          <p className="text-foreground font-medium">{copy.title}</p>
+          <p className="text-muted-foreground text-sm">{copy.body}</p>
+          {justAddedBank && !isReady ? (
+            <p className="text-muted-foreground text-sm">
+              Back from Bachs? We're checking your bank details. This page
+              updates on its own.
             </p>
           ) : null}
         </div>
@@ -108,11 +147,15 @@ export function PayoutSetupCard() {
 
       <div>
         <Button
+          aria-busy={isOpening}
           disabled={isOpening}
           onClick={openBankSetup}
-          variant={status.connected ? "outline" : "default"}
+          variant={isReady ? "outline" : "default"}
         >
-          {buttonLabel}
+          {isOpening ? (
+            <Loader2 aria-hidden className="size-4 animate-spin" />
+          ) : null}
+          {copy.button}
         </Button>
       </div>
     </Card>
