@@ -131,7 +131,7 @@ export default function CheckoutPage() {
               <p>{error.message}</p>
               {error.checkoutUrl ? (
                 <a
-                  className="font-medium underline underline-offset-4"
+                  className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
                   href={error.checkoutUrl}
                 >
                   Continue that checkout

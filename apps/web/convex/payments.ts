@@ -356,6 +356,7 @@ export const findOpenOrdersForCart = internalQuery({
     Array<{
       orderId: Id<"orders">;
       checkoutId: string | null;
+      checkoutUrl: string | null;
       createdAt: number;
       sameItems: boolean;
     }>
@@ -375,6 +376,7 @@ export const findOpenOrdersForCart = internalQuery({
       .map((order) => ({
         orderId: order._id,
         checkoutId: order.bachsCheckoutId ?? null,
+        checkoutUrl: order.bachsCheckoutUrl ?? null,
         createdAt: order.createdAt,
         sameItems:
           order.items.length === wanted.size &&
@@ -422,6 +424,7 @@ async function settleOpenCheckouts(
   const openOrders: Array<{
     orderId: Id<"orders">;
     checkoutId: string | null;
+    checkoutUrl: string | null;
     createdAt: number;
     sameItems: boolean;
   }> = await ctx.runQuery(internal.payments.findOpenOrdersForCart, {
@@ -456,14 +459,16 @@ async function settleOpenCheckouts(
       });
       continue;
     }
-    if (session.status === "open" && session.checkout_url) {
-      if (open.sameItems) {
-        return { orderId: open.orderId, checkoutUrl: session.checkout_url };
+    if (session.status === "open") {
+      // Still payable, so never released: Bachs has no way to close it.
+      const checkoutUrl = session.checkout_url ?? open.checkoutUrl;
+      if (open.sameItems && checkoutUrl) {
+        return { orderId: open.orderId, checkoutUrl };
       }
       fail(
         "CHECKOUT_OPEN",
         "You already have a checkout open with some of these products. Finish or leave that one first.",
-        { checkoutUrl: session.checkout_url }
+        checkoutUrl ? { checkoutUrl } : {}
       );
     }
     // Expired or closed without payment.

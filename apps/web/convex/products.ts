@@ -696,12 +696,25 @@ export const deleteProduct = mutation({
     const product = await getOwnedProductOrThrow(ctx, user._id, args.productId);
 
     // Buyers keep what they paid for: a sold product is archived (off the
-    // store, still in their library with its files), never deleted.
+    // store, still in their library with its files), never deleted. So is
+    // one in any checkout that can still be paid: a pending order, or a
+    // cancelled one whose Bachs page a buyer can still complete late.
     const sold = await ctx.db
       .query("purchases")
       .withIndex("by_product_id", (q) => q.eq("productId", product._id))
       .first();
-    if (sold) {
+    const inCheckout =
+      sold === null &&
+      (
+        await ctx.db
+          .query("orders")
+          .withIndex("by_seller_id", (q) => q.eq("sellerId", product.userId))
+          .filter((q) => q.neq(q.field("status"), "failed"))
+          .collect()
+      ).some((order) =>
+        order.items.some((item) => item.productId === product._id)
+      );
+    if (sold || inCheckout) {
       await ctx.db.patch(product._id, {
         status: "archived",
         updatedAt: Date.now(),

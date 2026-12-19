@@ -386,6 +386,19 @@ describe("one open checkout per product", () => {
     expect(created).toBe(1);
   });
 
+  test("an open checkout without a URL from Bachs reuses the saved one", async () => {
+    const productId = await addProduct(seller);
+    signInAs(buyer);
+    const first = await startCheckout([productId]);
+    sessions.cs_new_1 = { checkout_id: "cs_new_1", status: "open" };
+
+    const second = await startCheckout([productId]);
+
+    expect(second).toEqual(first);
+    expect((await getOrder(first.orderId))?.status).toBe("pending");
+    expect(created).toBe(1);
+  });
+
   test("an open checkout with other items blocks a new one and links to it", async () => {
     const productId = await addProduct(seller);
     const otherId = await addProduct(seller);
@@ -505,5 +518,25 @@ describe("payout status", () => {
     expect(await t.query(api.payments.getMyPayoutStatus, {})).toMatchObject({
       bankAdded: false,
     });
+  });
+});
+
+describe("deleting a product in an unpaid checkout", () => {
+  test("it is archived, so a late payment still delivers the file", async () => {
+    const productId = await addProduct(seller);
+    const orderId = await pendingOrderWithCheckout(productId);
+    signInAs(seller);
+
+    expect(await t.mutation(api.products.deleteProduct, { productId })).toBe(
+      "archived"
+    );
+
+    await t.mutation(internal.payments.handleBachsEvent, {
+      eventId: "evt_after_delete",
+      type: "checkout.completed",
+      data: completed(orderId),
+    });
+    signInAs(buyer);
+    expect(await t.query(api.payments.listMyLibrary, {})).toHaveLength(1);
   });
 });
