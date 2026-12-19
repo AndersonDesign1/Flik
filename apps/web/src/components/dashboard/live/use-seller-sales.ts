@@ -6,12 +6,15 @@ import type { Sale } from "@/lib/seller-stats";
 import { api } from "../../../../convex/_generated/api";
 
 /**
- * The seller's paid orders, kept live by Convex. `now` is fixed for the
- * page's life so every card measures the same 30 days.
+ * The seller's paid orders, kept live by Convex. Every card measures from
+ * the same `now`: when the page opened, or the newest payment if one has
+ * come in since, so a live sale counts in the totals straight away.
  */
 export function useSellerSales() {
   const result = useQuery(api.dashboard.listMySales, {});
-  const [now] = useState(() => Date.now());
+  const [openedAt] = useState(() => Date.now());
+  const newestPaidAt = result?.sales[0]?.paidAt ?? 0;
+  const now = Math.max(openedAt, newestPaidAt);
   return {
     isLoading: result === undefined,
     hasStore: result?.hasStore ?? false,

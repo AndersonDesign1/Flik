@@ -50,9 +50,10 @@ export const listMySales = query({
 
     const paid = await ctx.db
       .query("orders")
-      .withIndex("by_seller_id", (q) => q.eq("sellerId", user._id))
+      .withIndex("by_seller_id_status_paid_at", (q) =>
+        q.eq("sellerId", user._id).eq("status", "paid")
+      )
       .order("desc")
-      .filter((q) => q.eq(q.field("status"), "paid"))
       .take(MAX_SALES + 1);
 
     const buyers = new Map<string, { name: string; email: string }>();
@@ -137,6 +138,63 @@ const payoutValidator = v.object({
   bank: v.union(v.string(), v.null()),
 });
 
+const paidOutValidator = v.object({
+  currency: v.string(),
+  amountMinor: v.number(),
+});
+
+/** Bachs pages payouts by offset, at most 100 a page. */
+const PAYOUT_PAGE_SIZE = 100;
+/** Enough pages for any real store; past it the total is marked partial. */
+const MAX_PAYOUT_PAGES = 50;
+/** Rows shown in the payout history. */
+const PAYOUT_HISTORY_SIZE = 50;
+const PAID_PAYOUT_STATUSES = new Set(["completed", "paid"]);
+
+interface PayoutPage {
+  data?: BachsPayout[];
+  items?: BachsPayout[];
+  pagination?: { has_more?: boolean };
+}
+
+/** Every payout on the account, newest first, walking Bachs's pages. */
+async function listAllPayouts(accountId: string) {
+  const payouts: BachsPayout[] = [];
+  for (let page = 0; page < MAX_PAYOUT_PAGES; page += 1) {
+    // biome-ignore lint/performance/noAwaitInLoops: each page needs the last one's offset
+    const data = await bachsRequest<PayoutPage>(
+      `/v1/payouts?limit=${PAYOUT_PAGE_SIZE}&offset=${page * PAYOUT_PAGE_SIZE}`,
+      { accountId }
+    );
+    const items = data.items ?? data.data ?? [];
+    payouts.push(...items);
+    const hasMore =
+      data.pagination?.has_more ?? items.length === PAYOUT_PAGE_SIZE;
+    if (!hasMore || items.length === 0) {
+      return { payouts, complete: true };
+    }
+  }
+  return { payouts, complete: false };
+}
+
+/** What has reached the seller's banks, per currency. */
+function sumPaidOut(payouts: BachsPayout[]) {
+  const totals = new Map<string, number>();
+  for (const payout of payouts) {
+    if (PAID_PAYOUT_STATUSES.has(payout.status ?? "")) {
+      const currency = payout.currency ?? payout.source_currency ?? "USD";
+      totals.set(
+        currency,
+        (totals.get(currency) ?? 0) + (parseMoney(payout.amount) ?? 0)
+      );
+    }
+  }
+  return [...totals].map(([currency, amountMinor]) => ({
+    currency,
+    amountMinor,
+  }));
+}
+
 const bankValidator = v.object({
   id: v.string(),
   label: v.string(),
@@ -196,6 +254,8 @@ type PayoutSummary =
         createdAt: number | null;
         bank: string | null;
       }>;
+      paidOut: Array<{ currency: string; amountMinor: number }>;
+      paidOutComplete: boolean;
     };
 
 /**
@@ -211,6 +271,8 @@ export const getMyPayoutSummary = action({
       balances: v.array(moneyValidator),
       banks: v.array(bankValidator),
       payouts: v.array(payoutValidator),
+      paidOut: v.array(paidOutValidator),
+      paidOutComplete: v.boolean(),
     })
   ),
   handler: async (ctx): Promise<PayoutSummary> => {
@@ -225,10 +287,7 @@ export const getMyPayoutSummary = action({
 
     const [balanceData, payoutData, destinationData] = await Promise.all([
       bachsRequest<BachsBalances>("/v1/balances", { accountId }),
-      bachsRequest<{ items?: BachsPayout[]; data?: BachsPayout[] }>(
-        "/v1/payouts?limit=50",
-        { accountId }
-      ),
+      listAllPayouts(accountId),
       bachsRequest<{ destinations?: BachsDestination[] }>(
         "/v1/payouts/destinations",
         { accountId }
@@ -254,20 +313,24 @@ export const getMyPayoutSummary = action({
         isDefault: destination.is_default === true,
         isUsable: destination.is_usable === true,
       })),
-      payouts: (payoutData.items ?? payoutData.data ?? []).map((payout) => {
-        const created = payout.created_at
-          ? Date.parse(payout.created_at)
-          : Number.NaN;
-        const bankId = destinationId(payout.destination);
-        return {
-          id: payout.id,
-          amountMinor: parseMoney(payout.amount) ?? 0,
-          currency: payout.currency ?? payout.source_currency ?? "USD",
-          status: payout.status ?? "pending",
-          createdAt: Number.isNaN(created) ? null : created,
-          bank: bankId ? (labels.get(bankId) ?? null) : null,
-        };
-      }),
+      paidOut: sumPaidOut(payoutData.payouts),
+      paidOutComplete: payoutData.complete,
+      payouts: payoutData.payouts
+        .slice(0, PAYOUT_HISTORY_SIZE)
+        .map((payout) => {
+          const created = payout.created_at
+            ? Date.parse(payout.created_at)
+            : Number.NaN;
+          const bankId = destinationId(payout.destination);
+          return {
+            id: payout.id,
+            amountMinor: parseMoney(payout.amount) ?? 0,
+            currency: payout.currency ?? payout.source_currency ?? "USD",
+            status: payout.status ?? "pending",
+            createdAt: Number.isNaN(created) ? null : created,
+            bank: bankId ? (labels.get(bankId) ?? null) : null,
+          };
+        }),
     };
   },
 });

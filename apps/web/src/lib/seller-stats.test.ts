@@ -8,6 +8,7 @@ import {
   monthlyRevenue,
   orderNumber,
   percentChange,
+  startOfLastDays,
   topProducts,
   totalsBetween,
 } from "./seller-stats";
@@ -75,6 +76,19 @@ describe("charts", () => {
     const series = dailyRevenue([sale({ paidAt: now })], now);
     expect(series).toHaveLength(30);
     expect(series.at(-1)).toEqual({ name: "Dec 19", total: 5 });
+  });
+
+  test("the 30-day totals start where the daily chart's first bar does", () => {
+    const from = startOfLastDays(now, 30);
+    expect(from).toBe(new Date(2026, 10, 20).getTime());
+    // Paid in the first hour of the first bar: in the chart and the totals.
+    const early = sale({ paidAt: from + 60_000 });
+    expect(dailyRevenue([early], now)[0]).toEqual({ name: "Nov 20", total: 5 });
+    expect(totalsBetween([early], from, now + 1).orders).toBe(1);
+    // A minute before the first bar: in neither.
+    const before = sale({ paidAt: from - 60_000 });
+    expect(dailyRevenue([before], now).every((d) => d.total === 0)).toBe(true);
+    expect(totalsBetween([before], from, now + 1).orders).toBe(0);
   });
 });
 

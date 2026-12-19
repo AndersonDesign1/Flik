@@ -73,6 +73,31 @@ async function paidOrder() {
 }
 
 describe("listMySales", () => {
+  test("sales are ordered by when they were paid, not when checkout opened", async () => {
+    const opened = await paidOrder();
+    // A checkout opened after it, and paid straight away.
+    const second = await t.run(async (ctx) => {
+      const order = await ctx.db.get(opened);
+      if (!order) {
+        throw new Error("order missing");
+      }
+      const { _id, _creationTime, ...rest } = order;
+      return await ctx.db.insert("orders", {
+        ...rest,
+        createdAt: order.createdAt + 1000,
+        paidAt: order.createdAt + 2000,
+      });
+    });
+    // The first checkout was paid last, so it is the newest sale.
+    await t.run(async (ctx) => {
+      await ctx.db.patch(opened, { paidAt: Date.now() + 60_000 });
+    });
+
+    signInAs(seller);
+    const { sales } = await t.query(api.dashboard.listMySales, {});
+    expect(sales.map((sale) => sale.orderId)).toEqual([opened, second]);
+  });
+
   test("the seller sees paid orders with the buyer and Flik's fee", async () => {
     const orderId = await paidOrder();
     // An abandoned checkout is not a sale.
@@ -179,18 +204,45 @@ describe("getMyPayoutSummary", () => {
           ],
         };
       } else if (url.includes("/v1/payouts")) {
-        body = {
-          items: [
-            {
-              id: "po_1",
-              amount: "5.00",
-              currency: "USD",
-              status: "completed",
-              created_at: "2026-12-01T10:00:00Z",
-              destination: "pd_1",
-            },
-          ],
-        };
+        // Two pages: the newest payout, then an older one past the first
+        // page, which still counts toward "Paid out".
+        const offset = Number(new URL(url).searchParams.get("offset") ?? 0);
+        body =
+          offset === 0
+            ? {
+                items: [
+                  {
+                    id: "po_1",
+                    amount: "5.00",
+                    currency: "USD",
+                    status: "completed",
+                    created_at: "2026-12-01T10:00:00Z",
+                    destination: "pd_1",
+                  },
+                  {
+                    id: "po_2",
+                    amount: "1.00",
+                    currency: "USD",
+                    status: "failed",
+                    created_at: "2026-11-30T10:00:00Z",
+                    destination: "pd_1",
+                  },
+                ],
+                pagination: { has_more: true },
+              }
+            : {
+                items: [
+                  {
+                    id: "po_0",
+                    amount: "2.50",
+                    currency: "USD",
+                    status: "paid",
+                    created_at: "2026-11-01T10:00:00Z",
+                    destination: "pd_1",
+                  },
+                ],
+                pagination: { has_more: false },
+              };
       }
       return Promise.resolve(Response.json(body));
     }) as typeof fetch;
@@ -225,8 +277,30 @@ describe("getMyPayoutSummary", () => {
           createdAt: Date.parse("2026-12-01T10:00:00Z"),
           bank: "Nombank MFB •••• 6789",
         },
+        {
+          id: "po_2",
+          amountMinor: 100,
+          currency: "USD",
+          status: "failed",
+          createdAt: Date.parse("2026-11-30T10:00:00Z"),
+          bank: "Nombank MFB •••• 6789",
+        },
+        {
+          id: "po_0",
+          amountMinor: 250,
+          currency: "USD",
+          status: "paid",
+          createdAt: Date.parse("2026-11-01T10:00:00Z"),
+          bank: "Nombank MFB •••• 6789",
+        },
       ],
+      // Paid and completed payouts on every page; the failed one doesn't count.
+      paidOut: [{ currency: "USD", amountMinor: 750 }],
+      paidOutComplete: true,
     });
+    expect(
+      seen.filter((call) => call.url.includes("/v1/payouts?")).length
+    ).toBe(2);
     expect(seen.every((call) => call.account === "acct_test")).toBe(true);
   });
 

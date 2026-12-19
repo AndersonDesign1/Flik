@@ -136,7 +136,7 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
           className="text-muted-foreground hover:text-foreground mb-8 inline-flex items-center gap-2 text-sm transition-colors"
           href="/"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="size-4" />
           Back to products
         </Link>
 
@@ -222,13 +222,13 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
                   <div className="bg-[linear-gradient(135deg,rgba(139,92,246,0.14),rgba(6,182,212,0.08))] p-4">
                     <div className="mb-3 flex items-center justify-between">
                       <span className="text-muted-foreground inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/80 px-3 py-1 text-[11px] tracking-[0.18em] uppercase">
-                        <Store className="h-3.5 w-3.5" />
+                        <Store className="size-3.5" />
                         Storefront
                       </span>
-                      <ExternalLink className="text-muted-foreground h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                      <ExternalLink className="text-muted-foreground size-4 transition-transform group-hover:translate-x-0.5" />
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className="bg-primary-violet flex h-12 w-12 items-center justify-center rounded-2xl text-sm font-semibold text-white shadow-sm">
+                      <div className="bg-primary-violet flex size-12 items-center justify-center rounded-2xl text-sm font-semibold text-white shadow-sm">
                         {getInitials(product.sellerName)}
                       </div>
                       <div className="min-w-0">
@@ -252,7 +252,7 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
                 </Link>
               ) : (
                 <div className="border-border bg-card flex items-center gap-3 rounded-xl border p-3">
-                  <div className="bg-primary-violet flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold text-white">
+                  <div className="bg-primary-violet flex size-10 items-center justify-center rounded-full text-sm font-semibold text-white">
                     {getInitials(product.sellerName)}
                   </div>
                   <div>
@@ -303,7 +303,7 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
                     className="text-muted-foreground flex items-center gap-3"
                     key={detail}
                   >
-                    <Store className="text-primary-violet h-4 w-4" />
+                    <Store className="text-primary-violet size-4" />
                     {detail}
                   </li>
                 ))}
@@ -322,8 +322,8 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
                       key={`${file.fileName}-${file.fileSize}`}
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="bg-primary-violet-100 text-primary-violet-700 flex h-9 w-9 items-center justify-center rounded-full">
-                          <Download className="h-4 w-4" />
+                        <div className="bg-primary-violet-100 text-primary-violet-700 flex size-9 items-center justify-center rounded-full">
+                          <Download className="size-4" />
                         </div>
                         <div className="min-w-0">
                           <p className="text-foreground truncate text-sm font-medium">
@@ -352,7 +352,7 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
                       className="border-border bg-muted/40 text-muted-foreground inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm"
                       key={tag}
                     >
-                      <Tag className="h-3.5 w-3.5" />
+                      <Tag className="size-3.5" />
                       {tag}
                     </span>
                   ))}

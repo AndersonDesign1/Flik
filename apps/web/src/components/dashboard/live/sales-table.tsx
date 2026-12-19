@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { TableToolbar } from "@/components/shared/table-toolbar";
 import { Card } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -16,6 +15,11 @@ import type { Sale } from "@/lib/seller-stats";
 import { formatMoney, orderNumber } from "@/lib/seller-stats";
 import { downloadCsv } from "./csv";
 import { SaleDetail } from "./sale-detail";
+import { TablePager } from "./table-pager";
+import type { TableUrlKeys } from "./table-url-state";
+import { pageOf, useTableUrlState } from "./table-url-state";
+
+const DEFAULT_KEYS: TableUrlKeys = { search: "q", page: "page", open: "order" };
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -59,18 +63,27 @@ function exportSales(sales: Sale[]) {
   );
 }
 
-/** Paid orders with search, CSV export and a detail sheet. */
+/**
+ * Paid orders with search, CSV export and a detail sheet. Search, page and
+ * the open order live in the URL under `urlKeys`. With `limit`, it shows
+ * only the newest rows; otherwise it pages through all of them.
+ */
 export function SalesTable({
   sales,
   title = "Recent sales",
   limit,
+  urlKeys = DEFAULT_KEYS,
 }: {
   sales: Sale[];
   title?: string;
   limit?: number;
+  urlKeys?: TableUrlKeys;
 }) {
-  const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState<Sale | null>(null);
+  const { search, setSearch, page, setPage, openId, setOpenId } =
+    useTableUrlState(urlKeys);
+  const selected = openId
+    ? (sales.find((sale) => sale.orderId === openId) ?? null)
+    : null;
 
   const needle = search.trim().toLowerCase();
   const matching = needle
@@ -82,7 +95,8 @@ export function SalesTable({
           productNames(sale).toLowerCase().includes(needle)
       )
     : sales;
-  const shown = limit ? matching.slice(0, limit) : matching;
+  const paged = pageOf(matching, page);
+  const shown = limit ? matching.slice(0, limit) : paged.rows;
 
   return (
     <Card className="overflow-hidden p-0">
@@ -130,14 +144,14 @@ export function SalesTable({
                 <TableRow
                   className="border-border/20 hover:bg-muted/50 cursor-pointer transition-colors"
                   key={sale.orderId}
-                  onClick={() => setSelected(sale)}
+                  onClick={() => setOpenId(sale.orderId)}
                 >
                   <TableCell className="py-3">
                     <button
                       className="min-h-11 font-medium underline-offset-4 hover:underline"
                       onClick={(event) => {
                         event.stopPropagation();
-                        setSelected(sale);
+                        setOpenId(sale.orderId);
                       }}
                       type="button"
                     >
@@ -171,9 +185,18 @@ export function SalesTable({
           </Table>
         </div>
       )}
+      {limit ? null : (
+        <TablePager
+          label={title}
+          onPageChange={setPage}
+          page={paged.page}
+          pageCount={paged.pageCount}
+          total={matching.length}
+        />
+      )}
 
       <Sheet
-        onOpenChange={(open) => !open && setSelected(null)}
+        onOpenChange={(open) => !open && setOpenId(null)}
         open={!!selected}
       >
         <SheetContent className="w-full overflow-y-auto sm:max-w-lg">

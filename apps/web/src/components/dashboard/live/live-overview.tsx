@@ -5,10 +5,10 @@ import { MetricCard } from "@/components/shared/metric-card";
 import { ProgressBarList } from "@/components/shared/progress-bar-list";
 import { Card } from "@/components/ui/card";
 import {
-  DAY_MS,
   formatMoney,
   monthlyRevenue,
   percentChange,
+  startOfLastDays,
   topProducts,
   totalsBetween,
 } from "@/lib/seller-stats";
@@ -35,8 +35,10 @@ export function LiveOverview() {
     return <NoStoreYet />;
   }
 
-  const last30 = totalsBetween(sales, now - 30 * DAY_MS, now + 1);
-  const prev30 = totalsBetween(sales, now - 60 * DAY_MS, now - 30 * DAY_MS);
+  // "Last 30 days" means the same calendar days on every dashboard page.
+  const from = startOfLastDays(now, 30);
+  const last30 = totalsBetween(sales, from, now + 1);
+  const prev30 = totalsBetween(sales, startOfLastDays(from - 1, 30), from);
   const allTime = totalsBetween(sales, 0, now + 1);
   const best = topProducts(sales);
   const bestTotal = best.reduce((sum, p) => sum + p.revenueMinor, 0);

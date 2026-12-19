@@ -1,7 +1,6 @@
 "use client";
 
 import { Repeat, UserPlus, Users, Wallet } from "lucide-react";
-import { useState } from "react";
 import { MetricCard } from "@/components/shared/metric-card";
 import { TableToolbar } from "@/components/shared/table-toolbar";
 import { Card } from "@/components/ui/card";
@@ -15,10 +14,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { CustomerSummary } from "@/lib/seller-stats";
-import { customersFrom, DAY_MS, formatMoney } from "@/lib/seller-stats";
+import {
+  customersFrom,
+  formatMoney,
+  startOfLastDays,
+} from "@/lib/seller-stats";
 import { downloadCsv } from "./csv";
 import { DashboardSkeleton, NoStoreYet, TruncatedNote } from "./live-shared";
 import { SalesTable } from "./sales-table";
+import { TablePager } from "./table-pager";
+import { pageOf, useTableUrlState } from "./table-url-state";
 import { useSellerSales } from "./use-seller-sales";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
@@ -26,6 +31,14 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
   year: "numeric",
 });
+
+const CUSTOMER_KEYS = { search: "q", page: "page", open: "customer" };
+/** The open customer's own orders, shown in their panel. */
+const CUSTOMER_ORDER_KEYS = {
+  search: "orderQ",
+  page: "orderPage",
+  open: "order",
+};
 
 function exportCustomers(customers: CustomerSummary[]) {
   downloadCsv(
@@ -45,8 +58,14 @@ function exportCustomers(customers: CustomerSummary[]) {
 /** Everyone who has bought from the seller, from real orders. */
 export function LiveCustomers() {
   const { isLoading, hasStore, sales, now, truncated } = useSellerSales();
-  const [search, setSearch] = useState("");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const {
+    search,
+    setSearch,
+    page,
+    setPage,
+    openId: selectedId,
+    setOpenId: setSelectedId,
+  } = useTableUrlState(CUSTOMER_KEYS, Object.values(CUSTOMER_ORDER_KEYS));
 
   if (isLoading) {
     return <DashboardSkeleton />;
@@ -57,7 +76,7 @@ export function LiveCustomers() {
 
   const customers = customersFrom(sales);
   const newThisMonth = customers.filter(
-    (customer) => customer.firstOrderAt >= now - 30 * DAY_MS
+    (customer) => customer.firstOrderAt >= startOfLastDays(now, 30)
   ).length;
   const repeat = customers.filter((customer) => customer.orders > 1).length;
   const totalSpent = customers.reduce((sum, c) => sum + c.spentMinor, 0);
@@ -70,6 +89,7 @@ export function LiveCustomers() {
           customer.email.toLowerCase().includes(needle)
       )
     : customers;
+  const paged = pageOf(shown, page);
   const selected = customers.find((customer) => customer.id === selectedId);
 
   return (
@@ -146,7 +166,7 @@ export function LiveCustomers() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {shown.map((customer) => (
+                {paged.rows.map((customer) => (
                   <TableRow
                     className="border-border/20 hover:bg-muted/50 cursor-pointer transition-colors"
                     key={customer.id}
@@ -184,6 +204,13 @@ export function LiveCustomers() {
             </Table>
           </div>
         )}
+        <TablePager
+          label="Customers"
+          onPageChange={setPage}
+          page={paged.page}
+          pageCount={paged.pageCount}
+          total={shown.length}
+        />
       </Card>
       {truncated ? <TruncatedNote /> : null}
 
@@ -216,6 +243,7 @@ export function LiveCustomers() {
               <SalesTable
                 sales={sales.filter((sale) => sale.buyerId === selected.id)}
                 title="Their orders"
+                urlKeys={CUSTOMER_ORDER_KEYS}
               />
             </>
           ) : null}

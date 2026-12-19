@@ -5,10 +5,10 @@ import { MetricCard } from "@/components/shared/metric-card";
 import { ProgressBarList } from "@/components/shared/progress-bar-list";
 import { Card } from "@/components/ui/card";
 import {
-  DAY_MS,
   dailyRevenue,
   formatMoney,
   percentChange,
+  startOfLastDays,
   topProducts,
   totalsBetween,
 } from "@/lib/seller-stats";
@@ -27,9 +27,10 @@ export function LiveAnalytics() {
     return <NoStoreYet />;
   }
 
-  const from = now - 30 * DAY_MS;
+  // The same 30 calendar days as the daily chart, and the 30 before them.
+  const from = startOfLastDays(now, 30);
   const last30 = totalsBetween(sales, from, now + 1);
-  const prev30 = totalsBetween(sales, now - 60 * DAY_MS, from);
+  const prev30 = totalsBetween(sales, startOfLastDays(from - 1, 30), from);
   const recent = sales.filter((sale) => sale.paidAt >= from);
   const best = topProducts(recent);
   const bestUnits = best.reduce((sum, p) => sum + p.unitsSold, 0);

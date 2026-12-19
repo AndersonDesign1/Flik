@@ -18,6 +18,19 @@ export interface Sale {
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
+/**
+ * Local midnight that starts the last `days` calendar days, today included.
+ * The daily chart starts here too, so headline totals and bars agree.
+ */
+export function startOfLastDays(now: number, days: number) {
+  const today = new Date(now);
+  return new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate() - (days - 1)
+  ).getTime();
+}
+
 export interface Totals {
   customers: number;
   feeMinor: number;
@@ -90,13 +103,13 @@ export function monthlyRevenue(sales: Sale[], now: number, months = 12) {
 
 /** Revenue per day for the last `days` days, ending today. */
 export function dailyRevenue(sales: Sale[], now: number, days = 30) {
-  const today = new Date(now);
+  const first = new Date(startOfLastDays(now, days));
   const buckets: Array<{ key: string; name: string; total: number }> = [];
-  for (let offset = days - 1; offset >= 0; offset -= 1) {
+  for (let offset = 0; offset < days; offset += 1) {
     const day = new Date(
-      today.getFullYear(),
-      today.getMonth(),
-      today.getDate() - offset
+      first.getFullYear(),
+      first.getMonth(),
+      first.getDate() + offset
     );
     buckets.push({
       key: day.toDateString(),

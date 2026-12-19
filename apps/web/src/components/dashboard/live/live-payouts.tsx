@@ -99,10 +99,8 @@ export function LivePayouts() {
   const otherBalances = summary.balances.filter(
     (b) => b.currency !== "USD" && (b.availableMinor > 0 || b.pendingMinor > 0)
   );
-  const paidOut = summary.payouts
-    .filter((p) => p.status === "completed" || p.status === "paid")
-    .filter((p) => p.currency === "USD")
-    .reduce((sum, p) => sum + p.amountMinor, 0);
+  const paidOut =
+    summary.paidOut.find((p) => p.currency === "USD")?.amountMinor ?? 0;
   const usableBanks = summary.banks.filter((bank) => bank.isUsable);
 
   return (
@@ -129,6 +127,16 @@ export function LivePayouts() {
         </Button>
       </div>
 
+      {error ? (
+        <p
+          className="text-error-red border-error-red/30 bg-error-red/5 rounded-lg border px-4 py-3 text-sm"
+          role="alert"
+        >
+          We couldn't refresh from Bachs, so these numbers may be out of date.
+          Try Refresh again in a moment.
+        </p>
+      ) : null}
+
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <MetricCard
           icon={Wallet}
@@ -145,7 +153,11 @@ export function LivePayouts() {
         />
         <MetricCard
           icon={Banknote}
-          subtext="Sent to your bank"
+          subtext={
+            summary.paidOutComplete
+              ? "Sent to your bank, all time"
+              : "Sent to your bank, latest 5,000 payouts"
+          }
           title="Paid out"
           value={formatMoney(paidOut, "USD")}
         />
@@ -206,10 +218,15 @@ export function LivePayouts() {
       ) : null}
 
       <Card className="overflow-hidden p-0">
-        <div className="border-border/30 border-b px-5 py-4">
+        <div className="border-border/30 flex flex-col gap-1 border-b px-5 py-4">
           <h3 className="text-foreground text-sm font-semibold">
             Payout history
           </h3>
+          {summary.payouts.length >= 50 ? (
+            <p className="text-muted-foreground text-xs">
+              Your 50 most recent payouts.
+            </p>
+          ) : null}
         </div>
         {summary.payouts.length === 0 ? (
           <p className="text-muted-foreground px-5 py-10 text-center text-sm">

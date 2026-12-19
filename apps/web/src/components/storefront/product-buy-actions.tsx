@@ -31,7 +31,7 @@ export function ProductBuyActions({ product }: ProductBuyActionsProps) {
     return (
       <Button asChild className="h-12 gap-2 rounded-full" variant="outline">
         <Link href="/account/library">
-          <Download aria-hidden className="h-4 w-4" />
+          <Download aria-hidden className="size-4" />
           In your library
         </Link>
       </Button>
@@ -53,7 +53,7 @@ export function ProductBuyActions({ product }: ProductBuyActionsProps) {
         className="bg-accent-strong hover:bg-accent-strong/90 text-accent-foreground h-12 gap-2 rounded-full"
       >
         <Link href="/cart">
-          <Check aria-hidden className="h-4 w-4" />
+          <Check aria-hidden className="size-4" />
           In Cart - View Cart
         </Link>
       </Button>
@@ -73,7 +73,7 @@ export function ProductBuyActions({ product }: ProductBuyActionsProps) {
         })
       }
     >
-      <ShoppingCart aria-hidden className="h-4 w-4" />
+      <ShoppingCart aria-hidden className="size-4" />
       Add to Cart
     </Button>
   );
