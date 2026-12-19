@@ -321,3 +321,12 @@ describe("stale carts", () => {
     ).rejects.toThrow("no longer for sale");
   });
 });
+
+describe("connected stores", () => {
+  test("the seller can still load their store after adding payouts", async () => {
+    signInAs(seller);
+    const store = await t.query(api.stores.getMyStore, {});
+    expect(store?._id).toBe(storeId);
+    expect(store?.bachsAccountId).toBe("acct_test");
+  });
+});
