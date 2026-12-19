@@ -13,10 +13,6 @@ export function DemoModeBanner({ mode }: DemoModeBannerProps) {
     );
   }
 
-  return (
-    <div className="border-border bg-muted/40 text-muted-foreground rounded-lg border px-3 py-2 text-xs">
-      Live workspace: this account starts empty until you add products,
-      customers, and transactions.
-    </div>
-  );
+  // Live workspaces show real data, so they need no banner.
+  return null;
 }
