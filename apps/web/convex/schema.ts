@@ -40,6 +40,8 @@ export default defineSchema({
     slug: v.string(),
     status: v.union(v.literal("draft"), v.literal("active")),
     updatedAt: v.float64(),
+    /** The seller's Bachs connected account, which receives their share. */
+    bachsAccountId: v.optional(v.string()),
   })
     .index("by_owner_id", ["ownerId"])
     .index("by_slug", ["slug"])
@@ -99,4 +101,54 @@ export default defineSchema({
     .index("by_user_id_status", ["userId", "status"])
     .index("by_slug", ["slug"])
     .index("by_user_id_slug", ["userId", "slug"]),
+
+  /** One checkout. Flik takes the buyer's payment and Bachs sends the seller their share. */
+  orders: defineTable({
+    buyerId: v.string(),
+    sellerId: v.string(),
+    storeId: v.id("stores"),
+    items: v.array(
+      v.object({
+        productId: v.id("products"),
+        name: v.string(),
+        price: v.float64(),
+      })
+    ),
+    currency: v.string(),
+    /** Amounts in minor units (cents, kobo) so sums never drift. */
+    amountMinor: v.float64(),
+    platformFeeMinor: v.float64(),
+    feeRate: v.float64(),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("paid"),
+      v.literal("failed"),
+      v.literal("cancelled")
+    ),
+    bachsCheckoutId: v.optional(v.string()),
+    bachsChargeId: v.optional(v.string()),
+    createdAt: v.float64(),
+    updatedAt: v.float64(),
+    paidAt: v.optional(v.float64()),
+  })
+    .index("by_buyer_id", ["buyerId"])
+    .index("by_seller_id", ["sellerId"])
+    .index("by_bachs_checkout_id", ["bachsCheckoutId"]),
+
+  /** What a buyer owns. A paid order adds one row per product. */
+  purchases: defineTable({
+    buyerId: v.string(),
+    productId: v.id("products"),
+    orderId: v.id("orders"),
+    createdAt: v.float64(),
+  })
+    .index("by_buyer_id", ["buyerId"])
+    .index("by_buyer_id_product_id", ["buyerId", "productId"]),
+
+  /** Bachs delivers webhooks at least once, so each event id is handled once. */
+  bachs_events: defineTable({
+    eventId: v.string(),
+    type: v.string(),
+    receivedAt: v.float64(),
+  }).index("by_event_id", ["eventId"]),
 });

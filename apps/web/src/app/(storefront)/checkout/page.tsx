@@ -1,50 +1,76 @@
 "use client";
 
-import { ArrowLeft, CreditCard, Lock } from "lucide-react";
+import { useAction, useConvexAuth } from "convex/react";
+import { ConvexError } from "convex/values";
+import { ArrowLeft, Lock } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useCart } from "@/contexts/cart-context";
+import { api } from "../../../../convex/_generated/api";
 
-const PLATFORM_FEE_RATE = 0.05;
+function formatPrice(amount: number) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+  }).format(amount);
+}
+
+function errorMessage(error: unknown) {
+  if (error instanceof ConvexError) {
+    const data = error.data as { message?: string } | string;
+    return typeof data === "string" ? data : (data.message ?? null);
+  }
+  return null;
+}
 
 export default function CheckoutPage() {
   const { items, totalPrice, clearCart } = useCart();
+  const { isAuthenticated, isLoading } = useConvexAuth();
+  const startCheckout = useAction(api.payments.startCheckout);
   const router = useRouter();
-  const [isProcessing, setIsProcessing] = useState(false);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const [isStarting, setIsStarting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(
-    () => () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
+  const sellers = new Set(items.map((item) => item.seller));
+  const hasManyStores = sellers.size > 1;
+
+  const handlePay = async () => {
+    setError(null);
+    setIsStarting(true);
+    try {
+      const { orderId, checkoutUrl } = await startCheckout({
+        productIds: items.map((item) => item.id),
+      });
+      if (checkoutUrl) {
+        // Bachs hosts the payment page and sends the buyer back to
+        // /order/success when they're done.
+        window.location.assign(checkoutUrl);
+        return;
       }
-    },
-    []
-  );
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsProcessing(true);
-
-    timerRef.current = setTimeout(() => {
+      // Free products are added to the library straight away.
       clearCart();
-      router.push("/order/success");
-    }, 2000);
+      router.push(`/order/success?order=${orderId}`);
+    } catch (caught) {
+      setError(
+        errorMessage(caught) ?? "We couldn't start checkout. Try again."
+      );
+      setIsStarting(false);
+    }
   };
 
   if (items.length === 0) {
     return (
-      <div className="mx-auto flex min-h-[60vh] max-w-4xl flex-col items-center justify-center px-6 py-12 text-center">
-        <h1 className="mb-2 text-2xl font-bold text-gray-900">
-          Nothing to checkout
+      <div className="mx-auto flex min-h-[60vh] max-w-4xl flex-col items-center justify-center gap-2 px-6 py-12 text-center">
+        <h1 className="font-display text-foreground text-2xl font-bold">
+          Your cart is empty
         </h1>
-        <p className="mb-8 text-gray-500">Add items to your cart first.</p>
+        <p className="text-muted-foreground mb-6">
+          Add a product to your cart to check out.
+        </p>
         <Button asChild>
-          <Link href="/categories">Browse Products</Link>
+          <Link href="/search">Browse products</Link>
         </Button>
       </div>
     );
@@ -52,128 +78,103 @@ export default function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-6 py-12">
-      {/* Back Link */}
       <Link
-        className="mb-8 inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900"
+        className="text-muted-foreground hover:text-foreground mb-8 inline-flex items-center gap-2 text-sm"
         href="/cart"
       >
-        <ArrowLeft className="h-4 w-4" />
+        <ArrowLeft className="size-4" />
         Back to cart
       </Link>
 
       <div className="grid gap-8 lg:grid-cols-2">
-        {/* Checkout Form */}
-        <div>
-          <h1 className="text-foreground mb-2 text-2xl font-bold">Checkout</h1>
-          <p className="bg-warning-subtle text-warning mb-6 rounded-lg px-3 py-2 text-sm">
-            Flik is a demo project. No payment is taken, so don't enter real
-            card details.
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <h1 className="font-display text-foreground text-2xl font-bold">
+              Checkout
+            </h1>
+            <p className="text-muted-foreground text-sm">
+              You'll pay on a secure Bachs page, by card, bank transfer, mobile
+              money or stablecoin. Then you come back here and your downloads
+              are in your library.
+            </p>
+          </div>
+
+          <p className="bg-warning-subtle text-warning rounded-lg px-3 py-2 text-sm">
+            Payments run in Bachs test mode, so no real money moves. Use a test
+            card such as 4242 4242 4242 4242 with any future date and CVC.
           </p>
 
-          <form className="space-y-6" onSubmit={handleSubmit}>
-            {/* Email */}
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                placeholder="you@example.com"
-                required
-                type="email"
-              />
-              <p className="text-xs text-gray-500">
-                Your download links will be sent here
-              </p>
-            </div>
+          {hasManyStores ? (
+            <p className="bg-info-subtle text-info rounded-lg px-3 py-2 text-sm">
+              Your cart has products from more than one store. Check out one
+              store at a time: remove the others from your cart first.
+            </p>
+          ) : null}
 
-            {/* Card Details */}
-            <div className="space-y-4">
-              <h2 className="font-semibold text-gray-900">Payment Details</h2>
-              <div className="space-y-2">
-                <Label htmlFor="card">Card Number</Label>
-                <Input id="card" placeholder="4242 4242 4242 4242" required />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="expiry">Expiry</Label>
-                  <Input id="expiry" placeholder="MM/YY" required />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="cvc">CVC</Label>
-                  <Input id="cvc" placeholder="123" required />
-                </div>
-              </div>
-            </div>
+          {error ? (
+            <p
+              className="bg-danger-subtle text-danger rounded-lg px-3 py-2 text-sm"
+              role="alert"
+            >
+              {error}
+            </p>
+          ) : null}
 
-            {/* Billing */}
-            <div className="space-y-4">
-              <h2 className="font-semibold text-gray-900">Billing Address</h2>
-              <div className="space-y-2">
-                <Label htmlFor="name">Full Name</Label>
-                <Input id="name" placeholder="John Doe" required />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="country">Country</Label>
-                <Input id="country" placeholder="United States" required />
-              </div>
-            </div>
-
-            {/* Submit */}
+          {isAuthenticated || isLoading ? (
             <Button
               className="w-full gap-2"
-              disabled={isProcessing}
+              disabled={isStarting || isLoading || hasManyStores}
+              onClick={handlePay}
               size="lg"
-              type="submit"
             >
-              {isProcessing ? (
-                <>Processing...</>
-              ) : (
-                <>
-                  <Lock className="h-4 w-4" />
-                  Pay ${(totalPrice * (1 + PLATFORM_FEE_RATE)).toFixed(2)}
-                </>
-              )}
+              <Lock className="size-4" />
+              {isStarting
+                ? "Opening checkout…"
+                : `Pay ${formatPrice(totalPrice)}`}
             </Button>
-
-            <div className="flex items-center justify-center gap-2 text-xs text-gray-400">
-              <CreditCard className="h-4 w-4" />
-              <span>Secure checkout powered by Stripe</span>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <p className="text-muted-foreground text-sm">
+                Log in so your purchases are saved to your library.
+              </p>
+              <div className="flex gap-3">
+                <Button asChild className="flex-1">
+                  <Link href="/login?redirect=/checkout">Log in</Link>
+                </Button>
+                <Button asChild className="flex-1" variant="outline">
+                  <Link href="/signup">Sign up</Link>
+                </Button>
+              </div>
             </div>
-          </form>
+          )}
+
+          <p className="text-muted-foreground text-center text-xs">
+            Secure checkout by Bachs
+          </p>
         </div>
 
-        {/* Order Summary */}
-        <div className="h-fit rounded-xl border border-gray-200 bg-white p-6">
-          <h2 className="mb-4 font-semibold text-gray-900">Order Summary</h2>
-          <div className="space-y-4">
+        <div className="border-border bg-surface-1 h-fit rounded-xl border p-6">
+          <h2 className="text-foreground mb-4 font-semibold">Order summary</h2>
+          <div className="flex flex-col gap-4">
             {items.map((item) => (
-              <div className="flex justify-between" key={item.id}>
+              <div className="flex justify-between gap-4" key={item.id}>
                 <div>
-                  <p className="text-sm font-medium text-gray-900">
+                  <p className="text-foreground text-sm font-medium">
                     {item.name}
                   </p>
-                  <p className="text-xs text-gray-500">by {item.seller}</p>
+                  <p className="text-muted-foreground text-xs">
+                    by {item.seller}
+                  </p>
                 </div>
-                <span className="text-sm font-medium text-gray-900">
-                  ${item.price.toFixed(2)}
+                <span className="text-foreground text-sm font-medium">
+                  {formatPrice(item.price)}
                 </span>
               </div>
             ))}
           </div>
-          <div className="mt-6 space-y-2 border-t border-gray-200 pt-4">
-            <div className="flex justify-between text-sm">
-              <span className="text-gray-500">Subtotal</span>
-              <span>${totalPrice.toFixed(2)}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-gray-500">
-                Platform fee ({PLATFORM_FEE_RATE * 100}%)
-              </span>
-              <span>${(totalPrice * PLATFORM_FEE_RATE).toFixed(2)}</span>
-            </div>
-            <div className="flex justify-between font-semibold">
-              <span>Total</span>
-              <span>${(totalPrice * (1 + PLATFORM_FEE_RATE)).toFixed(2)}</span>
-            </div>
+          <div className="border-border mt-6 flex justify-between border-t pt-4 font-semibold">
+            <span>Total</span>
+            <span>{formatPrice(totalPrice)}</span>
           </div>
         </div>
       </div>

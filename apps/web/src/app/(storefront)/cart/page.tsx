@@ -15,8 +15,6 @@ import {
   STAGGERS,
 } from "@/lib/design-system";
 
-const PLATFORM_FEE_RATE = 0.05;
-
 export default function CartPage() {
   const { items, removeItem, totalPrice, clearCart } = useCart();
   const { ref: contentRef, isInView: contentInView } = useScrollReveal({
@@ -162,7 +160,7 @@ export default function CartPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-foreground font-bold">
-                      ${item.price.toFixed(2)}
+                      {`$${item.price.toFixed(2)}`}
                     </span>
                     <Button
                       className="text-muted-foreground h-8 w-8 hover:text-red-500"
@@ -217,22 +215,14 @@ export default function CartPage() {
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Subtotal</span>
                 <span className="text-foreground">
-                  ${totalPrice.toFixed(2)}
-                </span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">
-                  Platform fee ({PLATFORM_FEE_RATE * 100}%)
-                </span>
-                <span className="text-foreground">
-                  ${(totalPrice * PLATFORM_FEE_RATE).toFixed(2)}
+                  {`$${totalPrice.toFixed(2)}`}
                 </span>
               </div>
               <div className="border-border border-t pt-3">
                 <div className="flex justify-between font-semibold">
                   <span className="text-foreground">Total</span>
                   <span className="text-foreground">
-                    ${(totalPrice * (1 + PLATFORM_FEE_RATE)).toFixed(2)}
+                    {`$${totalPrice.toFixed(2)}`}
                   </span>
                 </div>
               </div>
@@ -247,7 +237,7 @@ export default function CartPage() {
               </Link>
             </Button>
             <p className="text-muted-foreground mt-4 text-center text-xs">
-              Secure checkout powered by Stripe
+              Secure checkout by Bachs
             </p>
           </motion.div>
         </div>

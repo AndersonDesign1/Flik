@@ -92,8 +92,7 @@ export default async function ProductPage({ params }: PageProps) {
                 Buy Now
               </Button>
               <p className="text-muted-foreground flex items-center justify-center gap-1 text-center text-xs">
-                <ShieldCheck className="h-3 w-3" /> Secure checkout powered by
-                Stripe
+                <ShieldCheck className="h-3 w-3" /> Secure checkout by Bachs
               </p>
             </div>
 

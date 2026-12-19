@@ -1,60 +1,154 @@
-import { CheckCircle, Download, Mail } from "lucide-react";
+"use client";
+
+import { useAction, useQuery } from "convex/react";
+import { CheckCircle, Clock, XCircle } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { useCart } from "@/contexts/cart-context";
+import { api } from "../../../../../convex/_generated/api";
+import type { Id } from "../../../../../convex/_generated/dataModel";
 
-export default function OrderSuccessPage() {
+const SYNC_INTERVAL_MS = 3000;
+const MAX_SYNC_ATTEMPTS = 10;
+
+function formatPrice(amount: number, currency: string) {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(
+    amount
+  );
+}
+
+function OrderStatus() {
+  const orderId = useSearchParams().get("order") ?? "";
+  const order = useQuery(api.payments.getMyOrder, { orderId });
+  const syncMyOrder = useAction(api.payments.syncMyOrder);
+  const { clearCart } = useCart();
+  const attempts = useRef(0);
+
+  // The webhook normally marks the order paid within seconds. If it hasn't
+  // yet, ask Bachs directly a few times.
+  useEffect(() => {
+    if (order?.status !== "pending") {
+      return;
+    }
+    const timer = setInterval(() => {
+      attempts.current += 1;
+      if (attempts.current > MAX_SYNC_ATTEMPTS) {
+        clearInterval(timer);
+        return;
+      }
+      syncMyOrder({ orderId: order._id as Id<"orders"> }).catch(() => {
+        // The next attempt or the webhook will catch up.
+      });
+    }, SYNC_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [order?._id, order?.status, syncMyOrder]);
+
+  useEffect(() => {
+    if (order?.status === "paid") {
+      clearCart();
+    }
+  }, [order?.status, clearCart]);
+
+  if (order === undefined) {
+    return <p className="text-muted-foreground">Loading your order…</p>;
+  }
+
+  if (order === null) {
+    return (
+      <>
+        <h1 className="font-display text-foreground text-3xl font-bold">
+          We couldn't find that order
+        </h1>
+        <p className="text-muted-foreground max-w-md">
+          Log in with the account you bought with, then check your library.
+        </p>
+        <Button asChild>
+          <Link href="/account/library">Go to your library</Link>
+        </Button>
+      </>
+    );
+  }
+
+  const paid = order.status === "paid";
+  const pending = order.status === "pending";
+  let Icon = XCircle;
+  let iconClass = "bg-danger-subtle text-danger";
+  if (paid) {
+    Icon = CheckCircle;
+    iconClass = "bg-success-subtle text-success";
+  } else if (pending) {
+    Icon = Clock;
+    iconClass = "bg-warning-subtle text-warning";
+  }
+
+  let heading = "Payment didn't go through";
+  let body = "Nothing was charged. Go back to your cart to try again.";
+  if (paid) {
+    heading = "You're all set";
+    body = "Your downloads are in your library, ready whenever you are.";
+  } else if (pending) {
+    heading = "Confirming your payment";
+    body =
+      "This usually takes a few seconds. Bank transfers and stablecoin payments can take a little longer. You can leave this page; your library updates on its own.";
+  }
+
   return (
-    <div className="mx-auto flex min-h-[70vh] max-w-2xl flex-col items-center justify-center px-6 py-12 text-center">
-      {/* Success Icon */}
-      <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-green-100">
-        <CheckCircle className="h-10 w-10 text-green-600" />
+    <>
+      <div
+        className={`flex size-20 items-center justify-center rounded-full ${iconClass}`}
+      >
+        <Icon className="size-10" />
       </div>
-
-      <h1 className="mb-2 text-3xl font-bold text-gray-900">
-        Payment Successful!
+      <h1 className="font-display text-foreground text-3xl font-bold">
+        {heading}
       </h1>
-      <p className="mb-8 max-w-md text-gray-600">
-        Thank you for your purchase. Your download links have been sent to your
-        email.
-      </p>
+      <p className="text-muted-foreground max-w-md">{body}</p>
 
-      {/* Order Details */}
-      <div className="mb-8 w-full max-w-sm rounded-xl border border-gray-200 bg-white p-6">
-        <div className="space-y-4">
-          <div className="flex items-center gap-3 text-left">
-            <Mail className="h-5 w-5 text-gray-400" />
-            <div>
-              <p className="text-sm font-medium text-gray-900">
-                Check your email
-              </p>
-              <p className="text-xs text-gray-500">
-                Download links sent to your inbox
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 text-left">
-            <Download className="h-5 w-5 text-gray-400" />
-            <div>
-              <p className="text-sm font-medium text-gray-900">
-                Access your library
-              </p>
-              <p className="text-xs text-gray-500">
-                Download anytime from your account
-              </p>
-            </div>
-          </div>
+      <div className="border-border bg-surface-1 w-full max-w-sm rounded-xl border p-6 text-left">
+        <p className="text-muted-foreground mb-3 text-xs">
+          {order.storeName ? `From ${order.storeName}` : "Your order"}
+        </p>
+        <ul className="flex flex-col gap-2">
+          {order.items.map((item) => (
+            <li className="text-foreground text-sm" key={item.productId}>
+              {item.name}
+            </li>
+          ))}
+        </ul>
+        <div className="border-border mt-4 flex justify-between border-t pt-3 text-sm font-semibold">
+          <span>Total</span>
+          <span>{formatPrice(order.amount, order.currency)}</span>
         </div>
       </div>
 
-      {/* Actions */}
       <div className="flex gap-4">
+        {paid ? (
+          <Button asChild>
+            <Link href="/account/library">Go to your library</Link>
+          </Button>
+        ) : (
+          <Button asChild variant={pending ? "outline" : "default"}>
+            <Link href="/cart">Back to cart</Link>
+          </Button>
+        )}
         <Button asChild variant="outline">
-          <Link href="/account/library">Go to Library</Link>
-        </Button>
-        <Button asChild>
-          <Link href="/categories">Continue Shopping</Link>
+          <Link href="/search">Keep browsing</Link>
         </Button>
       </div>
+    </>
+  );
+}
+
+export default function OrderSuccessPage() {
+  return (
+    <div className="mx-auto flex min-h-[70vh] max-w-2xl flex-col items-center justify-center gap-6 px-6 py-12 text-center">
+      <Suspense
+        fallback={<p className="text-muted-foreground">Loading your order…</p>}
+      >
+        <OrderStatus />
+      </Suspense>
     </div>
   );
 }

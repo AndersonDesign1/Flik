@@ -39,11 +39,50 @@ The tests run the real Convex queries and mutations against an in-memory backend
 - `convex/test/products.test.ts`: who can sell, product validation, file ownership, and that drafts stay private
 - `convex/test/stores.test.ts`: store creation rules and the public store page (filters, sorting, paging)
 - `convex/test/platform.test.ts`: which workspaces each role sees, and that admin data is locked to the right roles
+- `convex/test/payments.test.ts` and `convex/lib/bachs.test.ts`: checkout rules, webhook handling (repeats, wrong amounts, unknown orders), who can download a file, fees and webhook signatures
 - `src/proxy.test.ts` and `src/lib/auth-permissions.test.ts`: login redirects, and what staff can do through Better Auth
 
 GitHub Actions (`.github/workflows/ci.yml`) runs the typechecks and tests on every pull request and push to `main`. It also lints the files a pull request changes. The rest of the repo still has older lint errors, so CI doesn't lint every file yet.
 
 `convex/test/harness.utils.ts` sets up the backend and lets a test pick the signed-in user with `signInAs`. When you add a mutation that checks who the caller is, add a test that a caller without access is refused.
+
+## Payments (Bachs)
+
+Checkout runs on [Bachs](https://docs.bachs.io) Connect, in sandbox (test) mode. Each order is a destination charge: the buyer pays on a Bachs page, the seller's connected account gets the money, and Flik keeps its fee (7% on the Starter plan). The code is in `apps/web/convex/payments.ts` and `apps/web/convex/lib/bachs.ts`.
+
+How a purchase works:
+
+1. `/checkout` calls `startCheckout`. It saves a pending order, using prices from the database and never from the browser, then creates the Bachs checkout and sends the buyer there.
+2. Bachs calls `POST /bachs/webhook` on the Convex site URL. `convex/http.ts` checks the signature, then `handleBachsEvent` marks the order paid once the amount and currency match, and adds the products to the buyer's library. Each event is handled once.
+3. Bachs sends the buyer back to `/order/success`. That page also asks Bachs for the checkout status, in case the webhook is late.
+
+Sellers add their bank on `/dashboard/payouts`, which creates their Bachs connected account (Nigeria only for now). A store without one can still give away free products, but can't take payments.
+
+Set these on each Convex deployment (`bunx convex env set NAME value`):
+
+| Variable | What it is |
+| --- | --- |
+| `BACHS_API_KEY` | Secret key from the Bachs dashboard (`sk_sandbox_…` for test mode) |
+| `BACHS_WEBHOOK_SECRET` | Signing secret of the webhook endpoint below |
+| `BACHS_API_BASE` | Optional. Defaults to `https://sandbox-api.bachs.io`; set `https://api.bachs.io` to go live |
+| `SITE_URL` | Public address of the web app. Bachs sends buyers back here |
+
+In the Bachs dashboard, add a webhook endpoint at `https://<deployment>.convex.site/bachs/webhook` with at least the `checkout.completed` event, and copy its signing secret into `BACHS_WEBHOOK_SECRET`.
+
+Current setup (Bachs sandbox account):
+
+| Convex deployment | Webhook endpoint | Status |
+| --- | --- | --- |
+| Dev, `tough-bullfrog-76` | `https://tough-bullfrog-76.convex.site/bachs/webhook` | Live. A test purchase was paid and delivered end to end |
+| Production, `peaceful-capybara-929` | `https://peaceful-capybara-929.convex.site/bachs/webhook` | Endpoint and variables added. Run `npx convex deploy` after merging, since the webhook route and new tables ship with that deploy |
+
+To check a deployment's webhook route, send it an unsigned request. It should answer `400`; a `404` means the payments code isn't deployed there yet:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://<deployment>.convex.site/bachs/webhook -d '{}'
+```
+
+Bachs refuses `localhost` return addresses. To try checkout locally, set `SITE_URL` to a public tunnel to your dev server (or to the deployed site, then open `/order/success?order=<id>` on localhost yourself). Pay with test card `4242 4242 4242 4242`, any future date and any CVC.
 
 ## Design system
 
