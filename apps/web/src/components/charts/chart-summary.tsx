@@ -22,9 +22,7 @@ const MONTH_ONLY = /^[A-Z][a-z]{2}(?: \d{4})?$/u;
 
 /** "in Dec" for a month on its own, "on Dec 6" for a day. */
 function when(label: string | undefined) {
-  return MONTH_ONLY.test(label ?? "")
-    ? `in ${label}`
-    : `on ${label}`;
+  return MONTH_ONLY.test(label ?? "") ? `in ${label}` : `on ${label}`;
 }
 
 /**
