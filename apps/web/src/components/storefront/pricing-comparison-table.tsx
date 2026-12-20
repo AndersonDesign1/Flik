@@ -15,7 +15,6 @@ import {
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -261,25 +260,23 @@ function MobileComparisonTable() {
                 <span className="text-foreground text-sm font-semibold">
                   {feature.name}
                 </span>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        className="text-muted-foreground/50 hover:text-muted-foreground inline-flex cursor-help items-center transition-colors"
-                        type="button"
-                      >
-                        <HelpCircle className="size-3.5" />
-                        <span className="sr-only">Explain {feature.name}</span>
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent
-                      className="bg-popover text-popover-foreground max-w-[200px] border text-center shadow-sm"
-                      sideOffset={8}
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      className="text-muted-foreground/50 hover:text-muted-foreground inline-flex cursor-help items-center transition-colors"
+                      type="button"
                     >
-                      <p>{feature.description}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+                      <HelpCircle className="size-3.5" />
+                      <span className="sr-only">Explain {feature.name}</span>
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent
+                    className="bg-popover text-popover-foreground max-w-[200px] border text-center shadow-sm"
+                    sideOffset={8}
+                  >
+                    <p>{feature.description}</p>
+                  </TooltipContent>
+                </Tooltip>
               </div>
 
               {/* Plan rows for this feature */}
@@ -349,27 +346,25 @@ function DesktopComparisonTable() {
                     <span className="text-foreground text-lg font-semibold">
                       {feature.name}
                     </span>
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <button
-                            className="text-muted-foreground/50 hover:text-muted-foreground inline-flex cursor-help items-center transition-colors"
-                            type="button"
-                          >
-                            <HelpCircle className="size-4" />
-                            <span className="sr-only">
-                              Explain {feature.name}
-                            </span>
-                          </button>
-                        </TooltipTrigger>
-                        <TooltipContent
-                          className="bg-popover text-popover-foreground max-w-[200px] border text-center shadow-sm"
-                          sideOffset={8}
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <button
+                          className="text-muted-foreground/50 hover:text-muted-foreground inline-flex cursor-help items-center transition-colors"
+                          type="button"
                         >
-                          <p>{feature.description}</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
+                          <HelpCircle className="size-4" />
+                          <span className="sr-only">
+                            Explain {feature.name}
+                          </span>
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent
+                        className="bg-popover text-popover-foreground max-w-[200px] border text-center shadow-sm"
+                        sideOffset={8}
+                      >
+                        <p>{feature.description}</p>
+                      </TooltipContent>
+                    </Tooltip>
                   </div>
                 </TableCell>
 

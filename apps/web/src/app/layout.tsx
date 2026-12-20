@@ -5,6 +5,7 @@ import { ImpersonationBanner } from "@/components/auth/impersonation-banner";
 import { DevTools } from "@/components/dev/dev-tools";
 import { ConvexClientProvider } from "@/components/providers/convex-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -44,8 +45,10 @@ export default function RootLayout({
         <ConvexClientProvider>
           <ImpersonationBanner />
           <NuqsAdapter>
-            {children}
-            <DevTools />
+            <TooltipProvider>
+              {children}
+              <DevTools />
+            </TooltipProvider>
           </NuqsAdapter>
         </ConvexClientProvider>
         <Toaster />

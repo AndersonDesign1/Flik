@@ -5,8 +5,12 @@ import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import { asChildProps } from "@/components/ui/slot";
 import { cn } from "@/lib/utils";
 
+/**
+ * One provider sits at the app root, so the first tooltip in a group waits
+ * and the next ones open at once.
+ */
 function TooltipProvider({
-  delayDuration = 0,
+  delayDuration = 400,
   delay,
   ...props
 }: TooltipPrimitive.Provider.Props & { delayDuration?: number }) {
@@ -20,11 +24,7 @@ function TooltipProvider({
 }
 
 function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {
-  return (
-    <TooltipProvider>
-      <TooltipPrimitive.Root data-slot="tooltip" {...props} />
-    </TooltipProvider>
-  );
+  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
 }
 
 function TooltipTrigger({
