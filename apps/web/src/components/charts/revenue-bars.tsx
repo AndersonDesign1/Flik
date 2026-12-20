@@ -406,6 +406,8 @@ export function RevenueBars({
                 hugEdges={false}
                 indices={xLabelIndices(count, plotRight - plotLeft, 56)}
                 labels={labels}
+                maxX={width}
+                minX={plotLeft}
                 y={height - 6}
               />
             </svg>

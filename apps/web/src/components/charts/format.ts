@@ -16,6 +16,8 @@ const compactMoney = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
   notation: "compact",
+  // Node's ICU pads "$40" to "$40.0" without a minimum, which broke hydration.
+  minimumFractionDigits: 0,
   maximumFractionDigits: 1,
 });
 
