@@ -1,265 +1,198 @@
 "use client";
 
-import {
-  MoonIcon as Moon,
-  PlusIcon as Plus,
-  SunIcon as Sun,
-} from "@phosphor-icons/react/ssr";
-import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import { MoonIcon as Moon, SunIcon as Sun } from "@phosphor-icons/react/ssr";
+import type { ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { COMPONENT_CATALOG } from "@/lib/design-catalog";
+import { cn } from "@/lib/utils";
 import { ChartSamples } from "./chart-samples";
+import { ComponentCatalog } from "./components-section";
+import { IconTokens } from "./icons-section";
+import { StorePlayground } from "./store-playground";
+import {
+  ColourTokens,
+  MotionTokens,
+  ShapeTokens,
+  TypeTokens,
+} from "./tokens-section";
 
-// Living reference for the Flik design system. The rules live in
-// docs/design-system; this page renders the real tokens and components.
+// Living reference for the Flik design system, rendered from the real
+// tokens and components. Rules for agents: .claude/skills/flik-design.
 
-const COLOR_GROUPS: { title: string; tokens: string[] }[] = [
-  {
-    title: "Surfaces and text",
-    tokens: [
-      "background",
-      "surface-1",
-      "surface-2",
-      "foreground",
-      "muted-foreground",
-      "border",
-      "border-strong",
-    ],
-  },
-  {
-    title: "Brand",
-    tokens: [
-      "primary",
-      "primary-violet-50",
-      "primary-violet-900",
-      "secondary",
-      "secondary-strong",
-      "accent",
-      "accent-strong",
-    ],
-  },
-  {
-    title: "Status",
-    tokens: [
-      "success",
-      "success-subtle",
-      "warning",
-      "warning-subtle",
-      "danger",
-      "danger-subtle",
-      "info",
-      "info-subtle",
-    ],
-  },
-  {
-    title: "Charts",
-    tokens: ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"],
-  },
-];
+const SECTIONS = [
+  { id: "colour", label: "Colour" },
+  { id: "type", label: "Type" },
+  { id: "shape", label: "Space and shape" },
+  { id: "motion", label: "Motion" },
+  { id: "components", label: "Components" },
+  { id: "icons", label: "Icons" },
+  { id: "charts", label: "Charts" },
+  { id: "store", label: "Store theme" },
+] as const;
 
-const TYPE_STYLES = [
-  {
-    name: "display-xl",
-    className:
-      "font-display text-6xl leading-[1.05] font-bold tracking-[-0.03em]",
-    sample: "Sell your digital products in a Flik.",
-  },
-  {
-    name: "display-md",
-    className: "font-display text-4xl leading-[1.15] font-semibold",
-    sample: "Simple pricing that scales with you",
-  },
-  {
-    name: "heading-2",
-    className: "text-[28px] leading-tight font-semibold tracking-tight",
-    sample: "Overview",
-  },
-  {
-    name: "heading-4",
-    className: "text-xl leading-snug font-semibold",
-    sample: "Payout settings",
-  },
-  {
-    name: "body",
-    className: "text-base",
-    sample: "Get your money in minutes, not days, with instant payouts.",
-  },
-  {
-    name: "body-sm",
-    className: "text-sm",
-    sample: "Regular payout schedule to your connected bank account.",
-  },
-  {
-    name: "caption",
-    className: "text-muted-foreground text-xs font-medium",
-    sample: "Updated 2 min ago",
-  },
-  {
-    name: "code",
-    className: "font-mono text-[13px]",
-    sample: "flik.store/flik-qa-store",
-  },
-];
+type SectionId = (typeof SECTIONS)[number]["id"];
 
 function Section({
-  title,
   children,
+  id,
+  intro,
+  title,
 }: {
+  children: ReactNode;
+  id: SectionId;
+  intro?: string;
   title: string;
-  children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-6">
-      <h2 className="text-muted-foreground text-sm font-medium">{title}</h2>
+    <section
+      aria-labelledby={`${id}-title`}
+      className="flex scroll-mt-8 flex-col gap-6"
+      id={id}
+    >
+      <div className="flex flex-col gap-2">
+        <h2 className="text-title-1 text-balance" id={`${id}-title`}>
+          {title}
+        </h2>
+        {intro ? (
+          <p className="text-body-sm text-muted-foreground max-w-2xl text-pretty">
+            {intro}
+          </p>
+        ) : null}
+      </div>
       {children}
     </section>
   );
 }
 
+/** Marks the section nearest the top of the screen in the index. */
+function useActiveSection(): SectionId {
+  const [active, setActive] = useState<SectionId>("colour");
+  useEffect(() => {
+    const nodes = SECTIONS.map((section) =>
+      document.querySelector<HTMLElement>(`#${section.id}`)
+    ).filter((node): node is HTMLElement => node !== null);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        const first = visible[0]?.target.id as SectionId | undefined;
+        if (first) {
+          setActive(first);
+        }
+      },
+      { rootMargin: "0px 0px -70% 0px" }
+    );
+    for (const node of nodes) {
+      observer.observe(node);
+    }
+    return () => observer.disconnect();
+  }, []);
+  return active;
+}
+
 export default function DesignSystemPage() {
   const [dark, setDark] = useState(false);
+  const active = useActiveSection();
 
   return (
-    <div className={dark ? "dark" : ""}>
-      <div className="bg-background text-foreground min-h-screen">
-        <div className="mx-auto flex max-w-6xl flex-col gap-16 px-6 py-12">
-          <header className="flex flex-wrap items-end justify-between gap-6">
-            <div className="flex flex-col gap-2">
-              <h1 className="font-display text-5xl font-bold tracking-tight">
-                Flik design system
-              </h1>
-              <p className="text-muted-foreground max-w-xl">
-                Tokens and components as they render in the app. Rules and
-                usage:{" "}
-                <code className="font-mono text-sm">docs/design-system</code>.
-              </p>
-            </div>
-            <Button
-              aria-label={dark ? "Show light theme" : "Show dark theme"}
-              onClick={() => setDark((d) => !d)}
-              variant="outline"
-            >
-              {dark ? <Sun /> : <Moon />}
-              {dark ? "Light theme" : "Dark theme"}
-            </Button>
-          </header>
+    <div className={dark ? "dark" : undefined}>
+      <div className="bg-background text-foreground min-h-dvh">
+        <div className="mx-auto flex max-w-7xl gap-12 px-6 py-12">
+          <nav
+            aria-label="On this page"
+            className="sticky top-12 hidden h-fit w-44 shrink-0 flex-col gap-1 lg:flex"
+          >
+            <span className="text-overline text-muted-foreground mb-2 font-mono uppercase">
+              On this page
+            </span>
+            {SECTIONS.map((section) => (
+              <a
+                aria-current={active === section.id ? "true" : undefined}
+                className={cn(
+                  "text-body-sm hover:bg-accent rounded-md px-3 py-1.5",
+                  active === section.id
+                    ? "bg-accent text-foreground font-medium"
+                    : "text-muted-foreground"
+                )}
+                href={`#${section.id}`}
+                key={section.id}
+              >
+                {section.label}
+              </a>
+            ))}
+          </nav>
 
-          <Section title="Colour">
-            <div className="flex flex-col gap-8">
-              {COLOR_GROUPS.map((group) => (
-                <div className="flex flex-col gap-3" key={group.title}>
-                  <h3 className="text-sm font-semibold">{group.title}</h3>
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-                    {group.tokens.map((token) => (
-                      <div className="flex flex-col gap-2" key={token}>
-                        <div
-                          className="border-border h-14 rounded-lg border"
-                          style={{
-                            background: `var(--${token}, var(--color-${token}))`,
-                          }}
-                        />
-                        <p className="font-mono text-xs">{token}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Section>
-
-          <Section title="Type">
-            <div className="divide-border divide-y">
-              {TYPE_STYLES.map((style) => (
-                <div
-                  className="grid gap-2 py-4 sm:grid-cols-[140px_1fr] sm:items-baseline"
-                  key={style.name}
-                >
-                  <span className="text-muted-foreground font-mono text-xs">
-                    {style.name}
-                  </span>
-                  <span className={style.className}>{style.sample}</span>
-                </div>
-              ))}
-            </div>
-          </Section>
-
-          <Section title="Buttons">
-            <div className="flex flex-wrap items-center gap-3">
-              <Button>Create product</Button>
-              <Button variant="secondary">Save draft</Button>
-              <Button variant="outline">Preview store</Button>
-              <Button variant="ghost">Cancel</Button>
-              <Button variant="destructive">Delete product</Button>
-              <Button variant="link">View all orders</Button>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button size="sm">Small</Button>
-              <Button>Default</Button>
-              <Button size="lg">Start selling</Button>
-              <Button aria-label="Add" size="icon" variant="outline">
-                <Plus />
-              </Button>
-              <Button disabled>Publishing…</Button>
-            </div>
-          </Section>
-
-          <Section title="Badges">
-            <div className="flex flex-wrap gap-2">
-              <Badge>New</Badge>
-              <Badge variant="secondary">Draft</Badge>
-              <Badge variant="outline">Digital</Badge>
-              <Badge variant="brand">Pro plan</Badge>
-              <Badge variant="success">Paid</Badge>
-              <Badge variant="warning">Pending payout</Badge>
-              <Badge variant="destructive">Refunded</Badge>
-              <Badge variant="info">Processing</Badge>
-            </div>
-          </Section>
-
-          <Section title="Cards and inputs">
-            <div className="grid gap-6 md:grid-cols-2">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Total revenue</CardTitle>
-                  <Badge variant="success">+12.4%</Badge>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-[28px] font-semibold tracking-tight tabular-nums">
-                    $12,480.00
-                  </p>
-                </CardContent>
-                <CardFooter className="text-muted-foreground text-sm">
-                  vs. $11,103.00 last month
-                </CardFooter>
-              </Card>
-              <div className="flex flex-col gap-4">
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="ds-name">Product name</Label>
-                  <Input id="ds-name" placeholder="e.g. Notion Planner…" />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="ds-price">Price</Label>
-                  <Input aria-invalid defaultValue="0.50" id="ds-price" />
-                  <p className="text-destructive text-xs">
-                    Price must be at least $1.00.
-                  </p>
-                </div>
+          <main className="flex min-w-0 flex-1 flex-col gap-20">
+            <header className="flex flex-wrap items-end justify-between gap-6">
+              <div className="flex flex-col gap-2">
+                <h1 className="font-display text-display-lg text-balance">
+                  Flik design system
+                </h1>
+                <p className="text-body text-muted-foreground max-w-xl text-pretty">
+                  Tokens, {COMPONENT_CATALOG.length} components, icons, charts
+                  and store themes, rendered from the code the app ships.
+                </p>
               </div>
-            </div>
-          </Section>
+              <Button
+                aria-pressed={dark}
+                onClick={() => setDark((value) => !value)}
+                variant="outline"
+              >
+                {dark ? <Sun /> : <Moon />}
+                {dark ? "Light theme" : "Dark theme"}
+              </Button>
+            </header>
 
-          <Section title="Charts">
-            <ChartSamples />
-          </Section>
+            <Section id="colour" title="Colour">
+              <ColourTokens />
+            </Section>
+
+            <Section
+              id="type"
+              intro="Bricolage Grotesque for storefront and marketing headlines, Geist for the rest, Geist Mono for data about data."
+              title="Type"
+            >
+              <TypeTokens />
+            </Section>
+
+            <Section id="shape" title="Space and shape">
+              <ShapeTokens />
+            </Section>
+
+            <Section id="motion" title="Motion">
+              <MotionTokens />
+            </Section>
+
+            <Section
+              id="components"
+              intro="Driven by src/lib/design-catalog.ts, the same list the flik-design skill uses."
+              title="Components"
+            >
+              <ComponentCatalog />
+            </Section>
+
+            <Section
+              id="icons"
+              intro="Phosphor only, in currentColor. An icon never carries meaning alone."
+              title="Icons"
+            >
+              <IconTokens />
+            </Section>
+
+            <Section
+              id="charts"
+              intro="Flik’s own chart kit in src/components/charts."
+              title="Charts"
+            >
+              <ChartSamples />
+            </Section>
+
+            <Section id="store" title="Store theme">
+              <StorePlayground />
+            </Section>
+          </main>
         </div>
       </div>
     </div>
