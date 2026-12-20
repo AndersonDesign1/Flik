@@ -10,14 +10,16 @@ import { cn } from "@/lib/utils";
  * and the next ones open at once.
  */
 function TooltipProvider({
-  delayDuration = 400,
+  delayDuration = 500,
   delay,
+  timeout = 300,
   ...props
 }: TooltipPrimitive.Provider.Props & { delayDuration?: number }) {
   return (
     <TooltipPrimitive.Provider
       data-slot="tooltip-provider"
       delay={delay ?? delayDuration}
+      timeout={timeout}
       {...props}
     />
   );
