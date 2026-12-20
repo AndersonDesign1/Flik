@@ -4,10 +4,12 @@ import {
   Head,
   Heading,
   Html,
+  Img,
   Preview,
   Section,
   Text,
 } from "react-email";
+import { LOGO_URL } from "./brand";
 
 interface OTPEmailProps {
   otp: string;
@@ -22,8 +24,13 @@ export function OTPEmail({ otp, userName }: OTPEmailProps) {
       <Body style={main}>
         <Container style={container}>
           <Section style={logoSection}>
-            <div style={logo}>F</div>
-            <Text style={logoText}>Flik</Text>
+            <Img
+              alt="Flik"
+              height="32"
+              src={LOGO_URL}
+              style={logo}
+              width="99"
+            />
           </Section>
 
           <Heading style={heading}>Your Flik code</Heading>
@@ -74,25 +81,6 @@ const logoSection = {
 
 const logo = {
   display: "inline-block",
-  width: "40px",
-  height: "40px",
-  backgroundColor: "#7c3aed",
-  borderRadius: "10px",
-  color: "#ffffff",
-  fontSize: "20px",
-  fontWeight: "bold",
-  lineHeight: "40px",
-  textAlign: "center" as const,
-  verticalAlign: "middle",
-};
-
-const logoText = {
-  display: "inline-block",
-  marginLeft: "8px",
-  fontSize: "24px",
-  fontWeight: "bold",
-  color: "#1a1a1a",
-  verticalAlign: "middle",
 };
 
 const heading = {
@@ -132,5 +120,3 @@ const footer = {
   textAlign: "center" as const,
   marginTop: "32px",
 };
-
-export default OTPEmail;

@@ -1,0 +1,42 @@
+<svg
+  aria-label="Flik"
+  role="img"
+  viewBox="0 0 64 64"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <rect fill="#6d28d9" height="64" width="64" />
+  <mask height="64" id="m" maskUnits="userSpaceOnUse" width="64" x="0" y="0">
+    <rect fill="#fff" height="64" width="64" />
+    <rect
+      fill="#000"
+      height="32"
+      rx="6"
+      stroke="#000"
+      stroke-width="6"
+      transform="rotate(12 26 42)"
+      width="24"
+      x="26"
+      y="10"
+    />
+  </mask>
+  <g transform="translate(7.039999999999999 7.039999999999999) scale(0.78)">
+    <rect
+      fill="#bca6fd"
+      height="32"
+      mask="url(#m)"
+      rx="6"
+      width="24"
+      x="8"
+      y="22"
+    />
+    <rect
+      fill="#ffffff"
+      height="32"
+      rx="6"
+      transform="rotate(12 26 42)"
+      width="24"
+      x="26"
+      y="10"
+    />
+  </g>
+</svg>

@@ -13,6 +13,7 @@ import {
 } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { FlikLogo, FlikMark } from "@/components/brand/flik-logo";
 import {
   Sidebar,
   SidebarContent,
@@ -60,16 +61,19 @@ export function DashboardSidebar() {
     <Sidebar variant="inset">
       <SidebarHeader className="border-border border-b px-4 py-3">
         <Link
-          className="text-foreground flex items-center gap-2.5 font-semibold tracking-tight transition-all duration-200 hover:opacity-80"
+          className="text-foreground flex min-h-8 items-center transition-opacity duration-200 hover:opacity-80"
           href="/"
           onClick={handleLinkClick}
         >
-          <div className="bg-brand text-brand-foreground flex h-7 w-7 items-center justify-center rounded-lg">
-            <span className="text-xs font-bold">F</span>
-          </div>
-          <span className="text-sm font-semibold group-data-[collapsible=icon]:hidden">
-            Flik
-          </span>
+          <FlikLogo
+            className="group-data-[collapsible=icon]:hidden"
+            height={20}
+          />
+          <FlikMark
+            className="hidden group-data-[collapsible=icon]:block"
+            label="Flik"
+            size={28}
+          />
         </Link>
       </SidebarHeader>
 
