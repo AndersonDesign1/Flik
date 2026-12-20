@@ -8,6 +8,17 @@ import { getViewerDashboardMode } from "@/lib/dashboard-mode";
 import { canAccessSellerWorkspace } from "@/lib/workspaces";
 import { api } from "../../../../convex/_generated/api";
 
+const SELLER_TITLES = {
+  "/dashboard": "Home",
+  "/dashboard/products": "Products",
+  "/dashboard/analytics": "Analytics",
+  "/dashboard/customers": "Customers",
+  "/dashboard/payouts": "Payouts",
+  "/dashboard/settings": "Settings",
+  "/dashboard/help": "Help centre",
+  "/dashboard/feedback": "Feedback",
+};
+
 export default async function DashboardLayout({
   children,
 }: {
@@ -44,6 +55,7 @@ export default async function DashboardLayout({
 
   return (
     <DashboardShell
+      pageTitles={SELLER_TITLES}
       searchRole="seller"
       sidebar={<DashboardSidebar />}
       title="Dashboard"

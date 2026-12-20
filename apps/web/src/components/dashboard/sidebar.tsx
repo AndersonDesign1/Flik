@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/sidebar";
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
+  { href: "/dashboard", label: "Home", icon: LayoutGrid },
   { href: "/dashboard/products", label: "Products", icon: Box },
   {
     href: "/dashboard/analytics",

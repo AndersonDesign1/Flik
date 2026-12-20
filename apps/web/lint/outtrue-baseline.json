@@ -507,7 +507,6 @@
     "src/components/dashboard/customers/customers-content.tsx": 1,
     "src/components/dashboard/live/live-analytics.tsx": 1,
     "src/components/dashboard/live/live-customers.tsx": 3,
-    "src/components/dashboard/live/live-overview.tsx": 1,
     "src/components/dashboard/live/live-payouts.tsx": 6,
     "src/components/dashboard/live/live-shared.tsx": 3,
     "src/components/dashboard/live/sale-detail.tsx": 2,

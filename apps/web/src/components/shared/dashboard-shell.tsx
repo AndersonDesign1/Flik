@@ -2,6 +2,7 @@
 
 import { ShoppingCartIcon as ShoppingCart } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { NotificationDropdown } from "@/components/dashboard/notification-dropdown";
 import { ProfileMenu } from "@/components/dashboard/profile-menu";
@@ -38,21 +39,44 @@ function CartButton() {
 
 interface DashboardShellProps {
   children: ReactNode;
+  /**
+   * Header titles by route, longest match first, so each page names
+   * itself ("Payouts") instead of the whole area ("Dashboard").
+   */
+  pageTitles?: Record<string, string>;
   searchRole?: SearchRole;
   sidebar: ReactNode;
   title: string;
 }
 
+/** The title for the longest route in `titles` that `pathname` sits under. */
+export function titleFor(
+  pathname: string,
+  fallback: string,
+  titles?: Record<string, string>
+) {
+  if (!titles) {
+    return fallback;
+  }
+  const [match] = Object.keys(titles)
+    .filter((route) => pathname === route || pathname.startsWith(`${route}/`))
+    .sort((a, b) => b.length - a.length);
+  return match ? (titles[match] ?? fallback) : fallback;
+}
+
 function DashboardContent({
   children,
+  pageTitles,
   sidebar,
   title,
   searchRole = "seller",
 }: DashboardShellProps) {
   const isUser = searchRole === "user";
+  const pathname = usePathname();
   const { role, isLoading: isRoleLoading } = useCurrentRole();
   const rolePresentation = getRolePresentation(role);
-  const showRoleBadge = searchRole !== "user";
+  // Staff and admins see their role; a seller's "User" badge said nothing.
+  const showRoleBadge = searchRole !== "user" && role !== "user";
 
   return (
     <NotificationsProvider>
@@ -64,7 +88,7 @@ function DashboardContent({
               <SidebarTrigger className="-ml-1" />
               <div className="flex items-center gap-2">
                 <h1 className="text-foreground text-base font-semibold">
-                  {title}
+                  {titleFor(pathname, title, pageTitles)}
                 </h1>
                 {showRoleBadge && !isRoleLoading && (
                   <Badge
