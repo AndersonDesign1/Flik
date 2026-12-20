@@ -4,9 +4,10 @@ import { extent } from "d3-array";
 import { scaleLinear } from "d3-scale";
 import { curveMonotoneX, line } from "d3-shape";
 import { motion, useInView, useReducedMotion } from "motion/react";
-import type { PointerEvent } from "react";
+import type { KeyboardEvent, PointerEvent } from "react";
 import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { keyTarget } from "./keyboard";
 import { CHART_EASE, CHART_MOTION } from "./motion";
 import { nearestIndex } from "./scale";
 
@@ -23,6 +24,8 @@ interface KpiSparklineProps {
    */
   onScrub?: (index: number | null) => void;
   values: (number | null)[];
+  /** What a screen reader hears for a point while scrubbing, like "Dec 6: $338.00". */
+  valueText?: (index: number) => string;
   width?: number;
 }
 
@@ -106,6 +109,51 @@ function SparkMark({
   );
 }
 
+interface SparkDotProps {
+  delay: number;
+  dotIndex: number | null;
+  dotValue: number | null | undefined;
+  drawn: boolean;
+  reduced: boolean;
+  scrubbing: boolean;
+  spark: ReturnType<typeof sparkLayout>;
+}
+
+/** The violet end point, or the scrubbed point while scrubbing. */
+function SparkDot({
+  delay,
+  dotIndex,
+  dotValue,
+  drawn,
+  reduced,
+  scrubbing,
+  spark,
+}: SparkDotProps) {
+  if (
+    dotIndex === null ||
+    dotValue === null ||
+    dotValue === undefined ||
+    spark.empty
+  ) {
+    return null;
+  }
+  return (
+    <motion.circle
+      animate={{ opacity: drawn ? 1 : 0 }}
+      cx={spark.x(dotIndex)}
+      cy={spark.level ? spark.flatY : spark.y(dotValue)}
+      fill="var(--chart-1)"
+      initial={{ opacity: reduced ? 1 : 0 }}
+      r={2}
+      transition={{
+        delay: reduced || scrubbing ? 0 : delay + CHART_MOTION.reveal,
+        duration: CHART_MOTION.fade,
+        ease: CHART_EASE.out,
+      }}
+    />
+  );
+}
+
 /**
  * An 80 by 24 gray line that ends in a violet point. No axes and no
  * popup; the tile's number does the talking. Flat on the baseline when
@@ -117,6 +165,7 @@ export function KpiSparkline({
   height = 24,
   label,
   onScrub,
+  valueText,
   values,
   width = 80,
 }: KpiSparklineProps) {
@@ -134,10 +183,11 @@ export function KpiSparkline({
     onScrub?.(index);
   };
 
-  const onPointer = (event: PointerEvent<SVGSVGElement>) => {
-    if (!onScrub || spark.empty) {
-      return;
-    }
+  const scrubbable = Boolean(onScrub) && !spark.empty;
+  const lastIndex = spark.defined.length - 1;
+  const position = scrub === null ? lastIndex : spark.defined.indexOf(scrub);
+
+  const onPointer = (event: PointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     const hit = nearestIndex(
       spark.defined.map((i) => spark.x(i)),
@@ -147,16 +197,28 @@ export function KpiSparkline({
     report(hit === -1 ? null : spark.defined[hit]);
   };
 
-  return (
+  // Arrow keys, Home and End scrub the line like a pointer does; Escape
+  // gives the tile back its own number.
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const next = keyTarget(event.key, scrub, spark.defined);
+    if (next === undefined) {
+      return;
+    }
+    event.preventDefault();
+    report(next);
+  };
+
+  const art = (
     <svg
-      aria-label={label}
-      className={cn("shrink-0 overflow-visible", className)}
+      aria-hidden={scrubbable ? true : undefined}
+      aria-label={scrubbable ? undefined : label}
+      className={cn(
+        "shrink-0 overflow-visible",
+        scrubbable ? undefined : className
+      )}
       height={height}
-      onPointerLeave={() => (onScrub ? report(null) : undefined)}
-      onPointerMove={onPointer}
       ref={ref}
-      role="img"
-      style={{ touchAction: "pan-y" }}
+      role={scrubbable ? undefined : "img"}
       width={width}
     >
       <SparkMark
@@ -167,21 +229,47 @@ export function KpiSparkline({
         spark={spark}
         width={width}
       />
-      {dotIndex === null || dotValue === null || spark.empty ? null : (
-        <motion.circle
-          animate={{ opacity: drawn ? 1 : 0 }}
-          cx={spark.x(dotIndex)}
-          cy={spark.level ? spark.flatY : spark.y(dotValue)}
-          fill="var(--chart-1)"
-          initial={{ opacity: reduced ? 1 : 0 }}
-          r={2}
-          transition={{
-            delay: reduced || scrub !== null ? 0 : delay + CHART_MOTION.reveal,
-            duration: CHART_MOTION.fade,
-            ease: CHART_EASE.out,
-          }}
-        />
-      )}
+      <SparkDot
+        delay={delay}
+        dotIndex={dotIndex}
+        dotValue={dotValue}
+        drawn={drawn}
+        reduced={reduced}
+        scrubbing={scrub !== null}
+        spark={spark}
+      />
     </svg>
+  );
+
+  if (!scrubbable) {
+    return art;
+  }
+
+  const readout =
+    dotIndex === null
+      ? undefined
+      : (valueText?.(dotIndex) ?? String(values[dotIndex] ?? ""));
+
+  return (
+    <div
+      aria-label={label}
+      aria-valuemax={lastIndex}
+      aria-valuemin={0}
+      aria-valuenow={position}
+      aria-valuetext={readout}
+      className={cn(
+        "focus-visible:ring-ring inline-flex shrink-0 rounded-sm outline-none focus-visible:ring-2",
+        className
+      )}
+      onBlur={() => report(null)}
+      onKeyDown={onKeyDown}
+      onPointerLeave={() => report(null)}
+      onPointerMove={onPointer}
+      role="slider"
+      style={{ touchAction: "pan-y" }}
+      tabIndex={0}
+    >
+      {art}
+    </div>
   );
 }

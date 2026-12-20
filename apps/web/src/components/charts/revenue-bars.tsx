@@ -4,7 +4,7 @@ import { max } from "d3-array";
 import type { ScaleBand } from "d3-scale";
 import { scaleBand, scaleLinear } from "d3-scale";
 import { motion, useInView, useReducedMotion } from "motion/react";
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, PointerEvent } from "react";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -124,7 +124,6 @@ interface BarButtonsProps {
   nameFor: (index: number) => string;
   onBlur: () => void;
   onFocus: (index: number) => void;
-  onHover: (index: number | null) => void;
   onKeyDown: (event: KeyboardEvent<HTMLButtonElement>, index: number) => void;
   onToggle: (index: number) => void;
   pinned: number | null;
@@ -145,7 +144,6 @@ function BarButtons({
   nameFor,
   onBlur,
   onFocus,
-  onHover,
   onKeyDown,
   onToggle,
   pinned,
@@ -160,14 +158,12 @@ function BarButtons({
         <Button
           aria-label={nameFor(index)}
           aria-pressed={pinned === index}
-          className="absolute"
+          className="pointer-events-none absolute"
           key={key}
           onBlur={onBlur}
           onClick={() => onToggle(index)}
           onFocus={() => onFocus(index)}
           onKeyDown={(event) => onKeyDown(event, index)}
-          onPointerEnter={() => onHover(index)}
-          onPointerLeave={() => onHover(null)}
           size="icon"
           style={{
             height: baseline - top,
@@ -345,6 +341,21 @@ export function RevenueBars({
     }
   };
 
+  const nearestBar = (event: PointerEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - box.left + plotLeft;
+    let best: number | null = null;
+    let bestDistance = Number.POSITIVE_INFINITY;
+    for (let index = 0; index < count; index += 1) {
+      const distance = Math.abs(center(data[index].key) - x);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = index;
+      }
+    }
+    return best;
+  };
+
   const toggle = (index: number) => {
     const next = pinned === index ? null : index;
     setPinned(next);
@@ -400,6 +411,7 @@ export function RevenueBars({
             </svg>
 
             <ChartTooltip
+              plotLeft={plotLeft}
               plotRight={plotRight}
               top={plotTop}
               variant="inverse"
@@ -416,6 +428,28 @@ export function RevenueBars({
               )}
             </ChartTooltip>
 
+            {/* Pointer and touch pick the nearest bar anywhere on the plot,
+                so thin bars stay easy to hit. The buttons below serve the
+                keyboard and screen readers. */}
+            <div
+              aria-hidden="true"
+              className="absolute"
+              onPointerLeave={() => setHovered(null)}
+              onPointerMove={(event) => setHovered(nearestBar(event))}
+              onPointerUp={(event) => {
+                const index = nearestBar(event);
+                if (index !== null) {
+                  toggle(index);
+                }
+              }}
+              style={{
+                height: baseline - plotTop,
+                insetInlineStart: plotLeft,
+                top: plotTop,
+                touchAction: "pan-y",
+                width: plotRight - plotLeft,
+              }}
+            />
             <BarButtons
               baseline={baseline}
               center={(index) => center(data[index].key)}
@@ -424,7 +458,6 @@ export function RevenueBars({
               nameFor={nameFor}
               onBlur={() => setFocusIndex(null)}
               onFocus={setFocusIndex}
-              onHover={setHovered}
               onKeyDown={onKeyDown}
               onToggle={toggle}
               pinned={pinned}

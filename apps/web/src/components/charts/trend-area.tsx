@@ -564,6 +564,7 @@ export function TrendArea({
         />
       </svg>
       <ChartTooltip
+        plotLeft={plot.left}
         plotRight={plot.right}
         top={plot.top}
         visible={activePoint !== null}
