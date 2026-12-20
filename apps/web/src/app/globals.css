@@ -343,6 +343,69 @@
   --shadow-focus: 0 0 0 3px color-mix(in oklab, var(--ring) 20%, transparent);
 }
 
+/* Type scale from the v4 design system. Each step sets its size, line
+   height, tracking and weight, so `text-title-1` is the whole style. */
+@theme {
+  --text-display-2xl: 4.75rem;
+  --text-display-2xl--line-height: 1;
+  --text-display-2xl--letter-spacing: -0.04em;
+  --text-display-2xl--font-weight: 700;
+  --text-display-xl: 3.5rem;
+  --text-display-xl--line-height: 1.04;
+  --text-display-xl--letter-spacing: -0.035em;
+  --text-display-xl--font-weight: 700;
+  --text-display-lg: 2.75rem;
+  --text-display-lg--line-height: 1.08;
+  --text-display-lg--letter-spacing: -0.03em;
+  --text-display-lg--font-weight: 700;
+  --text-display-md: 2rem;
+  --text-display-md--line-height: 1.15;
+  --text-display-md--letter-spacing: -0.02em;
+  --text-display-md--font-weight: 650;
+  --text-title-1: 1.625rem;
+  --text-title-1--line-height: 1.2;
+  --text-title-1--letter-spacing: -0.02em;
+  --text-title-1--font-weight: 600;
+  --text-title-2: 1.25rem;
+  --text-title-2--line-height: 1.25;
+  --text-title-2--letter-spacing: -0.015em;
+  --text-title-2--font-weight: 600;
+  --text-title-3: 0.9375rem;
+  --text-title-3--line-height: 1.35;
+  --text-title-3--letter-spacing: -0.005em;
+  --text-title-3--font-weight: 600;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.55;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.5;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.4;
+  --text-label--font-weight: 500;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+  --text-caption--font-weight: 450;
+  --text-metric-xl: 2.5rem;
+  --text-metric-xl--line-height: 1.05;
+  --text-metric-xl--letter-spacing: -0.03em;
+  --text-metric-xl--font-weight: 600;
+  --text-metric: 1.75rem;
+  --text-metric--line-height: 1.15;
+  --text-metric--letter-spacing: -0.025em;
+  --text-metric--font-weight: 600;
+  --text-overline: 0.6875rem;
+  --text-overline--line-height: 1.3;
+  --text-overline--letter-spacing: 0.06em;
+  --text-overline--font-weight: 500;
+  --text-data: 0.75rem;
+  --text-data--line-height: 1.4;
+  --text-data--font-weight: 450;
+  --text-code: 0.8125rem;
+  --text-code--line-height: 1.5;
+  --text-code--font-weight: 450;
+}
+
 @theme inline {
   --color-canvas: var(--canvas);
   --color-primary-hover: var(--primary-hover);
@@ -516,6 +579,31 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Store theme. Set by StoreThemeProvider on [data-store-theme] only, so
+     these utilities follow the creator's choices inside a store and never
+     change Flik's own tokens. See .claude/skills/flik-design. */
+  --color-store-bg: var(--store-bg);
+  --color-store-surface: var(--store-surface);
+  --color-store-fg: var(--store-fg);
+  --color-store-muted: var(--store-muted);
+  --color-store-border: var(--store-border);
+  --color-store-accent: var(--store-accent);
+  --color-store-accent-hover: var(--store-accent-hover);
+  --color-store-accent-foreground: var(--store-accent-foreground);
+  --color-store-accent-soft: var(--store-accent-soft);
+  --color-store-accent-soft-foreground: var(--store-accent-soft-foreground);
+  --color-store-link: var(--store-link);
+  --color-store-ring: var(--store-ring);
+  --color-store-button: var(--store-button);
+  --color-store-button-foreground: var(--store-button-foreground);
+  --color-store-button-border: var(--store-button-border);
+  --color-store-button-hover: var(--store-button-hover);
+  --color-store-button-hover-foreground: var(--store-button-hover-foreground);
+  --radius-store: var(--store-radius);
+  --radius-store-card: var(--store-radius-card);
+  --font-store-display: var(--store-font-display);
+  --font-store-body: var(--store-font-body);
 }
 
 @layer base {

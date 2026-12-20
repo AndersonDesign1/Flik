@@ -28,6 +28,11 @@ const buttonVariants = cva(
         ghost: "text-foreground hover:bg-accent",
         link: "text-link underline-offset-4 hover:underline",
         glass: "glass text-foreground hover:bg-accent",
+        // Store theme only: use inside StoreThemeProvider.
+        store:
+          "bg-store-button text-store-button-foreground border-store-button-border hover:bg-store-button-hover hover:text-store-button-hover-foreground focus-visible:ring-store-ring focus-visible:ring-offset-store-bg border",
+        "store-quiet":
+          "border-store-border text-store-fg hover:bg-store-surface focus-visible:ring-store-ring focus-visible:ring-offset-store-bg border bg-transparent",
       },
       size: {
         default: "h-9 px-4 py-2",
@@ -36,6 +41,10 @@ const buttonVariants = cva(
         icon: "h-9 w-9",
       },
     },
+    // After the sizes, so the store's corner style wins over their radius.
+    compoundVariants: [
+      { variant: ["store", "store-quiet"], className: "rounded-store" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",

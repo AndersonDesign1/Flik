@@ -1,0 +1,765 @@
+"use client";
+
+import {
+  ArrowRightIcon as ArrowRight,
+  CaretDownIcon as CaretDown,
+  CopyIcon as Copy,
+  DotsThreeIcon as DotsThree,
+  PencilSimpleIcon as Pencil,
+  PlusIcon as Plus,
+  CircleNotchIcon as Spinner,
+  TrashIcon as Trash,
+} from "@phosphor-icons/react/ssr";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { MetricCard } from "@/components/shared/metric-card";
+import { StatusBadge } from "@/components/shared/status-badge";
+import type { TimeframeOption } from "@/components/shared/timeframe-selector";
+import { TimeframeSelector } from "@/components/shared/timeframe-selector";
+import { StoreThemeProvider } from "@/components/storefront/store-theme-provider";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { AnimatedIcon } from "@/components/ui/animated-icon";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSeparator,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
+import { Label } from "@/components/ui/label";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+import { PasswordInput } from "@/components/ui/password-input";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import type { ComponentSlug } from "@/lib/design-catalog";
+
+// One live demo per catalog entry. The record's type makes a new catalog
+// entry fail to compile until it has a demo here.
+
+function Row({ children }: { children: ReactNode }) {
+  return <div className="flex flex-wrap items-center gap-3">{children}</div>;
+}
+
+function Stack({ children }: { children: ReactNode }) {
+  return <div className="flex flex-col gap-4">{children}</div>;
+}
+
+function Note({ children }: { children: ReactNode }) {
+  return (
+    <p className="text-body-sm text-muted-foreground max-w-md text-pretty">
+      {children}
+    </p>
+  );
+}
+
+const ORDERS = [
+  { id: "FLK-2041", product: "Weekly planner", customer: "Ada O.", amount: 29 },
+  {
+    id: "FLK-2040",
+    product: "Photo presets",
+    customer: "Kemi A.",
+    amount: 19,
+  },
+  {
+    id: "FLK-2039",
+    product: "Course: design basics",
+    customer: "Tobi M.",
+    amount: 79,
+  },
+];
+
+const LONG_LIST = Array.from({ length: 12 }, (_, i) => ({
+  id: `FLK-${2041 - i}`,
+  amount: 19 + i * 5,
+}));
+
+const money = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
+
+function ButtonDemo() {
+  return (
+    <Stack>
+      <Row>
+        <Button>
+          <AnimatedIcon icon={Plus} movement="turn" />
+          New product
+        </Button>
+        <Button variant="brand">Pay {"$"}23.20</Button>
+        <Button variant="secondary">Save draft</Button>
+        <Button variant="outline">Preview store</Button>
+        <Button variant="ghost">Cancel</Button>
+        <Button variant="destructive">Delete product</Button>
+        <Button variant="link">View all orders</Button>
+      </Row>
+      <Row>
+        <Button size="sm">Small</Button>
+        <Button>Default</Button>
+        <Button size="lg">Start selling</Button>
+        <Button aria-label="Add product" size="icon" variant="outline">
+          <Plus />
+        </Button>
+        <Button disabled>Disabled</Button>
+        <Button aria-busy="true">
+          <Spinner className="animate-spin motion-reduce:animate-none" />
+          Publishing
+        </Button>
+      </Row>
+    </Stack>
+  );
+}
+
+function DropdownDemo() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">
+          Actions
+          <AnimatedIcon icon={CaretDown} movement="flip" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start">
+        <DropdownMenuItem>
+          <Pencil />
+          Edit product
+        </DropdownMenuItem>
+        <DropdownMenuItem>
+          <Copy />
+          Copy link
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive">
+          <Trash />
+          Delete product
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function PaginationDemo() {
+  return (
+    <Pagination>
+      <PaginationContent>
+        <PaginationItem>
+          <PaginationPrevious href="#components" />
+        </PaginationItem>
+        <PaginationItem>
+          <PaginationLink href="#components">1</PaginationLink>
+        </PaginationItem>
+        <PaginationItem>
+          <PaginationLink href="#components" isActive>
+            2
+          </PaginationLink>
+        </PaginationItem>
+        <PaginationItem>
+          <PaginationLink href="#components">3</PaginationLink>
+        </PaginationItem>
+        <PaginationItem>
+          <PaginationEllipsis />
+        </PaginationItem>
+        <PaginationItem>
+          <PaginationNext href="#components" />
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  );
+}
+
+function BadgeDemo() {
+  return (
+    <Row>
+      <Badge>New</Badge>
+      <Badge variant="secondary">Draft</Badge>
+      <Badge variant="outline">Digital</Badge>
+      <Badge variant="brand">Pro plan</Badge>
+      <Badge variant="success">Paid</Badge>
+      <Badge variant="warning">Pending payout</Badge>
+      <Badge variant="destructive">Refunded</Badge>
+      <Badge variant="info">Processing</Badge>
+    </Row>
+  );
+}
+
+function StatusBadgeDemo() {
+  return (
+    <Row>
+      <StatusBadge status="completed" type="order" />
+      <StatusBadge status="pending" type="order" />
+      <StatusBadge status="refunded" type="order" />
+      <StatusBadge status="active" type="product" />
+      <StatusBadge status="draft" type="product" />
+      <StatusBadge status="archived" type="product" />
+    </Row>
+  );
+}
+
+function SkeletonDemo() {
+  return (
+    <div className="flex w-72 items-center gap-4">
+      <Skeleton className="size-10" />
+      <div className="flex flex-1 flex-col gap-2">
+        <Skeleton className="h-4 w-3/4" />
+        <Skeleton className="h-3 w-1/2" />
+      </div>
+    </div>
+  );
+}
+
+function ToastDemo() {
+  return (
+    <Row>
+      <Button
+        onClick={() => toast.success("Payout sent to your bank")}
+        variant="outline"
+      >
+        Success
+      </Button>
+      <Button
+        onClick={() =>
+          toast.error(
+            "We couldn’t save your product. Check your connection and try again."
+          )
+        }
+        variant="outline"
+      >
+        Error
+      </Button>
+      <Button
+        onClick={() =>
+          toast("Product archived", {
+            action: { label: "Undo", onClick: () => toast("Product restored") },
+          })
+        }
+        variant="outline"
+      >
+        With undo
+      </Button>
+    </Row>
+  );
+}
+
+function TooltipDemo() {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button aria-label="Copy store link" size="icon" variant="outline">
+          <Copy />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>Copy store link</TooltipContent>
+    </Tooltip>
+  );
+}
+
+function InputDemo() {
+  return (
+    <div className="grid w-full max-w-xl gap-4 sm:grid-cols-2">
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="demo-name">Product name</Label>
+        <Input id="demo-name" placeholder="Weekly planner…" />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="demo-price">Price</Label>
+        <Input
+          aria-describedby="demo-price-error"
+          aria-invalid
+          defaultValue="0.50"
+          id="demo-price"
+          inputMode="decimal"
+        />
+        <p
+          className="text-caption text-destructive text-pretty"
+          id="demo-price-error"
+        >
+          Price must be at least {"$"}1.00.
+        </p>
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="demo-email">Email</Label>
+        <Input id="demo-email" placeholder="ada@example.com…" type="email" />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="demo-slug">Store link</Label>
+        <Input defaultValue="flik.store/ada-presets" disabled id="demo-slug" />
+      </div>
+    </div>
+  );
+}
+
+function PasswordDemo() {
+  return (
+    <div className="flex w-full max-w-xs flex-col gap-2">
+      <Label htmlFor="demo-password">Password</Label>
+      <PasswordInput autoComplete="new-password" id="demo-password" />
+    </div>
+  );
+}
+
+function TextareaDemo() {
+  return (
+    <div className="flex w-full max-w-md flex-col gap-2">
+      <Label htmlFor="demo-description">Description</Label>
+      <Textarea
+        id="demo-description"
+        placeholder="A 12-page planner for the year ahead…"
+      />
+    </div>
+  );
+}
+
+function LabelDemo() {
+  return (
+    <div className="flex items-center gap-2">
+      <Checkbox defaultChecked id="demo-label-check" />
+      <Label htmlFor="demo-label-check">Email me after each sale</Label>
+    </div>
+  );
+}
+
+function SelectDemo() {
+  return (
+    <div className="flex w-56 flex-col gap-2">
+      <Label htmlFor="demo-sort">Sort by</Label>
+      <Select defaultValue="newest">
+        <SelectTrigger id="demo-sort">
+          <SelectValue placeholder="Sort by" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="newest">Newest</SelectItem>
+          <SelectItem value="price-asc">Price, low to high</SelectItem>
+          <SelectItem value="best">Best selling</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+function CheckboxDemo() {
+  return (
+    <Row>
+      <div className="flex items-center gap-2">
+        <Checkbox id="demo-check-off" />
+        <Label htmlFor="demo-check-off">Off</Label>
+      </div>
+      <div className="flex items-center gap-2">
+        <Checkbox defaultChecked id="demo-check-on" />
+        <Label htmlFor="demo-check-on">On</Label>
+      </div>
+      <div className="flex items-center gap-2">
+        <Checkbox checked="indeterminate" id="demo-check-some" />
+        <Label htmlFor="demo-check-some">Some</Label>
+      </div>
+      <div className="flex items-center gap-2">
+        <Checkbox disabled id="demo-check-disabled" />
+        <Label htmlFor="demo-check-disabled">Disabled</Label>
+      </div>
+    </Row>
+  );
+}
+
+function OtpDemo() {
+  return (
+    <InputOTP aria-label="Verification code" maxLength={6}>
+      <InputOTPGroup>
+        <InputOTPSlot index={0} />
+        <InputOTPSlot index={1} />
+        <InputOTPSlot index={2} />
+      </InputOTPGroup>
+      <InputOTPSeparator />
+      <InputOTPGroup>
+        <InputOTPSlot index={3} />
+        <InputOTPSlot index={4} />
+        <InputOTPSlot index={5} />
+      </InputOTPGroup>
+    </InputOTP>
+  );
+}
+
+function CardDemo() {
+  return (
+    <Card className="w-full max-w-sm">
+      <CardHeader>
+        <CardTitle>Payout schedule</CardTitle>
+        <CardDescription>Every Friday to your bank.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <p className="text-metric tabular-nums">{money.format(1240.5)}</p>
+      </CardContent>
+      <CardFooter>
+        <Button variant="outline">Change schedule</Button>
+      </CardFooter>
+    </Card>
+  );
+}
+
+function AccordionDemo() {
+  return (
+    <Accordion className="w-full max-w-md" collapsible type="single">
+      <AccordionItem value="fees">
+        <AccordionTrigger>What does Flik charge?</AccordionTrigger>
+        <AccordionContent>
+          7% per sale on Starter. Pro is {"$"}29 a month and 5% per sale.
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="payouts">
+        <AccordionTrigger>When do I get paid?</AccordionTrigger>
+        <AccordionContent>
+          In 3 to 5 business days on Starter, within 24 hours on Pro.
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+
+function SeparatorDemo() {
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      <p className="text-body-sm">Subtotal and fees</p>
+      <Separator />
+      <div className="flex h-5 items-center gap-3">
+        <span className="text-body-sm">Orders</span>
+        <Separator orientation="vertical" />
+        <span className="text-body-sm">Payouts</span>
+      </div>
+    </div>
+  );
+}
+
+function ScrollAreaDemo() {
+  return (
+    <div className="border-border w-64 overflow-hidden rounded-lg border">
+      <ScrollArea className="h-40 w-64">
+        <ul className="flex flex-col">
+          {LONG_LIST.map((order) => (
+            <li
+              className="border-border text-body-sm flex justify-between border-b px-4 py-2 last:border-b-0"
+              key={order.id}
+            >
+              <span className="font-mono">{order.id}</span>
+              <span className="tabular-nums">{money.format(order.amount)}</span>
+            </li>
+          ))}
+        </ul>
+      </ScrollArea>
+    </div>
+  );
+}
+
+function AvatarDemo() {
+  return (
+    <Row>
+      <Avatar>
+        <AvatarFallback>AO</AvatarFallback>
+      </Avatar>
+      <Avatar>
+        <AvatarFallback>KA</AvatarFallback>
+      </Avatar>
+      <Avatar>
+        <AvatarFallback>TM</AvatarFallback>
+      </Avatar>
+    </Row>
+  );
+}
+
+function DialogDemo() {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">Rename product</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Rename product</DialogTitle>
+          <DialogDescription>
+            Customers see the new name at once. Old links keep working.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="demo-rename">Name</Label>
+          <Input defaultValue="Weekly planner" id="demo-rename" />
+        </div>
+        <DialogFooter>
+          <Button>Rename product</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function AlertDialogDemo() {
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button variant="destructive">Delete product</Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete “Weekly planner”?</AlertDialogTitle>
+          <AlertDialogDescription>
+            It leaves your store now. Its 12 orders stay in your records.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Keep product</AlertDialogCancel>
+          <AlertDialogAction>Delete product</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+function SheetDemo() {
+  return (
+    <Sheet>
+      <SheetTrigger asChild>
+        <Button variant="outline">Open order</Button>
+      </SheetTrigger>
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>Order FLK-2041</SheetTitle>
+          <SheetDescription>Weekly planner, paid today.</SheetDescription>
+        </SheetHeader>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function TableDemo() {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Order</TableHead>
+          <TableHead>Product</TableHead>
+          <TableHead>Customer</TableHead>
+          <TableHead>
+            <span className="block text-end">Amount</span>
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {ORDERS.map((order) => (
+          <TableRow key={order.id}>
+            <TableCell>
+              <span className="font-mono">{order.id}</span>
+            </TableCell>
+            <TableCell>{order.product}</TableCell>
+            <TableCell>{order.customer}</TableCell>
+            <TableCell>
+              <span className="block text-end tabular-nums">
+                {money.format(order.amount)}
+              </span>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
+function MetricCardDemo() {
+  return (
+    <div className="grid w-full max-w-xl gap-4 sm:grid-cols-2">
+      <MetricCard
+        change="+12.4% vs last month"
+        changeType="positive"
+        title="Total revenue"
+        value={money.format(12_480)}
+      />
+      <MetricCard
+        change="-3.1% vs last month"
+        changeType="negative"
+        title="Refunds"
+        value={money.format(240)}
+      />
+    </div>
+  );
+}
+
+function TimeframeDemo() {
+  const [range, setRange] = useState<TimeframeOption>("30d");
+  return <TimeframeSelector onChange={setRange} value={range} />;
+}
+
+function SidebarDemo() {
+  return (
+    <Stack>
+      <Note>
+        The sidebar needs the dashboard shell around it, so it shows in place.
+      </Note>
+      <Button asChild variant="outline">
+        <Link href="/dashboard">
+          Open the dashboard
+          <AnimatedIcon icon={ArrowRight} movement="nudge" />
+        </Link>
+      </Button>
+    </Stack>
+  );
+}
+
+function SplitViewDemo() {
+  return (
+    <Note>
+      Used by the products and orders pages. It animates width today, so it
+      waits for a rewrite on transforms before more reuse.
+    </Note>
+  );
+}
+
+function AnimatedIconDemo() {
+  return (
+    <Row>
+      <Button variant="outline">
+        <AnimatedIcon icon={Plus} movement="turn" />
+        New product
+      </Button>
+      <Button aria-label="More actions" size="icon" variant="ghost">
+        <AnimatedIcon icon={DotsThree} movement="lift" />
+      </Button>
+      <Note>All seven movements are in the Icons section.</Note>
+    </Row>
+  );
+}
+
+function BackgroundGridDemo() {
+  return (
+    <Note>
+      It fills the window behind the storefront, so it can’t sit in a card. See
+      any store page.
+    </Note>
+  );
+}
+
+function StoreThemeDemo() {
+  return (
+    <StoreThemeProvider
+      className="bg-store-bg text-store-fg font-store-body rounded-store-card flex items-center gap-4 p-5"
+      scope="design-demo"
+      theme={{ accent: "#e4572e", base: "warm", fonts: "editorial" }}
+    >
+      <span className="font-store-display text-title-2">Ada’s presets</span>
+      <Button variant="store">Buy now</Button>
+      <Badge variant="store">New</Badge>
+    </StoreThemeProvider>
+  );
+}
+
+export const COMPONENT_DEMOS: Record<ComponentSlug, () => ReactNode> = {
+  button: ButtonDemo,
+  "dropdown-menu": DropdownDemo,
+  pagination: PaginationDemo,
+  badge: BadgeDemo,
+  "status-badge": StatusBadgeDemo,
+  skeleton: SkeletonDemo,
+  toast: ToastDemo,
+  tooltip: TooltipDemo,
+  input: InputDemo,
+  "password-input": PasswordDemo,
+  textarea: TextareaDemo,
+  label: LabelDemo,
+  select: SelectDemo,
+  checkbox: CheckboxDemo,
+  "input-otp": OtpDemo,
+  card: CardDemo,
+  accordion: AccordionDemo,
+  separator: SeparatorDemo,
+  "scroll-area": ScrollAreaDemo,
+  avatar: AvatarDemo,
+  dialog: DialogDemo,
+  "alert-dialog": AlertDialogDemo,
+  sheet: SheetDemo,
+  table: TableDemo,
+  "metric-card": MetricCardDemo,
+  "timeframe-selector": TimeframeDemo,
+  sidebar: SidebarDemo,
+  "split-view": SplitViewDemo,
+  "animated-icon": AnimatedIconDemo,
+  "background-grid": BackgroundGridDemo,
+  "store-theme-provider": StoreThemeDemo,
+};

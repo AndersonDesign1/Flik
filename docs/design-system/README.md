@@ -17,6 +17,7 @@ The shared foundation for the storefront and the seller app. Read this before bu
 - Fonts: `apps/web/src/app/layout.tsx` (`next/font/google`: Geist, Geist Mono, Bricolage Grotesque).
 - Components: `apps/web/src/components/ui`.
 - Live reference: run the app and open `/design` (both themes).
+- Agent rules: [`.claude/skills/flik-design/SKILL.md`](../../.claude/skills/flik-design/SKILL.md) lists the rules with short IDs and the component index from `src/lib/design-catalog.ts`.
 - Guardrail: `bun test` in `apps/web` runs `src/lib/design-tokens.test.ts`, which fails on any colour class whose colour isn't defined.
 - Visual version: the "Flik design system" artifact on claude.ai mirrors these files.
 

@@ -1,0 +1,325 @@
+// The component catalog. The /design page renders one demo per entry and
+// the flik-design skill lists the same entries, so a component added here
+// shows up in both (design-catalog.test.ts checks they agree).
+
+export const CATALOG_GROUPS = [
+  "Actions",
+  "Status",
+  "Forms",
+  "Overlays",
+  "Containers",
+  "Data",
+  "Dashboard",
+  "Motion",
+  "Store",
+] as const;
+export type CatalogGroup = (typeof CATALOG_GROUPS)[number];
+
+/**
+ * stable: on the v4 system, reuse it as it is.
+ * new: added with the store theme, settle it with the first real use.
+ * review: works, but has older tokens or motion to fix before more reuse.
+ */
+export type CatalogStatus = "stable" | "new" | "review";
+
+export interface CatalogEntry {
+  description: string;
+  group: CatalogGroup;
+  name: string;
+  slug: string;
+  /** File under apps/web that exports it. */
+  source: string;
+  status: CatalogStatus;
+}
+
+export const COMPONENT_CATALOG = [
+  {
+    slug: "button",
+    name: "Button",
+    group: "Actions",
+    status: "stable",
+    source: "src/components/ui/button.tsx",
+    description:
+      "Ink `default` for the one main action, `brand` for Buy and Pay, `outline` and `ghost` for the rest. `store` variants follow a store theme.",
+  },
+  {
+    slug: "dropdown-menu",
+    name: "DropdownMenu",
+    group: "Actions",
+    status: "stable",
+    source: "src/components/ui/dropdown-menu.tsx",
+    description:
+      "Row actions and account menus. Opens from its trigger; items are verbs.",
+  },
+  {
+    slug: "pagination",
+    name: "Pagination",
+    group: "Actions",
+    status: "stable",
+    source: "src/components/ui/pagination.tsx",
+    description: "Page links under long lists. The current page is outlined.",
+  },
+  {
+    slug: "badge",
+    name: "Badge",
+    group: "Status",
+    status: "stable",
+    source: "src/components/ui/badge.tsx",
+    description:
+      "A pill of words only. Colour says the state, the word says it again. Never a dot.",
+  },
+  {
+    slug: "status-badge",
+    name: "StatusBadge",
+    group: "Status",
+    status: "stable",
+    source: "src/components/shared/status-badge.tsx",
+    description:
+      "Order, product and customer states with fixed words and colours.",
+  },
+  {
+    slug: "skeleton",
+    name: "Skeleton",
+    group: "Status",
+    status: "review",
+    source: "src/components/ui/skeleton.tsx",
+    description:
+      "The final layout with the data removed. Still pulses; v4 asks for a slow sheen.",
+  },
+  {
+    slug: "toast",
+    name: "Toaster",
+    group: "Status",
+    status: "stable",
+    source: "src/components/ui/sonner.tsx",
+    description:
+      "Sonner toasts on the popover ground. One message per event; undo beats confirm.",
+  },
+  {
+    slug: "tooltip",
+    name: "Tooltip",
+    group: "Status",
+    status: "stable",
+    source: "src/components/ui/tooltip.tsx",
+    description:
+      "Names an icon button. The first waits 500ms; neighbours open at once.",
+  },
+  {
+    slug: "input",
+    name: "Input",
+    group: "Forms",
+    status: "stable",
+    source: "src/components/ui/input.tsx",
+    description:
+      "Text, email and price fields. Errors show after you leave the field.",
+  },
+  {
+    slug: "password-input",
+    name: "PasswordInput",
+    group: "Forms",
+    status: "stable",
+    source: "src/components/ui/password-input.tsx",
+    description: "A password field with a show and hide button.",
+  },
+  {
+    slug: "textarea",
+    name: "Textarea",
+    group: "Forms",
+    status: "stable",
+    source: "src/components/ui/textarea.tsx",
+    description: "Grows with its content. For descriptions and notes.",
+  },
+  {
+    slug: "label",
+    name: "Label",
+    group: "Forms",
+    status: "stable",
+    source: "src/components/ui/label.tsx",
+    description: "Names a field. Every field has one, visible or not.",
+  },
+  {
+    slug: "select",
+    name: "Select",
+    group: "Forms",
+    status: "stable",
+    source: "src/components/ui/select.tsx",
+    description:
+      "One choice from a short list. Shows the label, not the value.",
+  },
+  {
+    slug: "checkbox",
+    name: "Checkbox",
+    group: "Forms",
+    status: "stable",
+    source: "src/components/ui/checkbox.tsx",
+    description: "Checked, unchecked and partly checked. Brand violet when on.",
+  },
+  {
+    slug: "input-otp",
+    name: "InputOTP",
+    group: "Forms",
+    status: "stable",
+    source: "src/components/ui/input-otp.tsx",
+    description: "One real input under six slots, so paste and autofill work.",
+  },
+  {
+    slug: "card",
+    name: "Card",
+    group: "Containers",
+    status: "stable",
+    source: "src/components/ui/card.tsx",
+    description:
+      "A hairline frame with no shadow. Frames charts, tables and settings.",
+  },
+  {
+    slug: "accordion",
+    name: "Accordion",
+    group: "Containers",
+    status: "stable",
+    source: "src/components/ui/accordion.tsx",
+    description:
+      "Questions and answers. The caret flips; the panel never bounces.",
+  },
+  {
+    slug: "separator",
+    name: "Separator",
+    group: "Containers",
+    status: "stable",
+    source: "src/components/ui/separator.tsx",
+    description: "Only between two things. Never as decoration.",
+  },
+  {
+    slug: "scroll-area",
+    name: "ScrollArea",
+    group: "Containers",
+    status: "stable",
+    source: "src/components/ui/scroll-area.tsx",
+    description: "A scrolling region with a quiet bar, for menus and panels.",
+  },
+  {
+    slug: "avatar",
+    name: "Avatar",
+    group: "Containers",
+    status: "stable",
+    source: "src/components/ui/avatar.tsx",
+    description: "A photo with initials as the fallback.",
+  },
+  {
+    slug: "dialog",
+    name: "Dialog",
+    group: "Overlays",
+    status: "stable",
+    source: "src/components/ui/dialog.tsx",
+    description:
+      "A focused task over the page. Its title names it; its button repeats the verb.",
+  },
+  {
+    slug: "alert-dialog",
+    name: "AlertDialog",
+    group: "Overlays",
+    status: "stable",
+    source: "src/components/ui/alert-dialog.tsx",
+    description:
+      "Only for what can’t be undone. Says what is lost and how much.",
+  },
+  {
+    slug: "sheet",
+    name: "Sheet",
+    group: "Overlays",
+    status: "stable",
+    source: "src/components/ui/sheet.tsx",
+    description: "A side panel for details and the mobile menu.",
+  },
+  {
+    slug: "table",
+    name: "Table",
+    group: "Data",
+    status: "stable",
+    source: "src/components/ui/table.tsx",
+    description:
+      "Mono column heads, right-aligned tabular money, quiet row hover.",
+  },
+  {
+    slug: "metric-card",
+    name: "MetricCard",
+    group: "Dashboard",
+    status: "review",
+    source: "src/components/shared/metric-card.tsx",
+    description:
+      "One KPI with its change. Still on older violet names; move to v4 tokens.",
+  },
+  {
+    slug: "timeframe-selector",
+    name: "TimeframeSelector",
+    group: "Dashboard",
+    status: "stable",
+    source: "src/components/shared/timeframe-selector.tsx",
+    description: "The segmented range control above charts.",
+  },
+  {
+    slug: "sidebar",
+    name: "Sidebar",
+    group: "Dashboard",
+    status: "stable",
+    source: "src/components/ui/sidebar.tsx",
+    description:
+      "The dashboard shell’s navigation on the canvas. The active item fills its icon.",
+  },
+  {
+    slug: "split-view",
+    name: "SplitView",
+    group: "Dashboard",
+    status: "review",
+    source: "src/components/ui/split-view.tsx",
+    description:
+      "A list with a detail panel. Animates width today; move it to transforms.",
+  },
+  {
+    slug: "animated-icon",
+    name: "AnimatedIcon",
+    group: "Motion",
+    status: "stable",
+    source: "src/components/ui/animated-icon.tsx",
+    description:
+      "Seven movements, played once when the whole control is hovered or focused.",
+  },
+  {
+    slug: "background-grid",
+    name: "BackgroundGrid",
+    group: "Motion",
+    status: "stable",
+    source: "src/components/ui/background-grid.tsx",
+    description:
+      "The dotted working surface behind builders, previews and empty states.",
+  },
+  {
+    slug: "store-theme-provider",
+    name: "StoreThemeProvider",
+    group: "Store",
+    status: "new",
+    source: "src/components/storefront/store-theme-provider.tsx",
+    description:
+      "Scopes a creator’s colours, fonts and corners to their store. Flik’s tokens stay put.",
+  },
+] as const satisfies readonly CatalogEntry[];
+
+export type ComponentSlug = (typeof COMPONENT_CATALOG)[number]["slug"];
+
+/** Files in src/components/ui that are helpers, not components. */
+export const CATALOG_SKIPPED_UI_FILES = ["slot.tsx"] as const;
+
+export const CATALOG_INDEX_START = "<!-- catalog:start -->";
+export const CATALOG_INDEX_END = "<!-- catalog:end -->";
+
+/** The component index as the skill file writes it. */
+export function catalogIndexMarkdown(): string {
+  const lines = [
+    "| Component | Group | Status | Source | Use |",
+    "| --- | --- | --- | --- | --- |",
+    ...COMPONENT_CATALOG.map(
+      (entry) =>
+        `| ${entry.name} | ${entry.group} | ${entry.status} | \`apps/web/${entry.source}\` | ${entry.description} |`
+    ),
+  ];
+  return lines.join("\n");
+}
