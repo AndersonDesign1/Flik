@@ -3,11 +3,11 @@
 import { useQuery } from "convex/react";
 import { HomeHeader } from "@/components/dashboard/home/home-header";
 import { KpiStrip } from "@/components/dashboard/home/kpi-strip";
+import { homeKpis, salesPeriods } from "@/components/dashboard/home/metrics";
 import { PayoutNudge } from "@/components/dashboard/home/payout-nudge";
 import { SalesCard } from "@/components/dashboard/home/sales-card";
 import { SetupChecklist } from "@/components/dashboard/home/setup-checklist";
 import { TopProducts } from "@/components/dashboard/home/top-products";
-import { homeKpis, salesPeriods } from "@/components/dashboard/home/metrics";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSession } from "@/hooks/use-auth";
 import { setupSteps } from "@/lib/seller-home";
