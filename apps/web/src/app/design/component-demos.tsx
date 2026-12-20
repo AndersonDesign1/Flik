@@ -342,7 +342,7 @@ function InputDemo() {
     <div className="grid w-full max-w-xl gap-4 sm:grid-cols-2">
       <div className="flex flex-col gap-2">
         <Label htmlFor="demo-name">Product name</Label>
-        <Input id="demo-name" placeholder="Weekly planner" />
+        <Input id="demo-name" placeholder="Weekly planner…" />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="demo-price">Price</Label>
@@ -362,7 +362,7 @@ function InputDemo() {
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="demo-email">Email</Label>
-        <Input id="demo-email" placeholder="ada@example.com" type="email" />
+        <Input id="demo-email" placeholder="ada@example.com…" type="email" />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="demo-slug">Store link</Label>
@@ -387,7 +387,7 @@ function TextareaDemo() {
       <Label htmlFor="demo-description">Description</Label>
       <Textarea
         id="demo-description"
-        placeholder="What does the customer get?"
+        placeholder="A 12-page planner for the year ahead…"
       />
     </div>
   );

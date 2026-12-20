@@ -72,14 +72,21 @@ function useActiveSection(): SectionId {
     const nodes = SECTIONS.map((section) =>
       document.querySelector<HTMLElement>(`#${section.id}`)
     ).filter((node): node is HTMLElement => node !== null);
+    // Each callback only lists sections that changed, so keep the whole set
+    // of sections in the band and pick the highest one still in it.
+    const inBand = new Set<string>();
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        const first = visible[0]?.target.id as SectionId | undefined;
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            inBand.add(entry.target.id);
+          } else {
+            inBand.delete(entry.target.id);
+          }
+        }
+        const first = SECTIONS.find((section) => inBand.has(section.id));
         if (first) {
-          setActive(first);
+          setActive(first.id);
         }
       },
       { rootMargin: "0px 0px -70% 0px" }
@@ -96,17 +103,34 @@ export default function DesignSystemPage() {
   const [dark, setDark] = useState(false);
   const active = useActiveSection();
 
+  // Dark mode goes on the root element, so dialogs, menus and other popups
+  // that render in portals follow the toggle too.
+  useEffect(() => {
+    const root = document.documentElement;
+    const had = root.classList.contains("dark");
+    root.classList.toggle("dark", dark || had);
+    return () => {
+      root.classList.toggle("dark", had);
+    };
+  }, [dark]);
+
   return (
-    <div className={dark ? "dark" : undefined}>
-      <div className="bg-background text-foreground min-h-dvh">
-        <div className="mx-auto flex max-w-7xl gap-12 px-6 py-12">
-          <nav
-            aria-label="On this page"
-            className="sticky top-12 hidden h-fit w-44 shrink-0 flex-col gap-1 lg:flex"
-          >
-            <span className="text-overline text-muted-foreground mb-2 font-mono uppercase">
-              On this page
-            </span>
+    <div className="bg-background text-foreground min-h-dvh">
+      <a
+        className="bg-background text-foreground focus-visible:ring-ring sr-only rounded-md px-3 py-2 focus:not-sr-only focus:fixed focus:inset-s-4 focus:top-4 focus:z-50 focus-visible:ring-2"
+        href="#design-main"
+      >
+        Skip to content
+      </a>
+      <div className="mx-auto flex max-w-7xl gap-12 px-6 py-12">
+        <nav
+          aria-label="On this page"
+          className="sticky top-12 hidden h-fit w-44 shrink-0 flex-col gap-3 lg:flex"
+        >
+          <span className="text-overline text-muted-foreground font-mono uppercase">
+            On this page
+          </span>
+          <div className="flex flex-col gap-1">
             {SECTIONS.map((section) => (
               <a
                 aria-current={active === section.id ? "true" : undefined}
@@ -122,78 +146,82 @@ export default function DesignSystemPage() {
                 {section.label}
               </a>
             ))}
-          </nav>
+          </div>
+        </nav>
 
-          <main className="flex min-w-0 flex-1 flex-col gap-20">
-            <header className="flex flex-wrap items-end justify-between gap-6">
-              <div className="flex flex-col gap-2">
-                <h1 className="font-display text-display-lg text-balance">
-                  Flik design system
-                </h1>
-                <p className="text-body text-muted-foreground max-w-xl text-pretty">
-                  Tokens, {COMPONENT_CATALOG.length} components, icons, charts
-                  and store themes, rendered from the code the app ships.
-                </p>
-              </div>
-              <Button
-                aria-pressed={dark}
-                onClick={() => setDark((value) => !value)}
-                variant="outline"
-              >
-                {dark ? <Sun /> : <Moon />}
-                {dark ? "Light theme" : "Dark theme"}
-              </Button>
-            </header>
-
-            <Section id="colour" title="Colour">
-              <ColourTokens />
-            </Section>
-
-            <Section
-              id="type"
-              intro="Bricolage Grotesque for storefront and marketing headlines, Geist for the rest, Geist Mono for data about data."
-              title="Type"
+        <main
+          className="flex min-w-0 flex-1 flex-col gap-20 outline-none"
+          id="design-main"
+          tabIndex={-1}
+        >
+          <header className="flex flex-wrap items-end justify-between gap-6">
+            <div className="flex flex-col gap-2">
+              <h1 className="font-display text-display-lg text-balance">
+                Flik design system
+              </h1>
+              <p className="text-body text-muted-foreground max-w-xl text-pretty">
+                Tokens, {COMPONENT_CATALOG.length} components, icons, charts and
+                store themes, rendered from the code the app ships.
+              </p>
+            </div>
+            <Button
+              aria-pressed={dark}
+              onClick={() => setDark((value) => !value)}
+              variant="outline"
             >
-              <TypeTokens />
-            </Section>
+              {dark ? <Sun /> : <Moon />}
+              {dark ? "Light theme" : "Dark theme"}
+            </Button>
+          </header>
 
-            <Section id="shape" title="Space and shape">
-              <ShapeTokens />
-            </Section>
+          <Section id="colour" title="Colour">
+            <ColourTokens />
+          </Section>
 
-            <Section id="motion" title="Motion">
-              <MotionTokens />
-            </Section>
+          <Section
+            id="type"
+            intro="Bricolage Grotesque for storefront and marketing headlines, Geist for the rest, Geist Mono for data about data."
+            title="Type"
+          >
+            <TypeTokens />
+          </Section>
 
-            <Section
-              id="components"
-              intro="Driven by src/lib/design-catalog.ts, the same list the flik-design skill uses."
-              title="Components"
-            >
-              <ComponentCatalog />
-            </Section>
+          <Section id="shape" title="Space and shape">
+            <ShapeTokens />
+          </Section>
 
-            <Section
-              id="icons"
-              intro="Phosphor only, in currentColor. An icon never carries meaning alone."
-              title="Icons"
-            >
-              <IconTokens />
-            </Section>
+          <Section id="motion" title="Motion">
+            <MotionTokens />
+          </Section>
 
-            <Section
-              id="charts"
-              intro="Flik’s own chart kit in src/components/charts."
-              title="Charts"
-            >
-              <ChartSamples />
-            </Section>
+          <Section
+            id="components"
+            intro="Driven by src/lib/design-catalog.ts, the same list the flik-design skill uses."
+            title="Components"
+          >
+            <ComponentCatalog />
+          </Section>
 
-            <Section id="store" title="Store theme">
-              <StorePlayground />
-            </Section>
-          </main>
-        </div>
+          <Section
+            id="icons"
+            intro="Phosphor only, in currentColor. An icon never carries meaning alone."
+            title="Icons"
+          >
+            <IconTokens />
+          </Section>
+
+          <Section
+            id="charts"
+            intro="Flik’s own chart kit in src/components/charts."
+            title="Charts"
+          >
+            <ChartSamples />
+          </Section>
+
+          <Section id="store" title="Store theme">
+            <StorePlayground />
+          </Section>
+        </main>
       </div>
     </div>
   );

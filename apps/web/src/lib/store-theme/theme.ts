@@ -331,17 +331,27 @@ export function resolveStoreTheme(
     foreground === ON_ACCENT_LIGHT ? -HOVER_STEP : HOVER_STEP
   );
 
-  // Links and prices use the accent as text on the store background.
+  // Links and prices use the accent as text on the store background and on
+  // cards (the surface), so it has to pass on whichever of the two is harder.
   const towardsText = theme.base === "dark" ? "lighter" : "darker";
-  const link = ensureContrast(picked, base.bg, MIN_TEXT_CONTRAST, towardsText);
+  const harder =
+    contrastRatio(picked, base.surface) < contrastRatio(picked, base.bg)
+      ? base.surface
+      : base.bg;
+  let link = ensureContrast(picked, harder, MIN_TEXT_CONTRAST, towardsText);
+  const other = harder === base.bg ? base.surface : base.bg;
+  link = ensureContrast(link, other, MIN_TEXT_CONTRAST, towardsText);
   if (link !== picked) {
     adjustments.push({
       token: "link",
       reason: "link-text",
       from: picked,
       to: link,
-      fromRatio: contrastRatio(picked, base.bg),
-      toRatio: contrastRatio(link, base.bg),
+      fromRatio: contrastRatio(picked, harder),
+      toRatio: Math.min(
+        contrastRatio(link, base.bg),
+        contrastRatio(link, base.surface)
+      ),
     });
   }
 

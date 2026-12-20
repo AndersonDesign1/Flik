@@ -24,6 +24,7 @@ const theme = (overrides: Partial<StoreTheme>): StoreTheme => ({
 // A spread of colours a creator might pick: pale, mid, saturated, dark.
 const ACCENTS = [
   "#6d28d9",
+  "#767676",
   "#ffd400",
   "#ff9f1c",
   "#e4572e",
@@ -66,6 +67,7 @@ describe("resolveStoreTheme", () => {
           ["--store-accent-foreground", "--store-accent"],
           ["--store-accent-foreground", "--store-accent-hover"],
           ["--store-link", "--store-bg"],
+          ["--store-link", "--store-surface"],
           ["--store-accent-soft-foreground", "--store-accent-soft"],
           ["--store-fg", "--store-bg"],
           ["--store-muted", "--store-bg"],
