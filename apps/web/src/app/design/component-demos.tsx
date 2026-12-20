@@ -137,16 +137,16 @@ function Note({ children }: { children: ReactNode }) {
 }
 
 const ORDERS = [
-  { id: "FLK-2041", product: "Notion planner", customer: "Ada O.", amount: 29 },
+  { id: "FLK-2041", product: "Weekly planner", customer: "Ada O.", amount: 29 },
   {
     id: "FLK-2040",
-    product: "Lightroom presets",
+    product: "Photo presets",
     customer: "Kemi A.",
     amount: 19,
   },
   {
     id: "FLK-2039",
-    product: "Course: Figma basics",
+    product: "Course: design basics",
     customer: "Tobi M.",
     amount: 79,
   },
@@ -342,7 +342,7 @@ function InputDemo() {
     <div className="grid w-full max-w-xl gap-4 sm:grid-cols-2">
       <div className="flex flex-col gap-2">
         <Label htmlFor="demo-name">Product name</Label>
-        <Input id="demo-name" placeholder="Notion planner" />
+        <Input id="demo-name" placeholder="Weekly planner" />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="demo-price">Price</Label>
@@ -562,7 +562,7 @@ function DialogDemo() {
         </DialogHeader>
         <div className="flex flex-col gap-2">
           <Label htmlFor="demo-rename">Name</Label>
-          <Input defaultValue="Notion planner" id="demo-rename" />
+          <Input defaultValue="Weekly planner" id="demo-rename" />
         </div>
         <DialogFooter>
           <Button>Rename product</Button>
@@ -580,7 +580,7 @@ function AlertDialogDemo() {
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete “Notion planner”?</AlertDialogTitle>
+          <AlertDialogTitle>Delete “Weekly planner”?</AlertDialogTitle>
           <AlertDialogDescription>
             It leaves your store now. Its 12 orders stay in your records.
           </AlertDialogDescription>
@@ -603,7 +603,7 @@ function SheetDemo() {
       <SheetContent>
         <SheetHeader>
           <SheetTitle>Order FLK-2041</SheetTitle>
-          <SheetDescription>Notion planner, paid today.</SheetDescription>
+          <SheetDescription>Weekly planner, paid today.</SheetDescription>
         </SheetHeader>
       </SheetContent>
     </Sheet>

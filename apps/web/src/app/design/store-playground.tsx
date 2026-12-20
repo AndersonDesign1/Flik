@@ -136,7 +136,7 @@ function MockStore() {
               <Badge variant="store">New</Badge>
             </div>
             <p className="text-body-sm text-store-muted text-pretty">
-              12 Lightroom presets for warm skin tones.
+              12 Photo presets for warm skin tones.
             </p>
             <p className="text-label text-store-link tabular-nums">
               {"$"}19.00
@@ -153,7 +153,7 @@ function MockStore() {
             {"$"}19.00
           </p>
           <p className="text-body-sm text-store-muted text-pretty">
-            Instant download. Works in Lightroom on desktop and phone.
+            Instant download. Works on desktop and phone.
           </p>
           <div className="flex flex-col gap-2">
             <Button className="w-full" size="lg" variant="store">
