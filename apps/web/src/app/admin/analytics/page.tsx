@@ -605,7 +605,7 @@ export default function AnalyticsPage() {
                   <span className="bg-muted text-muted-foreground flex size-6 items-center justify-center rounded-full text-xs font-medium">
                     {index + 1}
                   </span>
-                  <div className="bg-brand flex size-9 items-center justify-center rounded-full text-sm font-medium text-brand-foreground">
+                  <div className="bg-brand text-brand-foreground flex size-9 items-center justify-center rounded-full text-sm font-medium">
                     {performer.avatar}
                   </div>
                   <div className="flex flex-col gap-0.5">

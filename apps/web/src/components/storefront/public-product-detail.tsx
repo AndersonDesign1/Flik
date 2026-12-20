@@ -234,7 +234,7 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
                       <ExternalLink className="text-muted-foreground size-4 transition-transform group-hover:translate-x-0.5" />
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className="bg-brand flex size-12 items-center justify-center rounded-2xl text-sm font-semibold text-brand-foreground shadow-sm">
+                      <div className="bg-brand text-brand-foreground flex size-12 items-center justify-center rounded-2xl text-sm font-semibold shadow-sm">
                         {getInitials(product.sellerName)}
                       </div>
                       <div className="min-w-0">
@@ -258,7 +258,7 @@ export function PublicProductDetail({ product }: PublicProductDetailProps) {
                 </Link>
               ) : (
                 <div className="border-border bg-card flex items-center gap-3 rounded-xl border p-3">
-                  <div className="bg-brand flex size-10 items-center justify-center rounded-full text-sm font-semibold text-brand-foreground">
+                  <div className="bg-brand text-brand-foreground flex size-10 items-center justify-center rounded-full text-sm font-semibold">
                     {getInitials(product.sellerName)}
                   </div>
                   <div>

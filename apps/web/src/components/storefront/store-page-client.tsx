@@ -140,7 +140,7 @@ export function StorePageClient({
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(139,92,246,0.14),transparent_32%),radial-gradient(circle_at_bottom_right,rgba(6,182,212,0.12),transparent_28%)]" />
         <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
-            <div className="bg-brand mb-4 inline-flex h-16 w-16 items-center justify-center rounded-3xl text-2xl font-semibold text-brand-foreground shadow-sm">
+            <div className="bg-brand text-brand-foreground mb-4 inline-flex h-16 w-16 items-center justify-center rounded-3xl text-2xl font-semibold shadow-sm">
               {getInitials(storeName)}
             </div>
             <p className="text-primary-violet mb-2 text-xs tracking-[0.22em] uppercase">

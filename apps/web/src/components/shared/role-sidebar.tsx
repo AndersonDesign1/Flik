@@ -51,7 +51,7 @@ export function RoleSidebar({
           className="text-foreground flex items-center gap-2.5 font-semibold tracking-tight transition-all duration-200 hover:opacity-80"
           href="/"
         >
-          <div className="bg-brand flex size-7 items-center justify-center rounded-lg text-brand-foreground">
+          <div className="bg-brand text-brand-foreground flex size-7 items-center justify-center rounded-lg">
             <span className="text-xs font-bold">{titleShort}</span>
           </div>
           <div className="flex min-w-0 flex-col gap-1 group-data-[collapsible=icon]:hidden">

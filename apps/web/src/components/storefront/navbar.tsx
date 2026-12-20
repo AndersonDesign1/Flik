@@ -61,7 +61,7 @@ export function Navbar() {
           className="text-foreground flex items-center gap-2 text-lg font-bold tracking-tight"
           href="/"
         >
-          <div className="bg-brand flex size-8 items-center justify-center rounded-lg text-brand-foreground">
+          <div className="bg-brand text-brand-foreground flex size-8 items-center justify-center rounded-lg">
             <span className="text-sm font-bold">F</span>
           </div>
           Flik

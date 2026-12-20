@@ -345,7 +345,7 @@ export default function AdminDashboardPage() {
               className="border-border/50 bg-card hover:border-border flex min-w-0 items-center gap-2 rounded-lg border p-3 transition-colors"
               key={seller.id}
             >
-              <div className="bg-brand flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-medium text-brand-foreground">
+              <div className="bg-brand text-brand-foreground flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-medium">
                 {seller.name.charAt(0)}
               </div>
               <div className="flex flex-1 flex-col overflow-hidden">

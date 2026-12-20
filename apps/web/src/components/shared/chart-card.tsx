@@ -28,9 +28,9 @@ export function ChartCard({
       <div className="border-border/30 flex items-center justify-between border-b px-5 py-4">
         <div className="flex flex-col gap-0.5">
           <h3 className="text-foreground text-sm font-semibold">{title}</h3>
-          {subtitle && (
+          {subtitle ? (
             <p className="text-muted-foreground text-xs">{subtitle}</p>
-          )}
+          ) : null}
         </div>
         {headerAction}
       </div>

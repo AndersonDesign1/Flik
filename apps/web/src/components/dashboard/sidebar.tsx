@@ -64,7 +64,7 @@ export function DashboardSidebar() {
           href="/"
           onClick={handleLinkClick}
         >
-          <div className="bg-brand flex h-7 w-7 items-center justify-center rounded-lg text-brand-foreground">
+          <div className="bg-brand text-brand-foreground flex h-7 w-7 items-center justify-center rounded-lg">
             <span className="text-xs font-bold">F</span>
           </div>
           <span className="text-sm font-semibold group-data-[collapsible=icon]:hidden">
