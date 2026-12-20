@@ -164,7 +164,7 @@ export function ForgotPasswordForm() {
           >
             {isLoading ? (
               <div className="flex items-center gap-2">
-                <span className="size-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+                <span className="size-4 animate-spin rounded-full border-2 border-current/20 border-t-current" />
                 Sending…
               </div>
             ) : (
@@ -226,7 +226,7 @@ export function ForgotPasswordForm() {
           >
             {isLoading ? (
               <div className="flex items-center gap-2">
-                <span className="size-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+                <span className="size-4 animate-spin rounded-full border-2 border-current/20 border-t-current" />
                 Verifying…
               </div>
             ) : (
@@ -307,7 +307,7 @@ export function ForgotPasswordForm() {
         >
           {isLoading ? (
             <div className="flex items-center gap-2">
-              <span className="size-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+              <span className="size-4 animate-spin rounded-full border-2 border-current/20 border-t-current" />
               Resetting…
             </div>
           ) : (

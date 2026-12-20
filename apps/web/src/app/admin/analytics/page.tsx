@@ -82,7 +82,7 @@ const categoryData = adminData.categories.map((cat, index) => ({
   color: [
     "var(--chart-1)",
     "var(--chart-3)",
-    "var(--chart-1)",
+    "var(--chart-4)",
     "var(--info)",
     "var(--danger)",
     "var(--warning)",

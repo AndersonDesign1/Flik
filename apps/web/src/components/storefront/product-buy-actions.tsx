@@ -54,7 +54,7 @@ export function ProductBuyActions({ product }: ProductBuyActionsProps) {
     return (
       <Button
         asChild
-        className="bg-accent-strong hover:bg-accent-strong/90 text-accent-foreground h-12 gap-2 rounded-full"
+        className="bg-success-subtle text-success hover:bg-success-subtle/80 h-12 gap-2 rounded-full"
       >
         <Link href="/cart">
           <Check aria-hidden className="size-4" />

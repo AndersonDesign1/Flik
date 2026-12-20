@@ -360,7 +360,7 @@ export function OnboardingFlow() {
         >
           {isSaving ? (
             <>
-              <span className="size-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+              <span className="size-4 animate-spin rounded-full border-2 border-current/20 border-t-current" />
               Saving…
             </>
           ) : (

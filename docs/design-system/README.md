@@ -39,8 +39,8 @@ Flik sounds like a sharp friend who has sold online before: plain, quick, honest
 
 ## Colour
 
-- `primary` (Flik violet `color-primary-violet`) is the brand. Use it for the main action, links, active nav and the focus `ring`. A screen has one violet button.
-- `color-secondary-magenta` and `color-accent-teal` are supporting hues for marketing moments and charts. Never put white text on them in light: use `secondary-strong` or `accent-strong` for filled labels.
+- `primary` is ink (gray-900, gray-50 in dark) for the main action. `brand` (Flik violet) is for links (`link`), checkboxes, meters, the focus `ring`, logo marks and the Buy and Pay buttons (the `brand` button). `brand-soft` is the violet tint behind "New" and the featured plan.
+- Magenta and teal are retired. Their old class names now point at violet and `success`; use the v4 names in new code. Charts use `chart-bar` gray with one `chart-1` highlight and `chart-2` for comparisons.
 - Neutrals are **warm**: `background`, `card`, `muted` (`color-neutral-cream`) and ink `foreground` (`color-neutral-charcoal`). Don't mix the cool `color-gray-*` scale onto these surfaces; reach for `muted-foreground` instead of a gray class.
 - Status always uses the status pairs: `success`, `warning`, `danger`, `info` text on `success-subtle`, `warning-subtle`, `danger-subtle`, `info-subtle` (classes like `text-success bg-success-subtle`), and always with a word or icon. In code, use the `Badge` variants `success`, `warning`, `destructive`, `info`.
 - Charts use `chart-1` to `chart-5` in order. Don't put `chart-1` and `chart-5` next to each other.
@@ -65,7 +65,7 @@ Flik sounds like a sharp friend who has sold online before: plain, quick, honest
 ## Interaction and motion
 
 - Focus: a 2px solid `ring` with a 2px offset in `background`, on every interactive element. It is 7:1 on every surface in both themes. `shadow-focus` may sit behind it as a soft halo, never alone.
-- Hover tints use `color-primary-violet-50`. Pressed buttons scale to 0.98 on `easing-spring`.
+- Hover tints use `accent` (a light gray). Pressed buttons scale to 0.98 on `easing-spring`.
 - Transitions: `duration-normal` (200ms) with `easing-default` for most UI; `duration-slow` with `easing-smooth` for sheets and dialogs; `duration-slower` only on marketing reveals.
 - With `prefers-reduced-motion`, drop scale and slide; keep opacity fades at `duration-fast`.
 - Disabled is 50% opacity and no pointer events; show a spinner or "…" label while saving.
