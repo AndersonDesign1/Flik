@@ -1,13 +1,8 @@
 "use client";
 
-import {
-  RepeatIcon as Repeat,
-  UserPlusIcon as UserPlus,
-  UsersIcon as Users,
-  WalletIcon as Wallet,
-} from "@phosphor-icons/react/ssr";
-import { MetricCard } from "@/components/shared/metric-card";
+import { StatStrip } from "@/components/dashboard/home/stat-strip";
 import { TableToolbar } from "@/components/shared/table-toolbar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
@@ -36,6 +31,15 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
   year: "numeric",
 });
+
+function initials(name: string) {
+  const letters = name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase() ?? "");
+  return letters.join("") || "?";
+}
 
 const CUSTOMER_KEYS = { search: "q", page: "page", open: "customer" };
 /** The open customer's own orders, shown in their panel. */
@@ -99,41 +103,32 @@ export function LiveCustomers() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-foreground text-lg font-semibold">Customers</h2>
-        <p className="text-muted-foreground text-sm">
-          Everyone who has bought from your store.
-        </p>
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <MetricCard
-          icon={Users}
-          subtext="All time"
-          title="Customers"
-          value={customers.length.toLocaleString()}
-        />
-        <MetricCard
-          icon={UserPlus}
-          subtext="First order in the last 30 days"
-          title="New customers"
-          value={newThisMonth.toLocaleString()}
-        />
-        <MetricCard
-          icon={Repeat}
-          subtext="Bought more than once"
-          title="Repeat customers"
-          value={repeat.toLocaleString()}
-        />
-        <MetricCard
-          icon={Wallet}
-          subtext="Average spent per customer"
-          title="Average value"
-          value={formatMoney(
-            customers.length ? Math.round(totalSpent / customers.length) : 0
-          )}
-        />
-      </div>
+      <StatStrip
+        stats={[
+          {
+            label: "Customers",
+            value: customers.length.toLocaleString(),
+            caption: "All time",
+          },
+          {
+            label: "New customers",
+            value: newThisMonth.toLocaleString(),
+            caption: "First order in the last 30 days",
+          },
+          {
+            label: "Repeat customers",
+            value: repeat.toLocaleString(),
+            caption: "Bought more than once",
+          },
+          {
+            label: "Average value",
+            value: formatMoney(
+              customers.length ? Math.round(totalSpent / customers.length) : 0
+            ),
+            caption: "Spent per customer",
+          },
+        ]}
+      />
 
       <Card className="overflow-hidden p-0">
         <TableToolbar
@@ -179,18 +174,25 @@ export function LiveCustomers() {
                   >
                     <TableCell className="py-3">
                       <button
-                        className="flex min-h-11 flex-col items-start text-left"
+                        className="flex min-h-11 items-center gap-3 text-left"
                         onClick={(event) => {
                           event.stopPropagation();
                           setSelectedId(customer.id);
                         }}
                         type="button"
                       >
-                        <span className="text-foreground font-medium">
-                          {customer.name}
-                        </span>
-                        <span className="text-muted-foreground text-xs">
-                          {customer.email}
+                        <Avatar className="size-8">
+                          <AvatarFallback>
+                            {initials(customer.name)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="flex min-w-0 flex-col">
+                          <span className="text-foreground font-medium">
+                            {customer.name}
+                          </span>
+                          <span className="text-muted-foreground text-xs">
+                            {customer.email}
+                          </span>
                         </span>
                       </button>
                     </TableCell>
