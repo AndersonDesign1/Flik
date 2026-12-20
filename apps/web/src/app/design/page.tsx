@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ChartSamples } from "./chart-samples";
 
 // Living reference for the Flik design system. The rules live in
 // docs/design-system; this page renders the real tokens and components.
@@ -254,6 +255,10 @@ export default function DesignSystemPage() {
                 </div>
               </div>
             </div>
+          </Section>
+
+          <Section title="Charts">
+            <ChartSamples />
           </Section>
         </div>
       </div>
