@@ -476,9 +476,13 @@ const { vars, adjustments } = resolveStoreTheme({ accent: pickedHex });
 
 ### Where saved themes and custom domains plug in
 
-- **Saved theme.** Nothing is stored yet. When creators can save one, it becomes a `StoreTheme` on the store record, read in `src/app/(storefront)/store/[slug]/page.tsx` (and the product page) and passed to `StoreThemeProvider` as `theme`. `normalizeStoreTheme` already fills in missing or unknown values.
-- **Custom domain.** The domain would resolve to a store slug before the store page renders (for example in middleware), then the same page and provider run. For a server-rendered `<style>` on that domain, `storeThemeCss(theme, slug)` returns the scoped rule.
-- Plans: every store gets themes; custom domains are a Pro feature. Still open: where settings live and how domains are verified.
+Flik is multi-tenant: one app serves every store, picked by its custom domain or its subdomain. These are the agreed plans; none is built yet.
+
+- **Saved theme.** One theme record per store in Convex, with a draft and a published version, so a creator can try changes without touching the live store. The store page (and the product page) reads the published one and passes it to `StoreThemeProvider` as `theme`. `normalizeStoreTheme` already fills in missing or unknown values.
+- **Fonts.** Flik’s own fonts stay as they are. Stores pick from a preloaded set of popular fonts or upload their own font files, checked for type and size and stored with other media. Only the fonts a store uses load.
+- **Custom domains (Pro).** The creator types a domain, Flik shows the DNS record to add, then verifies it and issues the certificate on its own through Cloudflare for SaaS custom hostnames, since Flik runs on Cloudflare. Show the pending state until it verifies.
+- **Routing.** Each request looks up the store by custom domain first, then by subdomain, then renders the same store page and provider. For a server-rendered `<style>` on that domain, `storeThemeCss(theme, slug)` returns the scoped rule.
+- **Plans.** Every store gets themes; custom domains are a Pro feature.
 
 ## Component index
 
