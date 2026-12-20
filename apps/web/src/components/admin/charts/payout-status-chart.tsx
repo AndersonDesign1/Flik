@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import { ClientOnly } from "@/components/shared/client-only";
+import type { RingSegment } from "@/components/charts/payout-ring";
+import { PayoutRing } from "@/components/charts/payout-ring";
 import { Card } from "@/components/ui/card";
 
 interface PayoutSummary {
@@ -17,29 +17,40 @@ interface PayoutStatusChartProps {
   showViewMore?: boolean;
 }
 
-const COLORS = {
-  pending: "var(--warning)",
-  processing: "var(--info)",
-  completed: "var(--success)",
-  failed: "var(--danger)",
-};
-
 export function PayoutStatusChart({
   data,
   showViewMore = true,
 }: PayoutStatusChartProps) {
-  const chartData = [
-    { name: "Pending", value: data.pending.count, color: COLORS.pending },
+  const segments: RingSegment[] = [
     {
-      name: "Processing",
-      value: data.processing.count,
-      color: COLORS.processing,
+      amount: data.completed.amount,
+      key: "completed",
+      label: "Completed",
+      tone: "success",
+      value: data.completed.count,
     },
-    { name: "Completed", value: data.completed.count, color: COLORS.completed },
-    { name: "Failed", value: data.failed.count, color: COLORS.failed },
+    {
+      amount: data.processing.amount,
+      key: "processing",
+      label: "Processing",
+      tone: "info",
+      value: data.processing.count,
+    },
+    {
+      amount: data.pending.amount,
+      key: "pending",
+      label: "Pending",
+      tone: "warning",
+      value: data.pending.count,
+    },
+    {
+      amount: data.failed.amount,
+      key: "failed",
+      label: "Failed",
+      tone: "danger",
+      value: data.failed.count,
+    },
   ];
-
-  const totalPending = data.pending.amount + data.processing.amount;
 
   return (
     <Card className="overflow-hidden p-0">
@@ -61,84 +72,13 @@ export function PayoutStatusChart({
           </Link>
         ) : null}
       </div>
-      <div className="p-5" style={{ height: 220 }}>
-        <div className="flex h-full items-center gap-6">
-          <div className="relative flex-1">
-            <ClientOnly
-              fallback={
-                <div className="bg-muted/20 h-full w-full animate-pulse" />
-              }
-            >
-              <ResponsiveContainer
-                height={180}
-                minHeight={0}
-                minWidth={0}
-                width="100%"
-              >
-                <PieChart>
-                  <Pie
-                    cx="50%"
-                    cy="50%"
-                    data={chartData}
-                    dataKey="value"
-                    innerRadius={50}
-                    outerRadius={70}
-                    paddingAngle={2}
-                    strokeWidth={0}
-                  >
-                    {chartData.map((entry) => (
-                      <Cell fill={entry.color} key={entry.name} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    content={({ active, payload }) => {
-                      if (!(active && payload?.length)) {
-                        return null;
-                      }
-                      const item = payload[0].payload as (typeof chartData)[0];
-                      return (
-                        <div className="border-border bg-background rounded-lg border px-3 py-2 shadow-lg">
-                          <div className="flex items-center gap-2">
-                            <div
-                              className="size-2 rounded-full"
-                              style={{ backgroundColor: item.color }}
-                            />
-                            <span className="text-foreground text-xs font-medium">
-                              {item.name}: {item.value}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-            </ClientOnly>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-foreground text-lg font-bold tabular-nums">
-                {"$"}
-                {(totalPending / 1000).toFixed(0)}K
-              </span>
-              <span className="text-muted-foreground text-xs">Pending</span>
-            </div>
-          </div>
-          <div className="flex flex-col gap-2">
-            {chartData.map((item) => (
-              <div className="flex items-center gap-2" key={item.name}>
-                <div
-                  className="size-3 rounded-sm"
-                  style={{ backgroundColor: item.color }}
-                />
-                <span className="text-muted-foreground text-xs">
-                  {item.name}
-                </span>
-                <span className="text-foreground text-xs font-medium tabular-nums">
-                  {item.value}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
+      <div className="flex items-center p-5" style={{ minHeight: 220 }}>
+        <PayoutRing
+          centerLabel="On the way"
+          centerValue={data.pending.amount + data.processing.amount}
+          label="Payouts by status"
+          segments={segments}
+        />
       </div>
     </Card>
   );

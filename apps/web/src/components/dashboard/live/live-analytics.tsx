@@ -86,7 +86,7 @@ export function LiveAnalytics() {
             </p>
             <p className="text-muted-foreground text-xs">Last 30 days</p>
           </div>
-          <AnalyticsChart data={dailyRevenue(sales, now)} />
+          <AnalyticsChart data={dailyRevenue(sales, now)} partialLast />
         </Card>
         <ProgressBarList
           emptyMessage="No sales in the last 30 days."

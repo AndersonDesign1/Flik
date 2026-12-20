@@ -22,6 +22,10 @@
         "clsx": "^2.1.1",
         "cmdk": "^1.1.1",
         "convex": "^1.52.0",
+        "d3-array": "^3.2.5",
+        "d3-scale": "^4.0.3",
+        "d3-shape": "^3.2.1",
+        "d3-time-format": "^4.1.1",
         "input-otp": "^1.5.0",
         "motion": "^15.0.3",
         "next": "16.5.3",
@@ -41,6 +45,10 @@
         "@opennextjs/cloudflare": "1.21.1",
         "@tailwindcss/postcss": "^4.3.5",
         "@types/bun": "^1.4.5",
+        "@types/d3-array": "^3.2.2",
+        "@types/d3-scale": "^4.0.9",
+        "@types/d3-shape": "^3.2.0",
+        "@types/d3-time-format": "^4.0.3",
         "@types/node": "^22",
         "@types/react": "19.3.4",
         "@types/react-dom": "19.3.0",
@@ -724,6 +732,8 @@
     "@types/d3-shape": ["@types/d3-shape@3.2.0", "", { "dependencies": { "@types/d3-path": "*" } }, "sha512-kVd74ta9eof3eJOvbNd1vGKS/XERRyQbT26Og63hIsvDO84cjD5gEOhsXf26w3FSoNlPVz84DOFcKv/oou+fMw=="],
 
     "@types/d3-time": ["@types/d3-time@3.0.4", "", {}, "sha512-yuzZug1nkAAaBlBBikKZTgzCeA+k1uy4ZFwWANOfKw5z5LRhV0gNA7gNkKm7HoK+HRN0wX3EkxGk0fpbWhmB7g=="],
+
+    "@types/d3-time-format": ["@types/d3-time-format@4.0.3", "", {}, "sha512-5xg9rC+wWL8kdDj153qZcsJ0FWiFt0J5RB6LYUNZjwSnesfblqrI/bJ1wBdJ8OQfncgbJG5+2F+qfqnqyzYxyg=="],
 
     "@types/d3-timer": ["@types/d3-timer@3.0.2", "", {}, "sha512-Ps3T8E8dZDam6fUyNiMkekK3XUsaUEik+idO9/YjPtfj2qruF8tFBXS7XhtE4iIXBLxhmLjP3SXpLhVf21I9Lw=="],
 

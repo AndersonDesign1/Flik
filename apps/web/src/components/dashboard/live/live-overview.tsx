@@ -42,6 +42,14 @@ export function LiveOverview() {
   const allTime = totalsBetween(sales, 0, now + 1);
   const best = topProducts(sales);
   const bestTotal = best.reduce((sum, p) => sum + p.revenueMinor, 0);
+  const monthly = monthlyRevenue(sales, now);
+  // The 12 months before, matched month by month, as the dashed ghost.
+  // Day 1 first, so Feb 29 doesn't roll into March of the year before.
+  const yearBefore = new Date(now);
+  yearBefore.setDate(1);
+  yearBefore.setFullYear(yearBefore.getFullYear() - 1);
+  const monthlyBefore = monthlyRevenue(sales, yearBefore.getTime());
+  const hasYearBefore = monthlyBefore.some((month) => month.total > 0);
 
   const metric = (current: number, previous: number) => {
     const change = percentChange(current, previous);
@@ -91,7 +99,12 @@ export function LiveOverview() {
               {allTime.orders === 1 ? "order" : "orders"} · last 12 months shown
             </p>
           </div>
-          <OverviewChart data={monthlyRevenue(sales, now)} />
+          <OverviewChart
+            data={monthly}
+            partialLast
+            partialNote="So far this month"
+            previous={hasYearBefore ? monthlyBefore : undefined}
+          />
         </Card>
         <ProgressBarList
           emptyMessage="Your best sellers show up here after your first sale."
