@@ -67,7 +67,7 @@ export function CreatorGrowthChart({ data }: CreatorGrowthChartProps) {
             <Bar
               barSize={12}
               dataKey="signups"
-              fill="#10b981"
+              fill="var(--success)"
               name="signups"
               radius={[4, 4, 0, 0]}
               stackId="a"
@@ -75,7 +75,7 @@ export function CreatorGrowthChart({ data }: CreatorGrowthChartProps) {
             <Bar
               barSize={12}
               dataKey="churned"
-              fill="#ef4444"
+              fill="var(--danger)"
               name="churned"
               radius={[4, 4, 0, 0]}
               stackId="b"
@@ -84,7 +84,7 @@ export function CreatorGrowthChart({ data }: CreatorGrowthChartProps) {
               dataKey="active"
               dot={false}
               name="active"
-              stroke="#8b5cf6"
+              stroke="var(--chart-1)"
               strokeWidth={2}
               type="monotone"
             />

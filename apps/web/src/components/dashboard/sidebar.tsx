@@ -57,14 +57,14 @@ export function DashboardSidebar() {
   };
 
   return (
-    <Sidebar>
+    <Sidebar variant="inset">
       <SidebarHeader className="border-border border-b px-4 py-3">
         <Link
           className="text-foreground flex items-center gap-2.5 font-semibold tracking-tight transition-all duration-200 hover:opacity-80"
           href="/"
           onClick={handleLinkClick}
         >
-          <div className="bg-primary-violet flex h-7 w-7 items-center justify-center rounded-lg text-white">
+          <div className="bg-brand flex h-7 w-7 items-center justify-center rounded-lg text-brand-foreground">
             <span className="text-xs font-bold">F</span>
           </div>
           <span className="text-sm font-semibold group-data-[collapsible=icon]:hidden">

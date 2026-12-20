@@ -45,13 +45,13 @@ export function RoleSidebar({
   const rolePresentation = getRolePresentation(role);
 
   return (
-    <Sidebar>
+    <Sidebar variant="inset">
       <SidebarHeader className="border-sidebar-border/30 border-b px-4 py-3">
         <Link
           className="text-foreground flex items-center gap-2.5 font-semibold tracking-tight transition-all duration-200 hover:opacity-80"
           href="/"
         >
-          <div className="bg-primary-violet flex size-7 items-center justify-center rounded-lg text-white">
+          <div className="bg-brand flex size-7 items-center justify-center rounded-lg text-brand-foreground">
             <span className="text-xs font-bold">{titleShort}</span>
           </div>
           <div className="flex min-w-0 flex-col gap-1 group-data-[collapsible=icon]:hidden">

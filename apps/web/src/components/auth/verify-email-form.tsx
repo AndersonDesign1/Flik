@@ -199,7 +199,7 @@ export function VerifyEmailForm() {
         </div>
 
         <Button
-          className="bg-primary-violet shadow-primary-violet/25 hover:bg-primary-violet-700 h-11 w-full text-white shadow-md"
+          className="bg-primary hover:bg-primary-hover h-11 w-full text-primary-foreground shadow-sm"
           disabled={isLoading || value.length !== 6}
           type="submit"
         >

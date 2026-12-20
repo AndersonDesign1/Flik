@@ -3,7 +3,7 @@
 import {
   Bar,
   BarChart,
-  CartesianGrid,
+  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -28,24 +28,12 @@ export function AnalyticsChart({ data }: AnalyticsChartProps) {
     >
       <ResponsiveContainer height={280} minHeight={0} minWidth={0} width="100%">
         <BarChart data={data} margin={{ top: 5, right: 5, left: 0, bottom: 0 }}>
-          <defs>
-            <linearGradient id="barGradient" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor="#f97316" stopOpacity={1} />
-              <stop offset="100%" stopColor="#fb923c" stopOpacity={0.8} />
-            </linearGradient>
-          </defs>
-          <CartesianGrid
-            stroke="var(--gray-200)"
-            strokeDasharray="3 3"
-            strokeOpacity={0.4}
-            vertical={false}
-          />
           <XAxis
             axisLine={false}
             dataKey="name"
             fontSize={11}
             fontWeight={400}
-            stroke="var(--gray-400)"
+            stroke="var(--muted-foreground)"
             tickLine={false}
             tickMargin={12}
           />
@@ -53,7 +41,7 @@ export function AnalyticsChart({ data }: AnalyticsChartProps) {
             axisLine={false}
             fontSize={11}
             fontWeight={400}
-            stroke="var(--gray-400)"
+            stroke="var(--muted-foreground)"
             tickFormatter={(value: number) => formatCompactMoney(value)}
             tickLine={false}
             width={48}
@@ -62,8 +50,8 @@ export function AnalyticsChart({ data }: AnalyticsChartProps) {
             content={({ active, payload }) => {
               if (active && payload?.length) {
                 return (
-                  <div className="border-border bg-background rounded-lg border px-3 py-2 shadow-lg">
-                    <span className="text-foreground text-sm font-bold tabular-nums">
+                  <div className="bg-inverse rounded-lg px-3 py-2 shadow-lg">
+                    <span className="text-inverse-foreground text-sm font-bold tabular-nums">
                       {formatMoney(
                         Math.round(Number(payload[0].value ?? 0) * 100)
                       )}
@@ -73,9 +61,20 @@ export function AnalyticsChart({ data }: AnalyticsChartProps) {
               }
               return null;
             }}
-            cursor={{ fill: "var(--gray-100)", opacity: 0.3 }}
+            cursor={{ fill: "var(--muted)", opacity: 0.3 }}
           />
-          <Bar dataKey="total" fill="url(#barGradient)" radius={[6, 6, 0, 0]} />
+          <Bar dataKey="total" radius={[4, 4, 0, 0]}>
+            {data.map((point, index) => (
+              <Cell
+                fill={
+                  index === data.length - 1
+                    ? "var(--chart-1)"
+                    : "var(--chart-bar)"
+                }
+                key={point.name}
+              />
+            ))}
+          </Bar>
         </BarChart>
       </ResponsiveContainer>
     </ClientOnly>

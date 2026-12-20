@@ -80,15 +80,15 @@ const categoryData = adminData.categories.map((cat, index) => ({
   products: cat.products,
   sellers: cat.sellers,
   color: [
-    "#8b5cf6",
-    "#10b981",
-    "#f97316",
-    "#3b82f6",
-    "#ef4444",
-    "#eab308",
-    "#ec4899",
-    "#06b6d4",
-    "#84cc16",
+    "var(--chart-1)",
+    "var(--chart-3)",
+    "var(--chart-1)",
+    "var(--info)",
+    "var(--danger)",
+    "var(--warning)",
+    "var(--tile-pink-fg)",
+    "var(--tile-blue-fg)",
+    "var(--tile-green-fg)",
   ][index],
 }));
 
@@ -261,22 +261,30 @@ export default function AnalyticsPage() {
               >
                 <defs>
                   <linearGradient id="gmvGradient" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.3} />
-                    <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0} />
+                    <stop
+                      offset="0%"
+                      stopColor="var(--chart-1)"
+                      stopOpacity={0.3}
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor="var(--chart-1)"
+                      stopOpacity={0}
+                    />
                   </linearGradient>
                 </defs>
                 <XAxis
                   axisLine={false}
                   dataKey="month"
                   fontSize={11}
-                  stroke="var(--gray-400)"
+                  stroke="var(--muted-foreground)"
                   tickLine={false}
                 />
                 <YAxis
                   axisLine={false}
                   domain={[0, "auto"]}
                   fontSize={11}
-                  stroke="var(--gray-400)"
+                  stroke="var(--muted-foreground)"
                   tickFormatter={(v) => `$${(v / 1_000_000).toFixed(1)}M`}
                   tickLine={false}
                   width={55}
@@ -298,7 +306,7 @@ export default function AnalyticsPage() {
                   dataKey="gmv"
                   fill="url(#gmvGradient)"
                   name="gmv"
-                  stroke="#8b5cf6"
+                  stroke="var(--chart-1)"
                   strokeWidth={2}
                   type="monotone"
                 />
@@ -306,7 +314,7 @@ export default function AnalyticsPage() {
                   dataKey="revenue"
                   dot={false}
                   name="revenue"
-                  stroke="#10b981"
+                  stroke="var(--chart-3)"
                   strokeWidth={2}
                   type="monotone"
                 />
@@ -444,8 +452,16 @@ export default function AnalyticsPage() {
                       y1="0"
                       y2="1"
                     >
-                      <stop offset="0%" stopColor="#f97316" stopOpacity={0.4} />
-                      <stop offset="100%" stopColor="#f97316" stopOpacity={0} />
+                      <stop
+                        offset="0%"
+                        stopColor="var(--chart-1)"
+                        stopOpacity={0.4}
+                      />
+                      <stop
+                        offset="100%"
+                        stopColor="var(--chart-1)"
+                        stopOpacity={0}
+                      />
                     </linearGradient>
                   </defs>
                   <XAxis
@@ -453,14 +469,14 @@ export default function AnalyticsPage() {
                     dataKey="hour"
                     fontSize={10}
                     interval={3}
-                    stroke="var(--gray-400)"
+                    stroke="var(--muted-foreground)"
                     tickLine={false}
                   />
                   <YAxis
                     axisLine={false}
                     domain={[0, "auto"]}
                     fontSize={11}
-                    stroke="var(--gray-400)"
+                    stroke="var(--muted-foreground)"
                     tickFormatter={(v) => v.toLocaleString()}
                     tickLine={false}
                     width={45}
@@ -478,7 +494,7 @@ export default function AnalyticsPage() {
                     dataKey="transactions"
                     fill="url(#transGradient)"
                     name="transactions"
-                    stroke="#f97316"
+                    stroke="var(--chart-1)"
                     strokeWidth={2}
                     type="monotone"
                   />
@@ -522,14 +538,14 @@ export default function AnalyticsPage() {
                   axisLine={false}
                   dataKey="month"
                   fontSize={11}
-                  stroke="var(--gray-400)"
+                  stroke="var(--muted-foreground)"
                   tickLine={false}
                 />
                 <YAxis
                   axisLine={false}
                   domain={[0, "auto"]}
                   fontSize={11}
-                  stroke="var(--gray-400)"
+                  stroke="var(--muted-foreground)"
                   tickFormatter={(v) => v.toLocaleString()}
                   tickLine={false}
                   width={50}
@@ -546,14 +562,14 @@ export default function AnalyticsPage() {
                 <Bar
                   barSize={16}
                   dataKey="signups"
-                  fill="#10b981"
+                  fill="var(--chart-3)"
                   name="signups"
                   radius={[4, 4, 0, 0]}
                 />
                 <Bar
                   barSize={16}
                   dataKey="churned"
-                  fill="#ef4444"
+                  fill="var(--danger)"
                   name="churned"
                   radius={[4, 4, 0, 0]}
                 />
@@ -561,7 +577,7 @@ export default function AnalyticsPage() {
                   dataKey="active"
                   dot={false}
                   name="active"
-                  stroke="#8b5cf6"
+                  stroke="var(--chart-1)"
                   strokeWidth={2}
                   type="monotone"
                 />
@@ -589,7 +605,7 @@ export default function AnalyticsPage() {
                   <span className="bg-muted text-muted-foreground flex size-6 items-center justify-center rounded-full text-xs font-medium">
                     {index + 1}
                   </span>
-                  <div className="bg-primary-violet flex size-9 items-center justify-center rounded-full text-sm font-medium text-white">
+                  <div className="bg-brand flex size-9 items-center justify-center rounded-full text-sm font-medium text-brand-foreground">
                     {performer.avatar}
                   </div>
                   <div className="flex flex-col gap-0.5">

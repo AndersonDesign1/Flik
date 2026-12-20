@@ -106,7 +106,7 @@ export default function PricingPage() {
             >
               {plan.popular ? (
                 <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-                  <span className="bg-primary-violet rounded-full px-4 py-1 text-xs font-bold tracking-wider text-white uppercase">
+                  <span className="bg-brand rounded-full px-4 py-1 text-xs font-bold tracking-wider text-brand-foreground uppercase">
                     Most popular
                   </span>
                 </div>

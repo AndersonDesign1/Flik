@@ -163,7 +163,7 @@ export default async function HelpCenterPage() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="bg-primary-violet-50 flex h-12 w-12 items-center justify-center rounded-lg">
-              <Mail className="text-primary h-6 w-6" />
+              <Mail className="text-brand h-6 w-6" />
             </div>
             <div>
               <h4 className="text-foreground text-sm font-semibold">
@@ -175,7 +175,7 @@ export default async function HelpCenterPage() {
             </div>
           </div>
           <Link
-            className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg px-4 py-2 text-sm font-medium transition-colors"
+            className="bg-primary text-primary-foreground hover:bg-brand/90 rounded-lg px-4 py-2 text-sm font-medium transition-colors"
             href="mailto:support@flik.shop"
           >
             Contact Support

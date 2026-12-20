@@ -23,7 +23,7 @@ export function Footer() {
               className="text-foreground flex items-center gap-2 text-lg font-bold"
               href="/"
             >
-              <div className="bg-primary-violet flex size-8 items-center justify-center rounded-lg text-white">
+              <div className="bg-brand flex size-8 items-center justify-center rounded-lg text-brand-foreground">
                 <span className="text-sm font-bold">F</span>
               </div>
               Flik

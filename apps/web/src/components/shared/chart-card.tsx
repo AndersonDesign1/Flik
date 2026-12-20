@@ -84,7 +84,7 @@ export function getChartGrid(show = true) {
   }
   return (
     <CartesianGrid
-      stroke="var(--gray-200)"
+      stroke="var(--border)"
       strokeDasharray="3 3"
       strokeOpacity={0.4}
       vertical={false}
@@ -99,7 +99,7 @@ export function getChartXAxis(dataKey = "name") {
       dataKey={dataKey}
       fontSize={11}
       fontWeight={400}
-      stroke="var(--gray-400)"
+      stroke="var(--muted-foreground)"
       tickLine={false}
       tickMargin={12}
     />
@@ -112,7 +112,7 @@ export function getChartYAxis(formatter?: (value: number) => string) {
       axisLine={false}
       fontSize={11}
       fontWeight={400}
-      stroke="var(--gray-400)"
+      stroke="var(--muted-foreground)"
       tickFormatter={formatter}
       tickLine={false}
       width={50}

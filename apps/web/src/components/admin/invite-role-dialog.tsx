@@ -131,7 +131,7 @@ export function InviteRoleDialog() {
           </div>
 
           <Button
-            className="bg-primary-violet hover:bg-primary-violet-700 h-10 text-white"
+            className="bg-primary hover:bg-primary-hover h-10 text-primary-foreground"
             disabled={isLoading}
             type="submit"
           >

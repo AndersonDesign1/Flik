@@ -18,10 +18,10 @@ interface PayoutStatusChartProps {
 }
 
 const COLORS = {
-  pending: "#eab308",
-  processing: "#3b82f6",
-  completed: "#10b981",
-  failed: "#ef4444",
+  pending: "var(--warning)",
+  processing: "var(--info)",
+  completed: "var(--success)",
+  failed: "var(--danger)",
 };
 
 export function PayoutStatusChart({

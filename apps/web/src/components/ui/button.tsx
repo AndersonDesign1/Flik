@@ -15,18 +15,19 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-primary-violet-800 dark:hover:bg-primary-violet-700 shadow-sm",
+          "bg-primary text-primary-foreground hover:bg-primary-hover shadow-sm",
         primary:
-          "bg-primary text-primary-foreground hover:bg-primary-violet-800 dark:hover:bg-primary-violet-700 shadow-sm",
+          "bg-primary text-primary-foreground hover:bg-primary-hover shadow-sm",
+        brand: "bg-brand text-brand-foreground hover:bg-brand-hover shadow-sm",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-danger dark:hover:bg-error-red-100 shadow-sm dark:hover:text-white",
         outline:
-          "border-border-strong text-foreground hover:bg-primary-violet-50 border bg-transparent shadow-sm",
+          "border-border-strong text-foreground hover:bg-accent border bg-transparent shadow-sm",
         secondary:
-          "bg-surface-2 text-foreground hover:bg-primary-violet-50 border border-transparent",
-        ghost: "text-foreground hover:bg-primary-violet-50",
-        link: "text-primary underline-offset-4 hover:underline",
-        glass: "glass text-foreground hover:bg-primary-violet-50",
+          "bg-surface-2 text-foreground hover:bg-accent border border-transparent",
+        ghost: "text-foreground hover:bg-accent",
+        link: "text-link underline-offset-4 hover:underline",
+        glass: "glass text-foreground hover:bg-accent",
       },
       size: {
         default: "h-9 px-4 py-2",

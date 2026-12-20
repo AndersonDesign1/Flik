@@ -33,16 +33,12 @@ export function OverviewChart({ data }: OverviewChartProps) {
         >
           <defs>
             <linearGradient id="colorTotal" x1="0" x2="0" y1="0" y2="1">
-              <stop
-                offset="0%"
-                stopColor="var(--gray-400)"
-                stopOpacity={0.15}
-              />
-              <stop offset="100%" stopColor="var(--gray-400)" stopOpacity={0} />
+              <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.15} />
+              <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid
-            stroke="var(--gray-200)"
+            stroke="var(--border)"
             strokeDasharray="3 3"
             strokeOpacity={0.6}
             vertical={false}
@@ -52,7 +48,7 @@ export function OverviewChart({ data }: OverviewChartProps) {
             dataKey="name"
             fontSize={10}
             fontWeight={400}
-            stroke="var(--gray-400)"
+            stroke="var(--muted-foreground)"
             tickLine={false}
             tickMargin={8}
           />
@@ -60,7 +56,7 @@ export function OverviewChart({ data }: OverviewChartProps) {
             axisLine={false}
             fontSize={10}
             fontWeight={400}
-            stroke="var(--gray-400)"
+            stroke="var(--muted-foreground)"
             tickFormatter={(value: number) => formatCompactMoney(value)}
             tickLine={false}
             width={48}
@@ -69,8 +65,8 @@ export function OverviewChart({ data }: OverviewChartProps) {
             content={({ active, payload }) => {
               if (active && payload?.length) {
                 return (
-                  <div className="rounded-md border border-gray-800 bg-gray-900 px-2.5 py-1.5 shadow-lg dark:border-gray-200 dark:bg-gray-100">
-                    <span className="text-xs font-semibold text-gray-50 tabular-nums dark:text-gray-900">
+                  <div className="bg-inverse rounded-md px-2.5 py-1.5 shadow-lg">
+                    <span className="text-inverse-foreground text-xs font-semibold tabular-nums">
                       {formatMoney(
                         Math.round(Number(payload[0].value ?? 0) * 100)
                       )}
@@ -81,7 +77,7 @@ export function OverviewChart({ data }: OverviewChartProps) {
               return null;
             }}
             cursor={{
-              stroke: "var(--gray-400)",
+              stroke: "var(--muted-foreground)",
               strokeWidth: 1,
               strokeDasharray: "4 4",
               opacity: 0.5,
@@ -92,12 +88,12 @@ export function OverviewChart({ data }: OverviewChartProps) {
               r: 4,
               strokeWidth: 2,
               stroke: "var(--surface-1)",
-              fill: "var(--gray-900)",
+              fill: "var(--chart-1)",
             }}
             dataKey="total"
             fill="url(#colorTotal)"
             fillOpacity={1}
-            stroke="var(--gray-900)"
+            stroke="var(--chart-1)"
             strokeWidth={1.5}
             type="monotone"
           />

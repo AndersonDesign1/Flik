@@ -193,7 +193,7 @@ export default function AdminSellersPage() {
                 >
                   <TableCell className="py-4">
                     <div className="flex items-center gap-3">
-                      <div className="bg-primary-violet flex size-9 items-center justify-center rounded-full text-sm font-medium text-white">
+                      <div className="bg-brand flex size-9 items-center justify-center rounded-full text-sm font-medium text-brand-foreground">
                         {seller.name.charAt(0)}
                       </div>
                       <div className="flex flex-col gap-0.5">
