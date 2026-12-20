@@ -15,6 +15,7 @@ import type {
   SortingState,
 } from "@tanstack/react-table";
 import { flexRender, useTable } from "@tanstack/react-table";
+import type { ReactNode } from "react";
 import { useState } from "react";
 import type { DataTableFeatures } from "@/components/dashboard/data-table-features";
 import { dataTableFeatures } from "@/components/dashboard/data-table-features";
@@ -27,6 +28,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -38,6 +40,8 @@ import {
 import { cn } from "@/lib/utils";
 
 interface DataTableProps<TData extends RowData> {
+  /** Buttons for the toolbar's right end, like "Add product". */
+  actions?: ReactNode;
   columns: ColumnDef<DataTableFeatures, TData>[];
   data: TData[];
   onRowClick?: (row: TData) => void;
@@ -45,6 +49,7 @@ interface DataTableProps<TData extends RowData> {
 }
 
 export function DataTable<TData extends RowData>({
+  actions,
   columns,
   data,
   onRowClick,
@@ -77,14 +82,18 @@ export function DataTable<TData extends RowData>({
       {/* Toolbar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div className="flex flex-1 items-center gap-3">
-          <div className="relative w-full sm:w-auto">
-            <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-            <input
-              className="border-border bg-background placeholder:text-muted-foreground focus:ring-ring h-9 w-full rounded-lg border pr-3 pl-9 text-sm focus:ring-2 focus:ring-offset-1 focus:outline-none sm:w-[200px] lg:w-[280px]"
+          <div className="relative w-full sm:w-64 lg:w-72">
+            <Search
+              aria-hidden
+              className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+            />
+            <Input
+              aria-label="Search by name"
+              className="pl-9"
               onChange={(event) =>
                 table.getColumn("name")?.setFilterValue(event.target.value)
               }
-              placeholder="Filter by name..."
+              placeholder="Search by name"
               value={
                 (table.getColumn("name")?.getFilterValue() as
                   | string
@@ -96,7 +105,7 @@ export function DataTable<TData extends RowData>({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
-              className="ml-auto hidden h-9 gap-2 lg:flex"
+              className="ml-auto hidden lg:flex"
               size="sm"
               variant="outline"
             >
@@ -124,10 +133,11 @@ export function DataTable<TData extends RowData>({
               ))}
           </DropdownMenuContent>
         </DropdownMenu>
+        {actions}
       </div>
 
       {/* Table */}
-      <div className="border-border/40 bg-surface-1 overflow-x-auto rounded-xl border">
+      <div className="border-border bg-card overflow-x-auto rounded-lg border">
         <Table className="min-w-[600px]">
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -159,7 +169,7 @@ export function DataTable<TData extends RowData>({
                     className={cn(
                       "border-border/20 border-b transition-colors last:border-0",
                       onRowClick && "hover:bg-muted/50 cursor-pointer",
-                      isActive && "bg-blue-50/50 dark:bg-blue-500/5"
+                      isActive && "bg-brand-soft"
                     )}
                     data-state={row.getIsSelected() && "selected"}
                     key={row.id}
@@ -182,7 +192,7 @@ export function DataTable<TData extends RowData>({
                   className="text-muted-foreground h-24 text-center text-sm"
                   colSpan={columns.length}
                 >
-                  No results found.
+                  Nothing matches that search.
                 </TableCell>
               </TableRow>
             )}
@@ -192,26 +202,25 @@ export function DataTable<TData extends RowData>({
 
       {/* Pagination */}
       <div className="flex items-center justify-between py-2">
-        <div className="text-muted-foreground text-sm">
-          {table.getFilteredSelectedRowModel().rows.length} of{" "}
-          {table.getFilteredRowModel().rows.length} row(s) selected.
-        </div>
+        <p className="text-muted-foreground text-sm">
+          {table.getFilteredSelectedRowModel().rows.length > 0
+            ? `${table.getFilteredSelectedRowModel().rows.length} of ${table.getFilteredRowModel().rows.length} selected`
+            : `${table.getFilteredRowModel().rows.length} shown`}
+        </p>
         <div className="flex items-center gap-2">
           <Button
-            className="h-9 w-9 p-0"
             disabled={!table.getCanPreviousPage()}
             onClick={() => table.previousPage()}
-            size="sm"
+            size="icon"
             variant="outline"
           >
             <span className="sr-only">Previous page</span>
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <Button
-            className="h-9 w-9 p-0"
             disabled={!table.getCanNextPage()}
             onClick={() => table.nextPage()}
-            size="sm"
+            size="icon"
             variant="outline"
           >
             <span className="sr-only">Next page</span>

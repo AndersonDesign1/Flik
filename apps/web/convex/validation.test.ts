@@ -3,6 +3,7 @@ import {
   createStoreSchema,
   inviteToRoleSchema,
   updateProfileSchema,
+  updateStoreSchema,
 } from "./validation";
 
 describe("inviteToRoleSchema", () => {
@@ -51,5 +52,24 @@ describe("createStoreSchema", () => {
   test("requires a name of at least 2 characters", () => {
     expect(() => createStoreSchema.parse({ name: "a" })).toThrow();
     expect(() => createStoreSchema.parse({ name: "Ok" })).not.toThrow();
+  });
+});
+
+describe("updateStoreSchema", () => {
+  test("trims the name and keeps an empty description", () => {
+    const parsed = updateStoreSchema.parse({
+      name: "  Andy Shop  ",
+      description: "",
+    });
+    expect(parsed).toEqual({ name: "Andy Shop", description: "" });
+  });
+  test("drops a slug, which Settings can't change", () => {
+    const parsed = updateStoreSchema.parse({ name: "Shop", slug: "other" });
+    expect(parsed).toEqual({ name: "Shop" });
+  });
+  test("rejects a description over 280 characters", () => {
+    expect(() =>
+      updateStoreSchema.parse({ name: "Shop", description: "x".repeat(281) })
+    ).toThrow();
   });
 });

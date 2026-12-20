@@ -1,124 +1,88 @@
 "use client";
 
-import { OverviewChart } from "@/components/dashboard/overview-chart";
-import { MetricCard } from "@/components/shared/metric-card";
-import { ProgressBarList } from "@/components/shared/progress-bar-list";
-import { Card } from "@/components/ui/card";
-import {
-  formatMoney,
-  monthlyRevenue,
-  percentChange,
-  startOfLastDays,
-  topProducts,
-  totalsBetween,
-} from "@/lib/seller-stats";
-import { DashboardSkeleton, NoStoreYet, TruncatedNote } from "./live-shared";
+import { useQuery } from "convex/react";
+import { HomeHeader } from "@/components/dashboard/home/home-header";
+import { KpiStrip } from "@/components/dashboard/home/kpi-strip";
+import { homeKpis, salesPeriods } from "@/components/dashboard/home/metrics";
+import { PayoutNudge } from "@/components/dashboard/home/payout-nudge";
+import { SalesCard } from "@/components/dashboard/home/sales-card";
+import { SetupChecklist } from "@/components/dashboard/home/setup-checklist";
+import { TopProducts } from "@/components/dashboard/home/top-products";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useSession } from "@/hooks/use-auth";
+import { setupSteps } from "@/lib/seller-home";
+import { formatMoney, topProducts, totalsBetween } from "@/lib/seller-stats";
+import { api } from "../../../../convex/_generated/api";
+import { NoStoreYet, TruncatedNote } from "./live-shared";
 import { SalesTable } from "./sales-table";
 import { useSellerSales } from "./use-seller-sales";
 
-export const PRODUCT_COLORS = [
-  "bg-primary",
-  "bg-accent-teal",
-  "bg-amber-500",
-  "bg-gray-400",
-  "bg-gray-300",
-];
+function HomeSkeleton() {
+  return (
+    <div aria-busy className="flex flex-col gap-6">
+      <span className="sr-only" role="status">
+        Loading your store…
+      </span>
+      <Skeleton className="h-14 w-72" />
+      <Skeleton className="h-32" />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <Skeleton className="h-96 lg:col-span-2" />
+        <Skeleton className="h-96" />
+      </div>
+      <Skeleton className="h-96" />
+    </div>
+  );
+}
 
-/** The seller's overview, from their real paid orders. */
+/** The seller's home page, from their real paid orders. */
 export function LiveOverview() {
   const { isLoading, hasStore, sales, now, truncated } = useSellerSales();
+  const { user } = useSession();
+  const store = useQuery(api.stores.getMyStore);
+  const payout = useQuery(api.payments.getMyPayoutStatus);
+  const products = useQuery(api.products.listMyProducts, {
+    paginationOpts: { numItems: 1, cursor: null },
+  });
 
   if (isLoading) {
-    return <DashboardSkeleton />;
+    return <HomeSkeleton />;
   }
   if (!hasStore && sales.length === 0) {
     return <NoStoreYet />;
   }
 
-  // "Last 30 days" means the same calendar days on every dashboard page.
-  const from = startOfLastDays(now, 30);
-  const last30 = totalsBetween(sales, from, now + 1);
-  const prev30 = totalsBetween(sales, startOfLastDays(from - 1, 30), from);
+  const hasSale = sales.length > 0;
   const allTime = totalsBetween(sales, 0, now + 1);
-  const best = topProducts(sales);
-  const bestTotal = best.reduce((sum, p) => sum + p.revenueMinor, 0);
-  const monthly = monthlyRevenue(sales, now);
-  // The 12 months before, matched month by month, as the dashed ghost.
-  // Day 1 first, so Feb 29 doesn't roll into March of the year before.
-  const yearBefore = new Date(now);
-  yearBefore.setDate(1);
-  yearBefore.setFullYear(yearBefore.getFullYear() - 1);
-  const monthlyBefore = monthlyRevenue(sales, yearBefore.getTime());
-  const hasYearBefore = monthlyBefore.some((month) => month.total > 0);
-
-  const metric = (current: number, previous: number) => {
-    const change = percentChange(current, previous);
-    return change ? { trend: change.label, trendUp: change.up } : {};
-  };
+  const bankAdded = payout?.bankAdded ?? false;
+  const steps = setupSteps({
+    hasStore,
+    hasProduct: (products?.page.length ?? 0) > 0 || hasSale,
+    bankAdded,
+    hasSale,
+  });
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <MetricCard
-          subtext="Last 30 days"
-          title="Sales"
-          value={formatMoney(last30.revenueMinor)}
-          {...metric(last30.revenueMinor, prev30.revenueMinor)}
-        />
-        <MetricCard
-          subtext="Last 30 days, after Flik's fee"
-          title="Your earnings"
-          value={formatMoney(last30.netMinor)}
-          {...metric(last30.netMinor, prev30.netMinor)}
-        />
-        <MetricCard
-          subtext="Last 30 days"
-          title="Orders"
-          value={last30.orders.toLocaleString()}
-          {...metric(last30.orders, prev30.orders)}
-        />
-        <MetricCard
-          subtext="Last 30 days"
-          title="Customers"
-          value={last30.customers.toLocaleString()}
-          {...metric(last30.customers, prev30.customers)}
-        />
-      </div>
+      <HomeHeader
+        name={user?.name}
+        storeName={store?.name}
+        storeSlug={store?.slug}
+      />
+
+      {hasSale || products === undefined ? null : (
+        <SetupChecklist steps={steps} />
+      )}
+      {hasSale && payout && !bankAdded ? (
+        <PayoutNudge earned={formatMoney(allTime.netMinor)} />
+      ) : null}
+
+      <KpiStrip kpis={homeKpis(sales, now)} now={now} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Card className="flex flex-col gap-4 lg:col-span-2">
-          <div className="flex flex-col gap-1">
-            <h3 className="text-muted-foreground text-sm font-medium">
-              Sales, all time
-            </h3>
-            <p className="text-foreground text-2xl font-bold tracking-tight tabular-nums">
-              {formatMoney(allTime.revenueMinor)}
-            </p>
-            <p className="text-muted-foreground text-xs">
-              {allTime.orders.toLocaleString()}{" "}
-              {allTime.orders === 1 ? "order" : "orders"} · last 12 months shown
-            </p>
-          </div>
-          <OverviewChart
-            data={monthly}
-            partialLast
-            partialNote="So far this month"
-            previous={hasYearBefore ? monthlyBefore : undefined}
-          />
-        </Card>
-        <ProgressBarList
-          emptyMessage="Your best sellers show up here after your first sale."
-          formatValue={(minor) => formatMoney(minor)}
-          items={best.map((product, index) => ({
-            name: product.name,
-            value: product.revenueMinor,
-            percent: bestTotal
-              ? Math.round((product.revenueMinor / bestTotal) * 100)
-              : 0,
-            color: PRODUCT_COLORS[index % PRODUCT_COLORS.length],
-          }))}
-          title="Top products"
-        />
+        <div className="lg:col-span-2">
+          <SalesCard periods={salesPeriods(sales, now)} />
+        </div>
+        <TopProducts products={topProducts(sales)} />
       </div>
 
       <SalesTable limit={10} sales={sales} />

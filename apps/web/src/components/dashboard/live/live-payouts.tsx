@@ -1,17 +1,14 @@
 "use client";
 
 import {
-  MoneyIcon as Banknote,
-  ClockIcon as Clock,
   BankIcon as Landmark,
   ArrowClockwiseIcon as RefreshCw,
-  WalletIcon as Wallet,
 } from "@phosphor-icons/react/ssr";
 import { useAction } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { useCallback, useEffect, useState } from "react";
-import { MetricCard } from "@/components/shared/metric-card";
 import { AnimatedIcon } from "@/components/ui/animated-icon";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -35,13 +32,16 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
 });
 
-const STATUS_LABELS: Record<string, { label: string; className: string }> = {
-  completed: { label: "Paid", className: "text-accent-teal" },
-  paid: { label: "Paid", className: "text-accent-teal" },
-  failed: { label: "Failed", className: "text-error-red" },
-  pending: { label: "Pending", className: "text-amber-600" },
-  processing: { label: "On its way", className: "text-amber-600" },
-};
+type StatusVariant = "success" | "destructive" | "warning" | "secondary";
+
+const STATUS_LABELS: Record<string, { label: string; variant: StatusVariant }> =
+  {
+    completed: { label: "Paid", variant: "success" },
+    paid: { label: "Paid", variant: "success" },
+    failed: { label: "Failed", variant: "destructive" },
+    pending: { label: "Pending", variant: "warning" },
+    processing: { label: "On its way", variant: "warning" },
+  };
 
 /** The seller's money as Bachs reports it: balance, banks and payouts. */
 export function LivePayouts() {
@@ -68,13 +68,12 @@ export function LivePayouts() {
 
   if (isLoading && !summary) {
     return (
-      <div aria-busy className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div aria-busy className="flex flex-col gap-6">
         <span className="sr-only" role="status">
           Loading your balance…
         </span>
-        {["a", "b", "c", "d"].map((key) => (
-          <Skeleton className="h-28 rounded-xl" key={key} />
-        ))}
+        <Skeleton className="h-36" />
+        <Skeleton className="h-64" />
       </div>
     );
   }
@@ -83,7 +82,7 @@ export function LivePayouts() {
     return (
       <Card className="flex flex-col items-start gap-3" role="alert">
         <p className="text-foreground font-medium">
-          We couldn't reach Bachs for your balance.
+          We couldn’t reach Bachs for your balance.
         </p>
         <Button onClick={load} variant="outline">
           <AnimatedIcon
@@ -117,69 +116,73 @@ export function LivePayouts() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-foreground text-lg font-semibold">Payouts</h2>
-          <p className="text-muted-foreground text-sm">
-            Your earnings, held by Bachs until they go to your bank.
-          </p>
+      <Card className="flex flex-col gap-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <p className="text-body-sm text-muted-foreground">Available</p>
+            <p className="text-metric-xl tabular-nums">
+              {formatMoney(usd.availableMinor, "USD")}
+            </p>
+            <p className="text-caption text-muted-foreground">
+              Settled and ready to pay out
+            </p>
+          </div>
+          <Button
+            aria-busy={isLoading}
+            disabled={isLoading}
+            onClick={load}
+            size="sm"
+            variant="outline"
+          >
+            <RefreshCw
+              aria-hidden
+              className={cn("size-4", isLoading && "animate-spin")}
+            />
+            Refresh
+          </Button>
         </div>
-        <Button
-          aria-busy={isLoading}
-          disabled={isLoading}
-          onClick={load}
-          size="sm"
-          variant="outline"
-        >
-          <RefreshCw
-            aria-hidden
-            className={cn("size-4", isLoading && "animate-spin")}
-          />
-          Refresh
-        </Button>
-      </div>
+        <dl className="border-border grid gap-6 border-t pt-5 sm:grid-cols-3">
+          <div className="flex flex-col gap-1">
+            <dt className="text-body-sm text-muted-foreground">Pending</dt>
+            <dd className="text-title-2 tabular-nums">
+              {formatMoney(usd.pendingMinor, "USD")}
+            </dd>
+            <dd className="text-caption text-muted-foreground">
+              Paid by buyers, not settled yet
+            </dd>
+          </div>
+          <div className="flex flex-col gap-1">
+            <dt className="text-body-sm text-muted-foreground">Paid out</dt>
+            <dd className="text-title-2 tabular-nums">
+              {formatMoney(paidOut, "USD")}
+            </dd>
+            <dd className="text-caption text-muted-foreground">
+              {summary.paidOutComplete
+                ? "Sent to your bank, all time"
+                : "Sent to your bank, latest 5,000 payouts"}
+            </dd>
+          </div>
+          <div className="flex flex-col gap-1">
+            <dt className="text-body-sm text-muted-foreground">Banks</dt>
+            <dd className="text-title-2 tabular-nums">
+              {usableBanks.length.toLocaleString()}
+            </dd>
+            <dd className="text-caption text-muted-foreground">
+              {usableBanks.length ? "Ready for payouts" : "None added yet"}
+            </dd>
+          </div>
+        </dl>
+      </Card>
 
       {error ? (
         <p
-          className="text-error-red border-error-red/30 bg-error-red/5 rounded-lg border px-4 py-3 text-sm"
+          className="bg-danger-subtle text-danger rounded-lg px-4 py-3 text-sm"
           role="alert"
         >
-          We couldn't refresh from Bachs, so these numbers may be out of date.
+          We couldn’t refresh from Bachs, so these numbers may be out of date.
           Try Refresh again in a moment.
         </p>
       ) : null}
-
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <MetricCard
-          icon={Wallet}
-          primary
-          subtext="Settled and ready to pay out"
-          title="Available"
-          value={formatMoney(usd.availableMinor, "USD")}
-        />
-        <MetricCard
-          icon={Clock}
-          subtext="Paid by buyers, not settled yet"
-          title="Pending"
-          value={formatMoney(usd.pendingMinor, "USD")}
-        />
-        <MetricCard
-          icon={Banknote}
-          subtext={
-            summary.paidOutComplete
-              ? "Sent to your bank, all time"
-              : "Sent to your bank, latest 5,000 payouts"
-          }
-          title="Paid out"
-          value={formatMoney(paidOut, "USD")}
-        />
-        <MetricCard
-          icon={Landmark}
-          subtext={usableBanks.length ? "Ready for payouts" : "None added yet"}
-          title="Banks"
-          value={usableBanks.length.toLocaleString()}
-        />
-      </div>
 
       {otherBalances.length > 0 ? (
         <p className="text-muted-foreground text-sm">
@@ -268,7 +271,7 @@ export function LivePayouts() {
                 {summary.payouts.map((payout) => {
                   const status = STATUS_LABELS[payout.status] ?? {
                     label: payout.status,
-                    className: "text-muted-foreground",
+                    variant: "secondary" as const,
                   };
                   return (
                     <TableRow className="border-border/20" key={payout.id}>
@@ -280,10 +283,8 @@ export function LivePayouts() {
                       <TableCell className="text-muted-foreground py-3">
                         {payout.bank ?? "—"}
                       </TableCell>
-                      <TableCell
-                        className={cn("py-3 font-medium", status.className)}
-                      >
-                        {status.label}
+                      <TableCell className="py-3">
+                        <Badge variant={status.variant}>{status.label}</Badge>
                       </TableCell>
                       <TableCell className="py-3 text-right font-semibold tabular-nums">
                         {formatMoney(payout.amountMinor, payout.currency)}

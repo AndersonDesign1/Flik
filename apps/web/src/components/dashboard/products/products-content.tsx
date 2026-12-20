@@ -37,30 +37,23 @@ export function ProductsContent({
   const selectedProduct = products.find((p) => p.id === selectedId);
 
   return (
-    <div className="flex h-full flex-1 flex-col space-y-4 sm:space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-foreground text-lg font-semibold">Products</h2>
-          <p className="text-muted-foreground hidden text-sm sm:block">
-            Manage your product catalog.
-          </p>
-        </div>
-        <Button asChild className="h-9 gap-2" size="sm">
-          <Link
-            className="inline-flex items-center gap-2"
-            href="/dashboard/products/new"
-          >
-            <AnimatedIcon className="h-4 w-4" icon={Plus} movement="turn" />
-            <span className="hidden sm:inline">Add product</span>
-            <span className="sm:hidden">Add</span>
-          </Link>
-        </Button>
-      </div>
-
+    <div className="flex h-full flex-1 flex-col gap-6">
       {/* Content */}
-      <div className="flex-1 overflow-hidden pt-1 pl-1">
+      <div className="flex-1">
         <DataTable
+          actions={
+            <Button asChild size="sm">
+              <Link href="/dashboard/products/new">
+                <AnimatedIcon
+                  aria-hidden
+                  className="size-4"
+                  icon={Plus}
+                  movement="turn"
+                />
+                Add product
+              </Link>
+            </Button>
+          }
           columns={columns}
           data={products}
           onRowClick={(row) => setSelectedId(row.id)}
