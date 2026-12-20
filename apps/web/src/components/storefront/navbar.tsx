@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { FlikLogo } from "@/components/brand/flik-logo";
 import { CartButton } from "@/components/cart/cart-button";
 import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -57,14 +58,8 @@ export function Navbar() {
   return (
     <nav className="border-border bg-background/80 fixed top-0 right-0 left-0 z-50 h-16 border-b backdrop-blur-lg">
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-6">
-        <Link
-          className="text-foreground flex items-center gap-2 text-lg font-bold tracking-tight"
-          href="/"
-        >
-          <div className="bg-brand text-brand-foreground flex size-8 items-center justify-center rounded-lg">
-            <span className="text-sm font-bold">F</span>
-          </div>
-          Flik
+        <Link className="text-foreground flex min-h-11 items-center" href="/">
+          <FlikLogo height={24} />
         </Link>
 
         <div className="hidden items-center gap-8 md:flex">
