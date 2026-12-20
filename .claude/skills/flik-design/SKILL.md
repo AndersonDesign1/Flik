@@ -9,6 +9,22 @@ Apply these rules when you build, restyle or review Flik screens. Each rule has 
 
 Before you finish, run from `apps/web`: `bun x tsc --noEmit -p .`, `bun test`, `bun run lint:ui` and `bun x biome check` on the files you changed.
 
+## Logo
+
+The mark is two cards, the front one flicked forward. Use the components in
+`src/components/brand`, never a letter in a box.
+
+- `FlikLogo` (mark and word) in headers and sign-in; `FlikMark` alone when
+  space is tight, with `label="Flik"` when nothing else names it.
+- Tones: `brand` on light or dark grounds, `on-brand` on violet,
+  `on-ink` on a fixed ink tile, `mono` for one-colour use.
+- Clear space is 0.375 of the mark on every side. Smallest: mark 16px,
+  logo 88px wide. At 24px and under the small cut is picked for you.
+- Never stretch, turn, recolour, outline or shadow it, or close the gap.
+- `FlikLoader` is the mark as a loader; it holds still under Reduce Motion.
+- Files for outside the app are in `public/brand`. Emails use
+  `flik-logo-email.png`, since many mail apps drop SVG.
+
 ## Tokens
 
 ### `semantic-tokens` Use semantic tokens, never hex or palette classes
