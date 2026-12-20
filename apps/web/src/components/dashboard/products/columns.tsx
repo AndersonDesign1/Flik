@@ -2,6 +2,7 @@
 
 import {
   ArrowsDownUpIcon as ArrowUpDown,
+  FileIcon,
   DotsThreeIcon as MoreHorizontal,
 } from "@phosphor-icons/react/ssr";
 import type { ColumnDef } from "@tanstack/react-table";
@@ -59,45 +60,35 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
     enableHiding: false,
   },
   {
-    accessorKey: "image",
-    header: "Product",
-    cell: ({ row }) => {
-      const image = row.getValue("image") as string;
-      return (
-        <div className="border-border/40 bg-surface-2 relative h-10 w-10 overflow-hidden rounded-lg border">
-          {image ? (
-            <Image
-              alt={row.getValue("name")}
-              className="object-cover"
-              fill
-              src={image}
-            />
-          ) : (
-            <div className="text-muted-foreground/50 flex h-full w-full items-center justify-center text-[10px] font-semibold tracking-wider uppercase">
-              Img
-            </div>
-          )}
-        </div>
-      );
-    },
-  },
-  {
     accessorKey: "name",
     header: ({ column }) => (
       <Button
-        className="text-muted-foreground hover:text-foreground -ml-3 h-8 text-xs font-semibold tracking-wider uppercase"
+        className="-ml-3"
         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        size="sm"
         variant="ghost"
       >
-        Name
-        <ArrowUpDown className="ml-1.5 h-3 w-3" />
+        Product
+        <ArrowUpDown aria-hidden className="size-3" />
       </Button>
     ),
-    cell: ({ row }) => (
-      <div className="text-foreground text-sm font-medium">
-        {row.getValue("name")}
-      </div>
-    ),
+    cell: ({ row }) => {
+      const product = row.original;
+      return (
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="border-border bg-muted text-muted-foreground relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border">
+            {product.image ? (
+              <Image alt="" className="object-cover" fill src={product.image} />
+            ) : (
+              <FileIcon aria-hidden className="size-5" weight="duotone" />
+            )}
+          </div>
+          <span className="text-foreground truncate text-sm font-medium">
+            {product.name}
+          </span>
+        </div>
+      );
+    },
   },
   {
     accessorKey: "status",
@@ -135,14 +126,17 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
   {
     accessorKey: "sales",
     header: ({ column }) => (
-      <Button
-        className="text-muted-foreground hover:text-foreground w-full justify-end px-0 text-xs font-semibold tracking-wider uppercase hover:bg-transparent"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        variant="ghost"
-      >
-        Sales
-        <ArrowUpDown className="ml-1.5 h-3 w-3" />
-      </Button>
+      <div className="flex justify-end">
+        <Button
+          className="-mr-3"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+          size="sm"
+          variant="ghost"
+        >
+          Sales
+          <ArrowUpDown aria-hidden className="size-3" />
+        </Button>
+      </div>
     ),
     cell: ({ row }) => (
       <div className="text-muted-foreground text-right tabular-nums">
