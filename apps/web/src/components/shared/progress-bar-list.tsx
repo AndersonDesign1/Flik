@@ -1,13 +1,16 @@
 "use client";
 
-import type { LucideIcon } from "lucide-react";
-import { ArrowUpRight, TrendingUp } from "lucide-react";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
+import {
+  ArrowUpRightIcon as ArrowUpRight,
+  TrendUpIcon as TrendingUp,
+} from "@phosphor-icons/react/ssr";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 export interface ProgressBarItem {
   color: string;
-  icon?: LucideIcon | string;
+  icon?: PhosphorIcon | string;
   name: string;
   percent: number;
   value: number;
@@ -40,7 +43,7 @@ export function ProgressBarList({
     <Card>
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-muted-foreground text-sm font-medium">{title}</h3>
-        {onViewAll && (
+        {onViewAll ? (
           <button
             className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-xs font-medium transition-colors"
             onClick={onViewAll}
@@ -49,26 +52,26 @@ export function ProgressBarList({
             {viewAllLabel}
             <ArrowUpRight className="h-3 w-3" />
           </button>
-        )}
+        ) : null}
       </div>
 
-      {totalValue && (
+      {totalValue ? (
         <div className="text-foreground text-2xl font-bold tracking-tight tabular-nums">
           {totalValue}
         </div>
-      )}
+      ) : null}
 
-      {trend && (
+      {trend ? (
         <div className="mt-0.5 flex items-center gap-1.5">
           <span className="flex items-center gap-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
             <TrendingUp className="h-3 w-3" />
             {trend}
           </span>
-          {trendLabel && (
+          {trendLabel ? (
             <span className="text-muted-foreground text-xs">{trendLabel}</span>
-          )}
+          ) : null}
         </div>
-      )}
+      ) : null}
 
       <div className={cn("space-y-4", (totalValue || trend) && "mt-5")}>
         {items.length === 0 ? (

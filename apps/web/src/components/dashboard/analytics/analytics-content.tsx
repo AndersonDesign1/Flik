@@ -1,6 +1,6 @@
 "use client";
 
-import { TrendingDown } from "lucide-react";
+import { TrendDownIcon as TrendingDown } from "@phosphor-icons/react/ssr";
 import { useState } from "react";
 import { AnalyticsChart } from "@/components/dashboard/analytics/analytics-chart";
 import { LeadsByStatusCard } from "@/components/dashboard/analytics/leads-by-status-card";
@@ -110,7 +110,7 @@ export function AnalyticsContent({ data }: AnalyticsContentProps) {
         open={!!selectedPage}
       >
         <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
-          {selectedPage && <PageDetail page={selectedPage} />}
+          {selectedPage ? <PageDetail page={selectedPage} /> : null}
         </SheetContent>
       </Sheet>
     </div>

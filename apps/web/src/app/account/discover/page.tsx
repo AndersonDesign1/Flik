@@ -1,14 +1,14 @@
 "use client";
 
 import {
-  ArrowRight,
-  FileText,
-  Image as ImageIcon,
-  Palette,
-  ShoppingCart,
-  Sparkles,
-  Star,
-} from "lucide-react";
+  ArrowRightIcon as ArrowRight,
+  FileTextIcon as FileText,
+  ImageIcon,
+  PaletteIcon as Palette,
+  ShoppingCartIcon as ShoppingCart,
+  SparkleIcon as Sparkles,
+  StarIcon as Star,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -145,7 +145,7 @@ export default function DiscoverPage() {
               <div className="p-4">
                 <div className="mb-1 flex items-center gap-2">
                   <div className="flex items-center gap-1">
-                    <Star className="size-3 fill-yellow-400 text-yellow-400" />
+                    <Star className="size-3 text-yellow-400" weight="fill" />
                     <span className="text-xs text-gray-600">
                       {product.rating}
                     </span>
@@ -163,10 +163,12 @@ export default function DiscoverPage() {
                 <div className="mt-3 flex items-center justify-between">
                   <div className="flex items-baseline gap-2">
                     <span className="font-bold text-gray-900">
-                      ${product.price}
+                      {"$"}
+                      {product.price}
                     </span>
                     <span className="text-sm text-gray-400 line-through">
-                      ${product.originalPrice}
+                      {"$"}
+                      {product.originalPrice}
                     </span>
                   </div>
                   {isInCart(product.id) ? (

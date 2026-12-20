@@ -1,7 +1,11 @@
 "use client";
 
+import {
+  EnvelopeSimpleIcon as Mail,
+  TrashIcon as Trash2,
+  UserPlusIcon as UserPlus,
+} from "@phosphor-icons/react/ssr";
 import { useMutation, useQuery } from "convex/react";
-import { Mail, Trash2, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -111,7 +115,7 @@ export function InviteRoleDialog() {
           <div className="flex flex-col gap-2">
             <Label htmlFor="invite-role">Role</Label>
             <Select
-              onValueChange={(value: Role) => setRole(value)}
+              onValueChange={(value) => setRole(value as Role)}
               value={role}
             >
               <SelectTrigger className="h-10" id="invite-role">

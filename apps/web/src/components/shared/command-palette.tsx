@@ -1,16 +1,16 @@
 "use client";
 
-import { Command } from "cmdk";
 import {
-  Box,
-  CreditCard,
-  Download,
-  Heart,
-  Search,
-  ShoppingBag,
-  Store,
-  Users,
-} from "lucide-react";
+  PackageIcon as Box,
+  CreditCardIcon as CreditCard,
+  DownloadSimpleIcon as Download,
+  HeartIcon as Heart,
+  MagnifyingGlassIcon as Search,
+  ShoppingBagIcon as ShoppingBag,
+  StorefrontIcon as Store,
+  UsersIcon as Users,
+} from "@phosphor-icons/react/ssr";
+import { Command } from "cmdk";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -354,17 +354,17 @@ export function CommandPalette({ searchRole }: CommandPaletteProps) {
                       <category.icon className="text-muted-foreground mr-2 h-4 w-4" />
                       <div className="flex-1">
                         <p className="font-medium">{item.title}</p>
-                        {item.subtitle && (
+                        {item.subtitle ? (
                           <p className="text-muted-foreground text-xs">
                             {item.subtitle}
                           </p>
-                        )}
+                        ) : null}
                       </div>
-                      {item.meta && (
+                      {item.meta ? (
                         <span className="text-muted-foreground text-xs">
                           {item.meta}
                         </span>
-                      )}
+                      ) : null}
                     </Command.Item>
                   ))}
                 </Command.Group>

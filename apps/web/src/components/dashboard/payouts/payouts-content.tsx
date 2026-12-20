@@ -1,14 +1,14 @@
 "use client";
 
-import type { LucideIcon } from "lucide-react";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import {
-  Banknote,
-  CreditCard,
-  MoreHorizontal,
-  Plus,
-  TrendingUp,
-  Wallet,
-} from "lucide-react";
+  MoneyIcon as Banknote,
+  CreditCardIcon as CreditCard,
+  DotsThreeIcon as MoreHorizontal,
+  PlusIcon as Plus,
+  TrendUpIcon as TrendingUp,
+  WalletIcon as Wallet,
+} from "@phosphor-icons/react/ssr";
 import { useState } from "react";
 import { MonthlyEarningsCard } from "@/components/dashboard/payouts/monthly-earnings-card";
 import { PaymentMethodsCard } from "@/components/dashboard/payouts/payment-methods-card";
@@ -17,6 +17,7 @@ import { MetricCard } from "@/components/shared/metric-card";
 import type { StatusType } from "@/components/shared/status-config";
 import { statusConfig } from "@/components/shared/status-config";
 import { TableToolbar } from "@/components/shared/table-toolbar";
+import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -37,7 +38,7 @@ import type { PayoutsData } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
 // Icon map for server-sent icon names
-const iconMap: Record<string, LucideIcon> = {
+const iconMap: Record<string, PhosphorIcon> = {
   Wallet,
   Banknote,
   TrendingUp,
@@ -62,7 +63,7 @@ export function PayoutsContent({ data }: PayoutsContentProps) {
           </p>
         </div>
         <Button className="h-9 gap-2" size="sm">
-          <Plus className="h-4 w-4" />
+          <AnimatedIcon className="h-4 w-4" icon={Plus} movement="turn" />
           Request Payout
         </Button>
       </div>

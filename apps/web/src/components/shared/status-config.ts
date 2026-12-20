@@ -1,4 +1,8 @@
-import { CheckCircle2, Clock, XCircle } from "lucide-react";
+import {
+  CheckCircleIcon as CheckCircle2,
+  ClockIcon as Clock,
+  XCircleIcon as XCircle,
+} from "@phosphor-icons/react/ssr";
 
 export const statusConfig = {
   Completed: {

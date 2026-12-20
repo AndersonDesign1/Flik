@@ -1,4 +1,4 @@
-import { MoreHorizontal } from "lucide-react";
+import { DotsThreeIcon as MoreHorizontal } from "@phosphor-icons/react/ssr";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -75,7 +75,7 @@ export function RecentSales() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
-                  className="h-7 w-7 p-0 opacity-0 transition-opacity group-hover:opacity-100 data-[state=open]:opacity-100"
+                  className="h-7 w-7 p-0 opacity-0 transition-opacity group-hover:opacity-100 data-popup-open:opacity-100"
                   variant="ghost"
                 >
                   <span className="sr-only">Open menu</span>

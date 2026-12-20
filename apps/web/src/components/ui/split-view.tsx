@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { XIcon as X } from "@phosphor-icons/react/ssr";
 import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { SPRING_PHYSICS } from "@/lib/design-system";
@@ -38,7 +38,7 @@ export function SplitView({
 
       {/* Sidebar / Detail Panel */}
       <AnimatePresence mode="wait">
-        {isOpen && (
+        {isOpen ? (
           <motion.div
             animate={{ x: 0, opacity: 1 }}
             className="border-border/40 bg-surface-1 flex flex-col overflow-hidden rounded-xl border shadow-lg"
@@ -63,7 +63,7 @@ export function SplitView({
             </div>
             <div className="flex-1 overflow-y-auto p-6">{sidebar}</div>
           </motion.div>
-        )}
+        ) : null}
       </AnimatePresence>
     </div>
   );

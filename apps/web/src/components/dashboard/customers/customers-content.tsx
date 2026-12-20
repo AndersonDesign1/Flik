@@ -1,7 +1,13 @@
 "use client";
 
-import type { LucideIcon } from "lucide-react";
-import { Plus, TrendingUp, UserCheck, UserPlus, Users } from "lucide-react";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
+import {
+  PlusIcon as Plus,
+  TrendUpIcon as TrendingUp,
+  UserCheckIcon as UserCheck,
+  UserPlusIcon as UserPlus,
+  UsersIcon as Users,
+} from "@phosphor-icons/react/ssr";
 import { useState } from "react";
 import type { Customer } from "@/components/dashboard/customers/columns";
 import { columns } from "@/components/dashboard/customers/columns";
@@ -11,12 +17,13 @@ import { CustomerSegmentsCard } from "@/components/dashboard/customers/customer-
 import { DataTable } from "@/components/dashboard/products/data-table";
 import { MetricCard } from "@/components/shared/metric-card";
 import { TableToolbar } from "@/components/shared/table-toolbar";
+import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import type { CustomersData } from "@/lib/data";
 
 // Icon map for server-sent icon names
-const iconMap: Record<string, LucideIcon> = {
+const iconMap: Record<string, PhosphorIcon> = {
   Users,
   UserCheck,
   UserPlus,
@@ -42,7 +49,7 @@ export function CustomersContent({ data }: CustomersContentProps) {
           </p>
         </div>
         <Button className="h-9 gap-2" size="sm">
-          <Plus className="h-4 w-4" />
+          <AnimatedIcon className="h-4 w-4" icon={Plus} movement="turn" />
           Add Customer
         </Button>
       </div>

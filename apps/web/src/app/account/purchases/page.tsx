@@ -1,4 +1,8 @@
-import { Download, Package, Receipt } from "lucide-react";
+import {
+  DownloadSimpleIcon as Download,
+  PackageIcon as Package,
+  ReceiptIcon as Receipt,
+} from "@phosphor-icons/react/ssr";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";

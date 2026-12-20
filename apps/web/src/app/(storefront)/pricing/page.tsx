@@ -1,4 +1,7 @@
-import { Check, Info } from "lucide-react";
+import {
+  CheckIcon as Check,
+  InfoIcon as Info,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { FAQ } from "@/components/storefront/faq";
 import { FinalCTA } from "@/components/storefront/final-cta";
@@ -101,13 +104,13 @@ export default function PricingPage() {
               }`}
               key={plan.name}
             >
-              {plan.popular && (
+              {plan.popular ? (
                 <div className="absolute -top-4 left-1/2 -translate-x-1/2">
                   <span className="bg-primary-violet rounded-full px-4 py-1 text-xs font-bold tracking-wider text-white uppercase">
                     Most popular
                   </span>
                 </div>
-              )}
+              ) : null}
 
               <div className="mb-6 sm:mb-8">
                 <h3 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">

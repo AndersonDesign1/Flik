@@ -400,13 +400,13 @@
       height: 0;
     }
     to {
-      height: var(--radix-accordion-content-height);
+      height: var(--accordion-panel-height);
     }
   }
 
   @keyframes accordion-up {
     from {
-      height: var(--radix-accordion-content-height);
+      height: var(--accordion-panel-height);
     }
     to {
       height: 0;
@@ -576,9 +576,11 @@
     @apply bg-gray-500;
   }
 
+  /* biome-ignore lint/suspicious/useBaseline: ::selection works in every browser Flik supports. */
   ::selection {
     @apply bg-primary-violet-100 text-primary-violet-900;
   }
+  /* biome-ignore lint/suspicious/useBaseline: ::selection works in every browser Flik supports. */
   .dark ::selection {
     @apply bg-primary-violet-200 text-primary-violet-100;
   }

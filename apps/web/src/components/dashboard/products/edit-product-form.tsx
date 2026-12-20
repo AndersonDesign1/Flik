@@ -1,17 +1,17 @@
 "use client";
 
-import { useMutation, useQuery } from "convex/react";
 import {
-  ArrowLeft,
-  DollarSign,
-  FileText,
-  Image as ImageIcon,
-  Loader2,
-  Plus,
-  Trash2,
-  Upload,
-  X,
-} from "lucide-react";
+  ArrowLeftIcon as ArrowLeft,
+  CurrencyDollarIcon as DollarSign,
+  FileTextIcon as FileText,
+  ImageIcon,
+  CircleNotchIcon as Loader2,
+  PlusIcon as Plus,
+  TrashIcon as Trash2,
+  UploadSimpleIcon as Upload,
+  XIcon as X,
+} from "@phosphor-icons/react/ssr";
+import { useMutation, useQuery } from "convex/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -28,6 +28,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -745,7 +746,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                 onClick={() => galleryInputRef.current?.click()}
                 type="button"
               >
-                <Plus className="h-4 w-4" />
+                <AnimatedIcon className="h-4 w-4" icon={Plus} movement="turn" />
                 <span className="text-sm">Add gallery images</span>
               </button>
             </div>
@@ -805,7 +806,11 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
           <Card className="p-6">
             <div className="mb-6 flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-100">
-                <Upload className="h-5 w-5 text-gray-600" />
+                <AnimatedIcon
+                  className="h-5 w-5 text-gray-600"
+                  icon={Upload}
+                  movement="lift"
+                />
               </div>
               <div>
                 <h2 className="font-semibold text-gray-900">Product files</h2>
@@ -848,7 +853,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                 onClick={() => fileInputRef.current?.click()}
                 type="button"
               >
-                <Plus className="h-4 w-4" />
+                <AnimatedIcon className="h-4 w-4" icon={Plus} movement="turn" />
                 <span className="text-sm">Add file</span>
               </button>
             </div>

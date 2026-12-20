@@ -1,16 +1,16 @@
 "use client";
 
-import { useQuery } from "convex/react";
 import {
-  BriefcaseBusiness,
-  Compass,
-  Download,
-  Heart,
-  HelpCircle,
-  LayoutGrid,
-  Settings,
-  ShoppingBag,
-} from "lucide-react";
+  BriefcaseIcon as BriefcaseBusiness,
+  CompassIcon as Compass,
+  DownloadSimpleIcon as Download,
+  HeartIcon as Heart,
+  QuestionIcon as HelpCircle,
+  SquaresFourIcon as LayoutGrid,
+  GearSixIcon as Settings,
+  ShoppingBagIcon as ShoppingBag,
+} from "@phosphor-icons/react/ssr";
+import { useQuery } from "convex/react";
 import { RoleSidebar } from "@/components/shared/role-sidebar";
 import { api } from "../../../convex/_generated/api";
 

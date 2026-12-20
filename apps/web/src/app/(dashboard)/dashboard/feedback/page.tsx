@@ -1,6 +1,9 @@
 "use client";
 
-import { MessageSquare, Send } from "lucide-react";
+import {
+  ChatTextIcon as MessageSquare,
+  PaperPlaneTiltIcon as Send,
+} from "@phosphor-icons/react/ssr";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";

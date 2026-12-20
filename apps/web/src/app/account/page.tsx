@@ -1,9 +1,48 @@
-import { ArrowRight, Download, Heart, ShoppingBag, Store } from "lucide-react";
+import {
+  ArrowRightIcon as ArrowRight,
+  DownloadSimpleIcon as Download,
+  HeartIcon as Heart,
+  ShoppingBagIcon as ShoppingBag,
+  StorefrontIcon as Store,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { StatsGrid } from "@/components/shared/stats-grid";
 import { Card } from "@/components/ui/card";
 import { fetchAuthQuery } from "@/lib/auth-server";
 import { api } from "../../../convex/_generated/api";
+
+type SellerState = "live" | "setup" | "none";
+
+function getSellerState(
+  hasSellerWorkspace: boolean,
+  hasStore: boolean
+): SellerState {
+  if (hasSellerWorkspace && hasStore) {
+    return "live";
+  }
+  return hasSellerWorkspace ? "setup" : "none";
+}
+
+const SELLER_COPY: Record<
+  SellerState,
+  { eyebrow: string; body: string; action: string }
+> = {
+  live: {
+    eyebrow: "Your store is live",
+    body: "Your customer account stays active while you sell. Manage your store from your dashboard.",
+    action: "Go to your dashboard",
+  },
+  setup: {
+    eyebrow: "Finish your store",
+    body: "Selling is on for your account. Create your store to go live.",
+    action: "Finish store setup",
+  },
+  none: {
+    eyebrow: "Start selling",
+    body: "Open a store with the account you already have. No second account needed.",
+    action: "Start selling",
+  },
+};
 
 export default async function AccountDashboardPage() {
   const [user, profile, workspaceAccess, myStore] = await Promise.all([
@@ -21,6 +60,8 @@ export default async function AccountDashboardPage() {
     profileDisplayName || user?.name || emailUsername || "there";
   const hasSellerWorkspace = !!workspaceAccess?.canAccessSeller;
   const hasStore = !!myStore;
+  const sellerState = getSellerState(hasSellerWorkspace, hasStore);
+  const sellerCopy = SELLER_COPY[sellerState];
 
   const userMetrics = [
     {
@@ -64,42 +105,24 @@ export default async function AccountDashboardPage() {
           <div className="space-y-1">
             <div className="text-primary-violet flex items-center gap-2 text-sm">
               <Store className="size-4" />
-              <span className="font-medium">
-                {hasSellerWorkspace && hasStore
-                  ? "Your store is live"
-                  : hasSellerWorkspace
-                    ? "Finish your store"
-                    : "Start selling"}
-              </span>
+              <span className="font-medium">{sellerCopy.eyebrow}</span>
             </div>
             <h3 className="text-foreground text-xl font-semibold">
-              {hasSellerWorkspace && hasStore
+              {sellerState === "live"
                 ? (myStore?.name ?? "Manage your store")
-                : hasSellerWorkspace
-                  ? "Create your store"
-                  : "Create your store"}
+                : "Create your store"}
             </h3>
             <p className="text-muted-foreground max-w-2xl text-sm">
-              {hasSellerWorkspace && hasStore
-                ? "Your customer account stays active while you sell. Manage your store from your dashboard."
-                : hasSellerWorkspace
-                  ? "Selling is on for your account. Create your store to go live."
-                  : "Open a store with the account you already have. No second account needed."}
+              {sellerCopy.body}
             </p>
           </div>
           <Link
             className="bg-primary-violet hover:bg-primary-violet/90 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors"
             href={
-              hasSellerWorkspace && hasStore
-                ? "/dashboard"
-                : "/account/start-selling"
+              sellerState === "live" ? "/dashboard" : "/account/start-selling"
             }
           >
-            {hasSellerWorkspace && hasStore
-              ? "Go to your dashboard"
-              : hasSellerWorkspace
-                ? "Finish store setup"
-                : "Start selling"}
+            {sellerCopy.action}
             <ArrowRight className="size-4" />
           </Link>
         </div>

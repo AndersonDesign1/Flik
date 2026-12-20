@@ -1,6 +1,6 @@
 "use client";
 
-import { Globe } from "lucide-react";
+import { GlobeIcon as Globe } from "@phosphor-icons/react/ssr";
 import type { ProgressBarItem } from "@/components/shared/progress-bar-list";
 import { ProgressBarList } from "@/components/shared/progress-bar-list";
 

@@ -1,8 +1,9 @@
 "use client";
 
-import { Bell } from "lucide-react";
+import { BellIcon as Bell } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -36,7 +37,7 @@ export function NotificationDropdown() {
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button className="relative h-8 w-8" size="icon" variant="ghost">
-          <Bell className="h-4 w-4" />
+          <AnimatedIcon className="h-4 w-4" icon={Bell} movement="ring" />
           {unreadCount > 0 && (
             <span className="bg-destructive text-destructive-foreground absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-medium">
               {unreadCount}

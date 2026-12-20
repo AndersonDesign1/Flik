@@ -4,7 +4,8 @@ import type { VariantProps } from "class-variance-authority";
 import { cva } from "class-variance-authority";
 import type { HTMLMotionProps } from "motion/react";
 import { motion } from "motion/react";
-import { forwardRef } from "react";
+import type * as React from "react";
+import { Slot } from "@/components/ui/slot";
 import { SPRING_PHYSICS } from "@/lib/design-system";
 import { cn } from "@/lib/utils";
 
@@ -47,17 +48,47 @@ export interface ButtonProps
   asChild?: boolean;
 }
 
-const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => (
+const Button = ({
+  className,
+  variant,
+  size,
+  asChild = false,
+  children,
+  ref,
+  ...props
+}: ButtonProps & { ref?: React.RefObject<HTMLButtonElement | null> }) => {
+  if (asChild) {
+    const {
+      animate: _animate,
+      exit: _exit,
+      initial: _initial,
+      transition: _transition,
+      whileHover: _whileHover,
+      whileTap: _whileTap,
+      ...rest
+    } = props;
+    return (
+      <Slot
+        className={cn(buttonVariants({ variant, size, className }))}
+        ref={ref as React.Ref<HTMLElement>}
+        {...(rest as React.HTMLAttributes<HTMLElement>)}
+      >
+        {children as React.ReactNode}
+      </Slot>
+    );
+  }
+  return (
     <motion.button
       className={cn(buttonVariants({ variant, size, className }))}
       ref={ref}
       transition={SPRING_PHYSICS.fast}
       whileTap={{ scale: 0.98 }}
       {...props}
-    />
-  )
-);
+    >
+      {children}
+    </motion.button>
+  );
+};
 Button.displayName = "Button";
 
 export { Button, buttonVariants };

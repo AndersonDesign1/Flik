@@ -1,4 +1,10 @@
-import { ArrowRight, Box, ShieldCheck, Store, Users } from "lucide-react";
+import {
+  ArrowRightIcon as ArrowRight,
+  PackageIcon as Box,
+  ShieldCheckIcon as ShieldCheck,
+  StorefrontIcon as Store,
+  UsersIcon as Users,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { StatsGrid } from "@/components/shared/stats-grid";
 import { Badge } from "@/components/ui/badge";
@@ -152,7 +158,8 @@ export default async function StaffDashboardPage() {
                       {product.status}
                     </Badge>
                     <p className="text-foreground mt-2 text-sm font-medium">
-                      ${formatPrice(product.price)}
+                      {"$"}
+                      {formatPrice(product.price)}
                     </p>
                   </div>
                 </div>

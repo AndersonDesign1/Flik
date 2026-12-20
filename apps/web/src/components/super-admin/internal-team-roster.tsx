@@ -1,7 +1,11 @@
 "use client";
 
+import {
+  DotsThreeIcon as MoreHorizontal,
+  ShieldCheckIcon as ShieldCheck,
+  UsersIcon as Users,
+} from "@phosphor-icons/react/ssr";
 import { useMutation, useQuery } from "convex/react";
-import { MoreHorizontal, ShieldCheck, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { InviteRoleDialog } from "@/components/admin/invite-role-dialog";

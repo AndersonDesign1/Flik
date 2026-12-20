@@ -1,6 +1,12 @@
 "use client";
 
-import { Box, LayoutGrid, Settings, Store, Users } from "lucide-react";
+import {
+  PackageIcon as Box,
+  SquaresFourIcon as LayoutGrid,
+  GearSixIcon as Settings,
+  StorefrontIcon as Store,
+  UsersIcon as Users,
+} from "@phosphor-icons/react/ssr";
 import { RoleSidebar } from "@/components/shared/role-sidebar";
 
 const STAFF_NAV_ITEMS = [

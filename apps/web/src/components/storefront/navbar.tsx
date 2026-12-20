@@ -1,18 +1,19 @@
 "use client";
 
 import {
-  CreditCard,
-  HelpCircle,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Settings,
-  User,
-} from "lucide-react";
+  CreditCardIcon as CreditCard,
+  QuestionIcon as HelpCircle,
+  SquaresFourIcon as LayoutDashboard,
+  SignOutIcon as LogOut,
+  ListIcon as Menu,
+  GearSixIcon as Settings,
+  UserIcon as User,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CartButton } from "@/components/cart/cart-button";
+import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -154,7 +155,11 @@ export function Navbar() {
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild className="cursor-pointer gap-2">
                     <Link href="/dashboard/settings">
-                      <Settings className="size-4" />
+                      <AnimatedIcon
+                        className="size-4"
+                        icon={Settings}
+                        movement="turn"
+                      />
                       Settings
                     </Link>
                   </DropdownMenuItem>

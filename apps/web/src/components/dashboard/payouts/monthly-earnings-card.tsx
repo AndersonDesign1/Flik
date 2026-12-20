@@ -1,6 +1,6 @@
 "use client";
 
-import { TrendingUp } from "lucide-react";
+import { TrendUpIcon as TrendingUp } from "@phosphor-icons/react/ssr";
 import { Card } from "@/components/ui/card";
 
 interface WeekData {
@@ -69,7 +69,8 @@ export function MonthlyEarningsCard({
                 </div>
               </div>
               <span className="text-foreground w-20 text-right text-sm font-semibold tabular-nums">
-                ${week.amount.toLocaleString()}
+                {"$"}
+                {week.amount.toLocaleString()}
               </span>
             </div>
           ))

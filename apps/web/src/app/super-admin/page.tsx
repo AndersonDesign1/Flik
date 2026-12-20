@@ -1,10 +1,10 @@
 import {
-  ChevronRight,
-  ShieldCheck,
-  Store,
-  TrendingUp,
-  Users,
-} from "lucide-react";
+  CaretRightIcon as ChevronRight,
+  ShieldCheckIcon as ShieldCheck,
+  StorefrontIcon as Store,
+  TrendUpIcon as TrendingUp,
+  UsersIcon as Users,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { StatsGrid } from "@/components/shared/stats-grid";
 import { Badge } from "@/components/ui/badge";

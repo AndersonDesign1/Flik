@@ -1,6 +1,11 @@
 "use client";
 
-import { Box, Search, ShoppingCart, Star } from "lucide-react";
+import {
+  PackageIcon as Box,
+  MagnifyingGlassIcon as Search,
+  ShoppingCartIcon as ShoppingCart,
+  StarIcon as Star,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
@@ -147,7 +152,7 @@ function SearchResults() {
                     {product.category}
                   </span>
                   <div className="flex items-center gap-1">
-                    <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                    <Star className="h-3 w-3 text-yellow-400" weight="fill" />
                     <span className="text-xs text-gray-600">
                       {product.rating}
                     </span>
@@ -165,7 +170,8 @@ function SearchResults() {
 
                 <div className="flex items-center justify-between">
                   <span className="text-lg font-bold text-gray-900">
-                    ${product.price}
+                    {"$"}
+                    {product.price}
                   </span>
                   {isInCart(product.id) ? (
                     <Button asChild size="sm" variant="outline">

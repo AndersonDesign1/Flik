@@ -1,6 +1,6 @@
 "use client";
 
-import { Globe } from "lucide-react";
+import { GlobeIcon as Globe } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -62,14 +62,14 @@ export function TaxVatCard({
             Global Tax / VAT
           </h3>
         </div>
-        {showViewMore && (
+        {showViewMore ? (
           <Link
             className="text-muted-foreground hover:text-foreground text-xs font-medium"
             href="/admin/tax-compliance"
           >
             View all →
           </Link>
-        )}
+        ) : null}
       </div>
 
       <div className="space-y-4 p-5">
@@ -77,19 +77,22 @@ export function TaxVatCard({
         <div className="grid grid-cols-3 gap-3">
           <div className="bg-muted/50 rounded-lg p-3">
             <div className="text-foreground text-sm font-bold tabular-nums">
-              ${(totalCollected / 1000).toFixed(1)}K
+              {"$"}
+              {(totalCollected / 1000).toFixed(1)}K
             </div>
             <div className="text-muted-foreground text-[10px]">Collected</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3">
             <div className="text-sm font-bold text-emerald-600 tabular-nums">
-              ${(totalRemitted / 1000).toFixed(1)}K
+              {"$"}
+              {(totalRemitted / 1000).toFixed(1)}K
             </div>
             <div className="text-muted-foreground text-[10px]">Remitted</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3">
             <div className="text-sm font-bold text-amber-600 tabular-nums">
-              ${(pendingRemittance / 1000).toFixed(1)}K
+              {"$"}
+              {(pendingRemittance / 1000).toFixed(1)}K
             </div>
             <div className="text-muted-foreground text-[10px]">Pending</div>
           </div>
@@ -116,7 +119,8 @@ export function TaxVatCard({
                     </span>
                   </div>
                   <span className="text-foreground text-xs font-medium tabular-nums">
-                    ${alert.amount.toLocaleString()}
+                    {"$"}
+                    {alert.amount.toLocaleString()}
                   </span>
                 </div>
               </div>
@@ -141,7 +145,8 @@ export function TaxVatCard({
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-muted-foreground text-xs tabular-nums">
-                    ${(country.collected / 1000).toFixed(1)}K
+                    {"$"}
+                    {(country.collected / 1000).toFixed(1)}K
                   </span>
                   <div
                     className={cn(

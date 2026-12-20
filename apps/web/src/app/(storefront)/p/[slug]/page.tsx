@@ -1,4 +1,8 @@
-import { ArrowLeft, Check, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeftIcon as ArrowLeft,
+  CheckIcon as Check,
+  ShieldCheckIcon as ShieldCheck,
+} from "@phosphor-icons/react/ssr";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";

@@ -1,6 +1,12 @@
 "use client";
 
-import { ArrowLeft, Download, ExternalLink, Store, Tag } from "lucide-react";
+import {
+  ArrowLeftIcon as ArrowLeft,
+  DownloadSimpleIcon as Download,
+  ArrowSquareOutIcon as ExternalLink,
+  StorefrontIcon as Store,
+  TagIcon as Tag,
+} from "@phosphor-icons/react/ssr";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";

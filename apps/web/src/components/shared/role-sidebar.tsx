@@ -1,6 +1,6 @@
 "use client";
 
-import type { LucideIcon } from "lucide-react";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
@@ -21,7 +21,7 @@ import { getRolePresentation } from "@/lib/roles";
 
 export interface NavItem {
   href: string;
-  icon: LucideIcon;
+  icon: PhosphorIcon;
   label: string;
 }
 

@@ -1,7 +1,14 @@
 "use client";
 
+import {
+  ProhibitIcon as Ban,
+  KeyIcon as KeyRound,
+  ArrowClockwiseIcon as RefreshCw,
+  MagnifyingGlassIcon as Search,
+  ShieldIcon as Shield,
+  TrashIcon as Trash2,
+} from "@phosphor-icons/react/ssr";
 import { useMutation } from "convex/react";
-import { Ban, KeyRound, RefreshCw, Search, Shield, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -14,6 +21,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -56,23 +64,23 @@ interface ApiResult<T> {
 }
 
 interface AdminApi {
-  banUser(input: {
+  banUser: (input: {
     userId: string;
     banReason?: string;
-  }): Promise<ApiResult<{ user: AdminUser }>>;
-  createUser(input: {
+  }) => Promise<ApiResult<{ user: AdminUser }>>;
+  createUser: (input: {
     email: string;
     name: string;
     password?: string;
     role?: FlikRole;
-  }): Promise<ApiResult<{ user: AdminUser }>>;
-  impersonateUser(input: {
+  }) => Promise<ApiResult<{ user: AdminUser }>>;
+  impersonateUser: (input: {
     userId: string;
-  }): Promise<ApiResult<{ user: AdminUser }>>;
-  listUserSessions(input: {
+  }) => Promise<ApiResult<{ user: AdminUser }>>;
+  listUserSessions: (input: {
     userId: string;
-  }): Promise<ApiResult<{ sessions: AdminSession[] }>>;
-  listUsers(input: {
+  }) => Promise<ApiResult<{ sessions: AdminSession[] }>>;
+  listUsers: (input: {
     query?: {
       limit?: number;
       offset?: number;
@@ -82,29 +90,31 @@ interface AdminApi {
       sortBy?: string;
       sortDirection?: "asc" | "desc";
     };
-  }): Promise<ApiResult<{ total: number; users: AdminUser[] }>>;
-  removeUser(input: {
+  }) => Promise<ApiResult<{ total: number; users: AdminUser[] }>>;
+  removeUser: (input: {
     userId: string;
-  }): Promise<ApiResult<{ success: boolean }>>;
-  revokeUserSession(input: {
+  }) => Promise<ApiResult<{ success: boolean }>>;
+  revokeUserSession: (input: {
     sessionToken: string;
-  }): Promise<ApiResult<{ success: boolean }>>;
-  revokeUserSessions(input: {
+  }) => Promise<ApiResult<{ success: boolean }>>;
+  revokeUserSessions: (input: {
     userId: string;
-  }): Promise<ApiResult<{ success: boolean }>>;
-  setRole(input: {
+  }) => Promise<ApiResult<{ success: boolean }>>;
+  setRole: (input: {
     userId: string;
     role: FlikRole;
-  }): Promise<ApiResult<{ user: AdminUser }>>;
-  setUserPassword(input: {
+  }) => Promise<ApiResult<{ user: AdminUser }>>;
+  setUserPassword: (input: {
     userId: string;
     newPassword: string;
-  }): Promise<ApiResult<{ status: boolean }>>;
-  unbanUser(input: { userId: string }): Promise<ApiResult<{ user: AdminUser }>>;
-  updateUser(input: {
+  }) => Promise<ApiResult<{ status: boolean }>>;
+  unbanUser: (input: {
+    userId: string;
+  }) => Promise<ApiResult<{ user: AdminUser }>>;
+  updateUser: (input: {
     userId: string;
     data: { email?: string; name?: string };
-  }): Promise<ApiResult<AdminUser>>;
+  }) => Promise<ApiResult<AdminUser>>;
 }
 
 interface Confirmation {
@@ -488,7 +498,7 @@ export function AuthAdminConsole() {
             />
           </div>
           <Button disabled={loading} onClick={refreshUsers} variant="outline">
-            <RefreshCw className="size-4" />
+            <AnimatedIcon className="size-4" icon={RefreshCw} movement="spin" />
             Refresh
           </Button>
         </div>
@@ -585,8 +595,9 @@ export function AuthAdminConsole() {
           {selectedUser ? (
             <div className="mt-4 grid gap-4">
               <div className="grid gap-3">
-                <Label>Name</Label>
+                <Label htmlFor="update-name">Name</Label>
                 <Input
+                  id="update-name"
                   onChange={(event) =>
                     setUpdateForm((form) => ({
                       ...form,
@@ -595,8 +606,9 @@ export function AuthAdminConsole() {
                   }
                   value={updateForm.name}
                 />
-                <Label>Email</Label>
+                <Label htmlFor="update-email">Email</Label>
                 <Input
+                  id="update-email"
                   onChange={(event) =>
                     setUpdateForm((form) => ({
                       ...form,
@@ -612,12 +624,12 @@ export function AuthAdminConsole() {
               </div>
 
               <div className="grid gap-3">
-                <Label>Role</Label>
+                <Label htmlFor="update-role">Role</Label>
                 <Select
                   onValueChange={(value) => setRoleForm(value as FlikRole)}
                   value={roleForm}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="update-role">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -634,8 +646,9 @@ export function AuthAdminConsole() {
               </div>
 
               <div className="grid gap-3">
-                <Label>Ban reason</Label>
+                <Label htmlFor="ban-reason">Ban reason</Label>
                 <Textarea
+                  id="ban-reason"
                   onChange={(event) => setBanReason(event.target.value)}
                   placeholder="Policy violation, chargeback risk, etc."
                   value={banReason}
@@ -652,8 +665,9 @@ export function AuthAdminConsole() {
               </div>
 
               <div className="grid gap-3">
-                <Label>New password</Label>
+                <Label htmlFor="new-password">New password</Label>
                 <Input
+                  id="new-password"
                   onChange={(event) => setPassword(event.target.value)}
                   type="password"
                   value={password}

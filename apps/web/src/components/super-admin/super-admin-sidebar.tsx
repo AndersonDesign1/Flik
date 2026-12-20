@@ -1,6 +1,12 @@
 "use client";
 
-import { LayoutGrid, Settings, ShieldCheck, Store, Users } from "lucide-react";
+import {
+  SquaresFourIcon as LayoutGrid,
+  GearSixIcon as Settings,
+  ShieldCheckIcon as ShieldCheck,
+  StorefrontIcon as Store,
+  UsersIcon as Users,
+} from "@phosphor-icons/react/ssr";
 import { RoleSidebar } from "@/components/shared/role-sidebar";
 
 const SUPER_ADMIN_NAV_ITEMS = [

@@ -1,11 +1,11 @@
-import type { LucideIcon } from "lucide-react";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 interface MetricCardProps {
   change?: string;
   changeType?: "positive" | "negative" | "neutral";
   className?: string;
-  icon?: LucideIcon;
+  icon?: PhosphorIcon;
   primary?: boolean;
   subtext?: string;
   title: string;
@@ -51,7 +51,7 @@ export function MetricCard({
           <p className="text-foreground truncate text-2xl font-bold tabular-nums">
             {value}
           </p>
-          {displayChange && (
+          {displayChange ? (
             <p
               className={cn(
                 "text-sm",
@@ -62,16 +62,16 @@ export function MetricCard({
             >
               {displayChange}
             </p>
-          )}
-          {subtext && (
+          ) : null}
+          {subtext ? (
             <p className="text-muted-foreground/60 text-xs">{subtext}</p>
-          )}
+          ) : null}
         </div>
-        {Icon && (
+        {Icon ? (
           <div className="bg-muted flex size-10 items-center justify-center rounded-lg">
             <Icon className="text-muted-foreground size-5" />
           </div>
-        )}
+        ) : null}
       </div>
     </div>
   );

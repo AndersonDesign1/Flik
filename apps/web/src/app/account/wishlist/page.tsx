@@ -1,6 +1,11 @@
 "use client";
 
-import { Check, Heart, ShoppingCart, Trash2 } from "lucide-react";
+import {
+  CheckIcon as Check,
+  HeartIcon as Heart,
+  ShoppingCartIcon as ShoppingCart,
+  TrashIcon as Trash2,
+} from "@phosphor-icons/react/ssr";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -83,11 +88,11 @@ export default function WishlistPage() {
           return (
             <Card className="group relative overflow-hidden" key={item.id}>
               {/* Sale Badge */}
-              {item.onSale && (
+              {item.onSale ? (
                 <div className="absolute top-3 left-3 z-10 rounded-full bg-red-500 px-2 py-1 text-xs font-medium text-white">
                   Sale
                 </div>
-              )}
+              ) : null}
 
               {/* Remove Button */}
               <button
@@ -123,13 +128,15 @@ export default function WishlistPage() {
 
                 <div className="mt-3 flex items-center gap-2">
                   <span className="font-bold text-gray-900">
-                    ${item.price.toFixed(2)}
+                    {"$"}
+                    {item.price.toFixed(2)}
                   </span>
-                  {item.originalPrice && (
+                  {item.originalPrice ? (
                     <span className="text-sm text-gray-400 line-through">
-                      ${item.originalPrice.toFixed(2)}
+                      {"$"}
+                      {item.originalPrice.toFixed(2)}
                     </span>
-                  )}
+                  ) : null}
                 </div>
 
                 {inCart ? (

@@ -1,18 +1,18 @@
 "use client";
 
 import {
-  Activity,
-  AlertTriangle,
-  BarChart3,
-  Box,
-  CreditCard,
-  HelpCircle,
-  LayoutGrid,
-  Receipt,
-  Settings,
-  Store,
-  Users,
-} from "lucide-react";
+  PulseIcon as Activity,
+  WarningIcon as AlertTriangle,
+  ChartBarIcon as BarChart3,
+  PackageIcon as Box,
+  CreditCardIcon as CreditCard,
+  QuestionIcon as HelpCircle,
+  SquaresFourIcon as LayoutGrid,
+  ReceiptIcon as Receipt,
+  GearSixIcon as Settings,
+  StorefrontIcon as Store,
+  UsersIcon as Users,
+} from "@phosphor-icons/react/ssr";
 import { RoleSidebar } from "@/components/shared/role-sidebar";
 
 const ADMIN_NAV_ITEMS = [

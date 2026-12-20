@@ -1,6 +1,11 @@
 "use client";
 
-import { ArrowUpRight, Crown, TrendingDown, TrendingUp } from "lucide-react";
+import {
+  ArrowUpRightIcon as ArrowUpRight,
+  CrownIcon as Crown,
+  TrendDownIcon as TrendingDown,
+  TrendUpIcon as TrendingUp,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -71,7 +76,8 @@ function PerformerRow({
       </div>
       <div className="flex flex-col items-end gap-0.5">
         <p className="text-foreground text-sm font-semibold tabular-nums">
-          ${(performer.gmv / 1000).toFixed(1)}K
+          {"$"}
+          {(performer.gmv / 1000).toFixed(1)}K
         </p>
         <div
           className={cn(

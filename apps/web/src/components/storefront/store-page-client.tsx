@@ -1,6 +1,11 @@
 "use client";
 
-import { Grid3X3, LayoutList, Search, SlidersHorizontal } from "lucide-react";
+import {
+  GridNineIcon as Grid3X3,
+  ListBulletsIcon as LayoutList,
+  MagnifyingGlassIcon as Search,
+  SlidersHorizontalIcon as SlidersHorizontal,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useQueryStates } from "nuqs";
 import { useMemo } from "react";
@@ -69,9 +74,11 @@ function getCategoryLabel(category: string) {
   return labels[category] ?? category;
 }
 
+const WHITESPACE = /\s+/u;
+
 function getInitials(name: string) {
   const initials = name
-    .split(/\s+/)
+    .split(WHITESPACE)
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
@@ -322,7 +329,7 @@ export function StorePageClient({
       </section>
 
       <section className="mt-8">
-        {products.length === 0 ? (
+        {products.length === 0 && (
           <div className="border-border bg-card rounded-[28px] border border-dashed px-6 py-16 text-center">
             <h2 className="text-foreground text-2xl font-semibold">
               {productCount === 0
@@ -335,7 +342,8 @@ export function StorePageClient({
                 : "Try clearing one of your filters or broadening your search to see more of the catalog."}
             </p>
           </div>
-        ) : state.view === "list" ? (
+        )}
+        {products.length > 0 && state.view === "list" && (
           <div className="space-y-4">
             {products.map((product) => {
               const hasDiscount =
@@ -351,6 +359,8 @@ export function StorePageClient({
                   <div className="sm:w-64">
                     <div className="bg-muted aspect-[4/3] overflow-hidden rounded-2xl">
                       {product.coverUrl ? (
+                        // biome-ignore lint/performance/noImgElement: seller cover URLs come from many hosts that next/image is not set up for.
+                        // biome-ignore lint/correctness/useImageSize: the 4:3 frame sets the size; covers vary in shape.
                         <img
                           alt={product.name}
                           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
@@ -411,7 +421,8 @@ export function StorePageClient({
               );
             })}
           </div>
-        ) : (
+        )}
+        {products.length > 0 && state.view !== "list" && (
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {products.map((product) => {
               const hasDiscount =
@@ -423,6 +434,8 @@ export function StorePageClient({
                   <article className="group border-border bg-card hover:border-primary-violet/25 hover:shadow-primary-violet/10 h-full overflow-hidden rounded-[28px] border transition-all hover:-translate-y-1 hover:shadow-lg">
                     <div className="bg-muted aspect-[4/3] overflow-hidden">
                       {product.coverUrl ? (
+                        // biome-ignore lint/performance/noImgElement: seller cover URLs come from many hosts that next/image is not set up for.
+                        // biome-ignore lint/correctness/useImageSize: the 4:3 frame sets the size; covers vary in shape.
                         <img
                           alt={product.name}
                           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"

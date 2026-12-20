@@ -1,6 +1,11 @@
 "use client";
 
-import { ShieldCheck, Store, User, Users } from "lucide-react";
+import {
+  ShieldCheckIcon as ShieldCheck,
+  StorefrontIcon as Store,
+  UserIcon as User,
+  UsersIcon as Users,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";

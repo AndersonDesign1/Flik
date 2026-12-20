@@ -1,14 +1,14 @@
 "use client";
 
 import {
-  AlertCircle,
-  ArrowUpRight,
-  CheckCircle2,
-  Clock,
-  CreditCard,
-  MoreHorizontal,
-  XCircle,
-} from "lucide-react";
+  WarningCircleIcon as AlertCircle,
+  ArrowUpRightIcon as ArrowUpRight,
+  CheckCircleIcon as CheckCircle2,
+  ClockIcon as Clock,
+  CreditCardIcon as CreditCard,
+  DotsThreeIcon as MoreHorizontal,
+  XCircleIcon as XCircle,
+} from "@phosphor-icons/react/ssr";
 import { useState } from "react";
 import { PayoutStatusChart } from "@/components/admin/charts/payout-status-chart";
 import { StatsGrid } from "@/components/shared/stats-grid";
@@ -180,7 +180,8 @@ export default function PayoutsPage() {
                   </div>
                   <div className="flex flex-col items-end gap-0.5">
                     <span className="text-foreground text-sm font-semibold tabular-nums">
-                      ${payout.amount.toLocaleString()}
+                      {"$"}
+                      {payout.amount.toLocaleString()}
                     </span>
                     <span className="text-muted-foreground text-xs">
                       {payout.attempts} attempts
@@ -261,7 +262,8 @@ export default function PayoutsPage() {
                     </div>
                   </TableCell>
                   <TableCell className="py-4 text-right font-semibold tabular-nums">
-                    ${payout.amount.toLocaleString()}
+                    {"$"}
+                    {payout.amount.toLocaleString()}
                   </TableCell>
                   <TableCell className="text-muted-foreground py-4 capitalize">
                     <div className="flex items-center gap-1.5">

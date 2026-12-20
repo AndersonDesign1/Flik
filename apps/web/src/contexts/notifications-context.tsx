@@ -1,13 +1,13 @@
 "use client";
 
-import type { LucideIcon } from "lucide-react";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import {
-  AlertCircle,
-  Info,
-  ShoppingCart,
-  TrendingUp,
-  Users,
-} from "lucide-react";
+  WarningCircleIcon as AlertCircle,
+  InfoIcon as Info,
+  ShoppingCartIcon as ShoppingCart,
+  TrendUpIcon as TrendingUp,
+  UsersIcon as Users,
+} from "@phosphor-icons/react/ssr";
 import {
   createContext,
   useCallback,
@@ -82,7 +82,7 @@ const DEMO_NOTIFICATIONS: Notification[] = [
 
 export const notificationTypeConfig: Record<
   Notification["type"],
-  { icon: LucideIcon; bgColor: string; iconColor: string }
+  { icon: PhosphorIcon; bgColor: string; iconColor: string }
 > = {
   order: {
     icon: ShoppingCart,

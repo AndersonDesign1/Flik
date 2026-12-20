@@ -1,6 +1,10 @@
 "use client";
 
-import { Globe, TrendingDown, Users } from "lucide-react";
+import {
+  GlobeIcon as Globe,
+  TrendDownIcon as TrendingDown,
+  UsersIcon as Users,
+} from "@phosphor-icons/react/ssr";
 import { Card } from "@/components/ui/card";
 
 interface WebVisitsCardProps {

@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  Percent,
-  Search,
-  ShoppingCart,
-  Timer,
-  TrendingUp,
-  Users,
-} from "lucide-react";
+  PercentIcon as Percent,
+  MagnifyingGlassIcon as Search,
+  ShoppingCartIcon as ShoppingCart,
+  TimerIcon as Timer,
+  TrendUpIcon as TrendingUp,
+  UsersIcon as Users,
+} from "@phosphor-icons/react/ssr";
 import { Card } from "@/components/ui/card";
 
 interface MarketplaceLiquidity {

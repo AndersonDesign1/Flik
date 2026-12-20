@@ -101,7 +101,7 @@ export function FAQ() {
           >
             {FAQ_ITEMS.map((item, index) => (
               <AccordionItem
-                className="border-border bg-card data-[state=open]:bg-primary-violet-50/30 overflow-hidden rounded-xl border px-5 transition-colors"
+                className="border-border bg-card data-open:bg-primary-violet-50/30 overflow-hidden rounded-xl border px-5 transition-colors"
                 key={item.question}
                 value={`item-${index}`}
               >

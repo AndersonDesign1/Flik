@@ -1,7 +1,11 @@
 "use client";
 
-import type { LucideIcon } from "lucide-react";
-import { BookOpen, Package, PenTool } from "lucide-react";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
+import {
+  BookOpenIcon as BookOpen,
+  PackageIcon as Package,
+  PenNibIcon as PenTool,
+} from "@phosphor-icons/react/ssr";
 import { motion } from "motion/react";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import {
@@ -13,7 +17,7 @@ import {
 } from "@/lib/design-system";
 
 const USE_CASES: {
-  icon: LucideIcon;
+  icon: PhosphorIcon;
   who: string;
   sells: string;
   how: string;

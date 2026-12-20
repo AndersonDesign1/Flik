@@ -1,10 +1,10 @@
-import type { LucideIcon } from "lucide-react";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { MetricCard } from "@/components/shared/metric-card";
 
 interface Metric {
   change?: string;
   changeType?: "positive" | "negative" | "neutral";
-  icon?: LucideIcon;
+  icon?: PhosphorIcon;
   title: string;
   value: string | number;
 }

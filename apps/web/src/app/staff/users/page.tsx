@@ -1,14 +1,14 @@
 "use client";
 
-import { useMutation, useQuery } from "convex/react";
 import {
-  MoreHorizontal,
-  ShieldCheck,
-  ShoppingBag,
-  Sparkles,
-  UserCog,
-  Users,
-} from "lucide-react";
+  DotsThreeIcon as MoreHorizontal,
+  ShieldCheckIcon as ShieldCheck,
+  ShoppingBagIcon as ShoppingBag,
+  SparkleIcon as Sparkles,
+  UserGearIcon as UserCog,
+  UsersIcon as Users,
+} from "@phosphor-icons/react/ssr";
+import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { InviteRoleDialog } from "@/components/admin/invite-role-dialog";

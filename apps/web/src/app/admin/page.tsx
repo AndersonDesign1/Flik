@@ -1,17 +1,17 @@
 "use client";
 
 import {
-  AlertTriangle,
-  ArrowRight,
-  BarChart3,
-  CreditCard,
-  DollarSign,
-  Globe,
-  Server,
-  ShoppingCart,
-  Store,
-  TrendingUp,
-} from "lucide-react";
+  WarningIcon as AlertTriangle,
+  ArrowRightIcon as ArrowRight,
+  ChartBarIcon as BarChart3,
+  CreditCardIcon as CreditCard,
+  CurrencyDollarIcon as DollarSign,
+  GlobeIcon as Globe,
+  HardDrivesIcon as Server,
+  ShoppingCartIcon as ShoppingCart,
+  StorefrontIcon as Store,
+  TrendUpIcon as TrendingUp,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useMemo } from "react";
 import {
@@ -183,7 +183,7 @@ export default function AdminDashboardPage() {
               </h3>
               <p className="text-muted-foreground text-xs">
                 GMV over the last{" "}
-                {timeframe === "12m" ? "12 months" : timeframe}
+                {timeframe === "12m" ? "12 months" : String(timeframe)}
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -305,7 +305,8 @@ export default function AdminDashboardPage() {
                 </div>
                 <div className="flex flex-col items-end">
                   <span className="text-foreground text-sm font-semibold tabular-nums">
-                    ${(performer.gmv / 1000).toFixed(0)}K
+                    {"$"}
+                    {(performer.gmv / 1000).toFixed(0)}K
                   </span>
                   <span
                     className={`text-xs tabular-nums ${performer.trend >= 0 ? "text-emerald-500" : "text-red-500"}`}

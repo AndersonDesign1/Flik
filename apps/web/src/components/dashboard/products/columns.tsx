@@ -1,7 +1,10 @@
 "use client";
 
+import {
+  ArrowsDownUpIcon as ArrowUpDown,
+  DotsThreeIcon as MoreHorizontal,
+} from "@phosphor-icons/react/ssr";
 import type { ColumnDef } from "@tanstack/react-table";
-import { ArrowUpDown, MoreHorizontal } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { DataTableFeatures } from "@/components/dashboard/data-table-features";
@@ -178,17 +181,19 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
                 </Link>
               </DropdownMenuItem>
             )}
-            {product.storeSlug && product.status === "active" ? (
+            {Boolean(product.storeSlug) && product.status === "active" && (
               <DropdownMenuItem asChild className="text-sm">
                 <Link href={`/products/${product.slug}`}>
                   View product page
                 </Link>
               </DropdownMenuItem>
-            ) : product.storeSlug ? (
+            )}
+            {Boolean(product.storeSlug) && product.status !== "active" && (
               <DropdownMenuItem className="text-sm" disabled>
                 Publish product to view page
               </DropdownMenuItem>
-            ) : (
+            )}
+            {!product.storeSlug && (
               <DropdownMenuItem asChild className="text-sm">
                 <Link href="/account/start-selling">
                   Finish storefront setup

@@ -1,6 +1,9 @@
 "use client";
 
-import { Check, HelpCircle } from "lucide-react";
+import {
+  CheckIcon as Check,
+  QuestionIcon as HelpCircle,
+} from "@phosphor-icons/react/ssr";
 import {
   Table,
   TableBody,

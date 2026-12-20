@@ -1,8 +1,12 @@
 "use client";
 
+import {
+  ArrowLeftIcon as ArrowLeft,
+  CircleNotchIcon as Loader2,
+  LockSimpleIcon as Lock,
+} from "@phosphor-icons/react/ssr";
 import { useAction, useConvexAuth } from "convex/react";
 import { ConvexError } from "convex/values";
-import { ArrowLeft, Loader2, Lock } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";

@@ -1,6 +1,10 @@
 "use client";
 
-import { Moon, Plus, Sun } from "lucide-react";
+import {
+  MoonIcon as Moon,
+  PlusIcon as Plus,
+  SunIcon as Sun,
+} from "@phosphor-icons/react/ssr";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

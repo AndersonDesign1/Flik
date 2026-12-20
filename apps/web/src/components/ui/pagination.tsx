@@ -1,4 +1,8 @@
-import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
+import {
+  CaretLeftIcon as ChevronLeft,
+  CaretRightIcon as ChevronRight,
+  DotsThreeIcon as MoreHorizontal,
+} from "@phosphor-icons/react/ssr";
 import type * as React from "react";
 import type { ButtonProps } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button";

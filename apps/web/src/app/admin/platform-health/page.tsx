@@ -1,4 +1,9 @@
-import { Activity, CheckCircle, Server, Zap } from "lucide-react";
+import {
+  PulseIcon as Activity,
+  CheckCircleIcon as CheckCircle,
+  HardDrivesIcon as Server,
+  LightningIcon as Zap,
+} from "@phosphor-icons/react/ssr";
 import { PlatformHealthCard } from "@/components/admin/platform-health-card";
 import { StatsGrid } from "@/components/shared/stats-grid";
 import adminData from "@/data/admin-dashboard.json";

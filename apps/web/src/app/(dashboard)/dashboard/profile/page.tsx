@@ -1,6 +1,12 @@
 "use client";
 
-import { Camera, Mail, MapPin, Phone, User } from "lucide-react";
+import {
+  CameraIcon as Camera,
+  EnvelopeSimpleIcon as Mail,
+  MapPinIcon as MapPin,
+  PhoneIcon as Phone,
+  UserIcon as User,
+} from "@phosphor-icons/react/ssr";
 import type { ChangeEvent } from "react";
 import { useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";

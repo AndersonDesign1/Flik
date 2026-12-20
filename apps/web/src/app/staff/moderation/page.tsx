@@ -1,6 +1,10 @@
 "use client";
 
-import { Check, Eye, X } from "lucide-react";
+import {
+  CheckIcon as Check,
+  EyeIcon as Eye,
+  XIcon as X,
+} from "@phosphor-icons/react/ssr";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -59,6 +63,7 @@ export default function StaffModerationPage() {
           <Card className="overflow-hidden" key={product.id}>
             {/* Image */}
             <div className="relative aspect-video bg-gray-100">
+              {/* biome-ignore lint/suspicious/noUnnecessaryConditions: the moderation queue still uses sample products with no images. */}
               {product.image ? (
                 <Image
                   alt={product.name}

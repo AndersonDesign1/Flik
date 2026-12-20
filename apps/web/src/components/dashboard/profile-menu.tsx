@@ -1,17 +1,18 @@
 "use client";
 
-import { useQuery } from "convex/react";
 import {
-  BriefcaseBusiness,
-  LogOut,
-  Settings,
-  ShieldCheck,
-  ShoppingBag,
-  Users,
-} from "lucide-react";
+  BriefcaseIcon as BriefcaseBusiness,
+  SignOutIcon as LogOut,
+  GearSixIcon as Settings,
+  ShieldCheckIcon as ShieldCheck,
+  ShoppingBagIcon as ShoppingBag,
+  UsersIcon as Users,
+} from "@phosphor-icons/react/ssr";
+import { useQuery } from "convex/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -123,34 +124,34 @@ export function ProfileMenu() {
             Your purchases
           </Link>
         </DropdownMenuItem>
-        {workspaceAccess?.canAccessSeller && (
+        {workspaceAccess?.canAccessSeller ? (
           <DropdownMenuItem asChild className="cursor-pointer gap-2">
             <Link href="/dashboard">
               <BriefcaseBusiness className="size-4" />
               Seller Workspace
             </Link>
           </DropdownMenuItem>
-        )}
-        {workspaceAccess?.canAccessStaff && (
+        ) : null}
+        {workspaceAccess?.canAccessStaff ? (
           <DropdownMenuItem asChild className="cursor-pointer gap-2">
             <Link href="/staff">
               <Users className="size-4" />
               Staff Panel
             </Link>
           </DropdownMenuItem>
-        )}
-        {workspaceAccess?.canAccessSuperAdmin && (
+        ) : null}
+        {workspaceAccess?.canAccessSuperAdmin ? (
           <DropdownMenuItem asChild className="cursor-pointer gap-2">
             <Link href="/super-admin">
               <ShieldCheck className="size-4" />
               Super Admin
             </Link>
           </DropdownMenuItem>
-        )}
+        ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild className="cursor-pointer gap-2">
           <Link href={settingsHref}>
-            <Settings className="size-4" />
+            <AnimatedIcon className="size-4" icon={Settings} movement="turn" />
             Settings
           </Link>
         </DropdownMenuItem>

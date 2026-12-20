@@ -1,15 +1,15 @@
 "use client";
 
 import {
-  CreditCard,
-  Download,
-  Globe,
-  LayoutDashboard,
-  LineChart,
-  Package,
-  Shield,
-  Zap,
-} from "lucide-react";
+  CreditCardIcon as CreditCard,
+  DownloadSimpleIcon as Download,
+  GlobeIcon as Globe,
+  SquaresFourIcon as LayoutDashboard,
+  ChartLineIcon as LineChart,
+  PackageIcon as Package,
+  ShieldIcon as Shield,
+  LightningIcon as Zap,
+} from "@phosphor-icons/react/ssr";
 import { motion } from "motion/react";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import {

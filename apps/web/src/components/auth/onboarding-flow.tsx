@@ -1,23 +1,24 @@
 "use client";
 
-import { useMutation } from "convex/react";
 import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Briefcase,
-  Calendar,
-  Mail,
-  Package,
-  ShoppingBag,
-  Sparkles,
-  Store,
-} from "lucide-react";
+  ArrowLeftIcon as ArrowLeft,
+  ArrowRightIcon as ArrowRight,
+  BookOpenIcon as BookOpen,
+  BriefcaseIcon as Briefcase,
+  CalendarBlankIcon as Calendar,
+  EnvelopeSimpleIcon as Mail,
+  PackageIcon as Package,
+  ShoppingBagIcon as ShoppingBag,
+  SparkleIcon as Sparkles,
+  StorefrontIcon as Store,
+} from "@phosphor-icons/react/ssr";
+import { useMutation } from "convex/react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Button } from "@/components/ui/button";
 import { useRequireAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
@@ -365,7 +366,11 @@ export function OnboardingFlow() {
           ) : (
             <>
               Continue
-              <ArrowRight className="size-4" />
+              <AnimatedIcon
+                className="size-4"
+                icon={ArrowRight}
+                movement="nudge"
+              />
             </>
           )}
         </Button>
