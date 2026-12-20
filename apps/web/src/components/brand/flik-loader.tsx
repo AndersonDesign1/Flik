@@ -49,12 +49,11 @@ export function FlikLoader({
                 opacity: [1, 0, 0, 1],
               }
         }
-        className="fill-logo-front stroke-background"
+        className="fill-logo-front stroke-background origin-bottom-left transform-fill"
         height="32"
         initial={{ rotate: 12 }}
         rx="6"
         strokeWidth="3"
-        style={{ transformBox: "fill-box", transformOrigin: "0% 100%" }}
         transition={{ ...LOOP, times: [0, 0.45, 0.46, 1] }}
         width="24"
         x="26"
