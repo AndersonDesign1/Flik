@@ -113,6 +113,8 @@ const CLASS_RE = new RegExp(
 );
 // biome-ignore lint/style/useNamedCaptureGroup: the tsconfig target has no named groups in regex literals
 const THEME_COLOR_RE = /--color-([a-z0-9-]+):/gu;
+// biome-ignore lint/style/useNamedCaptureGroup: the tsconfig target has no named groups in regex literals
+const THEME_TEXT_RE = /--text-([a-z0-9]+(?:-[a-z0-9]+)*):/gu;
 const GRADIENT_RE = /^(?:gradient|linear|radial|conic)-/u;
 const RING_OFFSET_RE = /^offset-/u;
 const BORDER_WIDTH_RE = /^[trblxyse]-\d/u;
@@ -131,6 +133,16 @@ function knownColors(): Set<string> {
   return known;
 }
 
+// Type scale steps such as `text-title-1` are sizes, not colours.
+function typeSizes(): Set<string> {
+  const css = readFileSync(GLOBALS, "utf8");
+  const sizes = new Set<string>();
+  for (const match of css.matchAll(THEME_TEXT_RE)) {
+    sizes.add(match[1]);
+  }
+  return sizes;
+}
+
 function sourceFiles(dir: string): string[] {
   const out: string[] = [];
   for (const name of readdirSync(dir)) {
@@ -140,8 +152,9 @@ function sourceFiles(dir: string): string[] {
     } else if (
       (name.endsWith(".tsx") || name.endsWith(".ts")) &&
       !name.endsWith(".test.ts") &&
-      // The /design page lists token names as plain strings.
-      !path.endsWith(join("app", "design", "page.tsx"))
+      // The /design page and its token tables list token names as strings.
+      !path.endsWith(join("app", "design", "page.tsx")) &&
+      !path.endsWith(join("app", "design", "tokens-section.tsx"))
     ) {
       out.push(path);
     }
@@ -152,6 +165,7 @@ function sourceFiles(dir: string): string[] {
 describe("design tokens", () => {
   test("every colour class points at a defined colour", () => {
     const known = knownColors();
+    const sizes = typeSizes();
     const undefinedClasses: string[] = [];
 
     for (const file of sourceFiles(SRC)) {
@@ -162,6 +176,7 @@ describe("design tokens", () => {
         if (
           known.has(name) ||
           NOT_COLORS.has(name) ||
+          (prefix === "text" && sizes.has(name)) ||
           GRADIENT_RE.test(name) ||
           (prefix === "ring" && RING_OFFSET_RE.test(name)) ||
           (prefix === "border" && BORDER_WIDTH_RE.test(name))
