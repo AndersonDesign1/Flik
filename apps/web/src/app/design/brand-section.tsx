@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const TILES = [
   { name: "On canvas", tile: "bg-muted", tone: "brand" },
-  { name: "On violet", tile: "bg-brand", tone: "on-brand" },
+  { name: "On violet", tile: "bg-logo-tile", tone: "on-brand" },
   { name: "On ink", tile: "bg-logo-ink", tone: "on-ink" },
   { name: "One colour", tile: "bg-card border border-border", tone: "mono" },
 ] as const;

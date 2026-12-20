@@ -24,7 +24,7 @@ export type FlikTone = "brand" | "on-brand" | "on-ink" | "mono";
 const TONES: Record<FlikTone, { back: string; front: string }> = {
   // Violet on light, white front card on dark.
   brand: { front: "fill-logo-front", back: "fill-logo-back" },
-  // On a violet tile or button.
+  // On the fixed violet tile (bg-logo-tile), in either theme.
   "on-brand": { front: "fill-logo-white", back: "fill-logo-back-on-brand" },
   // On ink, in either theme.
   "on-ink": { front: "fill-logo-white", back: "fill-logo-back" },

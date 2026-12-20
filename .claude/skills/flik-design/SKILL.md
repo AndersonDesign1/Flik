@@ -16,7 +16,7 @@ The mark is two cards, the front one flicked forward. Use the components in
 
 - `FlikLogo` (mark and word) in headers and sign-in; `FlikMark` alone when
   space is tight, with `label="Flik"` when nothing else names it.
-- Tones: `brand` on light or dark grounds, `on-brand` on violet,
+- Tones: `brand` on light or dark grounds, `on-brand` on the fixed `bg-logo-tile` violet,
   `on-ink` on a fixed ink tile, `mono` for one-colour use.
 - Clear space is 0.375 of the mark on every side. Smallest: mark 16px,
   logo 88px wide. At 24px and under the small cut is picked for you.

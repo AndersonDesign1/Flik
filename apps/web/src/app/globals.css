@@ -79,6 +79,8 @@
   --logo-back: var(--violet-400);
   --logo-back-on-brand: var(--violet-300);
   --logo-ink: #191918;
+  /* The app icon tile, fixed so the back card shows in both themes. */
+  --logo-tile: #6d28d9;
   --logo-white: #ffffff;
   --tile-blue-bg: #2f6bff1f;
   --tile-blue-fg: #1d4fd0;
@@ -418,6 +420,7 @@
   --color-logo-back: var(--logo-back);
   --color-logo-back-on-brand: var(--logo-back-on-brand);
   --color-logo-ink: var(--logo-ink);
+  --color-logo-tile: var(--logo-tile);
   --color-logo-white: var(--logo-white);
   --color-canvas: var(--canvas);
   --color-primary-hover: var(--primary-hover);
