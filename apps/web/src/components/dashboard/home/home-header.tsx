@@ -42,7 +42,11 @@ export function HomeHeader({ name, storeName, storeSlug }: HomeHeaderProps) {
       <div className="flex flex-wrap items-center gap-2">
         {storeSlug ? (
           <Button asChild variant="outline">
-            <Link href={`/store/${storeSlug}`} target="_blank">
+            <Link
+              href={`/store/${storeSlug}`}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
               View store
               <ArrowUpRight aria-hidden />
             </Link>

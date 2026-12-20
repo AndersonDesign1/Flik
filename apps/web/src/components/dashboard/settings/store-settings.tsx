@@ -1,11 +1,14 @@
 "use client";
 
-import { ArrowSquareOutIcon as ExternalLink } from "@phosphor-icons/react/ssr";
+import {
+  ArrowSquareOutIcon as ExternalLink,
+  CircleNotchIcon as Loader,
+} from "@phosphor-icons/react/ssr";
 import { useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import Link from "next/link";
 import type { FormEvent } from "react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -21,30 +24,131 @@ type Store = NonNullable<
   ReturnType<typeof useQuery<typeof api.stores.getMyStore>>
 >;
 
+interface Draft {
+  description: string;
+  name: string;
+}
+
+type FieldErrors = Partial<Record<keyof Draft, string>>;
+
+/** Mirrors updateStoreSchema, so most mistakes show before a request. */
+function validate(draft: Draft): FieldErrors {
+  const errors: FieldErrors = {};
+  const name = draft.name.trim();
+  if (name.length < 2) {
+    errors.name = "Store name must be at least 2 characters.";
+  } else if (name.length > 100) {
+    errors.name = "Store name must be 100 characters or less.";
+  }
+  if (draft.description.trim().length > DESCRIPTION_MAX) {
+    errors.description = `Description must be ${DESCRIPTION_MAX} characters or less.`;
+  }
+  return errors;
+}
+
+/** Asks before a dirty form is left by a reload, a close or a link. */
+function useLeaveWarning(dirty: boolean) {
+  useEffect(() => {
+    if (!dirty) {
+      return;
+    }
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as Element | null)?.closest("a");
+      if (
+        !link ||
+        link.target === "_blank" ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        link.origin !== window.location.origin ||
+        link.pathname === window.location.pathname
+      ) {
+        return;
+      }
+      // biome-ignore lint/suspicious/noAlert: a native prompt is the one that can stop a page change.
+      if (!window.confirm("Leave without saving your store changes?")) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [dirty]);
+}
+
 function ProfileForm({ store }: { store: Store }) {
   const updateMyStore = useMutation(api.stores.updateMyStore);
-  const [name, setName] = useState(store.name);
-  const [description, setDescription] = useState(store.description ?? "");
+  const saved: Draft = {
+    name: store.name,
+    description: store.description ?? "",
+  };
+  // Only edited fields live here, so a store update that arrives mid-edit
+  // (a bank being approved) refreshes the rest without wiping the draft.
+  const [draft, setDraft] = useState<Partial<Draft>>({});
+  const values: Draft = { ...saved, ...draft };
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const descriptionRef = useRef<HTMLTextAreaElement>(null);
 
   const changed =
-    name.trim() !== store.name ||
-    description.trim() !== (store.description ?? "");
+    values.name.trim() !== saved.name ||
+    values.description.trim() !== saved.description;
+  useLeaveWarning(changed && !saving);
+
+  const edit = (field: keyof Draft) => (value: string) => {
+    setDraft((current) => ({ ...current, [field]: value }));
+    setErrors((current) => ({ ...current, [field]: undefined }));
+  };
+
+  const focusFirst = (found: FieldErrors) => {
+    if (found.name) {
+      nameRef.current?.focus();
+    } else if (found.description) {
+      descriptionRef.current?.focus();
+    }
+  };
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
+    setFormError(null);
+    const found = validate(values);
+    setErrors(found);
+    if (found.name || found.description) {
+      focusFirst(found);
+      return;
+    }
     setSaving(true);
-    setError(null);
     try {
-      await updateMyStore({ name, description });
+      await updateMyStore({
+        name: values.name,
+        description: values.description,
+      });
+      setDraft({});
       toast.success("Store details saved");
     } catch (caught) {
       const data = caught instanceof ConvexError ? caught.data : null;
-      setError(
+      const message =
         (data as { message?: string } | null)?.message ??
-          "We couldn’t save your store. Try again."
-      );
+        "We couldn’t save your store. Try again.";
+      // The server names the field in its message, as the schema does.
+      if (message.startsWith("Store name")) {
+        setErrors({ name: message });
+        nameRef.current?.focus();
+      } else if (message.startsWith("Description")) {
+        setErrors({ description: message });
+        descriptionRef.current?.focus();
+      } else {
+        setFormError(message);
+      }
     } finally {
       setSaving(false);
     }
@@ -52,7 +156,7 @@ function ProfileForm({ store }: { store: Store }) {
 
   return (
     <Card>
-      <form className="flex flex-col gap-5" onSubmit={save}>
+      <form className="flex flex-col gap-5" noValidate onSubmit={save}>
         <div className="flex flex-col gap-1">
           <h2 className="text-title-3">Store profile</h2>
           <p className="text-body-sm text-muted-foreground text-pretty">
@@ -63,30 +167,58 @@ function ProfileForm({ store }: { store: Store }) {
         <div className="flex flex-col gap-2">
           <Label htmlFor="store-name">Store name</Label>
           <Input
+            aria-describedby={errors.name ? "store-name-error" : undefined}
+            aria-invalid={errors.name ? true : undefined}
+            autoComplete="organization"
             id="store-name"
-            maxLength={100}
-            minLength={2}
-            onChange={(event) => setName(event.target.value)}
-            required
-            value={name}
+            name="storeName"
+            onChange={(event) => edit("name")(event.target.value)}
+            ref={nameRef}
+            value={values.name}
           />
+          {errors.name ? (
+            <p className="text-body-sm text-danger" id="store-name-error">
+              {errors.name}
+            </p>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-2">
           <Label htmlFor="store-description">Description</Label>
           <Textarea
-            aria-describedby="store-description-count"
+            aria-describedby={
+              errors.description
+                ? "store-description-error store-description-count"
+                : "store-description-count"
+            }
+            aria-invalid={errors.description ? true : undefined}
+            autoComplete="off"
             id="store-description"
-            maxLength={DESCRIPTION_MAX}
-            onChange={(event) => setDescription(event.target.value)}
+            name="description"
+            onChange={(event) => edit("description")(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }
+            }}
+            ref={descriptionRef}
             rows={3}
-            value={description}
+            value={values.description}
           />
+          {errors.description ? (
+            <p
+              className="text-body-sm text-danger"
+              id="store-description-error"
+            >
+              {errors.description}
+            </p>
+          ) : null}
           <p
             className="text-caption text-muted-foreground tabular-nums"
             id="store-description-count"
           >
-            {description.length} of {DESCRIPTION_MAX}
+            {values.description.length} of {DESCRIPTION_MAX}
           </p>
         </div>
 
@@ -99,6 +231,7 @@ function ProfileForm({ store }: { store: Store }) {
             <Link
               className="text-body-sm text-link inline-flex min-h-11 items-center gap-1 underline-offset-4 hover:underline"
               href={`/store/${store.slug}`}
+              rel="noopener noreferrer"
               target="_blank"
             >
               View store
@@ -107,22 +240,21 @@ function ProfileForm({ store }: { store: Store }) {
           </div>
         </div>
 
-        {error ? (
+        {formError ? (
           <p
             className="bg-danger-subtle text-danger rounded-lg px-3 py-2 text-sm"
             role="alert"
           >
-            {error}
+            {formError}
           </p>
         ) : null}
 
         <div>
-          <Button
-            aria-busy={saving}
-            disabled={!changed || saving}
-            type="submit"
-          >
-            {saving ? "Saving…" : "Save changes"}
+          <Button aria-busy={saving} disabled={saving} type="submit">
+            {saving ? (
+              <Loader aria-hidden className="size-4 animate-spin" />
+            ) : null}
+            Save changes
           </Button>
         </div>
       </form>
@@ -173,8 +305,7 @@ export function StoreSettings() {
   return (
     <div className="flex max-w-2xl flex-col gap-6">
       {store ? (
-        // Keyed so the form starts over if the saved store changes.
-        <ProfileForm key={store.updatedAt} store={store} />
+        <ProfileForm key={store._id} store={store} />
       ) : (
         <LinkCard
           href="/account/start-selling"

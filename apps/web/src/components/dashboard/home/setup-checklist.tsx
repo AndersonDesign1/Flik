@@ -48,6 +48,7 @@ export function SetupChecklist({ steps }: { steps: SetupStep[] }) {
         </div>
         <Button
           aria-label="Hide this checklist"
+          className="size-11 sm:size-9"
           onClick={hide}
           size="icon"
           variant="ghost"
@@ -57,8 +58,8 @@ export function SetupChecklist({ steps }: { steps: SetupStep[] }) {
       </div>
       <div aria-hidden className="bg-muted h-1.5 overflow-hidden rounded-full">
         <div
-          className="bg-brand h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none"
-          style={{ width: `${(done / steps.length) * 100}%` }}
+          className="bg-brand size-full origin-left rounded-full transition-transform duration-500 ease-out motion-reduce:transition-none"
+          style={{ transform: `scaleX(${done / steps.length})` }}
         />
       </div>
       <ol className="grid gap-2 sm:grid-cols-2">

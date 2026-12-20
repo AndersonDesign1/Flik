@@ -63,7 +63,6 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
     accessorKey: "name",
     header: ({ column }) => (
       <Button
-        className="-ml-3"
         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
         size="sm"
         variant="ghost"
@@ -128,7 +127,6 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
     header: ({ column }) => (
       <div className="flex justify-end">
         <Button
-          className="-mr-3"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
           size="sm"
           variant="ghost"

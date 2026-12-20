@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { OverviewChart } from "@/components/dashboard/overview-chart";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -18,7 +18,13 @@ export interface SalesPeriod {
 
 /** The home page's sales line, with a 30 day and a 12 month view. */
 export function SalesCard({ periods }: { periods: SalesPeriod[] }) {
-  const [id, setId] = useState<SalesPeriod["id"]>(periods[0]?.id ?? "30d");
+  // In the URL, so a reload or a shared link keeps the 12 month view.
+  const [id, setId] = useQueryState(
+    "period",
+    parseAsStringLiteral(["30d", "12m"] as const)
+      .withDefault("30d")
+      .withOptions({ history: "replace" })
+  );
   const period = periods.find((p) => p.id === id) ?? periods[0];
   if (!period) {
     return null;
@@ -38,8 +44,9 @@ export function SalesCard({ periods }: { periods: SalesPeriod[] }) {
           {periods.map((option) => (
             <Button
               aria-pressed={option.id === id}
+              className="min-h-11 sm:min-h-8"
               key={option.id}
-              onClick={() => setId(option.id)}
+              onClick={() => setId(option.id === "30d" ? null : option.id)}
               size="sm"
               variant={option.id === id ? "outline" : "ghost"}
             >
