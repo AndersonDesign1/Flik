@@ -2,6 +2,10 @@
 
 Before building or restyling UI, read `docs/design-system/README.md` (repo root). Use the semantic tokens from `src/app/globals.css` (`bg-surface-1`, `text-muted-foreground`, `bg-success-subtle text-success`, `font-display`…) and the components in `src/components/ui`, not raw palette classes or hex values. Change `globals.css` and `docs/design-system/tokens.json` together. `bun test` fails on colour classes that point at undefined colours.
 
+## UI lint
+
+Biome (through Ultracite) formats and lints everything. Outtrue runs on Oxlint beside it and checks UI code only: accessibility, design tokens, motion and Tailwind classes. Run `bun run lint:ui` in `apps/web`. Findings that were already in the code are listed in `lint/outtrue-baseline.json`, so only new ones fail. A file that ends up with fewer findings than its baseline count also fails: after fixing old findings, run `bun run lint:ui:baseline` and commit the smaller baseline.
+
 ## Tests
 
 Run `bun test` in `apps/web`. Convex functions are tested against an in-memory backend in `convex/test/` (see `harness.utils.ts`: `createTestBackend`, `createUser`, `signInAs`). Any new mutation or query that checks the caller's role or ownership needs a test showing that a caller without access is refused.

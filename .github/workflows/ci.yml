@@ -44,6 +44,12 @@ jobs:
       - name: Test
         run: bun test
 
+      # Outtrue checks UI code (accessibility, tokens, motion, Tailwind
+      # classes). Findings that already existed are recorded in
+      # lint/outtrue-baseline.json, so only new ones fail.
+      - name: UI lint (Outtrue)
+        run: bun run lint:ui
+
       # The repo still has older lint errors, so only files this PR changes
       # are linted. That keeps new errors out while old ones get fixed.
       - name: Lint changed files
