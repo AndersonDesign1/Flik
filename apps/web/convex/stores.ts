@@ -1,7 +1,7 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
-import { createStoreSchema } from "./validation";
+import { createStoreSchema, updateStoreSchema } from "./validation";
 
 const STORE_STATUS_VALIDATOR = v.union(v.literal("draft"), v.literal("active"));
 
@@ -235,6 +235,51 @@ export const getStoreBySlug = query({
       availableTags,
       products: productsWithAssets,
     };
+  },
+});
+
+/** Saves the signed-in seller's store name and description. */
+export const updateMyStore = mutation({
+  args: {
+    description: v.optional(v.string()),
+    name: v.string(),
+  },
+  returns: v.object({ name: v.string(), description: v.optional(v.string()) }),
+  handler: async (ctx, args) => {
+    const parsed = updateStoreSchema.safeParse(args);
+    if (!parsed.success) {
+      throw new ConvexError({
+        code: "INVALID_STORE",
+        message: parsed.error.issues[0]?.message ?? "Check your store details.",
+      });
+    }
+
+    const user = await authComponent.getAuthUser(ctx);
+    if (!user) {
+      throw new ConvexError({
+        code: "UNAUTHORIZED",
+        message: "You must be signed in to change your store.",
+      });
+    }
+
+    const store = await ctx.db
+      .query("stores")
+      .withIndex("by_owner_id", (q) => q.eq("ownerId", user._id))
+      .first();
+    if (!store) {
+      throw new ConvexError({
+        code: "NO_STORE",
+        message: "Open a store before changing its details.",
+      });
+    }
+
+    const description = parsed.data.description || undefined;
+    await ctx.db.patch(store._id, {
+      name: parsed.data.name,
+      description,
+      updatedAt: Date.now(),
+    });
+    return { name: parsed.data.name, description };
   },
 });
 

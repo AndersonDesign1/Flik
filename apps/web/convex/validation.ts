@@ -68,6 +68,13 @@ export const createStoreSchema = z.object({
     .optional(),
 });
 
+/** What a seller can change about their store from Settings. */
+export const updateStoreSchema = createStoreSchema.pick({
+  description: true,
+  name: true,
+});
+
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type InviteToRoleInput = z.infer<typeof inviteToRoleSchema>;
 export type CreateStoreInput = z.infer<typeof createStoreSchema>;
+export type UpdateStoreInput = z.infer<typeof updateStoreSchema>;

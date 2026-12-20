@@ -1,7 +1,6 @@
 {
   "outtrue/icon-button-label": {
     "src/app/(dashboard)/dashboard/billing/page.tsx": 2,
-    "src/app/(dashboard)/dashboard/settings/page.tsx": 1,
     "src/app/(storefront)/cart/page.tsx": 1,
     "src/app/admin/payouts/page.tsx": 1,
     "src/app/admin/products/page.tsx": 1,
@@ -24,7 +23,6 @@
     "src/app/(dashboard)/dashboard/payouts/loading.tsx": 2,
     "src/app/(dashboard)/dashboard/products/loading.tsx": 1,
     "src/app/(dashboard)/dashboard/profile/page.tsx": 5,
-    "src/app/(dashboard)/dashboard/settings/page.tsx": 8,
     "src/app/(storefront)/cart/page.tsx": 5,
     "src/app/(storefront)/categories/[slug]/page.tsx": 2,
     "src/app/(storefront)/how-it-works/page.tsx": 2,
@@ -397,7 +395,6 @@
     "src/app/(dashboard)/dashboard/help/page.tsx": 1,
     "src/app/(dashboard)/dashboard/notifications/page.tsx": 2,
     "src/app/(dashboard)/dashboard/profile/page.tsx": 2,
-    "src/app/(dashboard)/dashboard/settings/page.tsx": 1,
     "src/app/(storefront)/cart/page.tsx": 1,
     "src/app/(storefront)/checkout/page.tsx": 1,
     "src/app/(storefront)/order/success/page.tsx": 1,
@@ -453,7 +450,6 @@
     "src/app/(dashboard)/dashboard/help/page.tsx": 4,
     "src/app/(dashboard)/dashboard/notifications/page.tsx": 2,
     "src/app/(dashboard)/dashboard/profile/page.tsx": 5,
-    "src/app/(dashboard)/dashboard/settings/page.tsx": 5,
     "src/app/(storefront)/cart/page.tsx": 2,
     "src/app/(storefront)/categories/page.tsx": 1,
     "src/app/(storefront)/checkout/page.tsx": 7,
