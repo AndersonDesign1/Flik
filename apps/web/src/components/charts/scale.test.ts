@@ -44,7 +44,11 @@ describe("niceYScale", () => {
   });
 
   test("small and fractional values stay on nice steps", () => {
-    expect(niceYScale(0.7).ticks).toEqual([0, 0.5, 1]);
+    expect(niceYScale(0.7).ticks).toEqual([0, 0.25, 0.5, 0.75]);
+  });
+
+  test("a small peak doesn't leave half the chart empty", () => {
+    expect(niceYScale(10)).toEqual({ max: 15, step: 5, ticks: [0, 5, 10, 15] });
   });
 });
 

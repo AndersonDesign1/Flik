@@ -29,21 +29,29 @@ export interface YScaleSpec {
 /** Headroom above the highest value, so the peak never touches the top. */
 const HEADROOM = 1.04;
 
+/** A zero-based domain on nice steps, with at most `steps` steps above zero. */
+function scaleWithin(target: number, steps: number): YScaleSpec {
+  const step = niceStep(target / steps);
+  const count = Math.max(1, Math.ceil(target / step - 1e-9));
+  const ticks = Array.from({ length: count + 1 }, (_, i) =>
+    Number((i * step).toPrecision(12))
+  );
+  return { max: count * step, step, ticks };
+}
+
 /**
- * A zero-based y domain on a nice step with at most `maxSteps` steps above
- * zero, so the chart has two or three hairlines and no more.
+ * A zero-based y domain on a nice step, two or three hairlines tall. Three
+ * are used only when they cut wasted space: a $10 peak tops out at $15, not
+ * $20, so the bars fill the chart.
  */
 export function niceYScale(dataMax: number, maxSteps = 2): YScaleSpec {
   const target = Math.max(dataMax, 0) * HEADROOM;
   if (target === 0) {
     return { max: 1, step: 1, ticks: [0, 1] };
   }
-  const step = niceStep(target / maxSteps);
-  const steps = Math.max(1, Math.ceil(target / step - 1e-9));
-  const ticks = Array.from({ length: steps + 1 }, (_, i) =>
-    Number((i * step).toPrecision(12))
-  );
-  return { max: steps * step, step, ticks };
+  const fewer = scaleWithin(target, maxSteps);
+  const more = scaleWithin(target, maxSteps + 1);
+  return more.max < fewer.max * 0.85 ? more : fewer;
 }
 
 /**

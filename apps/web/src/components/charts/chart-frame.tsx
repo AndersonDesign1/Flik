@@ -66,7 +66,6 @@ export function ChartFrame({
       </AnimatePresence>
       {state === "error" ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-          <FlatBaseline />
           <p className="text-muted-foreground text-sm">{errorMessage}</p>
           {onRetry ? (
             <Button onClick={onRetry} size="sm" variant="outline">
@@ -77,7 +76,6 @@ export function ChartFrame({
       ) : null}
       {state === "empty" ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-          <FlatBaseline />
           <p className="text-muted-foreground text-sm text-pretty">
             {emptyMessage}
           </p>
@@ -86,29 +84,6 @@ export function ChartFrame({
       ) : null}
       {state === "ready" ? children : null}
     </div>
-  );
-}
-
-/** The flat line an empty or failed chart sits on. */
-function FlatBaseline() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="absolute inset-x-0 bottom-6 w-full"
-      height={2}
-      preserveAspectRatio="none"
-      viewBox="0 0 100 2"
-    >
-      <line
-        stroke="var(--chart-bar)"
-        strokeWidth={2}
-        vectorEffect="non-scaling-stroke"
-        x1={0}
-        x2={100}
-        y1={1}
-        y2={1}
-      />
-    </svg>
   );
 }
 

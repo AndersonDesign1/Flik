@@ -51,12 +51,15 @@ interface BarLook {
 
 const MARGIN = { top: 8, right: 4, bottom: 24, left: 48 };
 
-/** Today's open bar is hatched; the picked bar is violet; a hovered one gray. */
-function barFill(index: number | undefined, look: BarLook) {
+/**
+ * Today's open bar is hatched; the picked bar is violet; a hovered one gray.
+ * An empty open bar is a plain stub, since a 2px hatch reads as a glitch.
+ */
+function barFill(index: number | undefined, look: BarLook, empty: boolean) {
   if (index === undefined) {
     return "var(--chart-bar)";
   }
-  if (look.partialLast && index === look.count - 1) {
+  if (look.partialLast && index === look.count - 1 && !empty) {
     return `url(#${look.uid}-hatch)`;
   }
   if (index === look.picked) {
@@ -240,7 +243,7 @@ function BarMarks({
               barWidth,
               baseline
             )}
-            fill={barFill(index, look)}
+            fill={barFill(index, look, baseline - p.y < 1)}
             initial={{ scaleY: skipMotion ? 1 : 0 }}
             key={p.key}
             style={{ originY: 1 }}
