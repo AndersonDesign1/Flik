@@ -112,28 +112,54 @@ export function PayoutSetupCard() {
   const copy = COPY[state];
   const isReady = state === "ready";
 
+  // Once a bank is in, the card shrinks to one line with the way to change it.
+  if (isReady) {
+    return (
+      <Card className="flex flex-wrap items-center justify-between gap-3">
+        <p
+          aria-live="polite"
+          className="text-body-sm flex items-center gap-2"
+          role="status"
+        >
+          <CheckCircle aria-hidden className="text-success size-5" />
+          {copy.title}
+        </p>
+        <Button
+          aria-busy={isOpening}
+          disabled={isOpening}
+          onClick={openBankSetup}
+          size="sm"
+          variant="outline"
+        >
+          {isOpening ? (
+            <Loader2 aria-hidden className="size-4 animate-spin" />
+          ) : null}
+          {copy.button}
+        </Button>
+        {error ? (
+          <p
+            className="bg-danger-subtle text-danger w-full rounded-lg px-3 py-2 text-sm"
+            role="alert"
+          >
+            {error}
+          </p>
+        ) : null}
+      </Card>
+    );
+  }
+
   return (
     <Card className="flex flex-col gap-4 p-6">
       <div className="flex items-start gap-3">
-        <div
-          className={`flex size-10 shrink-0 items-center justify-center rounded-full ${
-            isReady
-              ? "bg-success-subtle text-success"
-              : "bg-primary-violet-50 text-brand"
-          }`}
-        >
-          {isReady ? (
-            <CheckCircle aria-hidden className="size-5" />
-          ) : (
-            <Banknote aria-hidden className="size-5" />
-          )}
+        <div className="bg-brand-soft text-brand flex size-10 shrink-0 items-center justify-center rounded-full">
+          <Banknote aria-hidden className="size-5" />
         </div>
         <div aria-live="polite" className="flex flex-col gap-1" role="status">
           <p className="text-foreground font-medium">{copy.title}</p>
           <p className="text-muted-foreground text-sm">{copy.body}</p>
-          {justAddedBank && !isReady ? (
+          {justAddedBank ? (
             <p className="text-muted-foreground text-sm">
-              Back from Bachs? We're checking your bank details. This page
+              Back from Bachs? We’re checking your bank details. This page
               updates on its own.
             </p>
           ) : null}
@@ -154,7 +180,6 @@ export function PayoutSetupCard() {
           aria-busy={isOpening}
           disabled={isOpening}
           onClick={openBankSetup}
-          variant={isReady ? "outline" : "default"}
         >
           {isOpening ? (
             <Loader2 aria-hidden className="size-4 animate-spin" />
