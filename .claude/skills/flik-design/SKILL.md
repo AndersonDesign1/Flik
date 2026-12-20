@@ -478,7 +478,7 @@ const { vars, adjustments } = resolveStoreTheme({ accent: pickedHex });
 
 - **Saved theme.** Nothing is stored yet. When creators can save one, it becomes a `StoreTheme` on the store record, read in `src/app/(storefront)/store/[slug]/page.tsx` (and the product page) and passed to `StoreThemeProvider` as `theme`. `normalizeStoreTheme` already fills in missing or unknown values.
 - **Custom domain.** The domain would resolve to a store slug before the store page renders (for example in middleware), then the same page and provider run. For a server-rendered `<style>` on that domain, `storeThemeCss(theme, slug)` returns the scoped rule.
-- Both need product decisions first: where settings live, which plans get them, and how domains are verified.
+- Plans: every store gets themes; custom domains are a Pro feature. Still open: where settings live and how domains are verified.
 
 ## Component index
 
