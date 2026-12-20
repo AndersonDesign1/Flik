@@ -74,6 +74,12 @@
   --info-subtle: #ebf1ff;
   --tile-violet-bg: #6d28d91f;
   --tile-violet-fg: var(--violet-700);
+  /* Logo: the flicked card mark. Raw values so the ink tile stays ink. */
+  --logo-front: var(--violet-600);
+  --logo-back: var(--violet-400);
+  --logo-back-on-brand: var(--violet-300);
+  --logo-ink: #191918;
+  --logo-white: #ffffff;
   --tile-blue-bg: #2f6bff1f;
   --tile-blue-fg: #1d4fd0;
   --tile-pink-bg: #e5398d1f;
@@ -210,6 +216,7 @@
 }
 
 .dark {
+  --logo-front: #ffffff;
   --canvas: var(--gray-950);
   --background: var(--gray-900);
   --foreground: var(--gray-50);
@@ -407,6 +414,11 @@
 }
 
 @theme inline {
+  --color-logo-front: var(--logo-front);
+  --color-logo-back: var(--logo-back);
+  --color-logo-back-on-brand: var(--logo-back-on-brand);
+  --color-logo-ink: var(--logo-ink);
+  --color-logo-white: var(--logo-white);
   --color-canvas: var(--canvas);
   --color-primary-hover: var(--primary-hover);
   --color-brand: var(--brand);

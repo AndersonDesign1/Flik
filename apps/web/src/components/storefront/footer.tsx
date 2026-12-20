@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FlikLogo } from "@/components/brand/flik-logo";
 
 const FOOTER_LINKS = {
   Product: [
@@ -20,13 +21,10 @@ export function Footer() {
         <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
           <div className="col-span-2 flex flex-col gap-4">
             <Link
-              className="text-foreground flex items-center gap-2 text-lg font-bold"
+              className="text-foreground flex min-h-11 items-center self-start"
               href="/"
             >
-              <div className="bg-brand text-brand-foreground flex size-8 items-center justify-center rounded-lg">
-                <span className="text-sm font-bold">F</span>
-              </div>
-              Flik
+              <FlikLogo height={24} />
             </Link>
             <p className="text-muted-foreground max-w-xs text-sm">
               Sell your digital products in a Flik. Physical products too.

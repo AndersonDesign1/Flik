@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FlikLogo } from "@/components/brand/flik-logo";
 
 export default function AuthLayout({
   children,
@@ -13,13 +14,8 @@ export default function AuthLayout({
         <div className="from-secondary-magenta-100/30 dark:from-secondary-magenta-50/10 absolute right-1/4 bottom-0 h-[400px] w-[600px] rounded-full bg-gradient-to-t to-transparent blur-3xl" />
       </div>
 
-      <Link className="mb-8 flex items-center gap-2.5" href="/">
-        <div className="bg-brand shadow-primary-violet/25 text-brand-foreground flex size-10 items-center justify-center rounded-xl shadow-lg">
-          <span className="text-lg font-bold">F</span>
-        </div>
-        <span className="text-foreground text-2xl font-bold tracking-tight">
-          Flik
-        </span>
+      <Link className="text-foreground mb-8 flex items-center" href="/">
+        <FlikLogo height={32} />
       </Link>
 
       <div className="w-full max-w-md">

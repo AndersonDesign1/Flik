@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { COMPONENT_CATALOG } from "@/lib/design-catalog";
 import { cn } from "@/lib/utils";
+import { BrandSection } from "./brand-section";
 import { ChartSamples } from "./chart-samples";
 import { ComponentCatalog } from "./components-section";
 import { IconTokens } from "./icons-section";
@@ -21,6 +22,7 @@ import {
 // tokens and components. Rules for agents: .claude/skills/flik-design.
 
 const SECTIONS = [
+  { id: "logo", label: "Logo" },
   { id: "colour", label: "Colour" },
   { id: "type", label: "Type" },
   { id: "shape", label: "Space and shape" },
@@ -67,7 +69,7 @@ function Section({
 
 /** Marks the section nearest the top of the screen in the index. */
 function useActiveSection(): SectionId {
-  const [active, setActive] = useState<SectionId>("colour");
+  const [active, setActive] = useState<SectionId>("logo");
   useEffect(() => {
     const nodes = SECTIONS.map((section) =>
       document.querySelector<HTMLElement>(`#${section.id}`)
@@ -160,8 +162,8 @@ export default function DesignSystemPage() {
                 Flik design system
               </h1>
               <p className="text-body text-muted-foreground max-w-xl text-pretty">
-                Tokens, {COMPONENT_CATALOG.length} components, icons, charts and
-                store themes, rendered from the code the app ships.
+                The logo, tokens, {COMPONENT_CATALOG.length} components, icons,
+                charts and store themes, rendered from the code the app ships.
               </p>
             </div>
             <Button
@@ -173,6 +175,14 @@ export default function DesignSystemPage() {
               {dark ? "Light theme" : "Dark theme"}
             </Button>
           </header>
+
+          <Section
+            id="logo"
+            intro="Two cards, the front one flicked forward, like a sale leaving the shelf."
+            title="Logo"
+          >
+            <BrandSection />
+          </Section>
 
           <Section id="colour" title="Colour">
             <ColourTokens />
