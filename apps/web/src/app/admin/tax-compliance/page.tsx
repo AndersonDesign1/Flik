@@ -1,4 +1,9 @@
-import { AlertTriangle, CheckCircle, DollarSign, Receipt } from "lucide-react";
+import {
+  WarningIcon as AlertTriangle,
+  CheckCircleIcon as CheckCircle,
+  CurrencyDollarIcon as DollarSign,
+  ReceiptIcon as Receipt,
+} from "@phosphor-icons/react/ssr";
 import { TaxVatCard } from "@/components/admin/tax-vat-card";
 import { StatsGrid } from "@/components/shared/stats-grid";
 import adminData from "@/data/admin-dashboard.json";

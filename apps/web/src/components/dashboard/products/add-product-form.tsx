@@ -1,20 +1,21 @@
 "use client";
 
-import { useMutation } from "convex/react";
 import {
-  ArrowLeft,
-  DollarSign,
-  FileText,
-  Image as ImageIcon,
-  Loader2,
-  Plus,
-  Upload,
-  X,
-} from "lucide-react";
+  ArrowLeftIcon as ArrowLeft,
+  CurrencyDollarIcon as DollarSign,
+  FileTextIcon as FileText,
+  ImageIcon,
+  CircleNotchIcon as Loader2,
+  PlusIcon as Plus,
+  UploadSimpleIcon as Upload,
+  XIcon as X,
+} from "@phosphor-icons/react/ssr";
+import { useMutation } from "convex/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -49,10 +50,10 @@ function slugifyProductName(input: string) {
   return input
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
+    .replace(/[^a-z0-9\s-]/gu, "")
+    .replace(/\s+/gu, "-")
+    .replace(/-+/gu, "-")
+    .replace(/^-|-$/gu, "");
 }
 
 function normalizeCategoryValue(input: string) {
@@ -176,9 +177,11 @@ export function AddProductForm() {
         mimeType: file.type || undefined,
       });
       uploadedStorageIdsRef.current.add(storageId);
-    } catch {
+    } catch (error) {
       await deleteUploadedFile({ storageId }).catch(() => undefined);
-      throw new Error("We couldn't attach that file. Try uploading it again.");
+      throw new Error("We couldn't attach that file. Try uploading it again.", {
+        cause: error,
+      });
     }
 
     return storageId;
@@ -249,6 +252,7 @@ export function AddProductForm() {
       }
 
       try {
+        // biome-ignore lint/performance/noAwaitInLoops: files upload one at a time so they keep their order and a slow link is not flooded.
         const uploadedStorageId = await uploadFileToConvex(file);
         setFiles((prev) => [
           ...prev,
@@ -290,6 +294,7 @@ export function AddProductForm() {
       }
 
       try {
+        // biome-ignore lint/performance/noAwaitInLoops: files upload one at a time so they keep their order and a slow link is not flooded.
         const uploadedStorageId = await uploadFileToConvex(file);
         const previewUrl = URL.createObjectURL(file);
         setGalleryImages((prev) => [
@@ -634,9 +639,12 @@ export function AddProductForm() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label>Category</Label>
+                  <Label htmlFor="product-category">Category</Label>
                   <Select onValueChange={setCategory} value={category}>
-                    <SelectTrigger className="h-11 w-full">
+                    <SelectTrigger
+                      className="h-11 w-full"
+                      id="product-category"
+                    >
                       <SelectValue placeholder="Select category" />
                     </SelectTrigger>
                     <SelectContent>
@@ -685,6 +693,8 @@ export function AddProductForm() {
                       className="group relative overflow-hidden rounded-xl border border-gray-200 bg-gray-100"
                       key={image.storageId}
                     >
+                      {/* biome-ignore lint/performance/noImgElement: previews are local blob URLs, which next/image cannot load. */}
+                      {/* biome-ignore lint/correctness/useImageSize: the 4:3 tile sets the size. */}
                       <img
                         alt={image.fileName}
                         className="aspect-[4/3] h-full w-full object-cover"
@@ -713,7 +723,7 @@ export function AddProductForm() {
                 onClick={() => galleryInputRef.current?.click()}
                 type="button"
               >
-                <Plus className="h-4 w-4" />
+                <AnimatedIcon className="h-4 w-4" icon={Plus} movement="turn" />
                 <span className="text-sm">Add gallery images</span>
               </button>
             </div>
@@ -776,7 +786,11 @@ export function AddProductForm() {
           <Card className="p-6">
             <div className="mb-6 flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-100">
-                <Upload className="h-5 w-5 text-gray-600" />
+                <AnimatedIcon
+                  className="h-5 w-5 text-gray-600"
+                  icon={Upload}
+                  movement="lift"
+                />
               </div>
               <div>
                 <h2 className="font-semibold text-gray-900">Product files</h2>
@@ -822,7 +836,7 @@ export function AddProductForm() {
                 onClick={() => fileInputRef.current?.click()}
                 type="button"
               >
-                <Plus className="h-4 w-4" />
+                <AnimatedIcon className="h-4 w-4" icon={Plus} movement="turn" />
                 <span className="text-sm">Add file</span>
               </button>
             </div>

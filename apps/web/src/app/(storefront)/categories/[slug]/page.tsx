@@ -1,6 +1,10 @@
 "use client";
 
-import { ArrowLeft, ShoppingCart, Star } from "lucide-react";
+import {
+  ArrowLeftIcon as ArrowLeft,
+  ShoppingCartIcon as ShoppingCart,
+  StarIcon as Star,
+} from "@phosphor-icons/react/ssr";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { use } from "react";
@@ -140,7 +144,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
               <div className="p-4">
                 <div className="mb-2 flex items-center gap-2">
                   <div className="flex items-center gap-1">
-                    <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                    <Star className="h-3 w-3 text-yellow-400" weight="fill" />
                     <span className="text-foreground text-xs font-medium">
                       {product.rating}
                     </span>
@@ -162,10 +166,12 @@ export default function CategoryPage({ params }: CategoryPageProps) {
                 <div className="flex items-center justify-between">
                   <div className="flex items-baseline gap-2">
                     <span className="text-foreground text-lg font-bold">
-                      ${product.price}
+                      {"$"}
+                      {product.price}
                     </span>
                     <span className="text-muted-foreground text-sm line-through">
-                      ${product.originalPrice}
+                      {"$"}
+                      {product.originalPrice}
                     </span>
                   </div>
                   {isInCart(product.id) ? (

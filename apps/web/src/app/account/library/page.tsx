@@ -1,7 +1,12 @@
 "use client";
 
+import {
+  DownloadSimpleIcon as Download,
+  FileTextIcon as FileText,
+  CircleNotchIcon as Loader2,
+  PackageIcon as Package,
+} from "@phosphor-icons/react/ssr";
 import { useConvex, useQuery } from "convex/react";
-import { Download, FileText, Loader2, Package } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";

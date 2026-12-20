@@ -1,7 +1,7 @@
 "use client";
 
+import { ArrowLeftIcon as ArrowLeft } from "@phosphor-icons/react/ssr";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
-import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";

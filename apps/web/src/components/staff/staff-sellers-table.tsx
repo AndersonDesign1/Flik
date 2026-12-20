@@ -1,6 +1,11 @@
 "use client";
 
-import { DollarSign, Search, Store, UserCheck } from "lucide-react";
+import {
+  CurrencyDollarIcon as DollarSign,
+  MagnifyingGlassIcon as Search,
+  StorefrontIcon as Store,
+  UserCheckIcon as UserCheck,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { StatsGrid } from "@/components/shared/stats-grid";

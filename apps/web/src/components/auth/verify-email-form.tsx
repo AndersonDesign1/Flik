@@ -1,7 +1,7 @@
 "use client";
 
+import { WarningIcon as AlertTriangle } from "@phosphor-icons/react/ssr";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
-import { AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";

@@ -1,6 +1,10 @@
 "use client";
 
-import { Camera, Loader2, Save } from "lucide-react";
+import {
+  CameraIcon as Camera,
+  CircleNotchIcon as Loader2,
+  FloppyDiskIcon as Save,
+} from "@phosphor-icons/react/ssr";
 import type { ChangeEvent } from "react";
 import { useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";

@@ -1,12 +1,12 @@
 "use client";
 
 import {
-  DollarSign,
-  MoreHorizontal,
-  Store,
-  TrendingUp,
-  UserCheck,
-} from "lucide-react";
+  CurrencyDollarIcon as DollarSign,
+  DotsThreeIcon as MoreHorizontal,
+  StorefrontIcon as Store,
+  TrendUpIcon as TrendingUp,
+  UserCheckIcon as UserCheck,
+} from "@phosphor-icons/react/ssr";
 import { useState } from "react";
 import { StatsGrid } from "@/components/shared/stats-grid";
 import { TableToolbar } from "@/components/shared/table-toolbar";
@@ -257,7 +257,7 @@ export default function AdminSellersPage() {
         open={!!selectedSeller}
       >
         <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
-          {selectedSeller && (
+          {selectedSeller ? (
             <>
               <SheetHeader>
                 <SheetTitle>{selectedSeller.name}</SheetTitle>
@@ -309,7 +309,7 @@ export default function AdminSellersPage() {
                 <Button>View Products</Button>
               </SheetFooter>
             </>
-          )}
+          ) : null}
         </SheetContent>
       </Sheet>
     </div>

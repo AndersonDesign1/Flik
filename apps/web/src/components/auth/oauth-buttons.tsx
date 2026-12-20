@@ -1,6 +1,6 @@
 "use client";
 
-import { FaGithub, FaGoogle } from "react-icons/fa";
+import { GithubLogoIcon, GoogleLogoIcon } from "@phosphor-icons/react/ssr";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -47,7 +47,7 @@ export function OAuthButtons({ isLoading }: OAuthButtonsProps) {
         {isLoading ? (
           <span className="border-foreground/20 border-t-foreground size-4 animate-spin rounded-full border-2" />
         ) : (
-          <FaGoogle className="size-4" />
+          <GoogleLogoIcon className="size-4" weight="bold" />
         )}
         Google
         {lastLoginMethod === "google" ? (
@@ -66,7 +66,7 @@ export function OAuthButtons({ isLoading }: OAuthButtonsProps) {
         {isLoading ? (
           <span className="border-foreground/20 border-t-foreground size-4 animate-spin rounded-full border-2" />
         ) : (
-          <FaGithub className="size-4" />
+          <GithubLogoIcon className="size-4" weight="fill" />
         )}
         GitHub
         {lastLoginMethod === "github" ? (

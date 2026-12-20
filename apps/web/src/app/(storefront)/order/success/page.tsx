@@ -1,7 +1,11 @@
 "use client";
 
+import {
+  CheckCircleIcon as CheckCircle,
+  ClockIcon as Clock,
+  XCircleIcon as XCircle,
+} from "@phosphor-icons/react/ssr";
 import { useAction, useQuery } from "convex/react";
-import { CheckCircle, Clock, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef } from "react";

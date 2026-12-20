@@ -1,12 +1,14 @@
 "use client";
 
 import {
-  BarChart3,
-  Clock,
-  ExternalLink,
-  TrendingDown,
-  TrendingUp,
-} from "lucide-react";
+  ChartBarIcon as BarChart3,
+  ClockIcon as Clock,
+  ArrowSquareOutIcon as ExternalLink,
+  TrendDownIcon as TrendingDown,
+  TrendUpIcon as TrendingUp,
+} from "@phosphor-icons/react/ssr";
+import { useEffect, useState } from "react";
+import { CopySwapIcon } from "@/components/ui/animated-icon";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +26,15 @@ interface PageDetailProps {
 }
 
 export function PageDetail({ page }: PageDetailProps) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) {
+      return;
+    }
+    const timer = setTimeout(() => setCopied(false), 1600);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
   const trendUp = page.trend.startsWith("+");
 
   return (
@@ -125,11 +136,15 @@ export function PageDetail({ page }: PageDetailProps) {
         </Button>
         <Button
           className="w-full gap-2"
-          onClick={() => navigator.clipboard.writeText(page.path)}
+          onClick={async () => {
+            await navigator.clipboard.writeText(page.path);
+            setCopied(true);
+          }}
           size="lg"
           variant="outline"
         >
-          Copy Path
+          <CopySwapIcon copied={copied} />
+          <span aria-live="polite">{copied ? "Copied" : "Copy path"}</span>
         </Button>
       </div>
     </div>

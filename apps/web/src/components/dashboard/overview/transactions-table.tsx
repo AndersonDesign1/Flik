@@ -1,6 +1,6 @@
 "use client";
 
-import { MoreHorizontal } from "lucide-react";
+import { DotsThreeIcon as MoreHorizontal } from "@phosphor-icons/react/ssr";
 import { useState } from "react";
 import type { StatusType } from "@/components/shared/status-config";
 import { statusConfig } from "@/components/shared/status-config";

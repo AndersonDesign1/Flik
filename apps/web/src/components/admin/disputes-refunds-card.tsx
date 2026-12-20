@@ -1,6 +1,11 @@
 "use client";
 
-import { AlertTriangle, TrendingDown, TrendingUp, Users } from "lucide-react";
+import {
+  WarningIcon as AlertTriangle,
+  TrendDownIcon as TrendingDown,
+  TrendUpIcon as TrendingUp,
+  UsersIcon as Users,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -59,14 +64,14 @@ export function DisputesRefundsCard({
             Disputes & Refunds
           </h3>
         </div>
-        {showViewMore && (
+        {showViewMore ? (
           <Link
             className="text-muted-foreground hover:text-foreground text-xs font-medium"
             href="/admin/disputes"
           >
             View all →
           </Link>
-        )}
+        ) : null}
       </div>
 
       <div className="space-y-4 p-5">

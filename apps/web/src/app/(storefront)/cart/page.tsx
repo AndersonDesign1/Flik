@@ -1,9 +1,15 @@
 "use client";
 
-import { ArrowRight, Box, ShoppingBag, Trash2 } from "lucide-react";
+import {
+  ArrowRightIcon as ArrowRight,
+  PackageIcon as Box,
+  ShoppingBagIcon as ShoppingBag,
+  TrashIcon as Trash2,
+} from "@phosphor-icons/react/ssr";
 import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
+import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/cart-context";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
@@ -65,7 +71,11 @@ export default function CartPage() {
                 href="/categories"
               >
                 Browse Products
-                <ArrowRight className="h-4 w-4" />
+                <AnimatedIcon
+                  className="h-4 w-4"
+                  icon={ArrowRight}
+                  movement="nudge"
+                />
               </Link>
             </Button>
           </motion.div>
@@ -233,7 +243,11 @@ export default function CartPage() {
                 href="/checkout"
               >
                 Checkout
-                <ArrowRight className="h-4 w-4" />
+                <AnimatedIcon
+                  className="h-4 w-4"
+                  icon={ArrowRight}
+                  movement="nudge"
+                />
               </Link>
             </Button>
             <p className="text-muted-foreground mt-4 text-center text-xs">

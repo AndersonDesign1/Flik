@@ -1,10 +1,17 @@
 "use client";
 
+import {
+  MoneyIcon as Banknote,
+  ClockIcon as Clock,
+  BankIcon as Landmark,
+  ArrowClockwiseIcon as RefreshCw,
+  WalletIcon as Wallet,
+} from "@phosphor-icons/react/ssr";
 import { useAction } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
-import { Banknote, Clock, Landmark, RefreshCw, Wallet } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { MetricCard } from "@/components/shared/metric-card";
+import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -79,7 +86,12 @@ export function LivePayouts() {
           We couldn't reach Bachs for your balance.
         </p>
         <Button onClick={load} variant="outline">
-          <RefreshCw aria-hidden className="size-4" />
+          <AnimatedIcon
+            aria-hidden
+            className="size-4"
+            icon={RefreshCw}
+            movement="spin"
+          />
           Try again
         </Button>
       </Card>

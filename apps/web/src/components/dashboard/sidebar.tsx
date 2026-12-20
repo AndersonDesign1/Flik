@@ -1,16 +1,16 @@
 "use client";
 
 import {
-  BarChart3,
-  Box,
-  BriefcaseBusiness,
-  CreditCard,
-  HelpCircle,
-  LayoutGrid,
-  MessageSquare,
-  Settings,
-  Users,
-} from "lucide-react";
+  ChartBarIcon as BarChart3,
+  PackageIcon as Box,
+  BriefcaseIcon as BriefcaseBusiness,
+  CreditCardIcon as CreditCard,
+  QuestionIcon as HelpCircle,
+  SquaresFourIcon as LayoutGrid,
+  ChatTextIcon as MessageSquare,
+  GearSixIcon as Settings,
+  UsersIcon as Users,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {

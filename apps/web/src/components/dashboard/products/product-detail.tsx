@@ -1,12 +1,12 @@
 "use client";
 
 import {
-  Archive,
-  DollarSign,
-  ExternalLink,
-  SquarePen,
-  TrendingUp,
-} from "lucide-react";
+  ArchiveIcon as Archive,
+  CurrencyDollarIcon as DollarSign,
+  ArrowSquareOutIcon as ExternalLink,
+  NotePencilIcon as SquarePen,
+  TrendUpIcon as TrendingUp,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import type { DashboardProduct } from "@/components/dashboard/products/columns";
 import {
@@ -124,7 +124,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
           <SquarePen className="h-4 w-4" />
           Open full editor
         </Link>
-        {product.storeSlug && product.status === "active" ? (
+        {Boolean(product.storeSlug) && product.status === "active" && (
           <Link
             className="border-border/50 hover:bg-muted inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm"
             href={`/products/${product.slug}`}
@@ -132,12 +132,14 @@ export function ProductDetail({ product }: ProductDetailProps) {
             <ExternalLink className="h-4 w-4" />
             View storefront page
           </Link>
-        ) : product.storeSlug ? (
+        )}
+        {Boolean(product.storeSlug) && product.status !== "active" && (
           <span className="border-border/50 text-muted-foreground inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
             <ExternalLink className="h-4 w-4" />
             Publish product to view page
           </span>
-        ) : (
+        )}
+        {!product.storeSlug && (
           <Link
             className="border-border/50 text-muted-foreground hover:bg-muted inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm"
             href="/account/start-selling"

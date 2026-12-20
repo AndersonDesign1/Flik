@@ -1,12 +1,12 @@
 "use client";
 
 import {
-  CircleCheckIcon,
+  CheckCircleIcon as CircleCheckIcon,
   InfoIcon,
-  Loader2Icon,
-  OctagonXIcon,
-  TriangleAlertIcon,
-} from "lucide-react";
+  CircleNotchIcon as Loader2Icon,
+  XCircleIcon as OctagonXIcon,
+  WarningIcon as TriangleAlertIcon,
+} from "@phosphor-icons/react/ssr";
 import { useTheme } from "next-themes";
 import type { ToasterProps } from "sonner";
 import { Toaster as Sonner } from "sonner";

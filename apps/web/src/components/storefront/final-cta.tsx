@@ -1,8 +1,13 @@
 "use client";
 
-import { ArrowRight, CheckCircle2, Zap } from "lucide-react";
+import {
+  ArrowRightIcon as ArrowRight,
+  CheckCircleIcon as CheckCircle2,
+  LightningIcon as Zap,
+} from "@phosphor-icons/react/ssr";
 import { motion } from "motion/react";
 import Link from "next/link";
+import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Button } from "@/components/ui/button";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import {
@@ -132,7 +137,11 @@ export function FinalCTA() {
                 <Link className="inline-flex items-center gap-2" href="/signup">
                   <Zap className="size-4" />
                   Start selling
-                  <ArrowRight className="size-4" />
+                  <AnimatedIcon
+                    className="size-4"
+                    icon={ArrowRight}
+                    movement="nudge"
+                  />
                 </Link>
               </Button>
               <Button

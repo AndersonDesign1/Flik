@@ -1,6 +1,9 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import {
+  PlusIcon as Plus,
+  TrashIcon as Trash2,
+} from "@phosphor-icons/react/ssr";
 import type { ChangeEvent } from "react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -123,7 +126,9 @@ export default function SettingsPage() {
           <div className="space-y-4 p-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label className="text-sm font-medium">Currency</Label>
+                <Label className="text-sm font-medium" htmlFor="store-currency">
+                  Currency
+                </Label>
                 <Select
                   onValueChange={(value) =>
                     setStoreSettings((current) => ({
@@ -133,7 +138,7 @@ export default function SettingsPage() {
                   }
                   value={storeSettings.currency}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="store-currency">
                     <SelectValue placeholder="Select currency" />
                   </SelectTrigger>
                   <SelectContent>
@@ -145,7 +150,12 @@ export default function SettingsPage() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label className="text-sm font-medium">Payout schedule</Label>
+                <Label
+                  className="text-sm font-medium"
+                  htmlFor="payout-schedule"
+                >
+                  Payout schedule
+                </Label>
                 <Select
                   onValueChange={(value) =>
                     setStoreSettings((current) => ({
@@ -155,7 +165,7 @@ export default function SettingsPage() {
                   }
                   value={storeSettings.payoutSchedule}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="payout-schedule">
                     <SelectValue placeholder="Select schedule" />
                   </SelectTrigger>
                   <SelectContent>

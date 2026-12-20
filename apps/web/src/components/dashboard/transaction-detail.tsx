@@ -1,12 +1,12 @@
 import {
-  Calendar,
-  CheckCircle2,
-  Clock,
-  CreditCard,
-  Download,
-  Package,
-  XCircle,
-} from "lucide-react";
+  CalendarBlankIcon as Calendar,
+  CheckCircleIcon as CheckCircle2,
+  ClockIcon as Clock,
+  CreditCardIcon as CreditCard,
+  DownloadSimpleIcon as Download,
+  PackageIcon as Package,
+  XCircleIcon as XCircle,
+} from "@phosphor-icons/react/ssr";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 

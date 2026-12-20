@@ -1,12 +1,12 @@
 import {
-  Book,
-  ExternalLink,
-  FileText,
-  HelpCircle,
-  Mail,
-  MessageCircle,
-  Video,
-} from "lucide-react";
+  BookIcon as Book,
+  ArrowSquareOutIcon as ExternalLink,
+  FileTextIcon as FileText,
+  QuestionIcon as HelpCircle,
+  EnvelopeSimpleIcon as Mail,
+  ChatCircleIcon as MessageCircle,
+  VideoCameraIcon as Video,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { getViewerDashboardMode } from "@/lib/dashboard-mode";

@@ -1,7 +1,11 @@
 "use client";
 
+import {
+  ArrowRightIcon as ArrowRight,
+  SealCheckIcon as BadgeCheck,
+  StorefrontIcon as Store,
+} from "@phosphor-icons/react/ssr";
 import { useMutation, useQuery } from "convex/react";
-import { ArrowRight, BadgeCheck, Store } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
@@ -20,10 +24,10 @@ function slugifyStoreName(input: string) {
   return input
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
+    .replace(/[^a-z0-9\s-]/gu, "")
+    .replace(/\s+/gu, "-")
+    .replace(/-+/gu, "-")
+    .replace(/^-|-$/gu, "");
 }
 
 export default function StartSellingPage() {
@@ -262,14 +266,14 @@ export default function StartSellingPage() {
             >
               Back to your account
             </Link>
-            {hasStore && hasSellerWorkspace && (
+            {hasStore && hasSellerWorkspace ? (
               <Link
                 className="text-primary-violet font-medium hover:underline"
                 href="/dashboard"
               >
                 Go to your dashboard
               </Link>
-            )}
+            ) : null}
           </div>
         </Card>
       </div>

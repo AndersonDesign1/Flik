@@ -1,6 +1,11 @@
 "use client";
 
-import { Download, Filter, Search } from "lucide-react";
+import {
+  DownloadSimpleIcon as Download,
+  FunnelSimpleIcon as Filter,
+  MagnifyingGlassIcon as Search,
+} from "@phosphor-icons/react/ssr";
+import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -32,7 +37,7 @@ export function DataTableToolbar({
         />
       </div>
       <div className="flex gap-2">
-        {showFilter && (
+        {showFilter ? (
           <Button
             className="h-9 gap-2"
             onClick={onFilter}
@@ -42,18 +47,18 @@ export function DataTableToolbar({
             <Filter className="h-4 w-4" />
             Filter
           </Button>
-        )}
-        {showExport && (
+        ) : null}
+        {showExport ? (
           <Button
             className="h-9 gap-2"
             onClick={onExport}
             size="sm"
             variant="outline"
           >
-            <Download className="h-4 w-4" />
+            <AnimatedIcon className="h-4 w-4" icon={Download} movement="drop" />
             Export
           </Button>
-        )}
+        ) : null}
       </div>
     </div>
   );

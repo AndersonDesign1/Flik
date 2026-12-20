@@ -1,6 +1,12 @@
 "use client";
 
-import { Box, CheckCircle, Clock, MoreHorizontal, XCircle } from "lucide-react";
+import {
+  PackageIcon as Box,
+  CheckCircleIcon as CheckCircle,
+  ClockIcon as Clock,
+  DotsThreeIcon as MoreHorizontal,
+  XCircleIcon as XCircle,
+} from "@phosphor-icons/react/ssr";
 import Image from "next/image";
 import { useState } from "react";
 import { StatsGrid } from "@/components/shared/stats-grid";

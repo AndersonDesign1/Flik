@@ -1,6 +1,11 @@
 "use client";
 
-import { Calendar, DollarSign, Mail, Package } from "lucide-react";
+import {
+  CalendarBlankIcon as Calendar,
+  CurrencyDollarIcon as DollarSign,
+  EnvelopeSimpleIcon as Mail,
+  PackageIcon as Package,
+} from "@phosphor-icons/react/ssr";
 import type { Customer } from "@/components/dashboard/customers/columns";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -41,7 +46,7 @@ export function CustomerDetail({ customer }: CustomerDetailProps) {
           <Avatar className="h-12 w-12">
             <AvatarImage src={customer.image} />
             <AvatarFallback className="text-sm font-medium">
-              {customer.name.substring(0, 2).toUpperCase()}
+              {customer.name.slice(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">

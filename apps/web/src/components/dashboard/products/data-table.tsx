@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  CaretLeftIcon as ChevronLeft,
+  CaretRightIcon as ChevronRight,
+  MagnifyingGlassIcon as Search,
+  SlidersIcon as Settings2,
+} from "@phosphor-icons/react/ssr";
 import type {
   ColumnDef,
   ColumnFiltersState,
@@ -9,7 +15,6 @@ import type {
   SortingState,
 } from "@tanstack/react-table";
 import { flexRender, useTable } from "@tanstack/react-table";
-import { ChevronLeft, ChevronRight, Search, Settings2 } from "lucide-react";
 import { useState } from "react";
 import type { DataTableFeatures } from "@/components/dashboard/data-table-features";
 import { dataTableFeatures } from "@/components/dashboard/data-table-features";
@@ -81,7 +86,9 @@ export function DataTable<TData extends RowData>({
               }
               placeholder="Filter by name..."
               value={
-                (table.getColumn("name")?.getFilterValue() as string) ?? ""
+                (table.getColumn("name")?.getFilterValue() as
+                  | string
+                  | undefined) ?? ""
               }
             />
           </div>

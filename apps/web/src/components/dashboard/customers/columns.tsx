@@ -1,7 +1,10 @@
 "use client";
 
+import {
+  ArrowsDownUpIcon as ArrowUpDown,
+  DotsThreeIcon as MoreHorizontal,
+} from "@phosphor-icons/react/ssr";
 import type { ColumnDef } from "@tanstack/react-table";
-import { ArrowUpDown, MoreHorizontal } from "lucide-react";
 import type { DataTableFeatures } from "@/components/dashboard/data-table-features";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -59,7 +62,7 @@ export const columns: ColumnDef<DataTableFeatures, Customer>[] = [
         <Avatar className="border-border/30 h-9 w-9 border">
           <AvatarImage src={row.original.image} />
           <AvatarFallback className="bg-surface-2 text-muted-foreground text-xs font-medium">
-            {row.original.name.substring(0, 2).toUpperCase()}
+            {row.original.name.slice(0, 2).toUpperCase()}
           </AvatarFallback>
         </Avatar>
         <div>

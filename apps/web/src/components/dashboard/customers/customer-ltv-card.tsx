@@ -1,6 +1,6 @@
 "use client";
 
-import { TrendingUp } from "lucide-react";
+import { TrendUpIcon as TrendingUp } from "@phosphor-icons/react/ssr";
 import type { Customer } from "@/components/dashboard/customers/columns";
 import { Card } from "@/components/ui/card";
 
@@ -67,7 +67,8 @@ export function CustomerLTVCard({
                     {customer.name}
                   </span>
                   <span className="text-foreground text-sm font-semibold tabular-nums">
-                    ${customer.spent.toLocaleString()}
+                    {"$"}
+                    {customer.spent.toLocaleString()}
                   </span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">

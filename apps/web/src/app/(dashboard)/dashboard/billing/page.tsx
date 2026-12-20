@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  CreditCard,
-  Download,
-  ExternalLink,
-  Plus,
-  Receipt,
-  Trash2,
-} from "lucide-react";
+  CreditCardIcon as CreditCard,
+  DownloadSimpleIcon as Download,
+  ArrowSquareOutIcon as ExternalLink,
+  PlusIcon as Plus,
+  ReceiptIcon as Receipt,
+  TrashIcon as Trash2,
+} from "@phosphor-icons/react/ssr";
 import { useState } from "react";
 import { useDashboardMode } from "@/components/dashboard/dashboard-mode-context";
 import { Button } from "@/components/ui/button";

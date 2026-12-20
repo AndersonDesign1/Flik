@@ -1,6 +1,12 @@
 "use client";
 
-import { Box, CheckCircle, Clock3, Search, XCircle } from "lucide-react";
+import {
+  PackageIcon as Box,
+  CheckCircleIcon as CheckCircle,
+  ClockIcon as Clock3,
+  MagnifyingGlassIcon as Search,
+  XCircleIcon as XCircle,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { StatsGrid } from "@/components/shared/stats-grid";
@@ -219,7 +225,8 @@ export function StaffProductsTable({ products }: StaffProductsTableProps) {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-foreground py-4 text-sm font-medium">
-                    ${product.price.toFixed(2)}
+                    {"$"}
+                    {product.price.toFixed(2)}
                   </TableCell>
                   <TableCell className="text-muted-foreground py-4 text-sm">
                     {formatDate(product.createdAt)}

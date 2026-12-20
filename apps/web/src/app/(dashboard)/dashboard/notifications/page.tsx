@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell } from "lucide-react";
+import { BellIcon as Bell } from "@phosphor-icons/react/ssr";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -156,7 +156,7 @@ export default function NotificationsPage() {
         open={!!selectedNotification}
       >
         <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
-          {selectedNotification && (
+          {selectedNotification ? (
             <>
               <SheetHeader>
                 <div className="flex items-start gap-4">
@@ -230,7 +230,7 @@ export default function NotificationsPage() {
                 </div>
               </div>
             </>
-          )}
+          ) : null}
         </SheetContent>
       </Sheet>
     </div>

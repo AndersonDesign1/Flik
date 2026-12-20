@@ -1,14 +1,14 @@
 "use client";
 
 import {
-  AlertCircle,
-  ArrowDownToLine,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  CreditCard,
-  XCircle,
-} from "lucide-react";
+  WarningCircleIcon as AlertCircle,
+  DownloadSimpleIcon as ArrowDownToLine,
+  CalendarBlankIcon as Calendar,
+  CheckCircleIcon as CheckCircle2,
+  ClockIcon as Clock,
+  CreditCardIcon as CreditCard,
+  XCircleIcon as XCircle,
+} from "@phosphor-icons/react/ssr";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 

@@ -1,6 +1,11 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, Server, Zap } from "lucide-react";
+import {
+  WarningIcon as AlertTriangle,
+  CheckCircleIcon as CheckCircle2,
+  HardDrivesIcon as Server,
+  LightningIcon as Zap,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -124,14 +129,14 @@ export function PlatformHealthCard({
             Platform Health
           </h3>
         </div>
-        {showViewMore && (
+        {showViewMore ? (
           <Link
             className="text-muted-foreground hover:text-foreground text-xs font-medium"
             href="/admin/platform-health"
           >
             View all →
           </Link>
-        )}
+        ) : null}
       </div>
 
       <div className="space-y-5 p-5">

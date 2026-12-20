@@ -1,8 +1,12 @@
 "use client";
 
+import {
+  MoneyIcon as Banknote,
+  CheckCircleIcon as CheckCircle,
+  CircleNotchIcon as Loader2,
+} from "@phosphor-icons/react/ssr";
 import { useAction, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
-import { Banknote, CheckCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";

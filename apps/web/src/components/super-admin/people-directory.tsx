@@ -1,6 +1,12 @@
 "use client";
 
-import { Building2, Search, ShieldCheck, Store, Users } from "lucide-react";
+import {
+  BuildingsIcon as Building2,
+  MagnifyingGlassIcon as Search,
+  ShieldCheckIcon as ShieldCheck,
+  StorefrontIcon as Store,
+  UsersIcon as Users,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { StatsGrid } from "@/components/shared/stats-grid";
@@ -343,14 +349,14 @@ export function PeopleDirectory({ people, summary }: PeopleDirectoryProps) {
                           Internal roster
                         </Link>
                       )}
-                      {person.storeSlug && (
+                      {person.storeSlug ? (
                         <Link
                           className="text-primary-violet text-xs font-medium hover:underline"
                           href="/super-admin/sellers"
                         >
                           Seller oversight
                         </Link>
-                      )}
+                      ) : null}
                       {person.role === "user" && !person.storeSlug && (
                         <span className="text-muted-foreground text-xs">
                           Overview only

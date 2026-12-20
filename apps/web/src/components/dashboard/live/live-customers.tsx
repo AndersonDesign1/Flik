@@ -1,6 +1,11 @@
 "use client";
 
-import { Repeat, UserPlus, Users, Wallet } from "lucide-react";
+import {
+  RepeatIcon as Repeat,
+  UserPlusIcon as UserPlus,
+  UsersIcon as Users,
+  WalletIcon as Wallet,
+} from "@phosphor-icons/react/ssr";
 import { MetricCard } from "@/components/shared/metric-card";
 import { TableToolbar } from "@/components/shared/table-toolbar";
 import { Card } from "@/components/ui/card";

@@ -1,12 +1,13 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { PlusIcon as Plus } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useState } from "react";
 import type { DashboardProduct } from "@/components/dashboard/products/columns";
 import { columns } from "@/components/dashboard/products/columns";
 import { DataTable } from "@/components/dashboard/products/data-table";
 import { ProductDetail } from "@/components/dashboard/products/product-detail";
+import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Button } from "@/components/ui/button";
 import {
   Pagination,
@@ -50,7 +51,7 @@ export function ProductsContent({
             className="inline-flex items-center gap-2"
             href="/dashboard/products/new"
           >
-            <Plus className="h-4 w-4" />
+            <AnimatedIcon className="h-4 w-4" icon={Plus} movement="turn" />
             <span className="hidden sm:inline">Add product</span>
             <span className="sm:hidden">Add</span>
           </Link>
@@ -67,7 +68,7 @@ export function ProductsContent({
         />
       </div>
 
-      {pagination && (
+      {pagination ? (
         <Pagination className="justify-end">
           <PaginationContent>
             <PaginationItem>
@@ -108,7 +109,7 @@ export function ProductsContent({
             </PaginationItem>
           </PaginationContent>
         </Pagination>
-      )}
+      ) : null}
 
       <Sheet
         onOpenChange={(open) => !open && setSelectedId(null)}

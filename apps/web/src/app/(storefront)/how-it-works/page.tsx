@@ -1,4 +1,7 @@
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import {
+  ArrowRightIcon as ArrowRight,
+  CheckCircleIcon as CheckCircle2,
+} from "@phosphor-icons/react/ssr";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";

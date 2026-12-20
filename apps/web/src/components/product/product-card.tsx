@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { PlusIcon as Plus } from "@phosphor-icons/react/ssr";
 import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -56,7 +56,8 @@ export function ProductCard({ product, index }: ProductCardProps) {
                 </h3>
               </div>
               <span className="bg-primary-violet-50 text-primary-violet rounded-full px-2.5 py-0.5 text-sm font-semibold">
-                ${product.price}
+                {"$"}
+                {product.price}
               </span>
             </div>
           </div>

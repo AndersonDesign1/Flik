@@ -1,6 +1,11 @@
 "use client";
 
-import { Calendar, Mail, Package, Receipt } from "lucide-react";
+import {
+  CalendarBlankIcon as Calendar,
+  EnvelopeSimpleIcon as Mail,
+  PackageIcon as Package,
+  ReceiptIcon as Receipt,
+} from "@phosphor-icons/react/ssr";
 import type { Sale } from "@/lib/seller-stats";
 import { formatMoney, orderNumber } from "@/lib/seller-stats";
 

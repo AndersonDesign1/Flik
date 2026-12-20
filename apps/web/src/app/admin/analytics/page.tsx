@@ -1,16 +1,16 @@
 "use client";
 
 import {
-  ArrowDownRight,
-  ArrowUpRight,
-  BarChart3,
-  DollarSign,
-  Package,
-  ShoppingCart,
-  Store,
-  TrendingUp,
-  Users,
-} from "lucide-react";
+  ArrowDownRightIcon as ArrowDownRight,
+  ArrowUpRightIcon as ArrowUpRight,
+  ChartBarIcon as BarChart3,
+  CurrencyDollarIcon as DollarSign,
+  PackageIcon as Package,
+  ShoppingCartIcon as ShoppingCart,
+  StorefrontIcon as Store,
+  TrendUpIcon as TrendingUp,
+  UsersIcon as Users,
+} from "@phosphor-icons/react/ssr";
 import { useMemo, useState } from "react";
 import type { TooltipPayload } from "recharts";
 import {
@@ -117,9 +117,9 @@ function ChartHeader({
     <div className="border-border/30 flex items-center justify-between border-b px-5 py-4">
       <div className="flex flex-col gap-0.5">
         <h3 className="text-foreground text-sm font-semibold">{title}</h3>
-        {subtitle && (
+        {subtitle ? (
           <p className="text-muted-foreground text-xs">{subtitle}</p>
-        )}
+        ) : null}
       </div>
       {actions}
     </div>
@@ -365,7 +365,8 @@ export default function AnalyticsPage() {
                               {item.name}
                             </p>
                             <p className="text-muted-foreground text-xs">
-                              GMV: ${(item.value / 1000).toFixed(0)}K
+                              GMV: {"$"}
+                              {(item.value / 1000).toFixed(0)}K
                             </p>
                             <p className="text-muted-foreground text-xs">
                               {item.products.toLocaleString()} products
@@ -602,7 +603,8 @@ export default function AnalyticsPage() {
                 </div>
                 <div className="flex flex-col items-end gap-0.5">
                   <span className="text-foreground text-sm font-semibold tabular-nums">
-                    ${(performer.gmv / 1000).toFixed(0)}K
+                    {"$"}
+                    {(performer.gmv / 1000).toFixed(0)}K
                   </span>
                   <div
                     className={`flex items-center gap-0.5 text-xs ${performer.trend >= 0 ? "text-emerald-500" : "text-red-500"}`}
@@ -644,7 +646,8 @@ export default function AnalyticsPage() {
                 <span className="text-xs">Avg Order Value</span>
               </div>
               <div className="text-foreground text-2xl font-bold tabular-nums">
-                ${adminData.marketplaceLiquidity.avgOrderValue}
+                {"$"}
+                {adminData.marketplaceLiquidity.avgOrderValue}
               </div>
             </div>
             <div className="bg-muted/50 flex flex-col gap-2 rounded-lg p-4">

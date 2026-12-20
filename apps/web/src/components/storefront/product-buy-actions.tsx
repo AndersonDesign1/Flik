@@ -1,7 +1,11 @@
 "use client";
 
+import {
+  CheckIcon as Check,
+  DownloadSimpleIcon as Download,
+  ShoppingCartIcon as ShoppingCart,
+} from "@phosphor-icons/react/ssr";
 import { useQuery } from "convex/react";
-import { Check, Download, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/cart-context";

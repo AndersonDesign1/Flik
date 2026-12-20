@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/ssr";
 import { OverviewChart } from "@/components/dashboard/overview-chart";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";

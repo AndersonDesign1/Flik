@@ -1,4 +1,9 @@
-import { AlertTriangle, CheckCircle, Clock, XCircle } from "lucide-react";
+import {
+  WarningIcon as AlertTriangle,
+  CheckCircleIcon as CheckCircle,
+  ClockIcon as Clock,
+  XCircleIcon as XCircle,
+} from "@phosphor-icons/react/ssr";
 import { DisputesRefundsCard } from "@/components/admin/disputes-refunds-card";
 import { StatsGrid } from "@/components/shared/stats-grid";
 import adminData from "@/data/admin-dashboard.json";
