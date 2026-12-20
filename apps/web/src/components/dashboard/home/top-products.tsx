@@ -4,12 +4,20 @@ import type { ProductSales } from "@/lib/seller-stats";
 import { formatMoney } from "@/lib/seller-stats";
 
 /** The five best sellers, each with a thin meter against the top one. */
-export function TopProducts({ products }: { products: ProductSales[] }) {
+export function TopProducts({
+  empty = "Your best sellers show up here after your first sale.",
+  products,
+  title = "Top products",
+}: {
+  empty?: string;
+  products: ProductSales[];
+  title?: string;
+}) {
   const top = products[0]?.revenueMinor ?? 0;
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-body-sm text-muted-foreground">Top products</h3>
+        <h3 className="text-body-sm text-muted-foreground">{title}</h3>
         <Link
           className="text-body-sm text-link underline-offset-4 hover:underline"
           href="/dashboard/products"
@@ -19,7 +27,7 @@ export function TopProducts({ products }: { products: ProductSales[] }) {
       </div>
       {products.length === 0 ? (
         <p className="text-body-sm text-muted-foreground py-6 text-center text-pretty">
-          Your best sellers show up here after your first sale.
+          {empty}
         </p>
       ) : (
         <ol className="flex flex-col gap-4">

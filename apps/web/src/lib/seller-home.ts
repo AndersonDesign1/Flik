@@ -5,11 +5,13 @@
 import type { Sale } from "./seller-stats";
 import { startOfLastDays } from "./seller-stats";
 
-export type DailyMetric = "revenue" | "net" | "orders" | "customers";
+export type DailyMetric =
+  "revenue" | "net" | "orders" | "customers" | "units" | "average";
 
 /**
  * One value per calendar day for the last `days` days, today last. Money is
- * in major units; customers counts distinct buyers on that day.
+ * in major units; customers counts distinct buyers on that day, units counts
+ * products sold and average is that day's sales over its orders.
  */
 export function dailyMetric(
   sales: Sale[],
@@ -19,6 +21,7 @@ export function dailyMetric(
 ) {
   const first = startOfLastDays(now, days);
   const values = new Array<number>(days).fill(0);
+  const orders = new Array<number>(days).fill(0);
   const buyers = Array.from({ length: days }, () => new Set<string>());
   const start = new Date(first);
   for (const sale of sales) {
@@ -31,18 +34,26 @@ export function dailyMetric(
     if (index < 0 || index >= days || sale.paidAt > now) {
       continue;
     }
-    if (metric === "revenue") {
+    orders[index] += 1;
+    if (metric === "revenue" || metric === "average") {
       values[index] += sale.amountMinor / 100;
     } else if (metric === "net") {
       values[index] += (sale.amountMinor - sale.platformFeeMinor) / 100;
     } else if (metric === "orders") {
       values[index] += 1;
+    } else if (metric === "units") {
+      values[index] += sale.items.length;
     } else {
       buyers[index].add(sale.buyerId);
     }
   }
   if (metric === "customers") {
     return buyers.map((set) => set.size);
+  }
+  if (metric === "average") {
+    return values.map((value, day) =>
+      orders[day] ? Math.round((value / orders[day]) * 100) / 100 : 0
+    );
   }
   return values.map((value) => Math.round(value * 100) / 100);
 }

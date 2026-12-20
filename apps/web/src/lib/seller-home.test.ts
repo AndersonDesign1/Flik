@@ -31,6 +31,11 @@ describe("dailyMetric", () => {
     expect(dailyMetric(sales, now, "customers", 2)).toEqual([1, 1]);
   });
 
+  test("units count products and average splits a day's sales", () => {
+    expect(dailyMetric(sales, now, "units", 2)).toEqual([2, 1]);
+    expect(dailyMetric(sales, now, "average", 3)).toEqual([0, 5, 12]);
+  });
+
   test("ignores sales outside the window", () => {
     expect(dailyMetric([sale(1, 10, "z")], now, "revenue", 7)).toEqual([
       0, 0, 0, 0, 0, 0, 0,
