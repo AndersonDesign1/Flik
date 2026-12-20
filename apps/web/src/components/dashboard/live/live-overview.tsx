@@ -44,7 +44,9 @@ export function LiveOverview() {
   const bestTotal = best.reduce((sum, p) => sum + p.revenueMinor, 0);
   const monthly = monthlyRevenue(sales, now);
   // The 12 months before, matched month by month, as the dashed ghost.
+  // Day 1 first, so Feb 29 doesn't roll into March of the year before.
   const yearBefore = new Date(now);
+  yearBefore.setDate(1);
   yearBefore.setFullYear(yearBefore.getFullYear() - 1);
   const monthlyBefore = monthlyRevenue(sales, yearBefore.getTime());
   const hasYearBefore = monthlyBefore.some((month) => month.total > 0);

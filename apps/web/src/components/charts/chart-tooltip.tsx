@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { CHART_EASE, CHART_MOTION } from "./motion";
 
@@ -77,6 +77,8 @@ export function Crosshair({ bottom, dotY, top, visible, x }: CrosshairProps) {
 
 interface ChartTooltipProps {
   children: ReactNode;
+  /** Left edge of the plot; the tooltip never starts before it. */
+  plotLeft?: number;
   /** Right edge of the plot; near it the tooltip moves to the guide's left. */
   plotRight: number;
   top: number;
@@ -88,6 +90,29 @@ interface ChartTooltipProps {
 
 const TOOLTIP_WIDTH = 168;
 const TOOLTIP_GAP = 12;
+
+/**
+ * Where the tooltip's left edge goes: beside the guide on the chosen side,
+ * then clamped so it never leaves the plot on either edge.
+ */
+export function tooltipLeft({
+  boxWidth,
+  plotLeft,
+  plotRight,
+  side,
+  x,
+}: {
+  boxWidth: number;
+  plotLeft: number;
+  plotRight: number;
+  side: "left" | "right";
+  x: number;
+}) {
+  const wanted =
+    side === "right" ? x + TOOLTIP_GAP : x - TOOLTIP_GAP - boxWidth;
+  const maxLeft = Math.max(plotLeft, plotRight - boxWidth);
+  return Math.min(Math.max(wanted, plotLeft), maxLeft);
+}
 /** How far the pointer must come back before the tooltip flips again. */
 const FLIP_HYSTERESIS = 24;
 
@@ -97,6 +122,7 @@ const FLIP_HYSTERESIS = 24;
  */
 export function ChartTooltip({
   children,
+  plotLeft = 0,
   plotRight,
   top,
   variant = "light",
@@ -118,12 +144,21 @@ export function ChartTooltip({
   const follow = reduced
     ? { duration: 0 }
     : { duration: CHART_MOTION.follow, ease: CHART_EASE.inOut };
+  const boxRef = useRef<HTMLDivElement>(null);
+  const boxWidth = boxRef.current?.offsetWidth || TOOLTIP_WIDTH;
+  const left = tooltipLeft({
+    boxWidth,
+    plotLeft,
+    plotRight,
+    side,
+    x,
+  });
 
   return (
     <AnimatePresence>
       {visible ? (
         <motion.div
-          animate={{ opacity: 1, x }}
+          animate={{ opacity: 1, x: left }}
           aria-hidden="true"
           className="pointer-events-none absolute start-0"
           exit={{
@@ -133,7 +168,7 @@ export function ChartTooltip({
               ease: CHART_EASE.in,
             },
           }}
-          initial={{ opacity: 0, x }}
+          initial={{ opacity: 0, x: left }}
           style={{ top }}
           transition={{
             opacity: { duration: CHART_MOTION.tooltipIn, ease: CHART_EASE.out },
@@ -142,17 +177,14 @@ export function ChartTooltip({
         >
           <div
             className={cn(
-              "flex flex-col gap-0.5 rounded-lg px-2.5 py-2 text-xs whitespace-nowrap shadow-lg transition-transform duration-200 ease-in-out",
+              "flex flex-col gap-0.5 rounded-lg px-2.5 py-2 text-xs whitespace-nowrap shadow-lg",
               variant === "inverse"
                 ? "bg-inverse text-inverse-foreground"
                 : "border-border bg-card text-card-foreground border"
             )}
+            ref={boxRef}
             style={{
               minWidth: variant === "inverse" ? undefined : TOOLTIP_WIDTH,
-              transform:
-                side === "left"
-                  ? `translateX(calc(-100% - ${TOOLTIP_GAP}px))`
-                  : `translateX(${TOOLTIP_GAP}px)`,
             }}
           >
             {children}
