@@ -217,6 +217,7 @@ export function formatCompactMoney(major: number) {
     style: "currency",
     currency: "USD",
     notation: "compact",
+    minimumFractionDigits: 0,
     maximumFractionDigits: 1,
   }).format(major);
 }

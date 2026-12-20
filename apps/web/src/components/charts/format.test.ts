@@ -13,6 +13,10 @@ describe("formatChartValue", () => {
     expect(formatChartValue(2_400_000, "axis")).toBe("$2.4M");
   });
 
+  test("small compact money has no trailing zero on any runtime", () => {
+    expect(formatChartValue(40, "axis")).toBe("$40");
+  });
+
   test("tooltips get full money with cents", () => {
     expect(formatChartValue(338, "full")).toBe("$338.00");
     expect(formatChartValue(1234.5)).toBe("$1,234.50");

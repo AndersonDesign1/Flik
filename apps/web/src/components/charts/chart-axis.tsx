@@ -88,7 +88,24 @@ interface XAxisProps {
   hugEdges?: boolean;
   indices: number[];
   labels: string[];
+  /** Keeps centred labels inside [left, right], so the last one isn't cut. */
+  maxX?: number;
+  minX?: number;
   y: number;
+}
+
+/** Mono digits are about 0.6em wide; close enough to keep a label in bounds. */
+const MONO_ADVANCE = 0.6;
+
+/** Moves a centred label inward so it stays between `minX` and `maxX`. */
+export function clampLabelX(
+  x: number,
+  text: string,
+  minX = Number.NEGATIVE_INFINITY,
+  maxX = Number.POSITIVE_INFINITY
+) {
+  const half = (text.length * AXIS_FONT_SIZE * MONO_ADVANCE) / 2;
+  return Math.min(Math.max(x, minX + half), maxX - half);
 }
 
 /** "Dec 6" labels every few points; the first and last hug the plot's edges. */
@@ -97,6 +114,8 @@ export function ChartXAxis({
   hugEdges = true,
   indices,
   labels,
+  maxX,
+  minX,
   y,
 }: XAxisProps) {
   const last = labels.length - 1;
@@ -115,7 +134,11 @@ export function ChartXAxis({
             fontSize={AXIS_FONT_SIZE}
             key={`${index}-${labels[index]}`}
             textAnchor={anchor}
-            x={at(index)}
+            x={
+              anchor === "middle"
+                ? clampLabelX(at(index), labels[index], minX, maxX)
+                : at(index)
+            }
             y={y}
           >
             {labels[index]}
