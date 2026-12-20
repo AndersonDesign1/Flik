@@ -102,13 +102,13 @@ export default async function ProductPage({ params }: PageProps) {
 
             <div className="space-y-2">
               <div className="text-muted-foreground flex items-center gap-2 text-sm">
-                <Check className="text-primary h-4 w-4" /> Instant Download
+                <Check className="text-brand h-4 w-4" /> Instant Download
               </div>
               <div className="text-muted-foreground flex items-center gap-2 text-sm">
-                <Check className="text-primary h-4 w-4" /> Lifetime Updates
+                <Check className="text-brand h-4 w-4" /> Lifetime Updates
               </div>
               <div className="text-muted-foreground flex items-center gap-2 text-sm">
-                <Check className="text-primary h-4 w-4" /> Standard License
+                <Check className="text-brand h-4 w-4" /> Standard License
               </div>
             </div>
 

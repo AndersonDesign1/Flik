@@ -64,7 +64,7 @@ export function Hero() {
           transition={{ delay: 0.1 }}
           variants={ENTRANCE_VARIANTS.slideDown}
         >
-          <span className="bg-primary-violet rounded-full px-2 py-0.5 text-xs font-medium text-white">
+          <span className="bg-brand text-brand-foreground rounded-full px-2 py-0.5 text-xs font-medium">
             New
           </span>
           <span className="text-muted-foreground">

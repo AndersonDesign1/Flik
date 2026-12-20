@@ -138,13 +138,13 @@ export function OTPVerificationForm() {
         </div>
 
         <Button
-          className="bg-primary-violet shadow-primary-violet/25 hover:bg-primary-violet-700 h-11 w-full text-white shadow-md"
+          className="bg-primary hover:bg-primary-hover text-primary-foreground h-11 w-full shadow-sm"
           disabled={isLoading || value.length !== 6}
           type="submit"
         >
           {isLoading ? (
             <div className="flex items-center gap-2">
-              <span className="size-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+              <span className="size-4 animate-spin rounded-full border-2 border-current/20 border-t-current" />
               Verifying…
             </div>
           ) : (

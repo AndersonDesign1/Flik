@@ -119,7 +119,7 @@ export function PayoutSetupCard() {
           className={`flex size-10 shrink-0 items-center justify-center rounded-full ${
             isReady
               ? "bg-success-subtle text-success"
-              : "bg-primary-violet-50 text-primary"
+              : "bg-primary-violet-50 text-brand"
           }`}
         >
           {isReady ? (

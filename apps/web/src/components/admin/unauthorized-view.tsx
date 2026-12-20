@@ -36,7 +36,7 @@ export function UnauthorizedView({ isAuthenticated }: UnauthorizedViewProps) {
             </Button>
             <Button
               asChild
-              className="bg-primary-violet hover:bg-primary-violet-700 text-white"
+              className="bg-primary hover:bg-primary-hover text-primary-foreground"
             >
               <Link href="/login">Sign In</Link>
             </Button>

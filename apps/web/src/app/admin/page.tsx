@@ -219,22 +219,30 @@ export default function AdminDashboardPage() {
                 >
                   <defs>
                     <linearGradient id="gmvFill" x1="0" x2="0" y1="0" y2="1">
-                      <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.3} />
-                      <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0} />
+                      <stop
+                        offset="0%"
+                        stopColor="var(--chart-1)"
+                        stopOpacity={0.3}
+                      />
+                      <stop
+                        offset="100%"
+                        stopColor="var(--chart-1)"
+                        stopOpacity={0}
+                      />
                     </linearGradient>
                   </defs>
                   <XAxis
                     axisLine={false}
                     dataKey="month"
                     fontSize={10}
-                    stroke="var(--gray-400)"
+                    stroke="var(--muted-foreground)"
                     tickLine={false}
                   />
                   <YAxis
                     axisLine={false}
                     domain={[0, "auto"]}
                     fontSize={9}
-                    stroke="var(--gray-400)"
+                    stroke="var(--muted-foreground)"
                     tickFormatter={(v) => `${(v / 1_000_000).toFixed(1)}M`}
                     tickLine={false}
                     width={40}
@@ -263,7 +271,7 @@ export default function AdminDashboardPage() {
                   <Area
                     dataKey="gmv"
                     fill="url(#gmvFill)"
-                    stroke="#8b5cf6"
+                    stroke="var(--chart-1)"
                     strokeWidth={2}
                     type="monotone"
                   />
@@ -337,7 +345,7 @@ export default function AdminDashboardPage() {
               className="border-border/50 bg-card hover:border-border flex min-w-0 items-center gap-2 rounded-lg border p-3 transition-colors"
               key={seller.id}
             >
-              <div className="bg-primary-violet flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-medium text-white">
+              <div className="bg-brand text-brand-foreground flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-medium">
                 {seller.name.charAt(0)}
               </div>
               <div className="flex flex-1 flex-col overflow-hidden">

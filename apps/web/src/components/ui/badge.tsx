@@ -11,14 +11,12 @@ const badgeVariants = cva(
       variant: {
         default: "bg-foreground text-background border-transparent",
         secondary: "border-border bg-muted text-foreground",
-        brand:
-          "border-primary-violet-200 bg-primary-violet-50 text-primary-violet-900 dark:text-primary-violet-700",
+        brand: "bg-brand-soft text-brand-soft-foreground border-transparent",
         destructive: "bg-danger-subtle text-danger border-transparent",
         success: "bg-success-subtle text-success border-transparent",
         warning: "bg-warning-subtle text-warning border-transparent",
         info: "bg-info-subtle text-info border-transparent",
-        accent:
-          "border-accent-teal-200 bg-accent-teal-50 text-accent-teal-700 dark:text-accent-teal-700",
+        accent: "bg-success-subtle text-success border-transparent",
         outline: "border-border-strong text-foreground bg-transparent",
       },
     },

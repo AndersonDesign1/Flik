@@ -18,10 +18,10 @@ interface PayoutStatusChartProps {
 }
 
 const COLORS = {
-  pending: "#eab308",
-  processing: "#3b82f6",
-  completed: "#10b981",
-  failed: "#ef4444",
+  pending: "var(--warning)",
+  processing: "var(--info)",
+  completed: "var(--success)",
+  failed: "var(--danger)",
 };
 
 export function PayoutStatusChart({
@@ -52,14 +52,14 @@ export function PayoutStatusChart({
             Payout distribution by status
           </p>
         </div>
-        {showViewMore && (
+        {showViewMore ? (
           <Link
             className="text-muted-foreground hover:text-foreground text-xs font-medium"
             href="/admin/payouts"
           >
             View all →
           </Link>
-        )}
+        ) : null}
       </div>
       <div className="p-5" style={{ height: 220 }}>
         <div className="flex h-full items-center gap-6">
@@ -116,7 +116,8 @@ export function PayoutStatusChart({
             </ClientOnly>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <span className="text-foreground text-lg font-bold tabular-nums">
-                ${(totalPending / 1000).toFixed(0)}K
+                {"$"}
+                {(totalPending / 1000).toFixed(0)}K
               </span>
               <span className="text-muted-foreground text-xs">Pending</span>
             </div>

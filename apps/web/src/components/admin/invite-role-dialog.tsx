@@ -131,13 +131,13 @@ export function InviteRoleDialog() {
           </div>
 
           <Button
-            className="bg-primary-violet hover:bg-primary-violet-700 h-10 text-white"
+            className="bg-primary hover:bg-primary-hover text-primary-foreground h-10"
             disabled={isLoading}
             type="submit"
           >
             {isLoading ? (
               <div className="flex items-center gap-2">
-                <span className="size-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+                <span className="size-4 animate-spin rounded-full border-2 border-current/20 border-t-current" />
                 Sending…
               </div>
             ) : (

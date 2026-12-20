@@ -103,7 +103,7 @@ export function UseCases() {
                 },
               }}
             >
-              <div className="bg-primary-violet-50 text-primary inline-flex size-10 items-center justify-center rounded-xl">
+              <div className="bg-primary-violet-50 text-brand inline-flex size-10 items-center justify-center rounded-xl">
                 <useCase.icon className="size-5" />
               </div>
               <div className="flex flex-col gap-1">

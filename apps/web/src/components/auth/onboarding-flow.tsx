@@ -313,7 +313,7 @@ export function OnboardingFlow() {
                       className={cn(
                         "flex size-14 items-center justify-center rounded-xl transition-colors duration-200",
                         selected
-                          ? "bg-primary-violet text-white"
+                          ? "bg-brand text-brand-foreground"
                           : "bg-muted text-muted-foreground group-hover:bg-primary-violet-50 group-hover:text-primary-violet"
                       )}
                       transition={{
@@ -350,7 +350,7 @@ export function OnboardingFlow() {
           className={cn(
             "gap-2 rounded-full px-6 transition-all duration-300",
             canContinue
-              ? "bg-primary-violet shadow-primary-violet/25 hover:bg-primary-violet-700 text-white shadow-md"
+              ? "bg-primary hover:bg-primary-hover text-primary-foreground shadow-sm"
               : "opacity-50"
           )}
           disabled={!canContinue}
@@ -360,7 +360,7 @@ export function OnboardingFlow() {
         >
           {isSaving ? (
             <>
-              <span className="size-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+              <span className="size-4 animate-spin rounded-full border-2 border-current/20 border-t-current" />
               Saving…
             </>
           ) : (

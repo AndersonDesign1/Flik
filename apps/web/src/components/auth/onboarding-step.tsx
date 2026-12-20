@@ -141,7 +141,7 @@ export function OnboardingStep({
               className={cn(
                 "flex size-14 items-center justify-center rounded-xl transition-colors duration-200",
                 selectedId === option.id
-                  ? "bg-primary-violet text-white"
+                  ? "bg-brand text-brand-foreground"
                   : "bg-muted text-muted-foreground group-hover:bg-primary-violet-50 group-hover:text-primary-violet"
               )}
               transition={{

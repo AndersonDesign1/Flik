@@ -48,8 +48,16 @@ export function TransactionVolumeChart({ data }: TransactionVolumeChartProps) {
                 y1="0"
                 y2="1"
               >
-                <stop offset="0%" stopColor="#f97316" stopOpacity={0.4} />
-                <stop offset="100%" stopColor="#f97316" stopOpacity={0} />
+                <stop
+                  offset="0%"
+                  stopColor="var(--chart-1)"
+                  stopOpacity={0.4}
+                />
+                <stop
+                  offset="100%"
+                  stopColor="var(--chart-1)"
+                  stopOpacity={0}
+                />
               </linearGradient>
             </defs>
             {getChartGrid()}
@@ -73,12 +81,12 @@ export function TransactionVolumeChart({ data }: TransactionVolumeChartProps) {
                 r: 4,
                 strokeWidth: 2,
                 stroke: "var(--surface-1)",
-                fill: "#f97316",
+                fill: "var(--chart-1)",
               }}
               dataKey="transactions"
               fill="url(#transactionGradient)"
               name="transactions"
-              stroke="#f97316"
+              stroke="var(--chart-1)"
               strokeWidth={2}
               type="monotone"
             />
