@@ -18,6 +18,9 @@ const badgeVariants = cva(
         info: "bg-info-subtle text-info border-transparent",
         accent: "bg-success-subtle text-success border-transparent",
         outline: "border-border-strong text-foreground bg-transparent",
+        // Store theme only: use inside StoreThemeProvider.
+        store:
+          "bg-store-accent-soft text-store-accent-soft-foreground rounded-store border-transparent",
       },
     },
     defaultVariants: {

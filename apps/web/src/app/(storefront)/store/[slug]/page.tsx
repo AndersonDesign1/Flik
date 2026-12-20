@@ -1,6 +1,7 @@
 import { fetchQuery } from "convex/nextjs";
 import { notFound } from "next/navigation";
 import { StorePageClient } from "@/components/storefront/store-page-client";
+import { StoreThemeProvider } from "@/components/storefront/store-theme-provider";
 import { api } from "../../../../../convex/_generated/api";
 import { storeSearchParamsCache } from "../search-params";
 
@@ -32,20 +33,23 @@ export default async function StorePage({
     notFound();
   }
 
+  // Every store uses Flik's default theme until creators can save their own.
   return (
-    <StorePageClient
-      availableCategories={store.availableCategories}
-      availableTags={store.availableTags}
-      description={store.description}
-      initialQueryState={parsedSearchParams}
-      ownerName={store.ownerName}
-      page={store.page}
-      pageCount={store.pageCount}
-      productCount={store.productCount}
-      products={store.products}
-      storeName={store.name}
-      total={store.total}
-      totalSales={store.totalSales}
-    />
+    <StoreThemeProvider scope={slug}>
+      <StorePageClient
+        availableCategories={store.availableCategories}
+        availableTags={store.availableTags}
+        description={store.description}
+        initialQueryState={parsedSearchParams}
+        ownerName={store.ownerName}
+        page={store.page}
+        pageCount={store.pageCount}
+        productCount={store.productCount}
+        products={store.products}
+        storeName={store.name}
+        total={store.total}
+        totalSales={store.totalSales}
+      />
+    </StoreThemeProvider>
   );
 }
