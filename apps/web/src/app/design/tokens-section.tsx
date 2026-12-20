@@ -218,7 +218,16 @@ function opaque(
   return ground ? composite(value, ground) : null;
 }
 
-function Swatch({ item, resolved }: { item: ColourItem; resolved: Resolved }) {
+function Swatch({
+  compact = false,
+  item,
+  resolved,
+}: {
+  /** Puts the ratio and badge on their own lines, for two columns on a phone. */
+  compact?: boolean;
+  item: ColourItem;
+  resolved: Resolved;
+}) {
   const page = resolved.background?.rgb;
   const bg = opaque(item.bg, resolved, page);
   const fg = bg ? opaque(item.fg, resolved, bg) : null;
@@ -252,7 +261,13 @@ function Swatch({ item, resolved }: { item: ColourItem; resolved: Resolved }) {
             ? resolved[item.fg]?.raw
             : toHex(fg)}
         </span>
-        <span className="flex items-center gap-2">
+        <span
+          className={
+            compact
+              ? "flex flex-col items-start gap-1"
+              : "flex items-center gap-2"
+          }
+        >
           <span className="text-data text-muted-foreground font-mono tabular-nums">
             {formatRatio(ratio)}
           </span>
@@ -263,6 +278,17 @@ function Swatch({ item, resolved }: { item: ColourItem; resolved: Resolved }) {
           )}
         </span>
       </div>
+    </div>
+  );
+}
+
+function TokenName({ item }: { item: ColourItem }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-code font-mono">{item.name}</span>
+      <span className="text-caption text-muted-foreground">
+        {item.fg === item.name ? `on ${item.bg}` : `with ${item.fg}`}
+      </span>
     </div>
   );
 }
@@ -280,42 +306,52 @@ export function ColourTokens() {
       {COLOUR_GROUPS.map((group) => (
         <div className="flex flex-col gap-3" key={group.title}>
           <h3 className="text-title-3 text-balance">{group.title}</h3>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Token</TableHead>
-                <TableHead>Light</TableHead>
-                <TableHead>Dark</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {group.items.map((item) => (
-                <TableRow key={item.name}>
-                  <TableCell>
-                    <div className="flex flex-col gap-1">
-                      <span className="text-code font-mono">{item.name}</span>
-                      {item.fg === item.name ? (
-                        <span className="text-caption text-muted-foreground">
-                          on {item.bg}
-                        </span>
-                      ) : (
-                        <span className="text-caption text-muted-foreground">
-                          with {item.fg}
-                        </span>
-                      )}
-                    </div>
-                  </TableCell>
+          <ul className="flex flex-col gap-6 sm:hidden">
+            {group.items.map((item) => (
+              <li className="flex flex-col gap-3" key={item.name}>
+                <TokenName item={item} />
+                <div className="grid grid-cols-2 gap-4">
                   {(["light", "dark"] as const).map((mode) => (
-                    <TableCell key={mode}>
+                    <div className="flex flex-col gap-1" key={mode}>
+                      <span className="text-caption text-muted-foreground">
+                        {mode === "light" ? "Light" : "Dark"}
+                      </span>
                       {resolved ? (
-                        <Swatch item={item} resolved={resolved[mode]} />
+                        <Swatch compact item={item} resolved={resolved[mode]} />
                       ) : null}
-                    </TableCell>
+                    </div>
                   ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden sm:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Token</TableHead>
+                  <TableHead>Light</TableHead>
+                  <TableHead>Dark</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {group.items.map((item) => (
+                  <TableRow key={item.name}>
+                    <TableCell>
+                      <TokenName item={item} />
+                    </TableCell>
+                    {(["light", "dark"] as const).map((mode) => (
+                      <TableCell key={mode}>
+                        {resolved ? (
+                          <Swatch item={item} resolved={resolved[mode]} />
+                        ) : null}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </div>
       ))}
     </div>

@@ -101,13 +101,13 @@ function MockStore() {
         </span>
         <nav aria-label="Store" className="flex items-center gap-5">
           <a
-            className="text-body-sm text-store-muted hover:text-store-fg"
+            className="text-body-sm text-store-muted hover:text-store-fg hidden sm:inline"
             href="#store"
           >
             Shop
           </a>
           <a
-            className="text-body-sm text-store-muted hover:text-store-fg"
+            className="text-body-sm text-store-muted hover:text-store-fg hidden sm:inline"
             href="#store"
           >
             About
@@ -136,7 +136,7 @@ function MockStore() {
               <Badge variant="store">New</Badge>
             </div>
             <p className="text-body-sm text-store-muted text-pretty">
-              12 Photo presets for warm skin tones.
+              12 photo presets for warm skin tones.
             </p>
             <p className="text-label text-store-link tabular-nums">
               {"$"}19.00
@@ -214,7 +214,7 @@ export function StorePlayground() {
         <div className="flex flex-col gap-6 lg:w-80 lg:shrink-0">
           <fieldset className="flex flex-col gap-3">
             <legend className="text-label">Accent</legend>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid w-fit grid-cols-8 gap-1">
               {PRESETS.map((preset) => (
                 <Button
                   aria-label={preset.name}
@@ -225,7 +225,7 @@ export function StorePlayground() {
                   variant={theme.accent === preset.hex ? "outline" : "ghost"}
                 >
                   <span
-                    className="border-border size-5 rounded-full border"
+                    className="border-foreground/25 size-5 rounded-full border"
                     style={{ background: preset.hex }}
                   />
                 </Button>
