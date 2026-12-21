@@ -79,8 +79,8 @@ function PhotoCard({ settings }: { settings: Settings }) {
             ) : null}
           </div>
           {isDemo ? (
-            <p className="text-caption text-muted-foreground">
-              Photos can't change in the demo.
+            <p className="text-caption text-muted-foreground text-pretty">
+              Photos can’t change in the demo.
             </p>
           ) : null}
         </div>

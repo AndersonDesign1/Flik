@@ -203,7 +203,7 @@ export function AddFilesButton({
 /** Says why upload controls are switched off in the demo. */
 function DemoUploadNote() {
   return (
-    <p className="text-caption text-muted-foreground">
+    <p className="text-caption text-muted-foreground text-pretty">
       Uploading is off in the demo.
     </p>
   );
