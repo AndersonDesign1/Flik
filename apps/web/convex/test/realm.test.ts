@@ -20,8 +20,9 @@ import {
 } from "./harness.utils";
 
 const CONVEX_DIR = join(import.meta.dir, "..");
+// biome-ignore lint/style/useNamedCaptureGroup: convex's tsconfig targets ES2017
 const RAW_BUILDER_IMPORT =
-  /import\s*\{(?<names>[^}]*)\}\s*from\s*["'][./]*_generated\/server["']/u;
+  /import\s*\{([^}]*)\}\s*from\s*["'][./]*_generated\/server["']/u;
 
 let t: TestBackend;
 let liveSeller: TestUser;
@@ -318,9 +319,7 @@ describe("every module", () => {
       if (!raw) {
         return false;
       }
-      const names = (raw.groups?.names ?? "")
-        .split(",")
-        .map((part) => part.trim());
+      const names = (raw[1] ?? "").split(",").map((part) => part.trim());
       // http.ts may route requests; its handlers only call internal functions.
       const allowed = name === "http.ts" ? ["httpAction"] : [];
       return names.some((entry) => entry && !allowed.includes(entry));
