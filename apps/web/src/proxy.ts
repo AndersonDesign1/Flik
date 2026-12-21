@@ -23,6 +23,13 @@ function under(pathname: string, base: string) {
 
 /** Where a URL from before the workspace routes lives now, if it moved. */
 export function movedPath(pathname: string): string | null {
+  // Pages that showed sample data and were removed.
+  if (pathname === "/buy/discover" || pathname === "/account/discover") {
+    return "/";
+  }
+  if (pathname === "/buy/wishlist" || pathname === "/account/wishlist") {
+    return "/buy";
+  }
   if (under(pathname, "/admin")) {
     const [page] = pathname.split("/").slice(2);
     return (page && ADMIN_PAGES[page]) || "/staff";

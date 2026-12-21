@@ -731,6 +731,57 @@ export const syncMyOrder = action({
 // Library
 // ---------------------------------------------------------------------------
 
+/** How many past orders the Purchases page shows. */
+const MY_ORDERS_LIMIT = 50;
+
+/** A buyer's paid orders, newest first, for the Purchases page. */
+export const listMyOrders = query({
+  args: {},
+  returns: v.array(
+    v.object({
+      _id: v.id("orders"),
+      amount: v.number(),
+      currency: v.string(),
+      items: v.array(
+        v.object({ productId: v.id("products"), name: v.string() })
+      ),
+      paidAt: v.number(),
+      storeName: v.optional(v.string()),
+    })
+  ),
+  handler: async (ctx) => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+    if (!user) {
+      return [];
+    }
+    const orders = await ctx.db
+      .query("orders")
+      .withIndex("by_buyer_id", (q) => q.eq("buyerId", user._id))
+      .order("desc")
+      .collect();
+    const paid = orders
+      .filter((order) => order.status === "paid")
+      .slice(0, MY_ORDERS_LIMIT);
+
+    return await Promise.all(
+      paid.map(async (order) => {
+        const store = await ctx.db.get(order.storeId);
+        return {
+          _id: order._id,
+          amount: order.amountMinor / 100,
+          currency: order.currency,
+          items: order.items.map((item) => ({
+            productId: item.productId,
+            name: item.name,
+          })),
+          paidAt: order.paidAt ?? order.createdAt,
+          storeName: store?.name,
+        };
+      })
+    );
+  },
+});
+
 export const listMyLibrary = query({
   args: {},
   returns: v.array(

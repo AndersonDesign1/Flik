@@ -12,6 +12,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 
@@ -46,10 +47,10 @@ export default function LibraryPage() {
       if (url) {
         window.open(url, "_blank", "noopener");
       } else {
-        setError("We couldn't find that file. Try again.");
+        setError("We couldn’t find that file. Try again.");
       }
     } catch {
-      setError("We couldn't start the download. Try again.");
+      setError("We couldn’t start the download. Try again.");
     } finally {
       setDownloading(null);
     }
@@ -57,13 +58,6 @@ export default function LibraryPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h2 className="text-foreground text-2xl font-semibold">Library</h2>
-        <p className="text-muted-foreground text-sm">
-          Everything you've bought, ready to download.
-        </p>
-      </div>
-
       {error ? (
         <p
           className="bg-danger-subtle text-danger rounded-lg px-3 py-2 text-sm"
@@ -74,25 +68,34 @@ export default function LibraryPage() {
       ) : null}
 
       {library === undefined ? (
-        <p className="text-muted-foreground text-sm">Loading your library…</p>
+        <div aria-busy className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <span className="sr-only" role="status">
+            Loading your library…
+          </span>
+          {["card-1", "card-2", "card-3"].map((key) => (
+            <Skeleton className="h-64 w-full" key={key} />
+          ))}
+        </div>
       ) : null}
 
       {library?.length === 0 ? (
-        <Card className="flex flex-col items-center gap-3 p-10 text-center">
-          <Package className="text-muted-foreground size-10" />
-          <p className="text-foreground font-medium">Nothing here yet</p>
-          <p className="text-muted-foreground text-sm">
-            Products you buy show up here.
-          </p>
-          <Button asChild size="sm">
-            <Link href="/search">Browse products</Link>
-          </Button>
+        <Card>
+          <div className="flex flex-col items-center gap-3 text-center">
+            <Package aria-hidden className="text-muted-foreground size-8" />
+            <p className="text-foreground font-medium">Nothing here yet</p>
+            <p className="text-muted-foreground text-body-sm text-pretty">
+              Products you buy show up here, ready to download.
+            </p>
+            <Button asChild variant="outline">
+              <Link href="/">Browse Flik</Link>
+            </Button>
+          </div>
         </Card>
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {library?.map((item) => (
-          <Card className="overflow-hidden" key={item.productId}>
+          <Card key={item.productId} padding="none">
             <div className="bg-surface-2 relative aspect-video">
               {item.coverUrl ? (
                 <Image
@@ -121,8 +124,8 @@ export default function LibraryPage() {
               </div>
 
               {item.files.length === 0 ? (
-                <p className="text-muted-foreground text-xs">
-                  The seller hasn't added files yet.
+                <p className="text-muted-foreground text-caption text-pretty">
+                  The seller hasn’t added files yet.
                 </p>
               ) : (
                 <ul className="flex flex-col gap-2">

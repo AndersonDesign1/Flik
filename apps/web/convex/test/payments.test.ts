@@ -171,6 +171,26 @@ describe("createPendingOrder", () => {
   });
 });
 
+describe("listMyOrders", () => {
+  test("lists the buyer's paid orders and skips unpaid ones", async () => {
+    const free = await addProduct(seller, { price: 0 });
+    const paid = await addProduct(seller);
+    await pendingOrderWithCheckout(paid);
+    signInAs(buyer);
+    await order([free]);
+
+    const orders = await t.query(api.payments.listMyOrders, {});
+    expect(orders).toHaveLength(1);
+    expect(orders[0]?.items.map((item) => item.productId)).toEqual([free]);
+    expect(orders[0]?.storeName).toBe(`${seller.name}'s store`);
+  });
+
+  test("shows nothing to someone signed out", async () => {
+    signInAs(null);
+    expect(await t.query(api.payments.listMyOrders, {})).toEqual([]);
+  });
+});
+
 describe("handleBachsEvent", () => {
   test("a paid checkout marks the order paid and grants the products", async () => {
     const productId = await addProduct(seller);
