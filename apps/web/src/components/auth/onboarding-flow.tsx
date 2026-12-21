@@ -10,6 +10,7 @@ import {
   EnvelopeSimpleIcon as Mail,
   PackageIcon as Package,
   ShoppingBagIcon as ShoppingBag,
+  CircleNotchIcon as Spinner,
   StackIcon as Stack,
   StorefrontIcon as Store,
 } from "@phosphor-icons/react/ssr";
@@ -254,6 +255,7 @@ export function OnboardingFlow() {
                 <OptionCard
                   key={option.id}
                   multiSelect={isMultiSelect}
+                  name={`step-${currentStep}`}
                   onSelect={() => handleSelect(option.id)}
                   option={option}
                   selected={isSelected(option.id)}
@@ -266,6 +268,7 @@ export function OnboardingFlow() {
         <div className="flex items-center justify-between gap-3">
           {currentStep > 0 ? (
             <Button
+              className="h-11 sm:h-9"
               disabled={isSaving}
               onClick={handleBack}
               type="button"
@@ -275,6 +278,7 @@ export function OnboardingFlow() {
             </Button>
           ) : (
             <Button
+              className="h-11 sm:h-9"
               disabled={isSaving}
               onClick={handleSkip}
               type="button"
@@ -283,9 +287,19 @@ export function OnboardingFlow() {
               Skip for now
             </Button>
           )}
-          <Button disabled={!canContinue} type="submit">
-            {isSaving ? "Saving…" : "Continue"}
-            {isSaving ? null : (
+          <Button
+            aria-busy={isSaving}
+            className="h-11 sm:h-9"
+            disabled={!canContinue}
+            type="submit"
+          >
+            Continue
+            {isSaving ? (
+              <Spinner
+                aria-hidden
+                className="size-4 animate-spin motion-reduce:animate-none"
+              />
+            ) : (
               <AnimatedIcon
                 aria-hidden
                 className="size-4"
@@ -294,6 +308,9 @@ export function OnboardingFlow() {
               />
             )}
           </Button>
+          <span aria-live="polite" className="sr-only">
+            {isSaving ? "Saving your answers" : ""}
+          </span>
         </div>
       </form>
     </FocusedLayout>
@@ -302,6 +319,7 @@ export function OnboardingFlow() {
 
 interface OptionCardProps {
   multiSelect: boolean;
+  name: string;
   onSelect: () => void;
   option: OnboardingOption;
   selected: boolean;
@@ -313,28 +331,37 @@ interface OptionGroupProps {
   multiSelect: boolean;
 }
 
-/** A radio group for one answer, or a plain group of toggles for several. */
+/**
+ * The answers sit in a fieldset either way. One answer uses native radios,
+ * so arrow keys move between them; several answers use toggle buttons.
+ */
 function OptionGroup({ children, labelledBy, multiSelect }: OptionGroupProps) {
-  return multiSelect ? (
+  return (
     <fieldset
       aria-labelledby={labelledBy}
-      className="m-0 grid min-w-0 gap-2 border-0 p-0 sm:grid-cols-2"
+      className={cn(
+        "m-0 grid min-w-0 gap-2 border-0 p-0",
+        multiSelect && "sm:grid-cols-2"
+      )}
     >
       {children}
     </fieldset>
-  ) : (
-    <div aria-labelledby={labelledBy} className="grid gap-2" role="radiogroup">
-      {children}
-    </div>
   );
 }
 
 const OPTION_CLASS =
-  "focus-visible:ring-ring flex min-h-14 w-full items-center gap-3 rounded-lg border p-3 text-start transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none";
+  "flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg border p-3 text-start transition-colors duration-fast";
+
+const FOCUS_CLASS =
+  "focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none";
+
+const RADIO_FOCUS_CLASS =
+  "has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-offset-2";
 
 /** One answer: a row with an icon, a title and an optional line under it. */
 function OptionCard({
   multiSelect,
+  name,
   onSelect,
   option,
   selected,
@@ -383,14 +410,30 @@ function OptionCard({
     </>
   );
 
-  // A toggle when several answers fit, a radio when only one does.
-  const state = multiSelect
-    ? { "aria-pressed": selected }
-    : { "aria-checked": selected, role: "radio" as const };
+  if (multiSelect) {
+    return (
+      <button
+        aria-pressed={selected}
+        className={cn(className, FOCUS_CLASS)}
+        onClick={onSelect}
+        type="button"
+      >
+        {content}
+      </button>
+    );
+  }
 
   return (
-    <button className={className} onClick={onSelect} type="button" {...state}>
+    <label className={cn(className, RADIO_FOCUS_CLASS)}>
+      <input
+        checked={selected}
+        className="sr-only"
+        name={name}
+        onChange={onSelect}
+        type="radio"
+        value={option.id}
+      />
       {content}
-    </button>
+    </label>
   );
 }

@@ -54,7 +54,9 @@ export function validateStore(draft: Draft): FieldErrors {
     errors.name = "Store name must be 100 characters or less.";
   }
   const slug = slugify(draft.slug || draft.name);
-  if (draft.slug.trim() && slug.length < 3) {
+  // The link comes from the name when it's left blank, so a short name
+  // like "AB" still needs a link of 3 characters or more.
+  if ((draft.slug.trim() || !errors.name) && slug.length < 3) {
     errors.slug = "Store link must be at least 3 characters.";
   } else if (slug.length > 60) {
     errors.slug = "Store link must be 60 characters or less.";

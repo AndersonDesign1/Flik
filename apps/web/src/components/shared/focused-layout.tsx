@@ -36,7 +36,12 @@ export function FocusedLayout({
         </Link>
         <div className="flex flex-1 items-center justify-end gap-3">
           {step ? <StepProgress step={step} /> : null}
-          <Button asChild size="icon" variant="ghost">
+          <Button
+            asChild
+            className="size-11 sm:size-9"
+            size="icon"
+            variant="ghost"
+          >
             <Link aria-label={exitLabel} href={exitHref}>
               <X aria-hidden className="size-4" />
             </Link>
