@@ -103,9 +103,7 @@ export function WorkspaceSwitcher({
           tooltip="Switch workspace"
           variant="raised"
         >
-          {loadingStore ? (
-            <Skeleton aria-hidden className="size-8" />
-          ) : null}
+          {loadingStore ? <Skeleton aria-hidden className="size-8" /> : null}
           {!loadingStore && storeName ? (
             <Avatar aria-hidden shape="square" size="sm">
               {user?.image ? <AvatarImage alt="" src={user.image} /> : null}
