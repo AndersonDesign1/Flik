@@ -112,4 +112,16 @@ describe("listCatalog", () => {
     ]);
     expect(catalog.products[0]?.storeName).toContain("Store");
   });
+
+  test("counts and lists unknown categories under Other", async () => {
+    await addStore("active", [{ category: "Music", name: "Beat", sales: 1 }]);
+    const all = await t.query(api.products.listCatalog, {});
+    expect(all.counts.other).toBe(1);
+    expect(all.counts.music).toBeUndefined();
+    const other = await t.query(api.products.listCatalog, {
+      category: "other",
+    });
+    expect(other.products.map((product) => product.name)).toEqual(["Beat"]);
+    expect(other.products[0]?.category).toBe("other");
+  });
 });

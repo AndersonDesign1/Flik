@@ -26,7 +26,10 @@ export default function CategoriesPage() {
 
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {CATALOG_CATEGORIES.map((category) => {
-          const count = catalog?.counts[category.slug];
+          // A category with no live products has no key, so it counts as 0.
+          const count = catalog
+            ? (catalog.counts[category.slug] ?? 0)
+            : undefined;
           return (
             <li key={category.slug}>
               <Link
@@ -42,9 +45,7 @@ export default function CategoriesPage() {
                     </p>
                   </div>
                   <p className="text-body-sm text-muted-foreground flex items-center justify-between tabular-nums">
-                    {count === undefined
-                      ? "…"
-                      : `${count.toLocaleString()} ${count === 1 ? "product" : "products"}`}
+                    {countLabel(count)}
                     <ArrowRight
                       aria-hidden
                       className="size-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
@@ -58,4 +59,14 @@ export default function CategoriesPage() {
       </ul>
     </section>
   );
+}
+
+function countLabel(count: number | undefined): string {
+  if (count === undefined) {
+    return "…";
+  }
+  if (count === 0) {
+    return "Nothing yet";
+  }
+  return `${count.toLocaleString()} ${count === 1 ? "product" : "products"}`;
 }
