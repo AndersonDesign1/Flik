@@ -1,6 +1,6 @@
 import { v } from "convex/values";
-import { query } from "./_generated/server";
 import { authComponent } from "./auth";
+import { query } from "./lib/functions";
 
 export const getCurrentUser = query({
   args: {},

@@ -43,6 +43,7 @@ const appModules = {
   "../_generated/api.js": () => import("../_generated/api"),
   "../_generated/server.js": () => import("../_generated/server"),
   "../dashboard.ts": () => import("../dashboard"),
+  "../demo.ts": () => import("../demo"),
   "../feedback.ts": () => import("../feedback"),
   "../notifications.ts": () => import("../notifications"),
   "../payments.ts": () => import("../payments"),

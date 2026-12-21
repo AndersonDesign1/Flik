@@ -1,8 +1,8 @@
 import { ConvexError, v } from "convex/values";
-import type { QueryCtx } from "./_generated/server";
-import { query } from "./_generated/server";
 import { authComponent } from "./auth";
-import { collectAllAuthUsers } from "./lib/directory";
+import type { QueryCtx } from "./lib/functions";
+import { query } from "./lib/functions";
+import { getPerson, listPeople } from "./lib/people";
 import { normalizeRole } from "./lib/roles";
 
 const ROLE_VALIDATOR = v.union(
@@ -106,7 +106,7 @@ async function buildDirectoryPeople(
   profiles: DirectoryProfile[],
   stores: DirectoryStore[]
 ) {
-  const users = await collectAllAuthUsers(
+  const users = await listPeople(
     ctx,
     (message) => new ConvexError({ code: "INTERNAL_ERROR", message })
   );
@@ -139,10 +139,7 @@ async function buildDirectoryPeople(
     profiles
       .filter((profile) => !authUserIds.has(profile.userId))
       .map(async (profile) => {
-        const authUser = await authComponent.getAnyUserById(
-          ctx,
-          profile.userId
-        );
+        const authUser = await getPerson(ctx, profile.userId);
         const store = storeByOwnerId.get(profile.userId);
 
         return {
@@ -199,7 +196,7 @@ interface AuthUserRecord {
 }
 
 async function loadAuthUserMap(ctx: QueryCtx) {
-  const users = await collectAllAuthUsers(
+  const users = await listPeople(
     ctx,
     (message) => new ConvexError({ code: "INTERNAL_ERROR", message })
   );
@@ -415,7 +412,7 @@ export const listAdminRoster = query({
       profiles
         .filter((entry) => normalizeRole(entry.role) !== "user")
         .map(async (entry) => {
-          const user = await authComponent.getAnyUserById(ctx, entry.userId);
+          const user = await getPerson(ctx, entry.userId);
           return {
             createdAt: entry.createdAt,
             email: user?.email ?? "Unknown",
