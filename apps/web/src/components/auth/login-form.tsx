@@ -71,7 +71,7 @@ export function LoginForm() {
         <h1 className="text-foreground text-title-1 text-balance">
           Welcome back
         </h1>
-        <p className="text-muted-foreground text-sm">Log in to your store</p>
+        <p className="text-muted-foreground text-sm">Log in to buy, sell or manage Flik.</p>
       </div>
 
       <OAuthButtons isLoading={isLoading} />
