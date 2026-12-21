@@ -38,6 +38,22 @@ function normalizeCategoryValue(input: string) {
   return input.trim().toLowerCase();
 }
 
+/** The categories buyers browse; matches CATALOG_CATEGORIES in src/lib/catalog.ts. */
+const CATALOG_KINDS = new Set([
+  "templates",
+  "courses",
+  "ebooks",
+  "software",
+  "design",
+  "other",
+]);
+
+/** The catalogue category a stored value falls under; anything unknown is "other". */
+function catalogCategory(input: string) {
+  const category = normalizeCategoryValue(input);
+  return CATALOG_KINDS.has(category) ? category : "other";
+}
+
 async function ensureUniqueProductSlug(
   ctx: MutationCtx,
   desiredSlug: string,
@@ -776,12 +792,10 @@ export const listCatalog = query({
     );
 
     const counts: Record<string, number> = {};
-    const wanted = args.category
-      ? normalizeCategoryValue(args.category)
-      : undefined;
+    const wanted = args.category ? catalogCategory(args.category) : undefined;
     const matches = perStore.flatMap(({ products: listed, store }) =>
       listed.flatMap((product) => {
-        const category = normalizeCategoryValue(product.category);
+        const category = catalogCategory(product.category);
         counts[category] = (counts[category] ?? 0) + 1;
         return wanted && category !== wanted ? [] : [{ product, store }];
       })
@@ -798,7 +812,7 @@ export const listCatalog = query({
     const products = await Promise.all(
       top.map(async ({ product, store }) => ({
         _id: product._id,
-        category: normalizeCategoryValue(product.category),
+        category: catalogCategory(product.category),
         compareAtPrice: product.compareAtPrice,
         coverUrl: product.coverStorageId
           ? ((await ctx.storage.getUrl(product.coverStorageId)) ?? undefined)
