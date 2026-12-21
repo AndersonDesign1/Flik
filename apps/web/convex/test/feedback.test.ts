@@ -43,9 +43,11 @@ describe("submitFeedback", () => {
   });
 
   test("stops after the hourly limit", async () => {
-    for (let i = 0; i < HOURLY_LIMIT; i += 1) {
-      await t.mutation(api.feedback.submitFeedback, valid);
-    }
+    await Promise.all(
+      Array.from({ length: HOURLY_LIMIT }, () =>
+        t.mutation(api.feedback.submitFeedback, valid)
+      )
+    );
     await expect(
       t.mutation(api.feedback.submitFeedback, valid)
     ).rejects.toThrow("RATE_LIMITED");

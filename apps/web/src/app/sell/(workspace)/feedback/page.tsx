@@ -3,11 +3,12 @@
 import {
   ChatTextIcon as MessageSquare,
   PaperPlaneTiltIcon as Send,
+  CircleNotchIcon as Spinner,
 } from "@phosphor-icons/react/ssr";
 import { useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
 import type { FormEvent } from "react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -21,6 +22,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import type { FeedbackErrors } from "@/lib/feedback";
+import {
+  FEEDBACK_MESSAGE_MAX,
+  FEEDBACK_SUBJECT_MAX,
+  validateFeedback,
+} from "@/lib/feedback";
 import { api } from "../../../../../convex/_generated/api";
 
 type FeedbackType = "bug" | "feature" | "improvement" | "other";
@@ -32,8 +39,6 @@ const FEEDBACK_TYPES: { label: string; value: FeedbackType }[] = [
   { value: "other", label: "Something else" },
 ];
 
-const MESSAGE_MIN = 10;
-
 export default function FeedbackPage() {
   const submitFeedback = useMutation(api.feedback.submitFeedback);
   const [type, setType] = useState<FeedbackType>("feature");
@@ -41,13 +46,20 @@ export default function FeedbackPage() {
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const [errors, setErrors] = useState<FeedbackErrors>({});
+  const subjectRef = useRef<HTMLInputElement>(null);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!subject.trim() || message.trim().length < MESSAGE_MIN) {
-      toast.error(
-        `Add a subject and at least ${MESSAGE_MIN} characters of detail.`
-      );
+    const found = validateFeedback({ subject, message });
+    setErrors(found);
+    if (found.subject) {
+      subjectRef.current?.focus();
+      return;
+    }
+    if (found.message) {
+      messageRef.current?.focus();
       return;
     }
     setSending(true);
@@ -116,33 +128,60 @@ export default function FeedbackPage() {
         <div className="flex flex-col gap-2">
           <Label htmlFor="subject">Subject</Label>
           <Input
+            aria-describedby={errors.subject ? "subject-error" : undefined}
+            aria-invalid={errors.subject ? true : undefined}
             id="subject"
-            maxLength={120}
+            maxLength={FEEDBACK_SUBJECT_MAX}
             onChange={(event) => setSubject(event.target.value)}
             placeholder="Chart dates overlap"
+            ref={subjectRef}
             value={subject}
           />
+          {errors.subject ? (
+            <FieldError id="subject-error">{errors.subject}</FieldError>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-2">
           <Label htmlFor="message">Details</Label>
           <Textarea
+            aria-describedby={errors.message ? "message-error" : undefined}
+            aria-invalid={errors.message ? true : undefined}
             id="message"
-            maxLength={4000}
+            maxLength={FEEDBACK_MESSAGE_MAX}
             onChange={(event) => setMessage(event.target.value)}
             placeholder="What happened, and what you expected."
+            ref={messageRef}
             rows={6}
             value={message}
           />
+          {errors.message ? (
+            <FieldError id="message-error">{errors.message}</FieldError>
+          ) : null}
         </div>
 
         <div className="flex justify-end">
-          <Button disabled={sending} type="submit">
-            <Send aria-hidden className="size-4" />
-            {sending ? "Sending…" : "Send feedback"}
+          <Button aria-busy={sending} disabled={sending} type="submit">
+            {sending ? (
+              <Spinner
+                aria-hidden
+                className="size-4 animate-spin motion-reduce:animate-none"
+              />
+            ) : (
+              <Send aria-hidden className="size-4" />
+            )}
+            Send feedback
           </Button>
         </div>
       </form>
     </Card>
+  );
+}
+
+function FieldError({ children, id }: { children: string; id: string }) {
+  return (
+    <p className="text-destructive text-caption" id={id} role="alert">
+      {children}
+    </p>
   );
 }
