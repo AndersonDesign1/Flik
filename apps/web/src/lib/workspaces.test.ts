@@ -57,12 +57,18 @@ describe("workspaceForPath", () => {
 describe("afterSignInPath", () => {
   test("goes back to the page that asked for sign-in", () => {
     expect(afterSignInPath("/sell/products")).toBe("/sell/products");
+    expect(afterSignInPath("/sell/products?status=draft#top")).toBe(
+      "/sell/products?status=draft#top"
+    );
   });
 
   test("never leaves the site", () => {
     expect(afterSignInPath("//evil.test/x")).toBe("/workspace");
     expect(afterSignInPath("/\\evil.test")).toBe("/workspace");
     expect(afterSignInPath("https://evil.test")).toBe("/workspace");
+    expect(afterSignInPath("/\t/evil.test")).toBe("/workspace");
+    expect(afterSignInPath("/\n/evil.test")).toBe("/workspace");
+    expect(afterSignInPath("/%2F/evil.test")).toBe("/%2F/evil.test");
   });
 
   test("falls back to the workspace picker", () => {

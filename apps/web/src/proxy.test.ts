@@ -4,8 +4,14 @@ import { movedPath, proxy } from "./proxy";
 
 const BASE = "https://flik.test";
 
-function run(path: string, { signedIn = false, workspace = "" } = {}) {
+function run(
+  path: string,
+  { signedIn = false, workspace = "", prefetch = false } = {}
+) {
   const headers = new Headers();
+  if (prefetch) {
+    headers.set("next-router-prefetch", "1");
+  }
   const cookies: string[] = [];
   if (signedIn) {
     cookies.push("better-auth.session_token=abc.def");
@@ -66,6 +72,11 @@ describe("proxy", () => {
     expect(
       run("/settings", { signedIn: true }).cookies.get("flik_workspace")
     ).toBeUndefined();
+  });
+
+  test("ignores link prefetches when remembering the workspace", () => {
+    const response = run("/sell", { signedIn: true, prefetch: true });
+    expect(response.cookies.get("flik_workspace")).toBeUndefined();
   });
 
   test("moves old URLs permanently and keeps the query", () => {

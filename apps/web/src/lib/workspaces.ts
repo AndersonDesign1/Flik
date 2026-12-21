@@ -73,15 +73,26 @@ export function workspaceForPath(pathname: string): WorkspaceId | null {
   return isWorkspaceId(first) ? first : null;
 }
 
+/** A stand-in origin: only used to check that a path stays on this site. */
+const SITE_ORIGIN = "https://flik.invalid";
+
 /**
  * The page to open after sign-in: the `redirect` the login link carried when
- * it's a path on this site, otherwise the workspace picker.
+ * it resolves to a page on this site, otherwise the workspace picker. It
+ * resolves the path the way the browser will, since URL parsing drops tabs
+ * and newlines that could turn "/\t/evil.test" into "//evil.test".
  */
 export function afterSignInPath(redirectParam: string | null | undefined) {
-  const isLocalPath =
-    typeof redirectParam === "string" &&
-    redirectParam.startsWith("/") &&
-    !redirectParam.startsWith("//") &&
-    !redirectParam.startsWith("/\\");
-  return isLocalPath ? redirectParam : "/workspace";
+  if (!redirectParam?.startsWith("/")) {
+    return "/workspace";
+  }
+  try {
+    const url = new URL(redirectParam, SITE_ORIGIN);
+    if (url.origin !== SITE_ORIGIN) {
+      return "/workspace";
+    }
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return "/workspace";
+  }
 }
