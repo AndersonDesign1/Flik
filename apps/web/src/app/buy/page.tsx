@@ -5,7 +5,6 @@ import {
 import Link from "next/link";
 import { OrderRow } from "@/components/buy/order-row";
 import { StatStrip } from "@/components/dashboard/home/stat-strip";
-import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { fetchAuthQuery } from "@/lib/auth-server";
@@ -14,46 +13,39 @@ import { api } from "../../../convex/_generated/api";
 
 const RECENT_COUNT = 3;
 
-function greeting(hour: number) {
-  if (hour < 12) {
-    return "Good morning";
-  }
-  return hour < 18 ? "Good afternoon" : "Good evening";
-}
-
 export default async function BuyingOverviewPage() {
-  const [user, profile, access, orders, library] = await Promise.all([
-    fetchAuthQuery(api.users.getCurrentUser),
-    fetchAuthQuery(api.profiles.getProfile),
-    fetchAuthQuery(api.platform.getWorkspaceAccess),
-    fetchAuthQuery(api.payments.listMyOrders),
-    fetchAuthQuery(api.payments.listMyLibrary),
-  ]);
+  const [user, profile, access, orders, summary, library] = await Promise.all(
+    [
+      fetchAuthQuery(api.users.getCurrentUser),
+      fetchAuthQuery(api.profiles.getProfile),
+      fetchAuthQuery(api.platform.getWorkspaceAccess),
+      fetchAuthQuery(api.payments.listMyOrders),
+      fetchAuthQuery(api.payments.myOrderSummary),
+      fetchAuthQuery(api.payments.listMyLibrary),
+    ]
+  );
 
   const firstName = profile?.firstName || user?.name?.split(" ")[0] || "there";
-  const currencies = new Set(orders.map((order) => order.currency));
-  const [onlyCurrency] = [...currencies];
-  const spent =
-    currencies.size === 1 && onlyCurrency
-      ? formatMoney(
-          Math.round(orders.reduce((sum, o) => sum + o.amount, 0) * 100),
-          onlyCurrency.toUpperCase()
-        )
-      : "—";
+  let spent = "—";
+  if (summary.count === 0) {
+    spent = formatMoney(0);
+  } else if (summary.currency && summary.spentMinor !== undefined) {
+    spent = formatMoney(summary.spentMinor, summary.currency.toUpperCase());
+  }
   const fileCount = library.reduce((sum, item) => sum + item.files.length, 0);
   const sells = !!(access?.canAccessSeller && access.hasStore);
 
   return (
     <div className="flex flex-col gap-6">
       <h2 className="text-title-1 text-foreground text-balance">
-        {greeting(new Date().getHours())}, {firstName}
+        Welcome back, {firstName}
       </h2>
 
       <StatStrip
         stats={[
           {
             label: "Orders",
-            value: String(orders.length),
+            value: String(summary.count),
             caption: "Paid, all time",
           },
           {
@@ -68,7 +60,7 @@ export default async function BuyingOverviewPage() {
           },
           {
             label: "Spent",
-            value: orders.length === 0 ? formatMoney(0) : spent,
+            value: spent,
             caption: "Across your orders",
           },
         ]}
@@ -112,12 +104,7 @@ export default async function BuyingOverviewPage() {
           <Button asChild variant="outline">
             <Link href="/sell/start">
               Open a store
-              <AnimatedIcon
-                aria-hidden
-                className="size-4"
-                icon={ArrowRight}
-                movement="nudge"
-              />
+              <ArrowRight aria-hidden className="size-4" />
             </Link>
           </Button>
         </Card>

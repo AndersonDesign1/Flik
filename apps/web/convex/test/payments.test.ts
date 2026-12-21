@@ -191,6 +191,29 @@ describe("listMyOrders", () => {
   });
 });
 
+describe("myOrderSummary", () => {
+  test("counts every paid order and adds up one currency", async () => {
+    const first = await addProduct(seller, { price: 0 });
+    const second = await addProduct(seller, { price: 0 });
+    const paid = await addProduct(seller);
+    await pendingOrderWithCheckout(paid);
+    signInAs(buyer);
+    await order([first]);
+    await order([second]);
+
+    const summary = await t.query(api.payments.myOrderSummary, {});
+    expect(summary.count).toBe(2);
+    expect(summary.spentMinor).toBe(0);
+  });
+
+  test("is empty for someone signed out", async () => {
+    signInAs(null);
+    expect(await t.query(api.payments.myOrderSummary, {})).toEqual({
+      count: 0,
+    });
+  });
+});
+
 describe("handleBachsEvent", () => {
   test("a paid checkout marks the order paid and grants the products", async () => {
     const productId = await addProduct(seller);

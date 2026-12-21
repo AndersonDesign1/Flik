@@ -140,6 +140,7 @@ export default defineSchema({
     .index("by_seller_id", ["sellerId"])
     /** A seller's paid orders, newest payment first, for the dashboard. */
     .index("by_seller_id_status_paid_at", ["sellerId", "status", "paidAt"])
+    .index("by_buyer_id_status_paid_at", ["buyerId", "status", "paidAt"])
     .index("by_bachs_checkout_id", ["bachsCheckoutId"]),
 
   /** What a buyer owns. A paid order adds one row per product. */

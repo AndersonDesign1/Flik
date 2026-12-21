@@ -754,14 +754,13 @@ export const listMyOrders = query({
     if (!user) {
       return [];
     }
-    const orders = await ctx.db
+    const paid = await ctx.db
       .query("orders")
-      .withIndex("by_buyer_id", (q) => q.eq("buyerId", user._id))
+      .withIndex("by_buyer_id_status_paid_at", (q) =>
+        q.eq("buyerId", user._id).eq("status", "paid")
+      )
       .order("desc")
-      .collect();
-    const paid = orders
-      .filter((order) => order.status === "paid")
-      .slice(0, MY_ORDERS_LIMIT);
+      .take(MY_ORDERS_LIMIT);
 
     return await Promise.all(
       paid.map(async (order) => {
@@ -779,6 +778,42 @@ export const listMyOrders = query({
         };
       })
     );
+  },
+});
+
+/**
+ * All-time totals for the buyer's paid orders. The list above stops at the
+ * latest 50, so the overview counts from here instead. `spentMinor` is set
+ * only when every order used one currency, since mixed totals don't add up.
+ */
+export const myOrderSummary = query({
+  args: {},
+  returns: v.object({
+    count: v.number(),
+    currency: v.optional(v.string()),
+    spentMinor: v.optional(v.number()),
+  }),
+  handler: async (ctx) => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+    if (!user) {
+      return { count: 0 };
+    }
+    let count = 0;
+    let spentMinor = 0;
+    const currencies = new Set<string>();
+    for await (const order of ctx.db
+      .query("orders")
+      .withIndex("by_buyer_id_status_paid_at", (q) =>
+        q.eq("buyerId", user._id).eq("status", "paid")
+      )) {
+      count += 1;
+      spentMinor += order.amountMinor;
+      currencies.add(order.currency);
+    }
+    const [currency] = [...currencies];
+    return currencies.size === 1 && currency
+      ? { count, currency, spentMinor }
+      : { count };
   },
 });
 
