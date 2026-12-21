@@ -74,12 +74,6 @@ export default function ProfilePage() {
 
   return (
     <div className="flex-1 space-y-6">
-      <div>
-        <h2 className="text-foreground text-lg font-semibold">Profile</h2>
-        <p className="text-muted-foreground text-sm">
-          Manage your personal information and preferences.
-        </p>
-      </div>
 
       <div className="max-w-2xl space-y-6">
         <Card>
@@ -98,7 +92,7 @@ export default function ProfilePage() {
                   alt="Profile"
                   src={profile?.avatarUrl ?? user?.image ?? ""}
                 />
-                <AvatarFallback className="bg-gradient-to-br from-amber-400 to-orange-500 text-lg text-white">
+                <AvatarFallback className="bg-brand text-brand-foreground text-lg">
                   {getInitials(fullName || user?.name)}
                 </AvatarFallback>
               </Avatar>

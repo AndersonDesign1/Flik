@@ -36,15 +36,7 @@ export default function NotificationsPage() {
 
   return (
     <div className="flex-1 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-foreground text-lg font-semibold">
-            Notifications
-          </h2>
-          <p className="text-muted-foreground text-sm">
-            Stay updated on your store activity.
-          </p>
-        </div>
+      <div className="flex items-center justify-end">
         {unreadCount > 0 && (
           <Button onClick={markAllAsRead} size="sm" variant="outline">
             Mark all as read
@@ -100,11 +92,11 @@ export default function NotificationsPage() {
                 >
                   <div
                     className={cn(
-                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
+                      "flex size-10 shrink-0 items-center justify-center rounded-lg",
                       config.bgColor
                     )}
                   >
-                    <Icon className={cn("h-5 w-5", config.iconColor)} />
+                    <Icon className={cn("size-5", config.iconColor)} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
@@ -172,7 +164,7 @@ export default function NotificationsPage() {
                       return (
                         <Icon
                           className={cn(
-                            "h-6 w-6",
+                            "size-6",
                             notificationTypeConfig[selectedNotification.type]
                               .iconColor
                           )}
