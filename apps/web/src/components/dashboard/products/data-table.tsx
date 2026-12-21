@@ -244,9 +244,7 @@ export function DataTable<TData extends RowData>({
         <div className="flex items-center gap-2">
           <Button
             disabled={!canPrevious}
-            onClick={() =>
-              pager ? pager.onPrevious() : table.previousPage()
-            }
+            onClick={() => (pager ? pager.onPrevious() : table.previousPage())}
             size="icon"
             variant="outline"
           >
