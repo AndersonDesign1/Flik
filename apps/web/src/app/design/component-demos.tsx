@@ -5,6 +5,7 @@ import {
   CaretDownIcon as CaretDown,
   CopyIcon as Copy,
   DotsThreeIcon as DotsThree,
+  PackageIcon,
   PencilSimpleIcon as Pencil,
   PlusIcon as Plus,
   CircleNotchIcon as Spinner,
@@ -66,6 +67,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import {
   InputOTP,
@@ -287,6 +289,17 @@ function TrendChipDemo() {
       />
       <TrendChip comparison="vs previous 30 days" />
     </div>
+  );
+}
+
+function EmptyStateDemo() {
+  return (
+    <EmptyState
+      action={<Button size="sm">Add a product</Button>}
+      description="Your products show up here once you add the first one."
+      icon={PackageIcon}
+      title="No products yet"
+    />
   );
 }
 
@@ -790,6 +803,7 @@ export const COMPONENT_DEMOS: Record<ComponentSlug, () => ReactNode> = {
   badge: BadgeDemo,
   "status-badge": StatusBadgeDemo,
   "trend-chip": TrendChipDemo,
+  "empty-state": EmptyStateDemo,
   "icon-tile": IconTileDemo,
   "segmented-control": SegmentedControlDemo,
   skeleton: SkeletonDemo,

@@ -87,6 +87,15 @@ export const COMPONENT_CATALOG = [
       "How a number moved, to one decimal, with the period it compares against.",
   },
   {
+    slug: "empty-state",
+    name: "EmptyState",
+    group: "Status",
+    status: "stable",
+    source: "src/components/ui/empty-state.tsx",
+    description:
+      "Stands in for an empty table or page: a tile, a plain title, one line and one action.",
+  },
+  {
     slug: "icon-tile",
     name: "IconTile",
     group: "Status",

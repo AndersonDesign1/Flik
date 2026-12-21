@@ -5,10 +5,13 @@ import {
   FunnelSimpleIcon as Filter,
   MagnifyingGlassIcon as SearchIcon,
 } from "@phosphor-icons/react/ssr";
+import type { ReactNode } from "react";
 import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Button } from "@/components/ui/button";
 
 interface TableToolbarProps {
+  /** Controls that narrow the rows, like a status switch, before the search. */
+  filters?: ReactNode;
   onExport?: () => void;
   onFilter?: () => void;
   onSearchChange?: (value: string) => void;
@@ -20,6 +23,7 @@ interface TableToolbarProps {
 }
 
 export function TableToolbar({
+  filters,
   title,
   searchPlaceholder = "Search",
   searchValue = "",
@@ -30,9 +34,10 @@ export function TableToolbar({
   showExport = true,
 }: TableToolbarProps) {
   return (
-    <div className="border-border/30 flex items-center justify-between border-b px-5 py-4">
+    <div className="border-border/30 flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
       <h3 className="text-title-3 text-foreground">{title}</h3>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        {filters}
         <div className="relative">
           <SearchIcon
             aria-hidden

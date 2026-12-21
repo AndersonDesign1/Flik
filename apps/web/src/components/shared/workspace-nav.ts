@@ -82,8 +82,7 @@ export const ADMIN_NAV: WorkspaceNavGroup = {
   items: [
     { href: "/staff/admin", label: "Platform", icon: ChartLineUp },
     { href: "/staff/admin/people", label: "People", icon: UserList },
-    { href: "/staff/admin/admins", label: "Internal team", icon: ShieldCheck },
-    { href: "/staff/admin/sellers", label: "All stores", icon: Storefront },
+    { href: "/staff/admin/admins", label: "Accounts", icon: ShieldCheck },
   ],
 };
 

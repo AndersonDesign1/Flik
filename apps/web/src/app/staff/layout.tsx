@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/shared/dashboard-shell";
+import { NoAccess } from "@/components/staff/no-access";
 import { StaffSidebar } from "@/components/staff/staff-sidebar";
-import { UnauthorizedView } from "@/components/staff/unauthorized-view";
 import { fetchAuthQuery, isAuthenticated } from "@/lib/auth-server";
 import { api } from "../../../convex/_generated/api";
 
@@ -13,8 +13,7 @@ const STAFF_TITLES = {
   "/staff/products": "Products",
   "/staff/admin": "Platform",
   "/staff/admin/people": "People",
-  "/staff/admin/admins": "Internal team",
-  "/staff/admin/sellers": "All stores",
+  "/staff/admin/admins": "Accounts",
 };
 
 export default async function StaffLayout({
@@ -40,11 +39,12 @@ export default async function StaffLayout({
 
   // Staff and super admin roles can access
   if (role !== "staff" && role !== "super_admin") {
-    return <UnauthorizedView isAuthenticated />;
+    return <NoAccess area="staff" />;
   }
 
   return (
     <DashboardShell
+      crumb="Flik staff"
       pageTitles={STAFF_TITLES}
       searchRole={role === "super_admin" ? "super_admin" : "staff"}
       sidebar={<StaffSidebar />}

@@ -191,12 +191,12 @@ async function buildDirectoryPeople(
   return { people, summary };
 }
 
-type AuthUserRecord = {
+interface AuthUserRecord {
   _id: string;
+  createdAt?: number;
   email: string;
   name?: string;
-  createdAt?: number;
-};
+}
 
 async function loadAuthUserMap(ctx: QueryCtx) {
   const users = await collectAllAuthUsers(
@@ -514,6 +514,7 @@ export const getStaffOverview = query({
     recentProducts: v.array(
       v.object({
         _id: v.id("products"),
+        category: v.optional(v.string()),
         createdAt: v.number(),
         name: v.string(),
         ownerName: v.string(),
@@ -573,6 +574,7 @@ export const getStaffOverview = query({
         const store = storeByOwnerId.get(product.userId);
         return {
           _id: product._id,
+          category: product.category,
           createdAt: product.createdAt,
           name: product.name,
           ownerName: owner?.name ?? owner?.email ?? "Seller",
@@ -614,6 +616,7 @@ export const listStaffProducts = query({
   returns: v.array(
     v.object({
       _id: v.id("products"),
+      category: v.optional(v.string()),
       createdAt: v.number(),
       name: v.string(),
       ownerEmail: v.string(),
@@ -646,6 +649,7 @@ export const listStaffProducts = query({
 
         return {
           _id: product._id,
+          category: product.category,
           createdAt: product.createdAt,
           name: product.name,
           ownerEmail: owner?.email ?? "Unknown",

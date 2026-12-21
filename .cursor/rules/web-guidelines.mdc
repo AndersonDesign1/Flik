@@ -156,7 +156,7 @@ Concise rules for building accessible, fast, delightful UIs Use MUST/SHOULD/NEVE
 ## Brand-specific
 
 - Active voice: "Install the CLI" instead of "The CLI will be installed".
-- Title case for headings/buttons (Chicago). On marketing, use sentence case.
+- Sentence case for headings, buttons and labels everywhere, as `docs/design-system/README.md` sets out.
 - Concise, clear, action-focused copywriting in second person.
 - Non-breaking spaces between numbers and units, command keys, or proper names.
 - Consistent placeholders and currency formatting.

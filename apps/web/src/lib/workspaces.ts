@@ -67,6 +67,22 @@ export function resolveWorkspace(
   return open.includes("sell") ? "sell" : "buy";
 }
 
+const BACK_LABEL: Record<WorkspaceId, string> = {
+  buy: "Back to buying",
+  sell: "Back to your store",
+  staff: "Back to staff",
+};
+
+/**
+ * Settings sits outside the workspaces, so its sidebar leads back to the
+ * one used last, from the workspace cookie, or to the picker without one.
+ */
+export function settingsBackLink(last: string | undefined) {
+  return isWorkspaceId(last)
+    ? { href: WORKSPACE_HOME[last], label: BACK_LABEL[last] }
+    : { href: "/workspace", label: "Back to your dashboard" };
+}
+
 /** The workspace a path belongs to, or null outside them (like /settings). */
 export function workspaceForPath(pathname: string): WorkspaceId | null {
   const [, first] = pathname.split("/");
