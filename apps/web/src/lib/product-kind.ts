@@ -6,12 +6,7 @@
 export type TileTone = "violet" | "blue" | "pink" | "orange" | "green" | "gray";
 
 export type ProductKind =
-  | "templates"
-  | "courses"
-  | "ebooks"
-  | "software"
-  | "design"
-  | "other";
+  "templates" | "courses" | "ebooks" | "software" | "design" | "other";
 
 const KINDS: Record<ProductKind, { label: string; tone: TileTone }> = {
   templates: { label: "Template", tone: "pink" },

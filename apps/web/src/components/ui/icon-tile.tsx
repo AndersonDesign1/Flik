@@ -1,6 +1,6 @@
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
-import { cn } from "@/lib/utils";
 import type { TileTone } from "@/lib/product-kind";
+import { cn } from "@/lib/utils";
 
 const TONES: Record<TileTone, string> = {
   violet: "bg-tile-violet-bg text-tile-violet-fg",

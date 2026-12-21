@@ -43,7 +43,9 @@ export function TrendChip({
       <span
         className={cn(
           "inline-flex h-5 shrink-0 items-center gap-0.5 rounded-sm px-1.5 text-xs font-medium tabular-nums",
-          good ? "bg-success-subtle text-success" : "bg-danger-subtle text-danger"
+          good
+            ? "bg-success-subtle text-success"
+            : "bg-danger-subtle text-danger"
         )}
       >
         <Arrow aria-hidden className="size-3" weight="bold" />

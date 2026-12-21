@@ -34,7 +34,10 @@ export function TableToolbar({
       <h3 className="text-title-3 text-foreground">{title}</h3>
       <div className="flex items-center gap-3">
         <div className="relative">
-          <SearchIcon aria-hidden className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+          <SearchIcon
+            aria-hidden
+            className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
+          />
           <input
             aria-label={searchPlaceholder}
             className="border-border bg-background placeholder:text-muted-foreground focus:ring-ring h-9 w-44 rounded-lg border pr-3 pl-9 text-sm focus:ring-2 focus:ring-offset-1 focus:outline-none"

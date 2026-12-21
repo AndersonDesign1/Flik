@@ -40,30 +40,30 @@ export function TopProducts({
             <li className="flex items-center gap-3" key={product.productId}>
               <ProductKindTile category={categories.get(product.productId)} />
               <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="text-body-sm truncate font-medium">
-                  {product.name}
-                </span>
-                <span className="text-body-sm shrink-0 tabular-nums">
-                  {formatMoney(product.revenueMinor)}
-                  <span className="text-muted-foreground">
-                    {" "}
-                    · {product.unitsSold}{" "}
-                    {product.unitsSold === 1 ? "sale" : "sales"}
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-body-sm truncate font-medium">
+                    {product.name}
                   </span>
-                </span>
-              </div>
-              <div
-                aria-hidden
-                className="bg-muted h-1 overflow-hidden rounded-full"
-              >
+                  <span className="text-body-sm shrink-0 tabular-nums">
+                    {formatMoney(product.revenueMinor)}
+                    <span className="text-muted-foreground">
+                      {" "}
+                      · {product.unitsSold}{" "}
+                      {product.unitsSold === 1 ? "sale" : "sales"}
+                    </span>
+                  </span>
+                </div>
                 <div
-                  className="bg-chart-1 h-full rounded-full"
-                  style={{
-                    width: `${top ? Math.max(4, (product.revenueMinor / top) * 100) : 0}%`,
-                  }}
-                />
-              </div>
+                  aria-hidden
+                  className="bg-muted h-1 overflow-hidden rounded-full"
+                >
+                  <div
+                    className="bg-chart-1 h-full rounded-full"
+                    style={{
+                      width: `${top ? Math.max(4, (product.revenueMinor / top) * 100) : 0}%`,
+                    }}
+                  />
+                </div>
               </div>
             </li>
           ))}

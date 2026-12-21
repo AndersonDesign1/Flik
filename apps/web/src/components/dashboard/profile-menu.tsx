@@ -81,7 +81,10 @@ export function ProfileMenu({
   const rolePresentation = getRolePresentation(role);
   const avatar = (
     <Avatar className="size-8">
-      <AvatarImage alt={user.name ?? "Unnamed User"} src={user.image ?? undefined} />
+      <AvatarImage
+        alt={user.name ?? "Unnamed User"}
+        src={user.image ?? undefined}
+      />
       <AvatarFallback className="bg-brand text-brand-foreground text-xs font-semibold">
         {initials}
       </AvatarFallback>

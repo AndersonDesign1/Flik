@@ -254,18 +254,10 @@ export function LivePayouts() {
             <Table>
               <TableHeader>
                 <TableRow className="border-border/30 hover:bg-transparent">
-                  <TableHead className="h-11">
-                    Date
-                  </TableHead>
-                  <TableHead className="h-11">
-                    Bank
-                  </TableHead>
-                  <TableHead className="h-11">
-                    Status
-                  </TableHead>
-                  <TableHead className="h-11 text-right">
-                    Amount
-                  </TableHead>
+                  <TableHead className="h-11">Date</TableHead>
+                  <TableHead className="h-11">Bank</TableHead>
+                  <TableHead className="h-11">Status</TableHead>
+                  <TableHead className="h-11 text-right">Amount</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

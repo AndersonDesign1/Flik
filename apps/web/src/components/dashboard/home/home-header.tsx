@@ -21,11 +21,12 @@ export function HomeHeader({ name }: HomeHeaderProps) {
     setMonth(now.toLocaleString("en-US", { month: "long" }));
   }, []);
   const first = firstName(name);
+  const title = first ? `${hello}, ${first}` : hello;
 
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <h2 className="text-title-1 text-balance">
-        {first ? `${hello}, ${first}` : hello}
+        {title}
       </h2>
       <p className="text-body-sm text-muted-foreground min-h-5 text-pretty">
         {month ? `Here’s how ${month} is going.` : null}

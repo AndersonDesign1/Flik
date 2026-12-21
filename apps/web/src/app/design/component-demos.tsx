@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { MetricCard } from "@/components/shared/metric-card";
+import { ProductKindTile } from "@/components/shared/product-kind-tile";
 import { StatusBadge } from "@/components/shared/status-badge";
 import type { TimeframeOption } from "@/components/shared/timeframe-selector";
 import { TimeframeSelector } from "@/components/shared/timeframe-selector";
@@ -84,6 +85,7 @@ import {
 } from "@/components/ui/pagination";
 import { PasswordInput } from "@/components/ui/password-input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import {
   Select,
   SelectContent,
@@ -91,7 +93,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
@@ -111,13 +112,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { TrendChip } from "@/components/ui/trend-chip";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { ProductKindTile } from "@/components/shared/product-kind-tile";
+import { TrendChip } from "@/components/ui/trend-chip";
 import type { ComponentSlug } from "@/lib/design-catalog";
 
 // One live demo per catalog entry. The record's type makes a new catalog
@@ -272,8 +272,14 @@ function BadgeDemo() {
 function TrendChipDemo() {
   return (
     <div className="flex flex-col gap-2">
-      <TrendChip comparison="vs previous 30 days" trend={{ label: "12.4%", up: true }} />
-      <TrendChip comparison="vs previous 30 days" trend={{ label: "3.1%", up: false }} />
+      <TrendChip
+        comparison="vs previous 30 days"
+        trend={{ label: "12.4%", up: true }}
+      />
+      <TrendChip
+        comparison="vs previous 30 days"
+        trend={{ label: "3.1%", up: false }}
+      />
       <TrendChip
         comparison="refunds, vs previous 30 days"
         downIsGood

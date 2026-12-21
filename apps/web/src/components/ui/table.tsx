@@ -70,7 +70,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       className={cn(
         // Column heads are mono overlines; sort buttons inside take the same type.
-        "text-muted-foreground text-overline h-10 px-3 text-left align-middle font-mono font-medium tracking-[0.08em] whitespace-nowrap uppercase [&_button]:font-[inherit] [&_button]:text-[length:inherit] [&_button]:tracking-[inherit] [&_button]:uppercase [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        "text-muted-foreground text-overline h-10 px-3 text-left align-middle font-mono font-medium tracking-[0.08em] whitespace-nowrap uppercase [&_button]:font-[inherit] [&_button]:tracking-[inherit] [&_button]:text-[length:inherit] [&_button]:uppercase [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className
       )}
       data-slot="table-head"

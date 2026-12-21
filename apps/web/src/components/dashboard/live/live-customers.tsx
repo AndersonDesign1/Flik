@@ -151,18 +151,10 @@ export function LiveCustomers() {
             <Table>
               <TableHeader>
                 <TableRow className="border-border/30 hover:bg-transparent">
-                  <TableHead className="h-11">
-                    Customer
-                  </TableHead>
-                  <TableHead className="h-11 text-right">
-                    Orders
-                  </TableHead>
-                  <TableHead className="h-11 text-right">
-                    Spent
-                  </TableHead>
-                  <TableHead className="h-11">
-                    Last order
-                  </TableHead>
+                  <TableHead className="h-11">Customer</TableHead>
+                  <TableHead className="h-11 text-right">Orders</TableHead>
+                  <TableHead className="h-11 text-right">Spent</TableHead>
+                  <TableHead className="h-11">Last order</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

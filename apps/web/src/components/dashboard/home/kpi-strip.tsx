@@ -22,7 +22,7 @@ export interface Kpi {
 
 const STAGGER = 0.04;
 const SPARK_WIDTH = 72;
-const MONEY_PARTS = /^(.*?)([.,]\d{2})$/u;
+const MONEY_PARTS = /^(?<whole>.*?)(?<cents>[.,]\d{2})$/u;
 
 function dayLabel(index: number, length: number, now: number) {
   const date = new Date(now);
@@ -32,14 +32,14 @@ function dayLabel(index: number, length: number, now: number) {
 
 /** "$12,480.00" with the cents smaller and lighter, so the dollars lead. */
 function Metric({ value }: { value: string }) {
-  const parts = MONEY_PARTS.exec(value);
+  const parts = MONEY_PARTS.exec(value)?.groups;
   return (
     <p className="text-metric truncate tabular-nums">
       {parts ? (
         <>
-          {parts[1]}
+          {parts.whole}
           <span className="text-muted-foreground text-lg font-medium">
-            {parts[2]}
+            {parts.cents}
           </span>
         </>
       ) : (

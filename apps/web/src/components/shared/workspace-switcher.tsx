@@ -71,8 +71,8 @@ export function WorkspaceSwitcher({
         <SidebarMenuButton
           aria-label={`Workspace: ${current ? meta.label : "Settings"}. Switch workspace`}
           size="lg"
-          variant="raised"
           tooltip="Switch workspace"
+          variant="raised"
         >
           {showing === "sell" && detail ? (
             <span

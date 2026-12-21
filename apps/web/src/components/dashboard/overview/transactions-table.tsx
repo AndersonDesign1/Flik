@@ -65,24 +65,14 @@ export function TransactionsTable({
       <Table>
         <TableHeader>
           <TableRow className="border-border/30 hover:bg-transparent">
-            <TableHead className="h-11 w-[100px]">
-              ID ↕
-            </TableHead>
-            <TableHead className="h-11">
-              Customer ↕
-            </TableHead>
-            <TableHead className="h-11">
-              Product ↕
-            </TableHead>
+            <TableHead className="h-11 w-[100px]">ID ↕</TableHead>
+            <TableHead className="h-11">Customer ↕</TableHead>
+            <TableHead className="h-11">Product ↕</TableHead>
             <TableHead className="h-11">Amount ↕</TableHead>
             <TableHead className="h-11">Status ↕</TableHead>
-            <TableHead className="h-11">
-              Payment ↕
-            </TableHead>
+            <TableHead className="h-11">Payment ↕</TableHead>
             <TableHead className="h-11">Date ↕</TableHead>
-            <TableHead className="h-11 text-right">
-              Action
-            </TableHead>
+            <TableHead className="h-11 text-right">Action</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

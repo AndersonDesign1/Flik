@@ -12,7 +12,6 @@ import { ProductKindTile } from "@/components/shared/product-kind-tile";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { kindLabel } from "@/lib/product-kind";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,6 +20,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { kindLabel } from "@/lib/product-kind";
 
 export interface DashboardProduct {
   /** The stored category, which picks the kind tile and its label. */

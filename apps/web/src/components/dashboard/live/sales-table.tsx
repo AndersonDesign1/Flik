@@ -1,7 +1,7 @@
 "use client";
 
-import { TableToolbar } from "@/components/shared/table-toolbar";
 import { ProductKindTile } from "@/components/shared/product-kind-tile";
+import { TableToolbar } from "@/components/shared/table-toolbar";
 import { Card } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
@@ -124,21 +124,11 @@ export function SalesTable({
           <Table>
             <TableHeader>
               <TableRow className="border-border/30 hover:bg-transparent">
-                <TableHead className="h-11">
-                  Order
-                </TableHead>
-                <TableHead className="h-11">
-                  Customer
-                </TableHead>
-                <TableHead className="h-11">
-                  Product
-                </TableHead>
-                <TableHead className="h-11 text-right">
-                  Amount
-                </TableHead>
-                <TableHead className="h-11 text-right">
-                  Your earnings
-                </TableHead>
+                <TableHead className="h-11">Order</TableHead>
+                <TableHead className="h-11">Customer</TableHead>
+                <TableHead className="h-11">Product</TableHead>
+                <TableHead className="h-11 text-right">Amount</TableHead>
+                <TableHead className="h-11 text-right">Your earnings</TableHead>
                 <TableHead className="h-11">Date</TableHead>
               </TableRow>
             </TableHeader>
@@ -165,7 +155,9 @@ export function SalesTable({
                   <TableCell className="max-w-64 py-3">
                     <span className="flex min-w-0 items-center gap-3">
                       <ProductKindTile
-                        category={categories.get(sale.items[0]?.productId ?? "")}
+                        category={categories.get(
+                          sale.items[0]?.productId ?? ""
+                        )}
                       />
                       <span className="text-muted-foreground truncate">
                         {productNames(sale)}
