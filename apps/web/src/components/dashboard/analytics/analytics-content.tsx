@@ -109,7 +109,10 @@ export function AnalyticsContent({ data }: AnalyticsContentProps) {
         onOpenChange={(open) => !open && setSelectedPage(null)}
         open={!!selectedPage}
       >
-        <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
+        <SheetContent
+          className="w-full overflow-y-auto sm:max-w-lg"
+          srTitle="Page details"
+        >
           {selectedPage ? <PageDetail page={selectedPage} /> : null}
         </SheetContent>
       </Sheet>

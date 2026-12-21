@@ -186,7 +186,7 @@ export const createPendingOrder = internalMutation({
   // exist, and those should get a clear message, not a validator error.
   args: { productIds: v.array(v.string()) },
   handler: async (ctx, args): Promise<PendingOrder> => {
-    const buyer = await authComponent.getAuthUser(ctx);
+    const buyer = await authComponent.safeGetAuthUser(ctx);
     if (!buyer) {
       fail("UNAUTHORIZED", "Log in to buy.");
     }
@@ -665,7 +665,7 @@ export const getMyOrder = query({
 export const getOrderForSync = internalQuery({
   args: { orderId: v.id("orders") },
   handler: async (ctx, args) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     const order = await ctx.db.get(args.orderId);
     if (!(user && order) || order.buyerId !== user._id) {
       return null;
@@ -962,7 +962,7 @@ export const getMyPayoutStatus = query({
 export const getMyStoreForPayouts = internalQuery({
   args: {},
   handler: async (ctx): Promise<PayoutStore | null> => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       return null;
     }

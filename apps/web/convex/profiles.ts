@@ -8,7 +8,7 @@ import type { PlatformRole } from "./lib/roles";
 import { canManageUsers, getRoleLevel, normalizeRole } from "./lib/roles";
 import { inviteToRoleSchema, updateProfileSchema } from "./validation";
 
-const WHITESPACE_REGEX = /\s+/;
+const WHITESPACE_REGEX = /\s+/u;
 
 async function mirrorBetterAuthRole(
   ctx: MutationCtx,
@@ -81,7 +81,7 @@ export const getProfile = query({
     v.null()
   ),
   handler: async (ctx) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       return null;
     }
@@ -118,7 +118,7 @@ export const getAllUsers = query({
     })
   ),
   handler: async (ctx) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       return [];
     }
@@ -188,7 +188,7 @@ export const getRole = query({
   args: {},
   returns: v.union(v.string(), v.null()),
   handler: async (ctx) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       return null;
     }
@@ -219,7 +219,7 @@ export const updateProfile = mutation({
     // Validate input with Zod
     const validated = updateProfileSchema.parse(args);
 
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new Error("Not authenticated");
     }
@@ -290,7 +290,7 @@ export const generateAvatarUploadUrl = mutation({
   args: {},
   returns: v.string(),
   handler: async (ctx) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new Error("Not authenticated");
     }
@@ -305,7 +305,7 @@ export const setAvatar = mutation({
   },
   returns: v.union(v.string(), v.null()),
   handler: async (ctx, args) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new Error("Not authenticated");
     }
@@ -362,7 +362,7 @@ export const removeAvatar = mutation({
   args: {},
   returns: v.null(),
   handler: async (ctx) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new Error("Not authenticated");
     }
@@ -393,7 +393,7 @@ export const claimRoleInvite = mutation({
   args: {},
   returns: v.union(v.string(), v.null()),
   handler: async (ctx) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new Error("Not authenticated");
     }
@@ -463,7 +463,7 @@ export const inviteToRole = mutation({
     // Validate input with Zod (includes email format check and normalization)
     const validated = inviteToRoleSchema.parse(args);
 
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new Error("Not authenticated");
     }
@@ -520,7 +520,7 @@ export const revokeInvite = mutation({
   },
   returns: v.boolean(),
   handler: async (ctx, args) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new Error("Not authenticated");
     }
@@ -563,7 +563,7 @@ export const getPendingInvites = query({
     })
   ),
   handler: async (ctx) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       return [];
     }
@@ -599,7 +599,7 @@ export const updateUserRole = mutation({
   },
   returns: v.boolean(),
   handler: async (ctx, args) => {
-    const actor = await authComponent.getAuthUser(ctx);
+    const actor = await authComponent.safeGetAuthUser(ctx);
     if (!actor) {
       throw new Error("Not authenticated");
     }
@@ -654,7 +654,7 @@ export const syncMyBetterAuthRole = mutation({
     v.literal("super_admin")
   ),
   handler: async (ctx) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new Error("Not authenticated");
     }
@@ -675,7 +675,7 @@ export const promoteSelfToSuperAdmin = mutation({
   args: {},
   returns: v.boolean(),
   handler: async (ctx) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new Error("Not authenticated");
     }

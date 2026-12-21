@@ -66,7 +66,7 @@ function canAccessSellerWorkspace(userType?: string | null) {
 }
 
 async function requireViewerProfile(ctx: QueryCtx) {
-  const user = await authComponent.getAuthUser(ctx);
+  const user = await authComponent.safeGetAuthUser(ctx);
   if (!user) {
     throw new ConvexError({
       code: "UNAUTHORIZED",
@@ -276,7 +276,7 @@ export const getWorkspaceAccess = query({
     v.null()
   ),
   handler: async (ctx) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       return null;
     }

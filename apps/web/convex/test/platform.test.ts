@@ -9,12 +9,10 @@ beforeEach(() => {
 });
 
 describe("getWorkspaceAccess", () => {
-  test("signed-out visitors are rejected", async () => {
+  test("signed-out visitors get no workspaces", async () => {
     signInAs(null);
-    // getAuthUser throws when nobody is signed in, like the real component.
-    await expect(
-      t.query(api.platform.getWorkspaceAccess, {})
-    ).rejects.toThrow();
+    // Pages ask before sign-in finishes, so this answers null, not an error.
+    expect(await t.query(api.platform.getWorkspaceAccess, {})).toBeNull();
   });
 
   test.each([

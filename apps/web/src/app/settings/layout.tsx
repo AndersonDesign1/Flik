@@ -5,7 +5,11 @@ import { DashboardShell } from "@/components/shared/dashboard-shell";
 import { SettingsSidebar } from "@/components/shared/settings-sidebar";
 import { fetchAuthQuery, isAuthenticated } from "@/lib/auth-server";
 import { getViewerDashboardMode } from "@/lib/dashboard-mode";
-import { settingsBackLink, WORKSPACE_COOKIE } from "@/lib/workspaces";
+import {
+  resolveWorkspace,
+  settingsBackLink,
+  WORKSPACE_COOKIE,
+} from "@/lib/workspaces";
 import { api } from "../../../convex/_generated/api";
 
 const SETTINGS_TITLES = {
@@ -31,7 +35,16 @@ export default async function SettingsLayout({
 
   // Billing reads the data mode; real accounts get "empty", never samples.
   const dashboardMode = await getViewerDashboardMode();
-  const back = settingsBackLink((await cookies()).get(WORKSPACE_COOKIE)?.value);
+  // The cookie names the last workspace visited, even one this person
+  // can't open, so check it against their access first.
+  const [access, jar] = await Promise.all([
+    fetchAuthQuery(api.platform.getWorkspaceAccess),
+    cookies(),
+  ]);
+  const last = jar.get(WORKSPACE_COOKIE)?.value;
+  const back = settingsBackLink(
+    access ? resolveWorkspace(last, access) : undefined
+  );
 
   return (
     <DashboardShell

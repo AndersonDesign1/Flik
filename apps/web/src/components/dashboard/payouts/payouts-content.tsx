@@ -189,7 +189,10 @@ export function PayoutsContent({ data }: PayoutsContentProps) {
         onOpenChange={(open) => !open && setSelectedId(null)}
         open={!!selectedId}
       >
-        <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
+        <SheetContent
+          className="w-full overflow-y-auto sm:max-w-lg"
+          srTitle="Payout details"
+        >
           {selectedId ? (
             <TransactionDetail
               transaction={

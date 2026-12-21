@@ -105,7 +105,7 @@ export const generateProductUploadUrl = mutation({
   args: {},
   returns: v.string(),
   handler: async (ctx) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new Error("Not authenticated");
     }
@@ -124,7 +124,7 @@ export const registerUploadedFile = mutation({
   },
   returns: v.id("product_uploads"),
   handler: async (ctx, args) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new Error("Not authenticated");
     }
@@ -165,7 +165,7 @@ export const deleteUploadedFile = mutation({
   },
   returns: v.null(),
   handler: async (ctx, args) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new Error("Not authenticated");
     }
@@ -206,7 +206,7 @@ export const createProduct = mutation({
   },
   returns: v.id("products"),
   handler: async (ctx, args) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new Error("Not authenticated");
     }
@@ -306,7 +306,7 @@ export const listMyProducts = query({
     paginationOpts: paginationOptsValidator,
   },
   handler: async (ctx, args) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       return {
         page: [],
@@ -385,7 +385,7 @@ export const getMyProductForEdit = query({
     v.null()
   ),
   handler: async (ctx, args) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       return null;
     }
@@ -562,7 +562,7 @@ export const updateProduct = mutation({
   },
   returns: v.id("products"),
   handler: async (ctx, args) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new Error("Not authenticated");
     }
@@ -688,7 +688,7 @@ export const deleteProduct = mutation({
   },
   returns: v.union(v.literal("deleted"), v.literal("archived")),
   handler: async (ctx, args) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new Error("Not authenticated");
     }
