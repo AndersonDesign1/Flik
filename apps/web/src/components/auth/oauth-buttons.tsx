@@ -5,6 +5,20 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { afterSignInPath } from "@/lib/workspaces";
+
+/**
+ * Social sign-in lands on onboarding, which sends people who've finished it
+ * on to the page that asked for sign-in, carried here as `redirect`.
+ */
+function socialCallbackURL() {
+  const next = afterSignInPath(
+    new URLSearchParams(window.location.search).get("redirect")
+  );
+  return next === "/workspace"
+    ? "/onboarding"
+    : `/onboarding?redirect=${encodeURIComponent(next)}`;
+}
 
 interface OAuthButtonsProps {
   isLoading?: boolean;
@@ -17,7 +31,7 @@ export function OAuthButtons({ isLoading }: OAuthButtonsProps) {
     try {
       await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/onboarding",
+        callbackURL: socialCallbackURL(),
       });
     } catch {
       toast.error("We couldn't log you in with Google. Try again in a moment.");
@@ -28,7 +42,7 @@ export function OAuthButtons({ isLoading }: OAuthButtonsProps) {
     try {
       await authClient.signIn.social({
         provider: "github",
-        callbackURL: "/onboarding",
+        callbackURL: socialCallbackURL(),
       });
     } catch {
       toast.error("We couldn't log you in with GitHub. Try again in a moment.");

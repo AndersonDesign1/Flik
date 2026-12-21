@@ -46,7 +46,7 @@ export default async function StaffLayout({
   return (
     <DashboardShell
       pageTitles={STAFF_TITLES}
-      searchRole="staff"
+      searchRole={role === "super_admin" ? "super_admin" : "staff"}
       sidebar={<StaffSidebar />}
       title="Staff"
     >

@@ -55,6 +55,15 @@ export function movedPath(pathname: string): string | null {
   return null;
 }
 
+/** Link prefetches aren't visits, so they mustn't change the last workspace. */
+function isPrefetch(request: NextRequest) {
+  return (
+    request.headers.has("next-router-prefetch") ||
+    request.headers.get("purpose") === "prefetch" ||
+    request.headers.get("sec-purpose")?.includes("prefetch") === true
+  );
+}
+
 const PROTECTED = [
   "/buy",
   "/sell",
@@ -91,7 +100,11 @@ export function proxy(request: NextRequest) {
 
   const response = NextResponse.next();
   const workspace = workspaceForPath(pathname);
-  if (workspace && request.cookies.get(WORKSPACE_COOKIE)?.value !== workspace) {
+  if (
+    workspace &&
+    !isPrefetch(request) &&
+    request.cookies.get(WORKSPACE_COOKIE)?.value !== workspace
+  ) {
     response.cookies.set(WORKSPACE_COOKIE, workspace, {
       httpOnly: true,
       maxAge: 60 * 60 * 24 * 365,
