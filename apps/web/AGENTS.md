@@ -23,6 +23,7 @@ Live data and the `/demo` shop share one Convex deployment. Every row is live (n
 - Give every new table a `realm: v.optional(v.literal("demo"))` field. A table without one can't be read at all, and the realm test fails.
 - Call Bachs only through `bachsRequest(ctx, …)`, which refuses demo callers. Add a demo branch to any action that would reach the outside world.
 - Seed or reset the demo with `bunx convex run demo:reset`. Its functions use the demo-only builders, so they can't touch live rows.
+- Scheduled functions, crons and webhooks run with no signed-in caller, so they are live. Don't schedule work from a demo path.
 - Never run tests, scripts or one-off mutations against live data to try a demo change.
 
 <!-- BEGIN:nextjs-agent-rules -->
