@@ -1,10 +1,8 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { DashboardModeProvider } from "@/components/dashboard/dashboard-mode-context";
 import { DashboardShell } from "@/components/shared/dashboard-shell";
 import { SettingsSidebar } from "@/components/shared/settings-sidebar";
 import { fetchAuthQuery, isAuthenticated } from "@/lib/auth-server";
-import { getViewerDashboardMode } from "@/lib/dashboard-mode";
 import {
   resolveWorkspace,
   settingsBackLink,
@@ -34,7 +32,6 @@ export default async function SettingsLayout({
   }
 
   // Billing reads the data mode; real accounts get "empty", never samples.
-  const dashboardMode = await getViewerDashboardMode();
   // The cookie names the last workspace visited, even one this person
   // can't open, so check it against their access first.
   const [access, jar] = await Promise.all([
@@ -53,9 +50,7 @@ export default async function SettingsLayout({
       sidebar={<SettingsSidebar back={back} />}
       title="Settings"
     >
-      <DashboardModeProvider mode={dashboardMode}>
-        {children}
-      </DashboardModeProvider>
+      {children}
     </DashboardShell>
   );
 }

@@ -38,7 +38,6 @@ from the Vercel project:
 
 - `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CONVEX_SITE_URL` (read again by the
   server at runtime in `src/lib/auth-server.ts`)
-- `DEMO_USER_EMAILS`
 
 **Convex deployment env (unchanged, lives in the Convex dashboard, not
 Cloudflare):** `BETTER_AUTH_URL`, `BETTER_AUTH_ADMIN_USER_IDS`,

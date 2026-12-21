@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { NotificationDropdown } from "@/components/dashboard/notification-dropdown";
 import type { SearchRole } from "@/components/shared/command-palette";
 import { CommandPalette } from "@/components/shared/command-palette";
+import { DemoBanner } from "@/components/shared/demo-banner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -144,7 +145,10 @@ function DashboardContent({
           </header>
 
           <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-            <div className="mx-auto w-full max-w-[1400px]">{children}</div>
+            <div className="mx-auto w-full max-w-[1400px]">
+              <DemoBanner />
+              {children}
+            </div>
           </div>
         </SidebarInset>
       </SidebarProvider>
