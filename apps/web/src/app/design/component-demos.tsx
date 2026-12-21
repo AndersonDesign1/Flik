@@ -674,7 +674,7 @@ function SidebarDemo() {
         The sidebar needs the dashboard shell around it, so it shows in place.
       </Note>
       <Button asChild variant="outline">
-        <Link href="/dashboard">
+        <Link href="/sell">
           Open the dashboard
           <AnimatedIcon icon={ArrowRight} movement="nudge" />
         </Link>

@@ -22,7 +22,7 @@ export function PayoutNudge({ earned }: { earned: string }) {
         </p>
       </div>
       <Button asChild variant="outline">
-        <Link href="/dashboard/payouts">Add your bank</Link>
+        <Link href="/sell/payouts">Add your bank</Link>
       </Button>
     </Card>
   );

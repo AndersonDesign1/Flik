@@ -75,7 +75,7 @@ function OrderStatus() {
           Log in with the account you bought with, then check your library.
         </p>
         <Button asChild>
-          <Link href="/account/library">Go to your library</Link>
+          <Link href="/buy/library">Go to your library</Link>
         </Button>
       </>
     );
@@ -145,7 +145,7 @@ function OrderStatus() {
       <div className="flex gap-4">
         {paid ? (
           <Button asChild>
-            <Link href="/account/library">Go to your library</Link>
+            <Link href="/buy/library">Go to your library</Link>
           </Button>
         ) : (
           <Button asChild variant={pending ? "outline" : "default"}>

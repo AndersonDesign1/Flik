@@ -135,7 +135,7 @@ export function VerifyEmailForm() {
         </p>
         <div className="flex flex-col gap-3">
           <Button asChild className="h-11 w-full">
-            <Link href="/dashboard">Go to your dashboard</Link>
+            <Link href="/workspace">Continue to Flik</Link>
           </Button>
           <Button
             className="h-11 w-full"

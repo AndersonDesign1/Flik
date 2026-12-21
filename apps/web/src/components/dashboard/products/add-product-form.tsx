@@ -438,7 +438,7 @@ export function AddProductForm() {
       isSubmittedRef.current = true;
       uploadedStorageIdsRef.current.clear();
       toast.success("Product published");
-      router.push("/dashboard/products");
+      router.push("/sell/products");
       router.refresh();
     } catch (error) {
       toast.error(
@@ -462,7 +462,7 @@ export function AddProductForm() {
       isSubmittedRef.current = true;
       uploadedStorageIdsRef.current.clear();
       toast.success("Draft saved");
-      router.push("/dashboard/products");
+      router.push("/sell/products");
       router.refresh();
     } catch (error) {
       toast.error(
@@ -524,7 +524,7 @@ export function AddProductForm() {
         <div className="flex items-center gap-4">
           <Link
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-50"
-            href="/dashboard/products"
+            href="/sell/products"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>

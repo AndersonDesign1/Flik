@@ -27,7 +27,7 @@ export function UnauthorizedView({ isAuthenticated }: UnauthorizedViewProps) {
       <div className="flex gap-3">
         {isAuthenticated ? (
           <Button asChild variant="outline">
-            <Link href="/dashboard">Go to Dashboard</Link>
+            <Link href="/sell">Go to Dashboard</Link>
           </Button>
         ) : (
           <>

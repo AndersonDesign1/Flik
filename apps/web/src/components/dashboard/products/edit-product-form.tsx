@@ -430,7 +430,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       });
       uploadedStorageIdsRef.current.clear();
       toast.success("Product updated");
-      router.push("/dashboard/products");
+      router.push("/sell/products");
       router.refresh();
     } catch (error) {
       toast.error(
@@ -459,7 +459,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
           ? "Product archived. Buyers keep their downloads."
           : "Product deleted"
       );
-      router.push("/dashboard/products");
+      router.push("/sell/products");
       router.refresh();
     } catch (error) {
       toast.error(
@@ -535,7 +535,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
         <div className="flex items-center gap-4">
           <Link
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-50"
-            href="/dashboard/products"
+            href="/sell/products"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>

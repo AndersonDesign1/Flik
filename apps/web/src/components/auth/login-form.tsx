@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { authClient } from "@/lib/auth-client";
+import { afterSignInPath } from "@/lib/workspaces";
 
 export function LoginForm() {
   const router = useRouter();
@@ -52,7 +53,11 @@ export function LoginForm() {
         return;
       }
 
-      router.push("/dashboard");
+      router.push(
+        afterSignInPath(
+          new URLSearchParams(window.location.search).get("redirect")
+        )
+      );
     } catch {
       toast.error("Something went wrong on our side. Try again in a moment.");
     } finally {

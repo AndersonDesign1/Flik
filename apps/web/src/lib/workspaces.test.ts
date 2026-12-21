@@ -1,0 +1,72 @@
+import { describe, expect, test } from "bun:test";
+import {
+  afterSignInPath,
+  availableWorkspaces,
+  resolveWorkspace,
+  workspaceForPath,
+} from "./workspaces";
+
+const buyer = {
+  canAccessSeller: false,
+  canAccessStaff: false,
+  hasStore: false,
+};
+const seller = { canAccessSeller: true, canAccessStaff: false, hasStore: true };
+const staff = { canAccessSeller: true, canAccessStaff: true, hasStore: true };
+
+describe("availableWorkspaces", () => {
+  test("everyone can buy", () => {
+    expect(availableWorkspaces(buyer)).toEqual(["buy"]);
+  });
+
+  test("selling needs a store", () => {
+    expect(availableWorkspaces({ ...seller, hasStore: false })).toEqual([
+      "buy",
+    ]);
+    expect(availableWorkspaces(staff)).toEqual(["buy", "sell", "staff"]);
+  });
+});
+
+describe("resolveWorkspace", () => {
+  test("goes back to the last workspace", () => {
+    expect(resolveWorkspace("buy", staff)).toBe("buy");
+    expect(resolveWorkspace("sell", seller)).toBe("sell");
+  });
+
+  test("ignores a last workspace they can no longer open", () => {
+    expect(resolveWorkspace("staff", seller)).toBe("sell");
+    expect(resolveWorkspace("sell", buyer)).toBe("buy");
+  });
+
+  test("defaults to staff, then selling, then buying", () => {
+    expect(resolveWorkspace(undefined, staff)).toBe("staff");
+    expect(resolveWorkspace("junk", seller)).toBe("sell");
+    expect(resolveWorkspace(undefined, buyer)).toBe("buy");
+  });
+});
+
+describe("workspaceForPath", () => {
+  test("reads the first segment", () => {
+    expect(workspaceForPath("/sell/products")).toBe("sell");
+    expect(workspaceForPath("/staff/admin/people")).toBe("staff");
+    expect(workspaceForPath("/settings")).toBeNull();
+    expect(workspaceForPath("/")).toBeNull();
+  });
+});
+
+describe("afterSignInPath", () => {
+  test("goes back to the page that asked for sign-in", () => {
+    expect(afterSignInPath("/sell/products")).toBe("/sell/products");
+  });
+
+  test("never leaves the site", () => {
+    expect(afterSignInPath("//evil.test/x")).toBe("/workspace");
+    expect(afterSignInPath("/\\evil.test")).toBe("/workspace");
+    expect(afterSignInPath("https://evil.test")).toBe("/workspace");
+  });
+
+  test("falls back to the workspace picker", () => {
+    expect(afterSignInPath(null)).toBe("/workspace");
+    expect(afterSignInPath("")).toBe("/workspace");
+  });
+});

@@ -23,12 +23,12 @@ const ROLES = [
   { name: "Staff", path: "/staff", icon: Users, color: "text-blue-600" },
   {
     name: "Super Admin",
-    path: "/super-admin",
+    path: "/staff/admin",
     icon: ShieldCheck,
     color: "text-amber-600",
   },
-  { name: "Seller", path: "/dashboard", icon: Store, color: "text-green-600" },
-  { name: "User", path: "/account", icon: User, color: "text-purple-600" },
+  { name: "Seller", path: "/sell", icon: Store, color: "text-green-600" },
+  { name: "User", path: "/buy", icon: User, color: "text-purple-600" },
 ];
 
 export function DevRoleSwitcher() {

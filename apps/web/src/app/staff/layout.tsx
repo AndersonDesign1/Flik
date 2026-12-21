@@ -5,6 +5,18 @@ import { UnauthorizedView } from "@/components/staff/unauthorized-view";
 import { fetchAuthQuery, isAuthenticated } from "@/lib/auth-server";
 import { api } from "../../../convex/_generated/api";
 
+const STAFF_TITLES = {
+  "/staff": "Overview",
+  "/staff/moderation": "Moderation",
+  "/staff/users": "Users",
+  "/staff/sellers": "Sellers",
+  "/staff/products": "Products",
+  "/staff/admin": "Platform",
+  "/staff/admin/people": "People",
+  "/staff/admin/admins": "Internal team",
+  "/staff/admin/sellers": "All stores",
+};
+
 export default async function StaffLayout({
   children,
 }: {
@@ -33,9 +45,10 @@ export default async function StaffLayout({
 
   return (
     <DashboardShell
+      pageTitles={STAFF_TITLES}
       searchRole="staff"
       sidebar={<StaffSidebar />}
-      title="Staff Workspace"
+      title="Staff"
     >
       {children}
     </DashboardShell>

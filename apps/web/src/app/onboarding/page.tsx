@@ -28,7 +28,7 @@ export default async function OnboardingPage() {
   const profile = await fetchAuthQuery(api.profiles.getProfile);
 
   if (profile?.onboardingCompleted) {
-    redirect("/dashboard");
+    redirect("/workspace");
   }
 
   // Claim any pending role invite for OAuth/new users
