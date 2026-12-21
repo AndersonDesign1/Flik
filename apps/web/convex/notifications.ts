@@ -19,7 +19,7 @@ const itemValidator = v.object({
   kind: v.union(v.literal("sale"), v.literal("purchase")),
   /** Who bought (for a sale) or which store sold (for a purchase). */
   party: v.string(),
-  /** The first item's name, with "+ N more" when the order holds more. */
+  /** The first item's name, with "and N more" when the order holds more. */
   product: v.string(),
 });
 
@@ -29,7 +29,7 @@ function productLine(items: { name: string }[]) {
     return "An order";
   }
   return items.length > 1
-    ? `${first.name} + ${items.length - 1} more`
+    ? `${first.name} and ${items.length - 1} more`
     : first.name;
 }
 

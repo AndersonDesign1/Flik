@@ -6,6 +6,7 @@ import Link from "next/link";
 import { OrderRow } from "@/components/buy/order-row";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "../../../../convex/_generated/api";
 
@@ -25,18 +26,17 @@ export default function PurchasesPage() {
 
   if (orders.length === 0) {
     return (
-      <Card>
-        <div className="flex flex-col items-center gap-3 text-center">
-          <Receipt aria-hidden className="text-muted-foreground size-8" />
-          <p className="text-foreground font-medium">No purchases yet</p>
-          <p className="text-muted-foreground text-body-sm text-pretty">
-            Orders you pay for show up here with their receipts.
-          </p>
+      <EmptyState
+        action={
           <Button asChild variant="outline">
-            <Link href="/">Browse Flik</Link>
+            <Link href="/categories">Explore Flik</Link>
           </Button>
-        </div>
-      </Card>
+        }
+        description="Every order you pay for shows up here, with what it cost."
+        icon={Receipt}
+        title="No purchases yet"
+        tone="blue"
+      />
     );
   }
 

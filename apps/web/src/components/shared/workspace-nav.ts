@@ -32,7 +32,7 @@ export interface WorkspaceNavGroup {
 /** Each workspace's pages, shared by its sidebar and the search palette. */
 export const BUY_NAV: WorkspaceNavGroup[] = [
   {
-    label: "Menu",
+    label: "Buying",
     items: [
       { href: "/buy", label: "Overview", icon: LayoutGrid },
       { href: "/buy/purchases", label: "Purchases", icon: ShoppingBag },

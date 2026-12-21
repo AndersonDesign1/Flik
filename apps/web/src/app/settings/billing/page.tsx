@@ -1,261 +1,104 @@
 "use client";
 
-import {
-  CreditCardIcon as CreditCard,
-  DownloadSimpleIcon as Download,
-  ArrowSquareOutIcon as ExternalLink,
-  PlusIcon as Plus,
-  ReceiptIcon as Receipt,
-  TrashIcon as Trash2,
-} from "@phosphor-icons/react/ssr";
+import { useQuery } from "convex/react";
+import Link from "next/link";
 import { useState } from "react";
-import { useDashboardMode } from "@/components/dashboard/dashboard-mode-context";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  formatMoney,
+  startOfLastDays,
+  totalsBetween,
+} from "@/lib/seller-stats";
+import { api } from "../../../../convex/_generated/api";
 
-const DEMO_PLAN = {
-  name: "Pro Plan",
-  price: "$29/month",
-  renewsOn: "Jan 1, 2025",
-};
+/** Kept in step with STARTER_FEE_RATE in convex/lib/bachs.ts. */
+const STARTER_FEE_PERCENT = 7;
 
-const DEMO_PAYMENT_METHODS = [
-  {
-    id: "1",
-    brand: "VISA",
-    last4: "4242",
-    expires: "12/2026",
-    isDefault: true,
-  },
-  {
-    id: "2",
-    brand: "MC",
-    last4: "8888",
-    expires: "06/2025",
-    isDefault: false,
-  },
-];
-
-const DEMO_INVOICES = [
-  { id: "INV-001", date: "Dec 1, 2024", amount: "$29.00", status: "Paid" },
-  { id: "INV-002", date: "Nov 1, 2024", amount: "$29.00", status: "Paid" },
-];
-
-export default function BillingPage() {
-  const mode = useDashboardMode();
-  const [plan, setPlan] = useState(mode === "demo" ? DEMO_PLAN : null);
-  const [paymentMethods, setPaymentMethods] = useState(
-    mode === "demo" ? DEMO_PAYMENT_METHODS : []
+function SectionHeading({ text, title }: { text: string; title: string }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <h2 className="text-title-3">{title}</h2>
+      <p className="text-body-sm text-muted-foreground text-pretty">{text}</p>
+    </div>
   );
-  const [invoices] = useState(mode === "demo" ? DEMO_INVOICES : []);
+}
+
+/** What a seller paid Flik in fees over the last 30 days and all time. */
+function FeesCard() {
+  const result = useQuery(api.dashboard.listMySales);
+  const [now] = useState(() => Date.now());
+
+  if (result === undefined) {
+    return <Skeleton className="h-40" />;
+  }
+  if (!result.hasStore) {
+    return null;
+  }
+
+  const month = totalsBetween(result.sales, startOfLastDays(now, 30), now + 1);
+  const allTime = totalsBetween(result.sales, 0, now + 1);
+  const rows = [
+    { label: "Last 30 days", totals: month },
+    { label: "All time", totals: allTime },
+  ];
 
   return (
-    <div className="flex-1 space-y-6">
-      <div className="max-w-3xl space-y-6">
-        <Card>
-          <div className="border-border/30 border-b px-5 py-4">
-            <h3 className="text-foreground text-sm font-semibold">
-              Current Plan
-            </h3>
+    <Card className="flex flex-col gap-5">
+      <SectionHeading
+        text="Flik takes its fee from each sale before your share goes to your balance."
+        title="Fees on your sales"
+      />
+      <dl className="grid gap-5 sm:grid-cols-2">
+        {rows.map(({ label, totals }) => (
+          <div className="flex flex-col gap-1" key={label}>
+            <dt className="text-body-sm text-muted-foreground">{label}</dt>
+            <dd className="text-title-2 tabular-nums">
+              {formatMoney(totals.feeMinor)}
+            </dd>
+            <dd className="text-caption text-muted-foreground">
+              On {formatMoney(totals.revenueMinor)} across {totals.orders}{" "}
+              {totals.orders === 1 ? "sale" : "sales"}
+            </dd>
           </div>
-          <div className="flex items-center justify-between gap-4 p-5">
-            {plan ? (
-              <>
-                <div className="flex items-center gap-4">
-                  <div className="bg-brand-soft text-brand flex size-12 items-center justify-center rounded-lg">
-                    <CreditCard className="size-6" />
-                  </div>
-                  <div className="space-y-1">
-                    <Input
-                      className="h-8 max-w-44"
-                      onChange={(event) =>
-                        setPlan((current) =>
-                          current
-                            ? {
-                                ...current,
-                                name: event.target.value,
-                              }
-                            : current
-                        )
-                      }
-                      value={plan.name}
-                    />
-                    <p className="text-muted-foreground text-sm">
-                      {plan.price} · Renews on {plan.renewsOn}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button size="sm" variant="outline">
-                    Change Plan
-                  </Button>
-                  <Button size="sm" variant="ghost">
-                    Cancel
-                  </Button>
-                </div>
-              </>
-            ) : (
-              <p className="text-muted-foreground text-sm">
-                No subscription plan yet.
-              </p>
-            )}
-          </div>
-        </Card>
+        ))}
+      </dl>
+      {result.truncated ? (
+        <p className="text-caption text-muted-foreground text-pretty">
+          All time counts your latest 1,000 sales.
+        </p>
+      ) : null}
+    </Card>
+  );
+}
 
-        <Card>
-          <div className="border-border/30 flex items-center justify-between border-b px-5 py-4">
-            <div>
-              <h3 className="text-foreground text-sm font-semibold">
-                Payment Methods
-              </h3>
-              <p className="text-muted-foreground mt-0.5 text-xs">
-                Manage your payment methods.
-              </p>
-            </div>
-            <Button
-              className="gap-1.5"
-              onClick={() =>
-                setPaymentMethods((current) => [
-                  ...current,
-                  {
-                    id: crypto.randomUUID(),
-                    brand: "",
-                    last4: "",
-                    expires: "",
-                    isDefault: current.length === 0,
-                  },
-                ])
-              }
-              size="sm"
-              variant="outline"
-            >
-              <Plus className="size-4" />
-              Add Card
-            </Button>
-          </div>
-          {paymentMethods.length === 0 ? (
-            <div className="text-muted-foreground p-4 text-sm">
-              No payment methods added.
-            </div>
-          ) : (
-            <div className="divide-border/40 divide-y">
-              {paymentMethods.map((method) => (
-                <div
-                  className="flex items-center justify-between p-4"
-                  key={method.id}
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="border-border bg-card flex h-10 w-16 items-center justify-center rounded-md border">
-                      <span className="text-sm font-semibold">
-                        {method.brand || "CARD"}
-                      </span>
-                    </div>
-                    <div>
-                      <p className="text-foreground text-sm font-medium">
-                        {method.brand || "Card"} ending in{" "}
-                        {method.last4 || "----"}
-                      </p>
-                      <p className="text-muted-foreground text-xs">
-                        Expires {method.expires || "--/----"}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    {method.isDefault ? (
-                      <span className="bg-success-subtle text-success mr-2 rounded-full px-2 py-0.5 text-xs font-medium">
-                        Default
-                      </span>
-                    ) : (
-                      <Button
-                        onClick={() =>
-                          setPaymentMethods((current) =>
-                            current.map((item) => ({
-                              ...item,
-                              isDefault: item.id === method.id,
-                            }))
-                          )
-                        }
-                        size="sm"
-                        variant="ghost"
-                      >
-                        Set Default
-                      </Button>
-                    )}
-                    <Button
-                      onClick={() =>
-                        setPaymentMethods((current) =>
-                          current.filter((item) => item.id !== method.id)
-                        )
-                      }
-                      size="icon"
-                      variant="ghost"
-                    >
-                      <Trash2 className="size-4" />
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
-
-        <Card>
-          <div className="border-border/30 flex items-center justify-between border-b px-5 py-4">
-            <div>
-              <h3 className="text-foreground text-sm font-semibold">
-                Billing History
-              </h3>
-              <p className="text-muted-foreground mt-0.5 text-xs">
-                Download your invoices and receipts.
-              </p>
-            </div>
-            <Button size="sm" variant="outline">
-              <ExternalLink className="mr-1.5 size-4" />
-              View all
-            </Button>
-          </div>
-          {invoices.length === 0 ? (
-            <div className="text-muted-foreground p-4 text-sm">
-              No invoices yet.
-            </div>
-          ) : (
-            <div className="divide-border/40 divide-y">
-              {invoices.map((invoice) => (
-                <div
-                  className="flex items-center justify-between p-4"
-                  key={invoice.id}
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="bg-muted flex size-10 items-center justify-center rounded-lg">
-                      <Receipt className="text-muted-foreground size-4" />
-                    </div>
-                    <div>
-                      <p className="text-foreground text-sm font-medium">
-                        {invoice.id}
-                      </p>
-                      <p className="text-muted-foreground text-xs">
-                        {invoice.date}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <span className="text-foreground text-sm font-semibold tabular-nums">
-                      {invoice.amount}
-                    </span>
-                    <span className="bg-success-subtle text-success rounded-full px-2 py-0.5 text-xs font-medium">
-                      {invoice.status}
-                    </span>
-                    <Button size="icon" variant="ghost">
-                      <Download className="size-4" />
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
-      </div>
+/** Your plan and what Flik charges. Nothing here takes a card yet. */
+export default function BillingPage() {
+  return (
+    <div className="flex max-w-2xl flex-col gap-6">
+      <Card className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <p className="text-body-sm text-muted-foreground">Your plan</p>
+          <h2 className="text-title-2">Starter</h2>
+          <p className="text-body-sm text-muted-foreground text-pretty">
+            No monthly fee. Flik keeps {STARTER_FEE_PERCENT}% of each sale.
+          </p>
+        </div>
+        <Button asChild variant="outline">
+          <Link href="/pricing">Compare plans</Link>
+        </Button>
+      </Card>
+      <FeesCard />
+      <Card className="flex flex-wrap items-center justify-between gap-4">
+        <SectionHeading
+          text="Every order you paid for, with what it cost, is in Purchases."
+          title="Your orders"
+        />
+        <Button asChild variant="outline">
+          <Link href="/buy/purchases">Open purchases</Link>
+        </Button>
+      </Card>
     </div>
   );
 }
