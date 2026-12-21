@@ -1,5 +1,5 @@
-import { AuthAdminConsole } from "@/components/super-admin/auth-admin-console";
+import { AccountsPage } from "@/components/super-admin/accounts-page";
 
 export default function SuperAdminAccountsPage() {
-  return <AuthAdminConsole />;
+  return <AccountsPage />;
 }
