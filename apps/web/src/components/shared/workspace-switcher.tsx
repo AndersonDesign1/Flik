@@ -18,18 +18,20 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { IconTile } from "@/components/ui/icon-tile";
 import { SidebarMenuButton } from "@/components/ui/sidebar";
+import type { TileTone } from "@/lib/product-kind";
 import type { WorkspaceId } from "@/lib/workspaces";
 import { availableWorkspaces, WORKSPACE_HOME } from "@/lib/workspaces";
 import { api } from "../../../convex/_generated/api";
 
 const WORKSPACE_META: Record<
   WorkspaceId,
-  { icon: PhosphorIcon; label: string }
+  { icon: PhosphorIcon; label: string; tone: TileTone }
 > = {
-  buy: { icon: ShoppingBag, label: "Buying" },
-  sell: { icon: Storefront, label: "Selling" },
-  staff: { icon: ShieldCheck, label: "Staff" },
+  buy: { icon: ShoppingBag, label: "Buying", tone: "blue" },
+  sell: { icon: Storefront, label: "Selling", tone: "violet" },
+  staff: { icon: ShieldCheck, label: "Staff", tone: "green" },
 };
 
 interface WorkspaceSwitcherProps {
@@ -54,6 +56,14 @@ export function WorkspaceSwitcher({
     detail = "Admin access";
   }
   const canStartSelling = access ? !open.includes("sell") : false;
+  // In selling the store leads and the workspace sits under it.
+  const storeLeads = showing === "sell" && current !== null && !!detail;
+  let heading = current ? meta.label : "Settings";
+  let subline = current ? detail : undefined;
+  if (storeLeads) {
+    heading = detail ?? heading;
+    subline = meta.label;
+  }
 
   return (
     <DropdownMenu>
@@ -62,17 +72,23 @@ export function WorkspaceSwitcher({
           aria-label={`Workspace: ${current ? meta.label : "Settings"}. Switch workspace`}
           size="lg"
           tooltip="Switch workspace"
+          variant="raised"
         >
-          <span className="bg-muted text-foreground flex size-8 shrink-0 items-center justify-center rounded-md">
-            <meta.icon aria-hidden className="size-4" />
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col text-start leading-tight">
-            <span className="truncate text-sm font-medium">
-              {current ? meta.label : "Settings"}
+          {showing === "sell" && detail ? (
+            <span
+              aria-hidden
+              className="bg-brand text-brand-foreground flex size-8 shrink-0 items-center justify-center rounded-md text-sm font-semibold"
+            >
+              {detail.trim().charAt(0).toUpperCase()}
             </span>
-            {detail && current ? (
+          ) : (
+            <IconTile icon={meta.icon} tone={meta.tone} />
+          )}
+          <span className="flex min-w-0 flex-1 flex-col text-start leading-tight">
+            <span className="truncate text-sm font-medium">{heading}</span>
+            {subline ? (
               <span className="text-muted-foreground truncate text-xs">
-                {detail}
+                {subline}
               </span>
             ) : null}
           </span>

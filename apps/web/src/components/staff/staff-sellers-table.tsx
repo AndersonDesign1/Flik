@@ -129,11 +129,11 @@ export function StaffSellersTable({ sellers }: StaffSellersTableProps) {
         <Table>
           <TableHeader>
             <TableRow className="border-border/20 hover:bg-transparent">
-              <TableHead className="px-6 text-xs">Store</TableHead>
-              <TableHead className="text-xs">Owner</TableHead>
-              <TableHead className="text-xs">Catalog</TableHead>
-              <TableHead className="text-xs">Status</TableHead>
-              <TableHead className="text-xs">Joined</TableHead>
+              <TableHead className="px-6">Store</TableHead>
+              <TableHead>Owner</TableHead>
+              <TableHead>Catalog</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Joined</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

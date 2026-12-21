@@ -333,6 +333,7 @@ export const listMyProducts = query({
         _id: product._id,
         slug: product.slug ?? getProductSlugForId(product.name, product._id),
         name: product.name,
+        category: product.category,
         status: product.status,
         price: product.price,
         inventory: product.files.length,

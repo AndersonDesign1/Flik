@@ -2,13 +2,13 @@
 
 import {
   ArrowsDownUpIcon as ArrowUpDown,
-  FileIcon,
-  DotsThreeIcon as MoreHorizontal,
+  CaretDownIcon as CaretDown,
 } from "@phosphor-icons/react/ssr";
 import type { ColumnDef } from "@tanstack/react-table";
 import Image from "next/image";
 import Link from "next/link";
 import type { DataTableFeatures } from "@/components/dashboard/data-table-features";
+import { ProductKindTile } from "@/components/shared/product-kind-tile";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -20,8 +20,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { kindLabel } from "@/lib/product-kind";
 
 export interface DashboardProduct {
+  /** The stored category, which picks the kind tile and its label. */
+  category?: string;
   id: string;
   image: string;
   inventory: number;
@@ -75,16 +78,21 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
       const product = row.original;
       return (
         <div className="flex min-w-0 items-center gap-3">
-          <div className="border-border bg-muted text-muted-foreground relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border">
-            {product.image ? (
+          {product.image ? (
+            <div className="border-border bg-muted relative size-8 shrink-0 overflow-hidden rounded-md border">
               <Image alt="" className="object-cover" fill src={product.image} />
-            ) : (
-              <FileIcon aria-hidden className="size-5" weight="duotone" />
-            )}
+            </div>
+          ) : (
+            <ProductKindTile category={product.category} />
+          )}
+          <div className="flex min-w-0 flex-col">
+            <span className="text-foreground truncate text-sm font-medium">
+              {product.name}
+            </span>
+            <span className="text-muted-foreground truncate text-xs">
+              {kindLabel(product.category)}
+            </span>
           </div>
-          <span className="text-foreground truncate text-sm font-medium">
-            {product.name}
-          </span>
         </div>
       );
     },
@@ -150,9 +158,13 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
       return (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button className="h-8 w-8 p-0" variant="ghost">
-              <span className="sr-only">Open menu</span>
-              <MoreHorizontal className="text-muted-foreground h-4 w-4" />
+            <Button
+              aria-label={`Manage ${product.name}`}
+              size="sm"
+              variant="quiet"
+            >
+              Manage
+              <CaretDown aria-hidden className="size-3" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">

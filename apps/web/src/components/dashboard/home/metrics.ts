@@ -74,30 +74,47 @@ const SPECS: Record<string, KpiSpec> = {
   },
 };
 
-function kpis(keys: string[], sales: Sale[], now: number): Kpi[] {
-  const from = startOfLastDays(now, 30);
-  const last30 = totalsBetween(sales, from, now + 1);
-  const prev30 = totalsBetween(sales, startOfLastDays(from - 1, 30), from);
+/** The KPI windows a seller can pick, in days. */
+export const KPI_PERIODS = [7, 14, 30] as const;
+export type KpiPeriod = (typeof KPI_PERIODS)[number];
+export const KPI_PERIOD_OPTIONS = KPI_PERIODS.map((days) => ({
+  label: `${days}d`,
+  value: String(days),
+}));
+
+function kpis(
+  keys: string[],
+  sales: Sale[],
+  now: number,
+  days: KpiPeriod
+): Kpi[] {
+  const from = startOfLastDays(now, days);
+  const current = totalsBetween(sales, from, now + 1);
+  const before = totalsBetween(sales, startOfLastDays(from - 1, days), from);
   return keys.map((key) => {
     const spec = SPECS[key];
-    const total = spec.total(last30);
+    const total = spec.total(current);
     return {
       label: spec.label,
       value: spec.value(total),
-      change: percentChange(total, spec.total(prev30)),
-      series: dailyMetric(sales, now, spec.metric),
+      change: percentChange(total, spec.total(before)),
+      series: dailyMetric(sales, now, spec.metric, days),
       format: spec.format,
+      days,
     };
   });
 }
 
 /** Home: what came in and who bought. */
-export const homeKpis = (sales: Sale[], now: number) =>
-  kpis(["sales", "earnings", "orders", "customers"], sales, now);
+export const homeKpis = (sales: Sale[], now: number, days: KpiPeriod = 30) =>
+  kpis(["sales", "earnings", "orders", "customers"], sales, now, days);
 
 /** Analytics: how the orders are shaped. */
-export const analyticsKpis = (sales: Sale[], now: number) =>
-  kpis(["sales", "orders", "average", "units"], sales, now);
+export const analyticsKpis = (
+  sales: Sale[],
+  now: number,
+  days: KpiPeriod = 30
+) => kpis(["sales", "orders", "average", "units"], sales, now, days);
 
 /** The 30 day and 12 month views of the sales line. */
 export function salesPeriods(sales: Sale[], now: number): SalesPeriod[] {

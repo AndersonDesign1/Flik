@@ -52,8 +52,9 @@ describe("totalsBetween", () => {
 
 describe("percentChange", () => {
   test("compares with the period before", () => {
-    expect(percentChange(150, 100)).toEqual({ label: "+50%", up: true });
-    expect(percentChange(50, 100)).toEqual({ label: "-50%", up: false });
+    expect(percentChange(150, 100)).toEqual({ label: "50.0%", up: true });
+    expect(percentChange(50, 100)).toEqual({ label: "50.0%", up: false });
+    expect(percentChange(1004, 1000)).toEqual({ label: "0.4%", up: true });
   });
 
   test("says nothing when there's no earlier period to compare", () => {

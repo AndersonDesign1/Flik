@@ -160,12 +160,12 @@ export function StaffProductsTable({ products }: StaffProductsTableProps) {
         <Table>
           <TableHeader>
             <TableRow className="border-border/20 hover:bg-transparent">
-              <TableHead className="px-6 text-xs">Product</TableHead>
-              <TableHead className="text-xs">Seller</TableHead>
-              <TableHead className="text-xs">Store</TableHead>
-              <TableHead className="text-xs">Status</TableHead>
-              <TableHead className="text-xs">Price</TableHead>
-              <TableHead className="text-xs">Created</TableHead>
+              <TableHead className="px-6">Product</TableHead>
+              <TableHead>Seller</TableHead>
+              <TableHead>Store</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Price</TableHead>
+              <TableHead>Created</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

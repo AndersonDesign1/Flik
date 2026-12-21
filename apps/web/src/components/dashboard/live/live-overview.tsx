@@ -3,13 +3,19 @@
 import { useQuery } from "convex/react";
 import { HomeHeader } from "@/components/dashboard/home/home-header";
 import { KpiStrip } from "@/components/dashboard/home/kpi-strip";
-import { homeKpis, salesPeriods } from "@/components/dashboard/home/metrics";
+import {
+  homeKpis,
+  KPI_PERIOD_OPTIONS,
+  salesPeriods,
+} from "@/components/dashboard/home/metrics";
 import { PayoutNudge } from "@/components/dashboard/home/payout-nudge";
 import { SalesCard } from "@/components/dashboard/home/sales-card";
 import { SetupChecklist } from "@/components/dashboard/home/setup-checklist";
 import { TopProducts } from "@/components/dashboard/home/top-products";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSession } from "@/hooks/use-auth";
+import { useKpiPeriod } from "@/hooks/use-kpi-period";
 import { setupSteps } from "@/lib/seller-home";
 import { formatMoney, topProducts, totalsBetween } from "@/lib/seller-stats";
 import { api } from "../../../../convex/_generated/api";
@@ -38,7 +44,7 @@ function HomeSkeleton() {
 export function LiveOverview() {
   const { isLoading, hasStore, sales, now, truncated } = useSellerSales();
   const { user } = useSession();
-  const store = useQuery(api.stores.getMyStore);
+  const [days, setDays] = useKpiPeriod();
   const payout = useQuery(api.payments.getMyPayoutStatus);
   const products = useQuery(api.products.listMyProducts, {
     paginationOpts: { numItems: 1, cursor: null },
@@ -63,20 +69,28 @@ export function LiveOverview() {
 
   return (
     <div className="flex flex-col gap-6">
-      <HomeHeader
-        name={user?.name}
-        storeName={store?.name}
-        storeSlug={store?.slug}
-      />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <HomeHeader days={days} name={user?.name} />
+        <SegmentedControl
+          label="Numbers for the last"
+          onChange={setDays}
+          options={KPI_PERIOD_OPTIONS}
+          value={String(days)}
+        />
+      </div>
 
       {hasSale || products === undefined ? null : (
         <SetupChecklist steps={steps} />
       )}
-      {hasSale && payout && !bankAdded ? (
-        <PayoutNudge earned={formatMoney(allTime.netMinor)} />
-      ) : null}
-
-      <KpiStrip kpis={homeKpis(sales, now)} now={now} />
+      <KpiStrip
+        alert={
+          hasSale && payout && !bankAdded ? (
+            <PayoutNudge earned={formatMoney(allTime.netMinor)} />
+          ) : undefined
+        }
+        kpis={homeKpis(sales, now, days)}
+        now={now}
+      />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">

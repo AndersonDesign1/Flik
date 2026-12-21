@@ -41,15 +41,21 @@ export const BUY_NAV: WorkspaceNavGroup[] = [
   },
 ];
 
+/** Grouped by job: running the store, then the money it makes. */
 export const SELL_NAV: WorkspaceNavGroup[] = [
   {
-    label: "Menu",
+    label: "Store",
     items: [
-      { href: "/sell", label: "Home", icon: LayoutGrid },
+      { href: "/sell", label: "Overview", icon: LayoutGrid },
       { href: "/sell/products", label: "Products", icon: Box },
-      { href: "/sell/analytics", label: "Analytics", icon: BarChart3 },
       { href: "/sell/customers", label: "Customers", icon: Users },
+    ],
+  },
+  {
+    label: "Money",
+    items: [
       { href: "/sell/payouts", label: "Payouts", icon: CreditCard },
+      { href: "/sell/analytics", label: "Analytics", icon: BarChart3 },
     ],
   },
 ];

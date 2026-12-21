@@ -7,6 +7,7 @@ import {
 import { useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -85,6 +86,7 @@ function useLeaveWarning(dirty: boolean) {
 
 function ProfileForm({ store }: { store: Store }) {
   const updateMyStore = useMutation(api.stores.updateMyStore);
+  const router = useRouter();
   const saved: Draft = {
     name: store.name,
     description: store.description ?? "",
@@ -134,6 +136,8 @@ function ProfileForm({ store }: { store: Store }) {
       });
       setDraft({});
       toast.success("Store details saved");
+      // The top bar's breadcrumb comes from the server layout.
+      router.refresh();
     } catch (caught) {
       const data = caught instanceof ConvexError ? caught.data : null;
       const message =

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { NotificationDropdown } from "@/components/dashboard/notification-dropdown";
-import { ProfileMenu } from "@/components/dashboard/profile-menu";
 import type { SearchRole } from "@/components/shared/command-palette";
 import { CommandPalette } from "@/components/shared/command-palette";
 import { Badge } from "@/components/ui/badge";
@@ -38,7 +37,11 @@ function CartButton() {
 }
 
 interface DashboardShellProps {
+  /** The area's own actions, right of search: one primary at most. */
+  actions?: ReactNode;
   children: ReactNode;
+  /** What the breadcrumb starts from, like the store's name. */
+  crumb?: string;
   /**
    * Header titles by route, longest match first, so each page names
    * itself ("Payouts") instead of the whole area ("Dashboard").
@@ -65,7 +68,9 @@ export function titleFor(
 }
 
 function DashboardContent({
+  actions,
   children,
+  crumb,
   pageTitles,
   sidebar,
   title,
@@ -83,13 +88,28 @@ function DashboardContent({
       <SidebarProvider>
         {sidebar}
         <SidebarInset>
-          <header className="border-border/30 bg-surface-1 flex h-14 items-center justify-between border-b px-4">
-            <div className="flex items-center gap-2">
+          <header className="border-border/30 bg-surface-1 flex h-14 items-center justify-between gap-3 border-b px-4">
+            <div className="flex min-w-0 items-center gap-2">
               <SidebarTrigger className="-ml-1" />
-              <div className="flex items-center gap-2">
-                <h1 className="text-foreground text-base font-semibold">
-                  {titleFor(pathname, title, pageTitles)}
-                </h1>
+              <div className="flex min-w-0 items-center gap-2">
+                <nav aria-label="Breadcrumb" className="min-w-0">
+                  <ol className="flex min-w-0 items-center gap-1.5 text-sm">
+                    <li className="text-muted-foreground hidden truncate sm:block">
+                      {crumb ?? title}
+                    </li>
+                    <li
+                      aria-hidden
+                      className="text-muted-foreground hidden sm:block"
+                    >
+                      /
+                    </li>
+                    <li className="min-w-0">
+                      <h1 className="text-foreground truncate text-sm font-medium">
+                        {titleFor(pathname, title, pageTitles)}
+                      </h1>
+                    </li>
+                  </ol>
+                </nav>
                 {showRoleBadge && !isRoleLoading && (
                   <Badge
                     className="rounded-full px-2 py-0 text-[10px] tracking-[0.14em] uppercase"
@@ -100,7 +120,7 @@ function DashboardContent({
                 )}
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               <CommandPalette searchRole={searchRole} />
               {isUser && (
                 <>
@@ -114,7 +134,7 @@ function DashboardContent({
                 </>
               )}
               <NotificationDropdown />
-              <ProfileMenu />
+              {actions}
             </div>
           </header>
 

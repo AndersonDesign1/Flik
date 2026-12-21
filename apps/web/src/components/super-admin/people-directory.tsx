@@ -269,12 +269,12 @@ export function PeopleDirectory({ people, summary }: PeopleDirectoryProps) {
         <Table>
           <TableHeader>
             <TableRow className="border-border/20 hover:bg-transparent">
-              <TableHead className="px-5 text-xs">Person</TableHead>
-              <TableHead className="text-xs">Role</TableHead>
-              <TableHead className="text-xs">Workspace</TableHead>
-              <TableHead className="text-xs">Store</TableHead>
-              <TableHead className="text-xs">Joined</TableHead>
-              <TableHead className="px-5 text-xs">Context</TableHead>
+              <TableHead className="px-5">Person</TableHead>
+              <TableHead>Role</TableHead>
+              <TableHead>Workspace</TableHead>
+              <TableHead>Store</TableHead>
+              <TableHead>Joined</TableHead>
+              <TableHead className="px-5">Context</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
