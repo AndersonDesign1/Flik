@@ -1,8 +1,33 @@
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+interface InputProps extends React.ComponentProps<"input"> {
+  /** An icon inside the start of the field, like a search glass. */
+  icon?: PhosphorIcon;
+}
+
+function Input({ className, icon: Icon, type, ...props }: InputProps) {
+  if (Icon) {
+    return (
+      <div className={cn("relative w-full", className)}>
+        <Icon
+          aria-hidden
+          className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
+        />
+        <BaseInput className="ps-9" type={type} {...props} />
+      </div>
+    );
+  }
+  return <BaseInput className={className} type={type} {...props} />;
+}
+
+function BaseInput({
+  className,
+  type,
+  ...props
+}: React.ComponentProps<"input">) {
   return (
     <input
       className={cn(
