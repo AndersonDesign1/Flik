@@ -4,11 +4,30 @@ import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
 
 import { cn } from "@/lib/utils";
 
-function Avatar({ className, ...props }: AvatarPrimitive.Root.Props) {
+const AVATAR_SIZES = {
+  sm: "size-8 text-xs",
+  md: "size-9 text-xs",
+  lg: "size-16 text-lg",
+} as const;
+
+interface AvatarProps extends AvatarPrimitive.Root.Props {
+  /** "square" for things like a store, "circle" for a person. */
+  shape?: "circle" | "square";
+  size?: keyof typeof AVATAR_SIZES;
+}
+
+function Avatar({
+  className,
+  shape = "circle",
+  size = "md",
+  ...props
+}: AvatarProps) {
   return (
     <AvatarPrimitive.Root
       className={cn(
-        "relative flex size-9 shrink-0 overflow-hidden rounded-full",
+        "relative flex shrink-0 overflow-hidden",
+        AVATAR_SIZES[size],
+        shape === "square" ? "rounded-md" : "rounded-full",
         className
       )}
       data-slot="avatar"
@@ -27,14 +46,23 @@ function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
   );
 }
 
+interface AvatarFallbackProps extends AvatarPrimitive.Fallback.Props {
+  /** "brand" fills it with the brand colour, for initials that stand in. */
+  tone?: "brand" | "muted";
+}
+
 function AvatarFallback({
   className,
+  tone = "muted",
   ...props
-}: AvatarPrimitive.Fallback.Props) {
+}: AvatarFallbackProps) {
   return (
     <AvatarPrimitive.Fallback
       className={cn(
-        "bg-surface-2 text-muted-foreground flex size-full items-center justify-center rounded-full text-xs font-medium",
+        "flex size-full items-center justify-center rounded-[inherit]",
+        tone === "brand"
+          ? "bg-brand text-brand-foreground font-semibold"
+          : "bg-surface-2 text-muted-foreground font-medium",
         className
       )}
       data-slot="avatar-fallback"

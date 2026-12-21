@@ -45,6 +45,37 @@ export function availableWorkspaces(access: WorkspaceAccess): WorkspaceId[] {
   return ids;
 }
 
+/** Where super admins land: the admin area inside staff. */
+export const ADMIN_HOME = "/staff/admin";
+
+/**
+ * What the switcher lists: each workspace this person can open, with the
+ * admin area right after staff for super admins.
+ */
+export function switcherEntries(
+  access: WorkspaceAccess & { canAccessSuperAdmin?: boolean }
+): (WorkspaceId | "admin")[] {
+  const entries: (WorkspaceId | "admin")[] = availableWorkspaces(access);
+  if (access.canAccessStaff && access.canAccessSuperAdmin) {
+    entries.push("admin");
+  }
+  return entries;
+}
+
+/** The switcher entry a page belongs to: admin pages sit inside staff. */
+export function currentEntry(
+  workspace: WorkspaceId | null,
+  pathname: string
+): WorkspaceId | "admin" | null {
+  if (
+    workspace === "staff" &&
+    (pathname === ADMIN_HOME || pathname.startsWith(`${ADMIN_HOME}/`))
+  ) {
+    return "admin";
+  }
+  return workspace;
+}
+
 export function isWorkspaceId(value: unknown): value is WorkspaceId {
   return value === "buy" || value === "sell" || value === "staff";
 }
