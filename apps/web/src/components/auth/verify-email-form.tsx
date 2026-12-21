@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { FlikLoader } from "@/components/brand/flik-loader";
 import { Button } from "@/components/ui/button";
 import {
   InputOTP,
@@ -111,8 +112,7 @@ export function VerifyEmailForm() {
   if (isSessionLoading) {
     return (
       <div className="flex flex-col items-center gap-4 py-8">
-        <span className="border-primary-violet/20 border-t-primary-violet size-8 animate-spin rounded-full border-4" />
-        <p className="text-muted-foreground text-sm">Loading…</p>
+        <FlikLoader label="Loading" size={32} />
       </div>
     );
   }
@@ -126,7 +126,9 @@ export function VerifyEmailForm() {
             <AlertTriangle className="text-error-red size-8" />
           </div>
         </div>
-        <h1 className="text-foreground text-2xl font-semibold">Wrong email</h1>
+        <h1 className="text-foreground text-title-1 text-balance">
+          Wrong email
+        </h1>
         <p className="text-muted-foreground text-sm">
           You're logged in as{" "}
           <span className="text-foreground font-medium">{user.email}</span> but
@@ -152,7 +154,7 @@ export function VerifyEmailForm() {
   if (!email) {
     return (
       <div className="flex flex-col gap-6 text-center">
-        <h1 className="text-foreground text-2xl font-semibold">
+        <h1 className="text-foreground text-title-1 text-balance">
           Sign up first
         </h1>
         <p className="text-muted-foreground text-sm">
@@ -168,7 +170,7 @@ export function VerifyEmailForm() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1 text-center">
-        <h1 className="text-foreground text-2xl font-semibold">
+        <h1 className="text-foreground text-title-1 text-balance">
           Confirm your email
         </h1>
         <p className="text-muted-foreground text-sm">
@@ -218,7 +220,7 @@ export function VerifyEmailForm() {
         <p className="text-muted-foreground text-sm">
           Didn't receive the code?{" "}
           <button
-            className="text-primary-violet font-medium hover:underline disabled:opacity-50"
+            className="text-link font-medium hover:underline disabled:opacity-50"
             disabled={isResending || resendCooldown > 0}
             onClick={handleSendOTP}
             type="button"
@@ -230,10 +232,7 @@ export function VerifyEmailForm() {
 
       <p className="text-muted-foreground text-center text-sm">
         Wrong email?{" "}
-        <Link
-          className="text-primary-violet font-medium hover:underline"
-          href="/signup"
-        >
+        <Link className="text-link font-medium hover:underline" href="/signup">
           Sign up again
         </Link>
       </p>
