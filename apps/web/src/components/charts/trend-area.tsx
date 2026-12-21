@@ -28,6 +28,14 @@ import { useChartSize } from "./use-chart-size";
 import { useHeldYScale } from "./use-held-scale";
 import { useMorphPath } from "./use-morph-path";
 
+/** Centre-to-centre room between two date labels, in pixels. */
+const X_LABEL_GAP = 64;
+/**
+ * Extra room beside the first and last date labels: they hug the plot's
+ * edges, so they sit about half a label further in than a centred one.
+ */
+const X_LABEL_EDGE_GAP = 22;
+
 interface TrendAreaProps {
   className?: string;
   data: ChartDatum[];
@@ -558,7 +566,12 @@ export function TrendArea({
         />
         <ChartXAxis
           at={xAt}
-          indices={xLabelIndices(count, plot.right - plot.left, 64)}
+          indices={xLabelIndices(
+            count,
+            plot.right - plot.left,
+            X_LABEL_GAP,
+            X_LABEL_EDGE_GAP
+          )}
           labels={model.labels}
           y={height - 6}
         />
