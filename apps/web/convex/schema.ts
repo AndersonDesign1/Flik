@@ -154,6 +154,22 @@ export default defineSchema({
     .index("by_buyer_id_product_id", ["buyerId", "productId"])
     .index("by_product_id", ["productId"]),
 
+  /** What sellers send from the Feedback page, for the team to read. */
+  feedback: defineTable({
+    userId: v.string(),
+    type: v.union(
+      v.literal("bug"),
+      v.literal("feature"),
+      v.literal("improvement"),
+      v.literal("other")
+    ),
+    subject: v.string(),
+    message: v.string(),
+    createdAt: v.float64(),
+  })
+    .index("by_created_at", ["createdAt"])
+    .index("by_user_id_created_at", ["userId", "createdAt"]),
+
   /** Bachs delivers webhooks at least once, so each event id is handled once. */
   bachs_events: defineTable({
     eventId: v.string(),

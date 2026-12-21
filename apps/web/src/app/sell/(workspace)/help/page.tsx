@@ -75,13 +75,6 @@ export default async function HelpCenterPage() {
 
   return (
     <div className="flex-1 space-y-6">
-      <div>
-        <h2 className="text-foreground text-lg font-semibold">Help centre</h2>
-        <p className="text-muted-foreground text-sm">
-          Find answers and get support for your store.
-        </p>
-      </div>
-
       <Card className="p-6">
         <div className="mx-auto max-w-xl text-center">
           <HelpCircle className="text-muted-foreground/50 mx-auto h-12 w-12" />
@@ -107,8 +100,8 @@ export default async function HelpCenterPage() {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {HELP_CATEGORIES.map((category) => (
                 <Link href={category.href} key={category.title}>
-                  <Card className="hover:bg-primary-violet-50 h-full p-5 transition-all">
-                    <category.icon className="text-muted-foreground h-8 w-8" />
+                  <Card className="hover:bg-muted h-full transition-colors">
+                    <category.icon className="text-muted-foreground size-8" />
                     <h4 className="text-foreground mt-3 text-sm font-semibold">
                       {category.title}
                     </h4>
@@ -144,7 +137,7 @@ export default async function HelpCenterPage() {
                         {article.category}
                       </p>
                     </div>
-                    <ExternalLink className="text-muted-foreground h-4 w-4" />
+                    <ExternalLink className="text-muted-foreground size-4" />
                   </Link>
                 ))}
               </div>
@@ -162,8 +155,8 @@ export default async function HelpCenterPage() {
       <Card className="p-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="bg-primary-violet-50 flex h-12 w-12 items-center justify-center rounded-lg">
-              <Mail className="text-brand h-6 w-6" />
+            <div className="bg-brand-soft text-brand flex size-12 items-center justify-center rounded-lg">
+              <Mail className="text-brand size-6" />
             </div>
             <div>
               <h4 className="text-foreground text-sm font-semibold">

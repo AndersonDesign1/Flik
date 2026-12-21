@@ -52,13 +52,6 @@ export default function BillingPage() {
 
   return (
     <div className="flex-1 space-y-6">
-      <div>
-        <h2 className="text-foreground text-lg font-semibold">Billing</h2>
-        <p className="text-muted-foreground text-sm">
-          Manage your subscription and payment methods.
-        </p>
-      </div>
-
       <div className="max-w-3xl space-y-6">
         <Card>
           <div className="border-border/30 border-b px-5 py-4">
@@ -70,8 +63,8 @@ export default function BillingPage() {
             {plan ? (
               <>
                 <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 to-orange-500">
-                    <CreditCard className="h-6 w-6 text-white" />
+                  <div className="bg-brand-soft text-brand flex size-12 items-center justify-center rounded-lg">
+                    <CreditCard className="size-6" />
                   </div>
                   <div className="space-y-1">
                     <Input
@@ -137,7 +130,7 @@ export default function BillingPage() {
               size="sm"
               variant="outline"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="size-4" />
               Add Card
             </Button>
           </div>
@@ -153,8 +146,8 @@ export default function BillingPage() {
                   key={method.id}
                 >
                   <div className="flex items-center gap-4">
-                    <div className="border-border flex h-10 w-16 items-center justify-center rounded-md border bg-white">
-                      <span className="text-sm font-bold">
+                    <div className="border-border bg-card flex h-10 w-16 items-center justify-center rounded-md border">
+                      <span className="text-sm font-semibold">
                         {method.brand || "CARD"}
                       </span>
                     </div>
@@ -218,7 +211,7 @@ export default function BillingPage() {
               </p>
             </div>
             <Button size="sm" variant="outline">
-              <ExternalLink className="mr-1.5 h-4 w-4" />
+              <ExternalLink className="mr-1.5 size-4" />
               View all
             </Button>
           </div>
@@ -234,8 +227,8 @@ export default function BillingPage() {
                   key={invoice.id}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="bg-muted flex h-10 w-10 items-center justify-center rounded-lg">
-                      <Receipt className="text-muted-foreground h-4 w-4" />
+                    <div className="bg-muted flex size-10 items-center justify-center rounded-lg">
+                      <Receipt className="text-muted-foreground size-4" />
                     </div>
                     <div>
                       <p className="text-foreground text-sm font-medium">
@@ -254,7 +247,7 @@ export default function BillingPage() {
                       {invoice.status}
                     </span>
                     <Button size="icon" variant="ghost">
-                      <Download className="h-4 w-4" />
+                      <Download className="size-4" />
                     </Button>
                   </div>
                 </div>

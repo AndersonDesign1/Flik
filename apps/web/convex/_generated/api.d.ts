@@ -12,6 +12,7 @@ import type * as auth from "../auth.js";
 import type * as authEmail from "../authEmail.js";
 import type * as authOptions from "../authOptions.js";
 import type * as dashboard from "../dashboard.js";
+import type * as feedback from "../feedback.js";
 import type * as http from "../http.js";
 import type * as lib_bachs from "../lib/bachs.js";
 import type * as lib_directory from "../lib/directory.js";
@@ -35,6 +36,7 @@ declare const fullApi: ApiFromModules<{
   authEmail: typeof authEmail;
   authOptions: typeof authOptions;
   dashboard: typeof dashboard;
+  feedback: typeof feedback;
   http: typeof http;
   "lib/bachs": typeof lib_bachs;
   "lib/directory": typeof lib_directory;
