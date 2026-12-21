@@ -31,9 +31,9 @@ function CartButton() {
       variant="ghost"
     >
       <Link aria-label="Cart" href="/cart">
-        <ShoppingCart aria-hidden className="h-5 w-5" />
+        <ShoppingCart aria-hidden className="size-5" />
         {totalItems > 0 && (
-          <span className="bg-primary text-primary-foreground absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full text-xs font-medium">
+          <span className="bg-primary text-primary-foreground absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full text-xs font-medium">
             {totalItems > 9 ? "9+" : String(totalItems)}
           </span>
         )}
@@ -145,9 +145,9 @@ function DashboardContent({
           </header>
 
           <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-            <div className="mx-auto w-full max-w-[1400px]">
+            <div className="mx-auto flex w-full max-w-350 flex-col gap-4">
               <DemoBanner />
-              {children}
+              <div>{children}</div>
             </div>
           </div>
         </SidebarInset>

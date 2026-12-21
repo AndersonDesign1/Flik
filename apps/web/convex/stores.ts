@@ -38,6 +38,7 @@ export const getMyStore = query({
     v.object({
       _id: v.id("stores"),
       _creationTime: v.number(),
+      realm: v.optional(v.literal("demo")),
       createdAt: v.number(),
       description: v.optional(v.string()),
       name: v.string(),

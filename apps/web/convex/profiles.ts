@@ -42,6 +42,7 @@ export const getProfile = query({
     v.object({
       _id: v.id("profiles"),
       _creationTime: v.number(),
+      realm: v.optional(v.literal("demo")),
       userId: v.string(),
       avatarStorageId: v.optional(v.id("_storage")),
       avatarUrl: v.optional(v.string()),

@@ -92,6 +92,14 @@ afterEach(() => {
 });
 
 describe("a demo session", () => {
+  test("opens its own profile and store", async () => {
+    signInAs(demoViewer);
+    expect((await t.query(api.profiles.getProfile, {}))?.realm).toBe("demo");
+    expect((await t.query(api.stores.getMyStore, {}))?.name).toBe(
+      "Northwind Studio"
+    );
+  });
+
   test("can't see live stores or products", async () => {
     signInAs(demoViewer);
     expect(
@@ -267,6 +275,17 @@ describe("the demo seed", () => {
     expect((await t.run((ctx) => ctx.db.get(liveStoreId)))?.name).toBe(
       "Live store"
     );
+  });
+
+  test("reuses its cover images on every reset", async () => {
+    const countFiles = () =>
+      t.run(
+        async (ctx) => (await ctx.db.system.query("_storage").collect()).length
+      );
+    const before = await countFiles();
+    await seedDemo();
+    await seedDemo();
+    expect(await countFiles()).toBe(before);
   });
 });
 

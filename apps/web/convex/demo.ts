@@ -14,7 +14,11 @@ import type { ActionCtx } from "./_generated/server";
 import { STARTER_FEE_RATE } from "./lib/bachs";
 import { buildDemoPlan, coverSvg, DEMO_COUNTS, VIEWER } from "./lib/demo/data";
 import type { REALM_TABLES } from "./lib/functions";
-import { demoInternalAction, demoInternalMutation } from "./lib/functions";
+import {
+  demoInternalAction,
+  demoInternalMutation,
+  demoInternalQuery,
+} from "./lib/functions";
 import { DEMO_VIEWER_EMAIL, isDemoEmail } from "./lib/realm";
 
 const VIEWER_NAME = "Maya Chen";
@@ -49,6 +53,28 @@ const DEMO_TABLES = [
 ] as const satisfies readonly (typeof REALM_TABLES)[number][];
 
 const demoTable = v.union(...DEMO_TABLES.map((table) => v.literal(table)));
+
+/** The covers saved by an earlier seed, by index. */
+export const savedCovers = demoInternalQuery({
+  args: {},
+  returns: v.array(
+    v.object({ index: v.number(), storageId: v.id("_storage") })
+  ),
+  handler: async (ctx) => {
+    const rows = await ctx.db.query("demo_covers").collect();
+    return rows.map(({ index, storageId }) => ({ index, storageId }));
+  },
+});
+
+/** Records a cover the seed has just stored, so later resets reuse it. */
+export const saveCover = demoInternalMutation({
+  args: { index: v.number(), storageId: v.id("_storage") },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    await ctx.db.insert("demo_covers", args);
+    return null;
+  },
+});
 
 export const clearBatch = demoInternalMutation({
   args: { table: demoTable },
@@ -342,11 +368,18 @@ export const reset = demoInternalAction({
     }
 
     const plan = buildDemoPlan(Date.now());
-    const covers: Id<"_storage">[] = [];
+    // Covers are stored once and reused, so resets don't pile up files.
+    const saved = await ctx.runQuery(internal.demo.savedCovers, {});
+    const covers = new Map(saved.map((row) => [row.index, row.storageId]));
     for (let index = 0; index < DEMO_COUNTS.viewerProducts; index += 1) {
+      if (covers.has(index)) {
+        continue;
+      }
       const blob = new Blob([coverSvg(index)], { type: "image/svg+xml" });
       // biome-ignore lint/performance/noAwaitInLoops: covers keep their order
-      covers.push(await ctx.storage.store(blob));
+      const storageId = await ctx.storage.store(blob);
+      await ctx.runMutation(internal.demo.saveCover, { index, storageId });
+      covers.set(index, storageId);
     }
 
     await ctx.runMutation(internal.demo.insertPeople, {
@@ -363,7 +396,7 @@ export const reset = demoInternalAction({
           ...store,
           products: store.products.map(({ coverIndex, ...product }) => ({
             ...product,
-            coverStorageId: covers[coverIndex],
+            coverStorageId: covers.get(coverIndex),
           })),
         })),
         viewerId,

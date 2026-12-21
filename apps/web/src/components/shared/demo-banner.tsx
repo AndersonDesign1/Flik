@@ -21,7 +21,7 @@ export function DemoBanner() {
   };
 
   return (
-    <div className="bg-brand-soft text-brand-soft-foreground mb-4 flex flex-wrap items-center gap-3 rounded-xl px-4 py-3">
+    <div className="bg-brand-soft text-brand-soft-foreground flex flex-wrap items-center gap-3 rounded-xl px-4 py-3">
       <Flask aria-hidden className="size-5 shrink-0" />
       <p className="text-body-sm flex-1 text-pretty">
         You’re in the demo. Everything here is made up and shared, so changes

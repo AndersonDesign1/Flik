@@ -202,6 +202,14 @@ export default defineSchema({
     createdAt: v.float64(),
   }).index("by_person_id", ["personId"]),
 
+  /** The seed's cover images, kept so a reset reuses them, not stores more. */
+  demo_covers: defineTable({
+    /** Demo rows carry "demo"; live rows leave it out. See convex/lib/realm.ts. */
+    realm: v.optional(v.literal("demo")),
+    index: v.number(),
+    storageId: v.id("_storage"),
+  }).index("by_index", ["index"]),
+
   bachs_events: defineTable({
     /** Demo rows carry "demo"; live rows leave it out. See convex/lib/realm.ts. */
     realm: v.optional(v.literal("demo")),

@@ -660,7 +660,7 @@ function otherOrders(
   now: number
 ): DemoOrder[] {
   const orders: DemoOrder[] = [];
-  stores.forEach((store, offset) => {
+  for (const [offset, store] of stores.entries()) {
     const count = 5 + Math.floor(random() * 50);
     for (const paidAt of orderTimes(random, count, now)) {
       orders.push({
@@ -670,7 +670,7 @@ function otherOrders(
         storeIndex: offset + 1,
       });
     }
-  });
+  }
   // The demo seller shops too, so Buying has a library to show.
   for (let offset = 0; offset < Math.min(9, stores.length); offset += 1) {
     orders.push({
