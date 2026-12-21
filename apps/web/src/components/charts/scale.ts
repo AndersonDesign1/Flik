@@ -75,28 +75,39 @@ export function holdYScale(
 
 /**
  * Which x labels to draw so they sit at least `minGap` pixels apart. The
- * first and last are always kept; a label too close to the last one goes.
+ * first and last are always kept. `edgeGap` is the extra room a label needs
+ * beside the first or last one when those hug the plot's edges, since a
+ * hugged label sits half its width further in than a centred one.
  */
-export function xLabelIndices(count: number, width: number, minGap = 64) {
+export function xLabelIndices(
+  count: number,
+  width: number,
+  minGap = 64,
+  edgeGap = 0
+) {
   if (count <= 0) {
     return [];
   }
   if (count === 1) {
     return [0];
   }
+  const last = count - 1;
   const fit = Math.max(2, Math.floor(width / minGap) + 1);
-  if (count <= fit) {
-    return Array.from({ length: count }, (_, i) => i);
-  }
-  const step = Math.ceil((count - 1) / (fit - 1));
+  const step = count <= fit ? 1 : Math.ceil(last / (fit - 1));
   const indices: number[] = [];
-  for (let i = 0; i < count - 1; i += step) {
+  for (let i = 0; i < last; i += step) {
     indices.push(i);
   }
-  const last = count - 1;
-  const spacing = width / (count - 1);
-  const previous = indices.at(-1) ?? 0;
-  if ((last - previous) * spacing < minGap && indices.length > 1) {
+  const edgeRoom = minGap + edgeGap;
+  // Pixel distance between two indices. Multiplying before dividing, with a
+  // small tolerance, keeps an exact fit (like 64px for a 64px gap) from
+  // reading as 63.999… and dropping a label it shouldn't.
+  const tooClose = (from: number, to: number) =>
+    ((to - from) * width) / last < edgeRoom - 1e-6;
+  while (indices.length > 1 && tooClose(0, indices[1])) {
+    indices.splice(1, 1);
+  }
+  while (indices.length > 1 && tooClose(indices.at(-1) ?? 0, last)) {
     indices.pop();
   }
   indices.push(last);
