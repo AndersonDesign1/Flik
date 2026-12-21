@@ -45,6 +45,8 @@ const buttonVariants = cva(
         // Icon only on phones at a 44px target, a small labelled button from
         // sm. Wrap the label in "sr-only sm:not-sr-only".
         compact: "size-11 rounded-md p-0 text-xs sm:h-8 sm:w-auto sm:px-3",
+        // A whole list row you press, like an order in a panel.
+        row: "h-auto w-full justify-start gap-3 rounded-none px-4 py-3 text-start font-normal",
       },
     },
     // After the sizes, so the store's corner style wins over their radius.

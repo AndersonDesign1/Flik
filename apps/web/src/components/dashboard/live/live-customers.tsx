@@ -1,5 +1,6 @@
 "use client";
 
+import { parseAsString, useQueryState } from "nuqs";
 import { StatStrip } from "@/components/dashboard/home/stat-strip";
 import { TableToolbar } from "@/components/shared/table-toolbar";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -20,8 +21,8 @@ import {
   startOfLastDays,
 } from "@/lib/seller-stats";
 import { downloadCsv } from "./csv";
+import { CustomerDetail } from "./customer-detail";
 import { DashboardSkeleton, NoStoreYet, TruncatedNote } from "./live-shared";
-import { SalesTable } from "./sales-table";
 import { TablePager } from "./table-pager";
 import { pageOf, useTableUrlState } from "./table-url-state";
 import { useSellerSales } from "./use-seller-sales";
@@ -42,12 +43,7 @@ function initials(name: string) {
 }
 
 const CUSTOMER_KEYS = { search: "q", page: "page", open: "customer" };
-/** The open customer's own orders, shown in their panel. */
-const CUSTOMER_ORDER_KEYS = {
-  search: "orderQ",
-  page: "orderPage",
-  open: "order",
-};
+const ORDER_KEY = "order";
 
 function exportCustomers(customers: CustomerSummary[]) {
   downloadCsv(
@@ -74,7 +70,12 @@ export function LiveCustomers() {
     setPage,
     openId: selectedId,
     setOpenId: setSelectedId,
-  } = useTableUrlState(CUSTOMER_KEYS, Object.values(CUSTOMER_ORDER_KEYS));
+  } = useTableUrlState(CUSTOMER_KEYS, [ORDER_KEY]);
+  // The order open inside the customer's panel, so a reload keeps it.
+  const [openOrderId, setOpenOrderId] = useQueryState(
+    ORDER_KEY,
+    parseAsString.withOptions({ history: "replace" })
+  );
 
   if (isLoading) {
     return <DashboardSkeleton />;
@@ -217,34 +218,15 @@ export function LiveCustomers() {
         onOpenChange={(open) => !open && setSelectedId(null)}
         open={!!selected}
       >
-        <SheetContent className="flex w-full flex-col gap-6 overflow-y-auto sm:max-w-2xl">
+        <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
           <SheetTitle className="sr-only">Customer details</SheetTitle>
           {selected ? (
-            <>
-              <div className="flex flex-col gap-1">
-                <h2 className="text-foreground text-lg font-semibold">
-                  {selected.name}
-                </h2>
-                {selected.email ? (
-                  <a
-                    className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center text-sm"
-                    href={`mailto:${selected.email}`}
-                  >
-                    {selected.email}
-                  </a>
-                ) : null}
-                <p className="text-muted-foreground text-sm">
-                  {selected.orders} {selected.orders === 1 ? "order" : "orders"}{" "}
-                  · {formatMoney(selected.spentMinor)} spent · customer since{" "}
-                  {dateFormat.format(selected.firstOrderAt)}
-                </p>
-              </div>
-              <SalesTable
-                sales={sales.filter((sale) => sale.buyerId === selected.id)}
-                title="Their orders"
-                urlKeys={CUSTOMER_ORDER_KEYS}
-              />
-            </>
+            <CustomerDetail
+              customer={selected}
+              onOpenOrder={setOpenOrderId}
+              openOrderId={openOrderId}
+              sales={sales.filter((sale) => sale.buyerId === selected.id)}
+            />
           ) : null}
         </SheetContent>
       </Sheet>
