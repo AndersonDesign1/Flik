@@ -235,7 +235,10 @@ export function OnboardingFlow() {
             transition={{ duration: DURATION.normal, ease: EASING.outQuart }}
           >
             <div className="flex flex-col gap-1">
-              <h1 className="text-title-1 text-foreground text-balance">
+              <h1
+                className="text-title-1 text-foreground text-balance"
+                id={`step-${currentStep}-title`}
+              >
                 {currentStepData.title}
               </h1>
               <p className="text-muted-foreground text-body-sm text-pretty">
@@ -243,13 +246,9 @@ export function OnboardingFlow() {
               </p>
             </div>
 
-            <div
-              aria-label={currentStepData.title}
-              className={cn(
-                "grid gap-2",
-                isMultiSelect ? "sm:grid-cols-2" : "grid-cols-1"
-              )}
-              role={isMultiSelect ? "group" : "radiogroup"}
+            <OptionGroup
+              labelledBy={`step-${currentStep}-title`}
+              multiSelect={isMultiSelect}
             >
               {currentStepData.options.map((option) => (
                 <OptionCard
@@ -260,7 +259,7 @@ export function OnboardingFlow() {
                   selected={isSelected(option.id)}
                 />
               ))}
-            </div>
+            </OptionGroup>
           </motion.div>
         </AnimatePresence>
 
@@ -308,6 +307,31 @@ interface OptionCardProps {
   selected: boolean;
 }
 
+interface OptionGroupProps {
+  children: React.ReactNode;
+  labelledBy: string;
+  multiSelect: boolean;
+}
+
+/** A radio group for one answer, or a plain group of toggles for several. */
+function OptionGroup({ children, labelledBy, multiSelect }: OptionGroupProps) {
+  return multiSelect ? (
+    <fieldset
+      aria-labelledby={labelledBy}
+      className="m-0 grid min-w-0 gap-2 border-0 p-0 sm:grid-cols-2"
+    >
+      {children}
+    </fieldset>
+  ) : (
+    <div aria-labelledby={labelledBy} className="grid gap-2" role="radiogroup">
+      {children}
+    </div>
+  );
+}
+
+const OPTION_CLASS =
+  "focus-visible:ring-ring flex min-h-14 w-full items-center gap-3 rounded-lg border p-3 text-start transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none";
+
 /** One answer: a row with an icon, a title and an optional line under it. */
 function OptionCard({
   multiSelect,
@@ -316,21 +340,14 @@ function OptionCard({
   selected,
 }: OptionCardProps) {
   const Icon = option.icon;
-  return (
-    <button
-      aria-checked={multiSelect ? undefined : selected}
-      aria-pressed={multiSelect ? selected : undefined}
-      className={cn(
-        "duration-fast flex min-h-14 w-full items-center gap-3 rounded-lg border p-3 text-start transition-colors",
-        "focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
-        selected
-          ? "border-brand bg-brand-soft"
-          : "border-border bg-card hover:bg-muted"
-      )}
-      onClick={onSelect}
-      role={multiSelect ? undefined : "radio"}
-      type="button"
-    >
+  const className = cn(
+    OPTION_CLASS,
+    selected
+      ? "border-brand bg-brand-soft"
+      : "border-border bg-card hover:bg-muted"
+  );
+  const content = (
+    <>
       <span
         className={cn(
           "duration-fast flex size-9 shrink-0 items-center justify-center rounded-md transition-colors",
@@ -363,6 +380,17 @@ function OptionCard({
       >
         {selected ? <Check className="size-3" weight="bold" /> : null}
       </span>
+    </>
+  );
+
+  // A toggle when several answers fit, a radio when only one does.
+  const state = multiSelect
+    ? { "aria-pressed": selected }
+    : { "aria-checked": selected, role: "radio" as const };
+
+  return (
+    <button className={className} onClick={onSelect} type="button" {...state}>
+      {content}
     </button>
   );
 }
