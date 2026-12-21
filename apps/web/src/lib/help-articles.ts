@@ -29,7 +29,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     topic: "Your store",
     question: "How do people find my store?",
     answer:
-      "Press Copy store link in the top bar and share it anywhere. Your published products are listed on that page.",
+      "Press Copy store link in the top bar, or the link icon on a phone, and share it anywhere. Your published products are listed on that page.",
   },
   {
     id: "store-name",

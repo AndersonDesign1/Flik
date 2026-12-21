@@ -31,7 +31,7 @@ function BaseInput({
   return (
     <input
       className={cn(
-        "bg-surface-2 text-foreground flex h-10 w-full rounded-lg px-3 py-2 text-sm",
+        "bg-surface-2 text-foreground flex h-11 w-full rounded-lg px-3 py-2 text-sm sm:h-10",
         "border-border-strong border shadow-sm",
         "transition-all duration-200",
         "placeholder:text-muted-foreground",

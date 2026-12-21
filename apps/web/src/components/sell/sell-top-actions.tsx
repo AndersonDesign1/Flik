@@ -41,14 +41,12 @@ export function SellTopActions({ storeSlug }: { storeSlug: string }) {
 
   return (
     <>
-      <Button
-        className="hidden min-h-11 sm:inline-flex sm:min-h-0"
-        onClick={copy}
-        size="sm"
-        variant="quiet"
-      >
+      <Button onClick={copy} size="compact" variant="quiet">
         {copied ? <Check aria-hidden /> : <LinkIcon aria-hidden />}
-        {copied ? "Copied" : "Copy store link"}
+        {/* On phones only the icon shows, so the help answer still applies. */}
+        <span className="sr-only sm:not-sr-only">
+          {copied ? "Copied" : "Copy store link"}
+        </span>
       </Button>
       <span aria-live="polite" className="sr-only">
         {copied ? "Store link copied" : ""}

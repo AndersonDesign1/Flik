@@ -122,11 +122,20 @@ export const markAllSeen = mutation({
       .query("profiles")
       .withIndex("by_user_id", (q) => q.eq("userId", user._id))
       .first();
+    const now = Date.now();
     if (profile) {
-      const now = Date.now();
       await ctx.db.patch(profile._id, {
         notificationsSeenAt: now,
         updatedAt: now,
+      });
+    } else {
+      // Buyers can check out before onboarding, so they may have no profile
+      // yet. Start one that only remembers this, without finishing onboarding.
+      await ctx.db.insert("profiles", {
+        createdAt: now,
+        notificationsSeenAt: now,
+        updatedAt: now,
+        userId: user._id,
       });
     }
     return null;

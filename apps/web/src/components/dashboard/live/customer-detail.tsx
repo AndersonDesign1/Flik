@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeftIcon as ArrowLeft } from "@phosphor-icons/react/ssr";
+import { useState } from "react";
 import { ProductKindTile } from "@/components/shared/product-kind-tile";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,9 @@ function productNames(sale: Sale) {
   return rest.length > 0 ? `${first.name} and ${rest.length} more` : first.name;
 }
 
+/** Orders shown at first, and added by each Show more. */
+const ORDER_PAGE = 25;
+
 /**
  * One customer in the side panel: who they are, what they spent and their
  * orders. An order opens in the same panel, with a way back.
@@ -48,6 +52,7 @@ export function CustomerDetail({
   openOrderId: string | null;
   sales: Sale[];
 }) {
+  const [shown, setShown] = useState(ORDER_PAGE);
   const categories = useProductCategories();
   const openOrder = openOrderId
     ? sales.find((sale) => sale.orderId === openOrderId)
@@ -112,7 +117,7 @@ export function CustomerDetail({
       <PanelSection title={sales.length === 1 ? "Order" : "Orders"}>
         <Card padding="none">
           <ul className="divide-border divide-y">
-            {sales.map((sale) => (
+            {sales.slice(0, shown).map((sale) => (
               <li key={sale.orderId}>
                 <Button
                   onClick={() => onOpenOrder(sale.orderId)}
@@ -139,6 +144,14 @@ export function CustomerDetail({
             ))}
           </ul>
         </Card>
+        {sales.length > shown ? (
+          <Button
+            onClick={() => setShown((count) => count + ORDER_PAGE)}
+            variant="outline"
+          >
+            Show {Math.min(ORDER_PAGE, sales.length - shown)} more
+          </Button>
+        ) : null}
       </PanelSection>
     </div>
   );

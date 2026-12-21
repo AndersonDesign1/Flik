@@ -41,6 +41,7 @@ import { Label } from "@/components/ui/label";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { checkPrices } from "@/lib/product-price";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 
@@ -394,12 +395,14 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       return;
     }
 
-    const parsedPrice = Math.max(0, parsePriceValue(priceInput, 0));
-    const parsedComparePriceRaw = parsePriceValue(comparePriceInput, 0);
-    const parsedComparePrice =
-      comparePriceInput.trim().length > 0
-        ? Math.max(0, parsedComparePriceRaw)
-        : undefined;
+    const prices = checkPrices(priceInput, comparePriceInput);
+    if (!prices.ok) {
+      toast.error(prices.message);
+      setIsSubmitting(false);
+      return;
+    }
+    const parsedPrice = prices.price;
+    const parsedComparePrice = prices.compareAtPrice;
     const trimmedSlug = slugifyProductName(slug);
 
     if (trimmedSlug.length < 3) {

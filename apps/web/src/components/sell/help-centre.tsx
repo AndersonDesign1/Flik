@@ -6,7 +6,7 @@ import {
   MagnifyingGlassIcon as Search,
 } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { useState } from "react";
+import { parseAsString, useQueryState } from "nuqs";
 import {
   Accordion,
   AccordionContent,
@@ -22,7 +22,11 @@ import { HELP_ARTICLES, searchHelp } from "@/lib/help-articles";
 
 /** Short answers you can search, and a way to ask when none fits. */
 export function HelpCentre() {
-  const [query, setQuery] = useState("");
+  // In the address, so a reload or a shared link keeps the same answers.
+  const [query, setQuery] = useQueryState(
+    "q",
+    parseAsString.withDefault("").withOptions({ history: "replace" })
+  );
   const results = searchHelp(HELP_ARTICLES, query);
 
   return (
@@ -30,7 +34,7 @@ export function HelpCentre() {
       <Input
         aria-label="Search help"
         icon={Search}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) => setQuery(event.target.value || null)}
         placeholder="Search help, like “payouts”…"
         type="search"
         value={query}

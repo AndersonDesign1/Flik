@@ -9,6 +9,7 @@ import {
   UploadSimpleIcon as Upload,
   XIcon as X,
 } from "@phosphor-icons/react/ssr";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AnimatedIcon } from "@/components/ui/animated-icon";
@@ -125,7 +126,7 @@ export function CategorySelect({
 }) {
   return (
     <Select onValueChange={onChange} value={value}>
-      <SelectTrigger id={id}>
+      <SelectTrigger className="w-full" id={id} size="lg">
         <SelectValue placeholder="Pick a category" />
       </SelectTrigger>
       <SelectContent>
@@ -202,13 +203,14 @@ export function CoverPicker({
   if (previewUrl) {
     return (
       <div className="border-border bg-muted relative aspect-video overflow-hidden rounded-lg border">
-        {/* biome-ignore lint/performance/noImgElement: previews can be local blob URLs, which next/image cannot load. */}
-        <img
+        <Image
           alt="Cover preview"
-          className="size-full object-cover"
-          height={720}
+          className="object-cover"
+          fill
+          sizes="(min-width: 1024px) 60vw, 100vw"
           src={previewUrl}
-          width={1280}
+          // Previews can be local blob URLs, which only load unoptimized.
+          unoptimized
         />
         <div className="absolute end-3 top-3">
           <Button
@@ -274,13 +276,14 @@ export function GalleryGrid({
           key={image.key}
         >
           {image.src ? (
-            // biome-ignore lint/performance/noImgElement: previews can be local blob URLs, which next/image cannot load.
-            <img
+            <Image
               alt={image.name}
-              className="size-full object-cover"
-              height={300}
+              className="object-cover"
+              fill
+              sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
               src={image.src}
-              width={400}
+              // Previews can be local blob URLs, which only load unoptimized.
+              unoptimized
             />
           ) : (
             <span className="text-muted-foreground flex size-full items-center justify-center">
@@ -367,15 +370,16 @@ export function ProductPreview({
   return (
     <Card className="flex flex-col gap-4">
       <h2 className="text-title-3">Preview</h2>
-      <div className="bg-muted aspect-video overflow-hidden rounded-lg">
+      <div className="bg-muted relative aspect-video overflow-hidden rounded-lg">
         {coverUrl ? (
-          // biome-ignore lint/performance/noImgElement: previews can be local blob URLs, which next/image cannot load.
-          <img
+          <Image
             alt=""
-            className="size-full object-cover"
-            height={720}
+            className="object-cover"
+            fill
+            sizes="(min-width: 1024px) 30vw, 100vw"
             src={coverUrl}
-            width={1280}
+            // Previews can be local blob URLs, which only load unoptimized.
+            unoptimized
           />
         ) : (
           <span className="text-muted-foreground flex size-full items-center justify-center">

@@ -22,6 +22,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { checkPrices } from "@/lib/product-price";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 
@@ -381,21 +382,13 @@ export function AddProductForm() {
       return false;
     }
 
-    const parsedPrice = Math.max(0, parsePriceValue(priceInput, 0));
-    const parsedComparePriceRaw = parsePriceValue(comparePriceInput, 0);
-    const parsedComparePrice =
-      comparePriceInput.trim().length > 0
-        ? Math.max(0, parsedComparePriceRaw)
-        : undefined;
-
-    if (
-      parsedComparePrice !== undefined &&
-      parsedComparePrice > 0 &&
-      parsedComparePrice < parsedPrice
-    ) {
-      toast.error("The “was” price needs to be at least the price.");
+    const prices = checkPrices(priceInput, comparePriceInput);
+    if (!prices.ok) {
+      toast.error(prices.message);
       return false;
     }
+    const parsedPrice = prices.price;
+    const parsedComparePrice = prices.compareAtPrice;
 
     await createProduct({
       name: trimmedName,

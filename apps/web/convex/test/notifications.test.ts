@@ -99,6 +99,14 @@ describe("notifications", () => {
     expect(feed.seenAt).toBeGreaterThan(1000);
   });
 
+  test("a buyer with no profile yet can mark all as seen", async () => {
+    const newBuyer = await createUser(t, { profile: false });
+    signInAs(newBuyer);
+    await t.mutation(api.notifications.markAllSeen, {});
+    const feed = await t.query(api.notifications.listMine, {});
+    expect(feed.seenAt).toBeGreaterThan(0);
+  });
+
   test("signed out gets an empty feed", async () => {
     signInAs(null);
     const feed = await t.query(api.notifications.listMine, {});

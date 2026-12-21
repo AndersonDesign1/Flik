@@ -690,7 +690,7 @@ export const promoteSelfToSuperAdmin = mutation({
       .withIndex("by_user_id", (q) => q.eq("userId", user._id))
       .first();
 
-    if (!profile) {
+    if (!profile?.onboardingCompleted) {
       throw new Error(
         "Complete onboarding before requesting super admin access"
       );

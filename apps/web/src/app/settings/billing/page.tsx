@@ -2,10 +2,10 @@
 
 import { useQuery } from "convex/react";
 import Link from "next/link";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useNow } from "@/hooks/use-now";
 import {
   formatMoney,
   startOfLastDays,
@@ -28,7 +28,7 @@ function SectionHeading({ text, title }: { text: string; title: string }) {
 /** What a seller paid Flik in fees over the last 30 days and all time. */
 function FeesCard() {
   const result = useQuery(api.dashboard.listMySales);
-  const [now] = useState(() => Date.now());
+  const now = useNow();
 
   if (result === undefined) {
     return <Skeleton className="h-40" />;
@@ -37,8 +37,13 @@ function FeesCard() {
     return null;
   }
 
-  const month = totalsBetween(result.sales, startOfLastDays(now, 30), now + 1);
-  const allTime = totalsBetween(result.sales, 0, now + 1);
+  // No upper bound, so a sale that lands while the page is open counts.
+  const month = totalsBetween(
+    result.sales,
+    startOfLastDays(now, 30),
+    Number.POSITIVE_INFINITY
+  );
+  const allTime = totalsBetween(result.sales, 0, Number.POSITIVE_INFINITY);
   const rows = [
     { label: "Last 30 days", totals: month },
     { label: "All time", totals: allTime },
@@ -66,7 +71,7 @@ function FeesCard() {
       </dl>
       {result.truncated ? (
         <p className="text-caption text-muted-foreground text-pretty">
-          All time counts your latest 1,000 sales.
+          These totals count your latest 1,000 sales, so both may be low.
         </p>
       ) : null}
     </Card>

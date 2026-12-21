@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNotifications } from "@/contexts/notifications-context";
+import { useNow } from "@/hooks/use-now";
 
 type Filter = "all" | "new";
 
@@ -17,7 +18,7 @@ type Filter = "all" | "new";
 export default function NotificationsPage() {
   const { markAllAsRead, notifications, unreadCount } = useNotifications();
   const [filter, setFilter] = useState<Filter>("all");
-  const [now] = useState(() => Date.now());
+  const now = useNow();
 
   if (!notifications) {
     return (
@@ -64,7 +65,7 @@ export default function NotificationsPage() {
             {shown.map((item) => (
               <li key={item.id}>
                 <Link
-                  className="hover:bg-muted focus-visible:bg-muted flex px-5 py-4 transition-colors duration-150 outline-none"
+                  className="hover:bg-muted focus-visible:bg-muted focus-visible:ring-ring flex px-5 py-4 transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-inset"
                   href={item.href}
                 >
                   <NotificationRow item={item} now={now} />
