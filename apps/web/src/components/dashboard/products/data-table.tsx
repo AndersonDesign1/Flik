@@ -105,7 +105,7 @@ export function DataTable<TData extends RowData>({
   const shownCount = table.getFilteredRowModel().rows.length;
   let countLabel = `${shownCount} shown`;
   if (isLoading) {
-    countLabel = "";
+    countLabel = "Loading products…";
   } else if (selectedCount > 0) {
     countLabel = `${selectedCount} of ${shownCount} selected`;
   }
@@ -240,7 +240,9 @@ export function DataTable<TData extends RowData>({
 
       {/* Pagination */}
       <div className="flex items-center justify-between py-2">
-        <p className="text-muted-foreground text-sm">{countLabel}</p>
+        <p aria-live="polite" className="text-muted-foreground text-sm">
+          {countLabel}
+        </p>
         <div className="flex items-center gap-2">
           <Button
             disabled={!canPrevious}
