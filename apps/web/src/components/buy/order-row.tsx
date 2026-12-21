@@ -28,10 +28,13 @@ export function orderTitle(items: BuyerOrder["items"]) {
 
 /** One paid order: what it was, who sold it, when, the total and a link. */
 export function OrderRow({ order }: { order: BuyerOrder }) {
-  const total = formatMoney(
-    Math.round(order.amount * 100),
-    order.currency.toUpperCase()
-  );
+  const total =
+    order.amount === 0
+      ? "Free"
+      : formatMoney(
+          Math.round(order.amount * 100),
+          order.currency.toUpperCase()
+        );
   return (
     <li>
       <Link
@@ -48,7 +51,7 @@ export function OrderRow({ order }: { order: BuyerOrder }) {
           </span>
         </span>
         <span className="text-foreground text-sm font-medium tabular-nums">
-          {order.amount === 0 ? "Free" : total}
+          {total}
         </span>
         <ArrowRight aria-hidden className="text-muted-foreground size-4" />
       </Link>
