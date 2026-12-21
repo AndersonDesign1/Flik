@@ -52,7 +52,6 @@ export default function BillingPage() {
 
   return (
     <div className="flex-1 space-y-6">
-
       <div className="max-w-3xl space-y-6">
         <Card>
           <div className="border-border/30 border-b px-5 py-4">
@@ -147,7 +146,7 @@ export default function BillingPage() {
                   key={method.id}
                 >
                   <div className="flex items-center gap-4">
-                    <div className="border-border flex h-10 w-16 items-center justify-center rounded-md border bg-card">
+                    <div className="border-border bg-card flex h-10 w-16 items-center justify-center rounded-md border">
                       <span className="text-sm font-semibold">
                         {method.brand || "CARD"}
                       </span>

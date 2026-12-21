@@ -475,14 +475,14 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
   if (product === undefined) {
     return (
       <div className="flex min-h-[320px] items-center justify-center">
-        <Loader2 className="size-6 animate-spin text-muted-foreground" />
+        <Loader2 className="text-muted-foreground size-6 animate-spin" />
       </div>
     );
   }
 
   if (product === null) {
     return (
-      <div className="rounded-lg border border-border bg-card p-6 text-sm text-muted-foreground">
+      <div className="border-border bg-card text-muted-foreground rounded-lg border p-6 text-sm">
         Product not found.
       </div>
     );
@@ -534,7 +534,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           <Link
-            className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:bg-muted"
+            className="border-border bg-card text-muted-foreground hover:bg-muted flex size-10 shrink-0 items-center justify-center rounded-lg border transition-colors"
             href="/sell/products"
           >
             <ArrowLeft className="size-4" />
@@ -543,7 +543,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
             <h1 className="text-title-1 text-foreground text-balance">
               Edit Product
             </h1>
-            <p className="hidden text-sm text-muted-foreground sm:block">
+            <p className="text-muted-foreground hidden text-sm sm:block">
               Update your product details
             </p>
           </div>
@@ -608,8 +608,8 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
         <div className="space-y-6 lg:col-span-2">
           <Card className="p-6">
             <div className="mb-6 flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
-                <FileText className="size-5 text-muted-foreground" />
+              <div className="bg-muted flex size-10 items-center justify-center rounded-lg">
+                <FileText className="text-muted-foreground size-5" />
               </div>
               <div>
                 <h2 className="text-foreground font-medium">
@@ -641,9 +641,9 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                   }}
                   value={slug}
                 />
-                <p className="text-xs text-muted-foreground">
+                <p className="text-muted-foreground text-xs">
                   Public link:{" "}
-                  <span className="font-medium text-foreground">
+                  <span className="text-foreground font-medium">
                     /products/{slug || "your-product"}
                   </span>
                 </p>
@@ -652,7 +652,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
               <div className="space-y-2">
                 <Label htmlFor="description">Description</Label>
                 <textarea
-                  className="min-h-[150px] w-full resize-none rounded-lg border border-border bg-card px-4 py-3 text-sm placeholder:text-muted-foreground focus:border-ring focus:ring-0 focus:outline-none"
+                  className="border-border bg-card placeholder:text-muted-foreground focus:border-ring min-h-[150px] w-full resize-none rounded-lg border px-4 py-3 text-sm focus:ring-0 focus:outline-none"
                   id="description"
                   onChange={(event) => setDescription(event.target.value)}
                   required={status === "active"}
@@ -693,8 +693,8 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
 
           <Card className="p-6">
             <div className="mb-6 flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
-                <ImageIcon className="size-5 text-muted-foreground" />
+              <div className="bg-muted flex size-10 items-center justify-center rounded-lg">
+                <ImageIcon className="text-muted-foreground size-5" />
               </div>
               <div>
                 <h2 className="text-foreground font-medium">Gallery images</h2>
@@ -706,7 +706,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                   {galleryImages.map((image, index) => (
                     <div
-                      className="relative overflow-hidden rounded-xl border border-border bg-muted"
+                      className="border-border bg-muted relative overflow-hidden rounded-xl border"
                       key={image.storageId}
                     >
                       {image.url ? (
@@ -719,12 +719,12 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                           width={400}
                         />
                       ) : (
-                        <div className="flex aspect-[4/3] items-center justify-center text-muted-foreground">
+                        <div className="text-muted-foreground flex aspect-[4/3] items-center justify-center">
                           <ImageIcon className="size-8" />
                         </div>
                       )}
                       <button
-                        className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-full bg-card/95 shadow-sm transition hover:bg-card"
+                        className="bg-card/95 hover:bg-card absolute top-3 right-3 flex size-8 items-center justify-center rounded-full shadow-sm transition"
                         onClick={() => {
                           removeGalleryImage(index).catch(() => undefined);
                         }}
@@ -736,13 +736,13 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                   ))}
                 </div>
               ) : (
-                <div className="rounded-xl border border-dashed border-border bg-surface-2 px-4 py-6 text-center text-sm text-muted-foreground">
+                <div className="border-border bg-surface-2 text-muted-foreground rounded-xl border border-dashed px-4 py-6 text-center text-sm">
                   No extra gallery images yet.
                 </div>
               )}
 
               <button
-                className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border p-4 text-muted-foreground transition-colors hover:border-border-strong hover:bg-muted"
+                className="border-border text-muted-foreground hover:border-border-strong hover:bg-muted flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed p-4 transition-colors"
                 onClick={() => galleryInputRef.current?.click()}
                 type="button"
               >
@@ -754,8 +754,8 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
 
           <Card className="p-6">
             <div className="mb-6 flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
-                <ImageIcon className="size-5 text-muted-foreground" />
+              <div className="bg-muted flex size-10 items-center justify-center rounded-lg">
+                <ImageIcon className="text-muted-foreground size-5" />
               </div>
               <div>
                 <h2 className="text-foreground font-medium">Cover image</h2>
@@ -763,7 +763,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
             </div>
 
             {coverPreviewUrl ? (
-              <div className="relative aspect-video overflow-hidden rounded-xl border border-border bg-muted">
+              <div className="border-border bg-muted relative aspect-video overflow-hidden rounded-xl border">
                 {/* biome-ignore lint/performance/noImgElement: remote and object URL previews */}
                 <img
                   alt="Product cover preview"
@@ -773,7 +773,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                   width={1280}
                 />
                 <button
-                  className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-full bg-card shadow-md"
+                  className="bg-card absolute top-3 right-3 flex size-8 items-center justify-center rounded-full shadow-md"
                   onClick={() => {
                     removeCover().catch(() => undefined);
                   }}
@@ -784,18 +784,18 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
               </div>
             ) : (
               <button
-                className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border bg-surface-2 transition-colors hover:border-border-strong hover:bg-muted"
+                className="border-border bg-surface-2 hover:border-border-strong hover:bg-muted flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed transition-colors"
                 onClick={() => coverInputRef.current?.click()}
                 type="button"
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-card shadow-sm">
-                  <Upload className="size-5 text-muted-foreground" />
+                <div className="bg-card flex h-12 w-12 items-center justify-center rounded-full shadow-sm">
+                  <Upload className="text-muted-foreground size-5" />
                 </div>
                 <div className="text-center">
-                  <p className="text-sm font-medium text-foreground">
+                  <p className="text-foreground text-sm font-medium">
                     Click to upload cover image
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-muted-foreground text-xs">
                     PNG, JPG, WEBP up to 10MB (1280x720 recommended)
                   </p>
                 </div>
@@ -805,9 +805,9 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
 
           <Card className="p-6">
             <div className="mb-6 flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
+              <div className="bg-muted flex size-10 items-center justify-center rounded-lg">
                 <AnimatedIcon
-                  className="size-5 text-muted-foreground"
+                  className="text-muted-foreground size-5"
                   icon={Upload}
                   movement="lift"
                 />
@@ -820,18 +820,18 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
             <div className="space-y-4">
               {files.map((file, index) => (
                 <div
-                  className="flex items-center justify-between rounded-lg border border-border bg-surface-2 p-4"
+                  className="border-border bg-surface-2 flex items-center justify-between rounded-lg border p-4"
                   key={file.storageId}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-lg bg-card">
-                      <FileText className="size-5 text-muted-foreground" />
+                    <div className="bg-card flex size-10 items-center justify-center rounded-lg">
+                      <FileText className="text-muted-foreground size-5" />
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-foreground">
+                      <p className="text-foreground text-sm font-medium">
                         {file.fileName}
                       </p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-muted-foreground text-xs">
                         {(file.fileSize / (1024 * 1024)).toFixed(2)} MB
                       </p>
                     </div>
@@ -849,7 +849,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
               ))}
 
               <button
-                className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border p-4 text-muted-foreground transition-colors hover:border-border-strong hover:bg-muted"
+                className="border-border text-muted-foreground hover:border-border-strong hover:bg-muted flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed p-4 transition-colors"
                 onClick={() => fileInputRef.current?.click()}
                 type="button"
               >
@@ -863,8 +863,8 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
         <div className="space-y-6">
           <Card className="p-6">
             <div className="mb-6 flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
-                <DollarSign className="size-5 text-muted-foreground" />
+              <div className="bg-muted flex size-10 items-center justify-center rounded-lg">
+                <DollarSign className="text-muted-foreground size-5" />
               </div>
               <div>
                 <h2 className="text-foreground font-medium">Pricing</h2>
@@ -915,7 +915,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
           </Card>
 
           <Card className="p-6">
-            <h3 className="mb-4 text-foreground font-medium">Product status</h3>
+            <h3 className="text-foreground mb-4 font-medium">Product status</h3>
             <div className="space-y-3">
               <label className="flex items-center gap-3">
                 <input
@@ -925,7 +925,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                   type="radio"
                 />
                 <div>
-                  <span className="text-sm font-medium text-foreground">
+                  <span className="text-foreground text-sm font-medium">
                     Published
                   </span>
                 </div>
@@ -938,7 +938,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                   type="radio"
                 />
                 <div>
-                  <span className="text-sm font-medium text-foreground">
+                  <span className="text-foreground text-sm font-medium">
                     Draft
                   </span>
                 </div>

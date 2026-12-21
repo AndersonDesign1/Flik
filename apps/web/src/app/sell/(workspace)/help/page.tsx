@@ -75,7 +75,6 @@ export default async function HelpCenterPage() {
 
   return (
     <div className="flex-1 space-y-6">
-
       <Card className="p-6">
         <div className="mx-auto max-w-xl text-center">
           <HelpCircle className="text-muted-foreground/50 mx-auto h-12 w-12" />

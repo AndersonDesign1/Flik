@@ -523,7 +523,7 @@ export function AddProductForm() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           <Link
-            className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:bg-muted"
+            className="border-border bg-card text-muted-foreground hover:bg-muted flex size-10 shrink-0 items-center justify-center rounded-lg border transition-colors"
             href="/sell/products"
           >
             <ArrowLeft className="size-4" />
@@ -532,14 +532,14 @@ export function AddProductForm() {
             <h1 className="text-title-1 text-foreground text-balance">
               Add New Product
             </h1>
-            <p className="hidden text-sm text-muted-foreground sm:block">
+            <p className="text-muted-foreground hidden text-sm sm:block">
               Create a new digital product to sell
             </p>
           </div>
         </div>
         <div className="flex gap-2 sm:gap-3">
           <Button
-            className="flex-1 border-border sm:flex-none"
+            className="border-border flex-1 sm:flex-none"
             disabled={isSavingDraft || isSubmitting}
             onClick={() => {
               handleSaveDraft().catch(() => undefined);
@@ -579,14 +579,14 @@ export function AddProductForm() {
         <div className="space-y-6 lg:col-span-2">
           <Card className="p-6">
             <div className="mb-6 flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
-                <FileText className="size-5 text-muted-foreground" />
+              <div className="bg-muted flex size-10 items-center justify-center rounded-lg">
+                <FileText className="text-muted-foreground size-5" />
               </div>
               <div>
                 <h2 className="text-foreground font-medium">
                   Product Information
                 </h2>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-muted-foreground text-sm">
                   Basic details about your product
                 </p>
               </div>
@@ -617,9 +617,9 @@ export function AddProductForm() {
                   placeholder="ultimate-design-system"
                   value={slug}
                 />
-                <p className="text-xs text-muted-foreground">
+                <p className="text-muted-foreground text-xs">
                   Public link:{" "}
-                  <span className="font-medium text-foreground">
+                  <span className="text-foreground font-medium">
                     /products/{slug || "your-product"}
                   </span>
                 </p>
@@ -628,7 +628,7 @@ export function AddProductForm() {
               <div className="space-y-2">
                 <Label htmlFor="description">Description</Label>
                 <textarea
-                  className="min-h-[150px] w-full resize-none rounded-lg border border-border bg-card px-4 py-3 text-sm placeholder:text-muted-foreground focus:border-ring focus:ring-0 focus:outline-none"
+                  className="border-border bg-card placeholder:text-muted-foreground focus:border-ring min-h-[150px] w-full resize-none rounded-lg border px-4 py-3 text-sm focus:ring-0 focus:outline-none"
                   id="description"
                   onChange={(event) => setDescription(event.target.value)}
                   placeholder="Describe your product in detail. What's included? Who is it for?"
@@ -674,12 +674,12 @@ export function AddProductForm() {
 
           <Card className="p-6">
             <div className="mb-6 flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
-                <ImageIcon className="size-5 text-muted-foreground" />
+              <div className="bg-muted flex size-10 items-center justify-center rounded-lg">
+                <ImageIcon className="text-muted-foreground size-5" />
               </div>
               <div>
                 <h2 className="text-foreground font-medium">Gallery images</h2>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-muted-foreground text-sm">
                   Add extra screenshots or product previews
                 </p>
               </div>
@@ -690,7 +690,7 @@ export function AddProductForm() {
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                   {galleryImages.map((image, index) => (
                     <div
-                      className="group relative overflow-hidden rounded-xl border border-border bg-muted"
+                      className="group border-border bg-muted relative overflow-hidden rounded-xl border"
                       key={image.storageId}
                     >
                       {/* biome-ignore lint/performance/noImgElement: previews are local blob URLs, which next/image cannot load. */}
@@ -701,7 +701,7 @@ export function AddProductForm() {
                         src={image.previewUrl}
                       />
                       <button
-                        className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-full bg-card/95 shadow-sm transition hover:bg-card"
+                        className="bg-card/95 hover:bg-card absolute top-3 right-3 flex size-8 items-center justify-center rounded-full shadow-sm transition"
                         onClick={() => {
                           removeGalleryImage(index).catch(() => undefined);
                         }}
@@ -713,13 +713,13 @@ export function AddProductForm() {
                   ))}
                 </div>
               ) : (
-                <div className="rounded-xl border border-dashed border-border bg-surface-2 px-4 py-6 text-center text-sm text-muted-foreground">
+                <div className="border-border bg-surface-2 text-muted-foreground rounded-xl border border-dashed px-4 py-6 text-center text-sm">
                   Add supporting images to make the storefront page feel richer.
                 </div>
               )}
 
               <button
-                className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border p-4 text-muted-foreground transition-colors hover:border-border-strong hover:bg-muted"
+                className="border-border text-muted-foreground hover:border-border-strong hover:bg-muted flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed p-4 transition-colors"
                 onClick={() => galleryInputRef.current?.click()}
                 type="button"
               >
@@ -731,19 +731,19 @@ export function AddProductForm() {
 
           <Card className="p-6">
             <div className="mb-6 flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
-                <ImageIcon className="size-5 text-muted-foreground" />
+              <div className="bg-muted flex size-10 items-center justify-center rounded-lg">
+                <ImageIcon className="text-muted-foreground size-5" />
               </div>
               <div>
                 <h2 className="text-foreground font-medium">Cover image</h2>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-muted-foreground text-sm">
                   This will be displayed on your product page
                 </p>
               </div>
             </div>
 
             {coverPreviewUrl ? (
-              <div className="relative aspect-video overflow-hidden rounded-xl border border-border bg-muted">
+              <div className="border-border bg-muted relative aspect-video overflow-hidden rounded-xl border">
                 {/* biome-ignore lint/performance/noImgElement: local object URL preview for in-form upload */}
                 <img
                   alt="Product cover preview"
@@ -753,7 +753,7 @@ export function AddProductForm() {
                   width={1280}
                 />
                 <button
-                  className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-full bg-card shadow-md"
+                  className="bg-card absolute top-3 right-3 flex size-8 items-center justify-center rounded-full shadow-md"
                   onClick={() => {
                     removeCover().catch(() => undefined);
                   }}
@@ -764,18 +764,18 @@ export function AddProductForm() {
               </div>
             ) : (
               <button
-                className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border bg-surface-2 transition-colors hover:border-border-strong hover:bg-muted"
+                className="border-border bg-surface-2 hover:border-border-strong hover:bg-muted flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed transition-colors"
                 onClick={() => coverInputRef.current?.click()}
                 type="button"
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-card shadow-sm">
-                  <Upload className="size-5 text-muted-foreground" />
+                <div className="bg-card flex h-12 w-12 items-center justify-center rounded-full shadow-sm">
+                  <Upload className="text-muted-foreground size-5" />
                 </div>
                 <div className="text-center">
-                  <p className="text-sm font-medium text-foreground">
+                  <p className="text-foreground text-sm font-medium">
                     Click to upload cover image
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-muted-foreground text-xs">
                     PNG, JPG, WEBP up to 10MB (1280x720 recommended)
                   </p>
                 </div>
@@ -785,16 +785,16 @@ export function AddProductForm() {
 
           <Card className="p-6">
             <div className="mb-6 flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
+              <div className="bg-muted flex size-10 items-center justify-center rounded-lg">
                 <AnimatedIcon
-                  className="size-5 text-muted-foreground"
+                  className="text-muted-foreground size-5"
                   icon={Upload}
                   movement="lift"
                 />
               </div>
               <div>
                 <h2 className="text-foreground font-medium">Product files</h2>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-muted-foreground text-sm">
                   Upload the files customers will download
                 </p>
               </div>
@@ -803,18 +803,18 @@ export function AddProductForm() {
             <div className="space-y-4">
               {files.map((file, index) => (
                 <div
-                  className="flex items-center justify-between rounded-lg border border-border bg-surface-2 p-4"
+                  className="border-border bg-surface-2 flex items-center justify-between rounded-lg border p-4"
                   key={file.storageId}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-lg bg-card">
-                      <FileText className="size-5 text-muted-foreground" />
+                    <div className="bg-card flex size-10 items-center justify-center rounded-lg">
+                      <FileText className="text-muted-foreground size-5" />
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-foreground">
+                      <p className="text-foreground text-sm font-medium">
                         {file.fileName}
                       </p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-muted-foreground text-xs">
                         {(file.fileSize / (1024 * 1024)).toFixed(2)} MB
                       </p>
                     </div>
@@ -832,7 +832,7 @@ export function AddProductForm() {
               ))}
 
               <button
-                className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border p-4 text-muted-foreground transition-colors hover:border-border-strong hover:bg-muted"
+                className="border-border text-muted-foreground hover:border-border-strong hover:bg-muted flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed p-4 transition-colors"
                 onClick={() => fileInputRef.current?.click()}
                 type="button"
               >
@@ -846,12 +846,14 @@ export function AddProductForm() {
         <div className="space-y-6">
           <Card className="p-6">
             <div className="mb-6 flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
-                <DollarSign className="size-5 text-muted-foreground" />
+              <div className="bg-muted flex size-10 items-center justify-center rounded-lg">
+                <DollarSign className="text-muted-foreground size-5" />
               </div>
               <div>
                 <h2 className="text-foreground font-medium">Pricing</h2>
-                <p className="text-sm text-muted-foreground">Set your product price</p>
+                <p className="text-muted-foreground text-sm">
+                  Set your product price
+                </p>
               </div>
             </div>
 
@@ -859,7 +861,7 @@ export function AddProductForm() {
               <div className="space-y-2">
                 <Label htmlFor="price">Price (USD)</Label>
                 <div className="relative">
-                  <span className="absolute top-1/2 left-4 -translate-y-1/2 text-muted-foreground">
+                  <span className="text-muted-foreground absolute top-1/2 left-4 -translate-y-1/2">
                     $
                   </span>
                   <Input
@@ -881,7 +883,7 @@ export function AddProductForm() {
                   Compare-at Price (optional)
                 </Label>
                 <div className="relative">
-                  <span className="absolute top-1/2 left-4 -translate-y-1/2 text-muted-foreground">
+                  <span className="text-muted-foreground absolute top-1/2 left-4 -translate-y-1/2">
                     $
                   </span>
                   <Input
@@ -897,22 +899,22 @@ export function AddProductForm() {
                     value={comparePriceInput}
                   />
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-muted-foreground text-xs">
                   Shows as original price with discount
                 </p>
               </div>
 
-              <div className="border-t border-border pt-4">
+              <div className="border-border border-t pt-4">
                 <label className="flex items-center gap-3">
                   <input
                     checked={allowCustomPrice}
-                    className="size-4 rounded border-border-strong"
+                    className="border-border-strong size-4 rounded"
                     onChange={(event) =>
                       setAllowCustomPrice(event.target.checked)
                     }
                     type="checkbox"
                   />
-                  <span className="text-sm text-foreground">
+                  <span className="text-foreground text-sm">
                     Allow customers to pay what they want
                   </span>
                 </label>
@@ -921,13 +923,13 @@ export function AddProductForm() {
           </Card>
 
           <Card className="overflow-hidden">
-            <div className="border-b border-border bg-surface-2 px-6 py-4">
-              <h3 className="text-sm font-medium text-foreground">
+            <div className="border-border bg-surface-2 border-b px-6 py-4">
+              <h3 className="text-foreground text-sm font-medium">
                 Product Preview
               </h3>
             </div>
             <div className="p-4">
-              <div className="aspect-video overflow-hidden rounded-lg bg-muted">
+              <div className="bg-muted aspect-video overflow-hidden rounded-lg">
                 {coverPreviewUrl ? (
                   // biome-ignore lint/performance/noImgElement: local object URL preview for in-form upload
                   <img
@@ -938,7 +940,7 @@ export function AddProductForm() {
                     width={1280}
                   />
                 ) : (
-                  <div className="flex h-full items-center justify-center text-muted-foreground">
+                  <div className="text-muted-foreground flex h-full items-center justify-center">
                     <ImageIcon className="size-8" />
                   </div>
                 )}
@@ -947,7 +949,7 @@ export function AddProductForm() {
                 <p className="text-foreground font-medium">
                   {name.trim() || "Your Product Name"}
                 </p>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="text-muted-foreground mt-1 text-sm">
                   {new Intl.NumberFormat("en-US", {
                     style: "currency",
                     currency: "USD",

@@ -74,7 +74,6 @@ export default function ProfilePage() {
 
   return (
     <div className="flex-1 space-y-6">
-
       <div className="max-w-2xl space-y-6">
         <Card>
           <div className="border-border/30 border-b px-5 py-4">
