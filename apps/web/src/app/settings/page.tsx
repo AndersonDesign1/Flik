@@ -1,13 +1,7 @@
 "use client";
 
-import {
-  CameraIcon as Camera,
-  EnvelopeSimpleIcon as Mail,
-  MapPinIcon as MapPin,
-  PhoneIcon as Phone,
-  UserIcon as User,
-} from "@phosphor-icons/react/ssr";
-import type { ChangeEvent } from "react";
+import { CircleNotchIcon as Loader } from "@phosphor-icons/react/ssr";
+import type { ChangeEvent, FormEvent } from "react";
 import { useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -15,276 +9,338 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getInitials, useProfileSettings } from "@/hooks/use-profile-settings";
 
-export default function ProfilePage() {
-  const {
-    user,
-    profile,
-    firstName,
-    setFirstName,
-    lastName,
-    setLastName,
-    phone,
-    setPhone,
-    location,
-    setLocation,
-    fullName,
-    isProfileReady,
-    isSavingProfile,
-    saveProfile,
-    isUploadingAvatar,
-    uploadAvatar,
-    removeAvatar,
-    isChangingPassword,
-    canChangePassword,
-    changePassword,
-  } = useProfileSettings();
+type Settings = ReturnType<typeof useProfileSettings>;
+
+const MIN_PASSWORD = 8;
+
+function SectionHeading({ text, title }: { text: string; title: string }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <h2 className="text-title-3">{title}</h2>
+      <p className="text-body-sm text-muted-foreground text-pretty">{text}</p>
+    </div>
+  );
+}
+
+function Spinner({ show }: { show: boolean }) {
+  return show ? <Loader aria-hidden className="size-4 animate-spin" /> : null;
+}
+
+function PhotoCard({ settings }: { settings: Settings }) {
+  const { fullName, isUploadingAvatar, profile, removeAvatar, user } = settings;
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const photo = profile?.avatarUrl ?? user?.image ?? undefined;
+  const name = fullName || user?.name || "Your account";
 
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-
-  const handlePasswordSubmit = async () => {
-    const changed = await changePassword({
-      currentPassword,
-      newPassword,
-      confirmPassword,
-    });
-
-    if (changed) {
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-    }
-  };
-
-  const handleAvatarFileChange = async (
-    event: ChangeEvent<HTMLInputElement>
-  ) => {
+  const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (!file) {
-      return;
+    if (file) {
+      await settings.uploadAvatar(file);
     }
-
-    await uploadAvatar(file);
     event.target.value = "";
   };
 
   return (
-    <div className="flex-1 space-y-6">
-      <div className="max-w-2xl space-y-6">
-        <Card>
-          <div className="border-border/30 border-b px-5 py-4">
-            <h3 className="text-foreground text-sm font-semibold">
-              Profile Picture
-            </h3>
-            <p className="text-muted-foreground mt-0.5 text-xs">
-              This will be displayed on your profile.
-            </p>
-          </div>
-          <div className="flex items-center gap-6 p-5">
-            <div className="relative">
-              <Avatar className="size-20">
-                <AvatarImage
-                  alt="Profile"
-                  src={profile?.avatarUrl ?? user?.image ?? ""}
-                />
-                <AvatarFallback className="bg-brand text-brand-foreground text-lg">
-                  {getInitials(fullName || user?.name)}
-                </AvatarFallback>
-              </Avatar>
-              <button
-                className="border-border bg-background hover:bg-muted absolute right-0 bottom-0 flex size-7 items-center justify-center rounded-full border shadow-sm transition-colors"
-                disabled={isUploadingAvatar}
-                onClick={() => fileInputRef.current?.click()}
-                type="button"
-              >
-                <Camera className="text-foreground size-3.5" />
-              </button>
-              <input
-                accept="image/*"
-                className="hidden"
-                onChange={handleAvatarFileChange}
-                ref={fileInputRef}
-                type="file"
-              />
-            </div>
-            <div>
-              <p className="text-foreground text-sm font-medium">
-                {fullName || user?.name || "Unnamed User"}
-              </p>
-              <p className="text-muted-foreground text-xs">
-                Upload a new avatar or remove the current one.
-              </p>
-              <div className="mt-2 flex items-center gap-2">
-                <Button
-                  disabled={isUploadingAvatar}
-                  onClick={() => fileInputRef.current?.click()}
-                  size="sm"
-                  variant="outline"
-                >
-                  Upload
-                </Button>
-                <Button
-                  disabled={
-                    isUploadingAvatar || !(profile?.avatarUrl || user?.image)
-                  }
-                  onClick={removeAvatar}
-                  size="sm"
-                  variant="ghost"
-                >
-                  Remove
-                </Button>
-              </div>
-            </div>
-          </div>
-        </Card>
-
-        <Card>
-          <div className="border-border/30 border-b px-5 py-4">
-            <h3 className="text-foreground text-sm font-semibold">
-              Personal Information
-            </h3>
-            <p className="text-muted-foreground mt-0.5 text-xs">
-              Update your personal details.
-            </p>
-          </div>
-          <div className="space-y-4 p-5">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="firstName">First name</Label>
-                <div className="relative">
-                  <User className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-                  <Input
-                    className="pl-9"
-                    id="firstName"
-                    onChange={(event) => setFirstName(event.target.value)}
-                    value={firstName}
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="lastName">Last name</Label>
-                <Input
-                  id="lastName"
-                  onChange={(event) => setLastName(event.target.value)}
-                  value={lastName}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="email">Email address</Label>
-              <div className="relative">
-                <Mail className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-                <Input
-                  className="pl-9"
-                  id="email"
-                  readOnly
-                  type="email"
-                  value={user?.email ?? ""}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="phone">Phone number</Label>
-              <div className="relative">
-                <Phone className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-                <Input
-                  className="pl-9"
-                  id="phone"
-                  onChange={(event) => setPhone(event.target.value)}
-                  type="tel"
-                  value={phone}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="location">Location</Label>
-              <div className="relative">
-                <MapPin className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-                <Input
-                  className="pl-9"
-                  id="location"
-                  onChange={(event) => setLocation(event.target.value)}
-                  value={location}
-                />
-              </div>
-            </div>
-          </div>
-          <div className="border-border/30 bg-surface-2/30 border-t px-5 py-4">
+    <Card className="flex flex-col gap-5">
+      <SectionHeading
+        text="Shown in your sidebar and account menu."
+        title="Profile photo"
+      />
+      <div className="flex flex-wrap items-center gap-4">
+        <Avatar size="lg">
+          {photo ? <AvatarImage alt="" src={photo} /> : null}
+          <AvatarFallback tone="brand">{getInitials(name)}</AvatarFallback>
+        </Avatar>
+        <div className="flex min-w-0 flex-col gap-2">
+          <p className="text-body-sm truncate font-medium">{name}</p>
+          <div className="flex flex-wrap items-center gap-2">
             <Button
-              disabled={isSavingProfile || !isProfileReady}
-              onClick={saveProfile}
-              size="sm"
+              aria-busy={isUploadingAvatar}
+              disabled={isUploadingAvatar}
+              onClick={() => fileInputRef.current?.click()}
+              variant="outline"
             >
-              {isSavingProfile ? "Saving..." : "Save changes"}
+              <Spinner show={isUploadingAvatar} />
+              {photo ? "Change photo" : "Upload photo"}
             </Button>
+            {photo ? (
+              <Button
+                disabled={isUploadingAvatar}
+                onClick={removeAvatar}
+                variant="ghost"
+              >
+                Remove
+              </Button>
+            ) : null}
           </div>
-        </Card>
-
-        <Card>
-          <div className="border-border/30 border-b px-5 py-4">
-            <h3 className="text-foreground text-sm font-semibold">Password</h3>
-            <p className="text-muted-foreground mt-0.5 text-xs">
-              {canChangePassword
-                ? "Update your password to keep your account secure."
-                : "Password is managed by your sign-in provider."}
-            </p>
-          </div>
-          {canChangePassword ? (
-            <>
-              <div className="space-y-4 p-5">
-                <div className="space-y-2">
-                  <Label htmlFor="currentPassword">Current password</Label>
-                  <PasswordInput
-                    id="currentPassword"
-                    onChange={(event) => setCurrentPassword(event.target.value)}
-                    value={currentPassword}
-                  />
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="newPassword">New password</Label>
-                    <PasswordInput
-                      id="newPassword"
-                      onChange={(event) => setNewPassword(event.target.value)}
-                      value={newPassword}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="confirmPassword">Confirm password</Label>
-                    <PasswordInput
-                      id="confirmPassword"
-                      onChange={(event) =>
-                        setConfirmPassword(event.target.value)
-                      }
-                      value={confirmPassword}
-                    />
-                  </div>
-                </div>
-              </div>
-              <div className="border-border/30 bg-surface-2/30 border-t px-5 py-4">
-                <Button
-                  disabled={isChangingPassword}
-                  onClick={handlePasswordSubmit}
-                  size="sm"
-                >
-                  {isChangingPassword ? "Updating..." : "Update Password"}
-                </Button>
-              </div>
-            </>
-          ) : (
-            <div className="text-muted-foreground p-5 text-sm">
-              You signed in with Google or GitHub. Manage your password there.
-            </div>
-          )}
-        </Card>
+        </div>
+        <input
+          accept="image/*"
+          aria-label="Choose a profile photo"
+          className="sr-only"
+          onChange={onFile}
+          ref={fileInputRef}
+          tabIndex={-1}
+          type="file"
+        />
       </div>
+    </Card>
+  );
+}
+
+function DetailsCard({ settings }: { settings: Settings }) {
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    await settings.saveProfile();
+  };
+
+  return (
+    <Card>
+      <form className="flex flex-col gap-5" noValidate onSubmit={save}>
+        <SectionHeading
+          text="Your name and how to reach you."
+          title="Your details"
+        />
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="first-name">First name</Label>
+            <Input
+              autoComplete="given-name"
+              id="first-name"
+              name="firstName"
+              onChange={(event) => settings.setFirstName(event.target.value)}
+              value={settings.firstName}
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="last-name">Last name</Label>
+            <Input
+              autoComplete="family-name"
+              id="last-name"
+              name="lastName"
+              onChange={(event) => settings.setLastName(event.target.value)}
+              value={settings.lastName}
+            />
+          </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            aria-describedby="email-note"
+            id="email"
+            readOnly
+            type="email"
+            value={settings.user?.email ?? ""}
+          />
+          <p
+            className="text-caption text-muted-foreground text-pretty"
+            id="email-note"
+          >
+            You sign in with this email, so it can’t be changed here.
+          </p>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="phone">Phone</Label>
+            <Input
+              autoComplete="tel"
+              id="phone"
+              inputMode="tel"
+              name="phone"
+              onChange={(event) => settings.setPhone(event.target.value)}
+              placeholder="+234 801 234 5678…"
+              type="tel"
+              value={settings.phone}
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="location">Location</Label>
+            <Input
+              autoComplete="address-level2"
+              id="location"
+              name="location"
+              onChange={(event) => settings.setLocation(event.target.value)}
+              placeholder="Lagos, Nigeria…"
+              value={settings.location}
+            />
+          </div>
+        </div>
+        <div>
+          <Button
+            aria-busy={settings.isSavingProfile}
+            disabled={settings.isSavingProfile}
+            type="submit"
+          >
+            <Spinner show={settings.isSavingProfile} />
+            Save changes
+          </Button>
+        </div>
+      </form>
+    </Card>
+  );
+}
+
+interface PasswordDraft {
+  confirm: string;
+  current: string;
+  next: string;
+}
+
+type PasswordErrors = Partial<Record<keyof PasswordDraft, string>>;
+
+const EMPTY_PASSWORDS: PasswordDraft = { confirm: "", current: "", next: "" };
+
+/** Mirrors the checks the hook makes, so mistakes show beside the field. */
+function checkPasswords(draft: PasswordDraft): PasswordErrors {
+  const errors: PasswordErrors = {};
+  if (!draft.current.trim()) {
+    errors.current = "Enter your current password.";
+  }
+  if (draft.next.trim().length < MIN_PASSWORD) {
+    errors.next = `Use at least ${MIN_PASSWORD} characters.`;
+  }
+  if (draft.confirm.trim() !== draft.next.trim()) {
+    errors.confirm = "This doesn’t match your new password.";
+  }
+  return errors;
+}
+
+const PASSWORD_FIELDS: {
+  autoComplete: string;
+  id: keyof PasswordDraft;
+  label: string;
+}[] = [
+  {
+    autoComplete: "current-password",
+    id: "current",
+    label: "Current password",
+  },
+  { autoComplete: "new-password", id: "next", label: "New password" },
+  {
+    autoComplete: "new-password",
+    id: "confirm",
+    label: "Confirm new password",
+  },
+];
+
+function PasswordCard({ settings }: { settings: Settings }) {
+  const [draft, setDraft] = useState<PasswordDraft>(EMPTY_PASSWORDS);
+  const [errors, setErrors] = useState<PasswordErrors>({});
+  const formRef = useRef<HTMLFormElement>(null);
+
+  if (!settings.canChangePassword) {
+    return (
+      <Card>
+        <SectionHeading
+          text="You sign in with Google or GitHub, so your password lives there."
+          title="Password"
+        />
+      </Card>
+    );
+  }
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    const found = checkPasswords(draft);
+    setErrors(found);
+    const first = PASSWORD_FIELDS.find((field) => found[field.id]);
+    if (first) {
+      formRef.current
+        ?.querySelector<HTMLInputElement>(`#password-${first.id}`)
+        ?.focus();
+      return;
+    }
+    const changed = await settings.changePassword({
+      confirmPassword: draft.confirm,
+      currentPassword: draft.current,
+      newPassword: draft.next,
+    });
+    if (changed) {
+      setDraft(EMPTY_PASSWORDS);
+    }
+  };
+
+  return (
+    <Card>
+      <form
+        className="flex flex-col gap-5"
+        noValidate
+        onSubmit={submit}
+        ref={formRef}
+      >
+        <SectionHeading
+          text="Changing it signs you out on your other devices."
+          title="Password"
+        />
+        {PASSWORD_FIELDS.map((field) => {
+          const error = errors[field.id];
+          const errorId = `password-${field.id}-error`;
+          return (
+            <div className="flex flex-col gap-2" key={field.id}>
+              <Label htmlFor={`password-${field.id}`}>{field.label}</Label>
+              <PasswordInput
+                aria-describedby={error ? errorId : undefined}
+                aria-invalid={error ? true : undefined}
+                autoComplete={field.autoComplete}
+                id={`password-${field.id}`}
+                onChange={(event) => {
+                  const { value } = event.target;
+                  setDraft((current) => ({ ...current, [field.id]: value }));
+                  setErrors((current) => ({
+                    ...current,
+                    [field.id]: undefined,
+                  }));
+                }}
+                value={draft[field.id]}
+              />
+              {error ? (
+                <p className="text-body-sm text-danger" id={errorId}>
+                  {error}
+                </p>
+              ) : null}
+            </div>
+          );
+        })}
+        <div>
+          <Button
+            aria-busy={settings.isChangingPassword}
+            disabled={settings.isChangingPassword}
+            type="submit"
+            variant="outline"
+          >
+            <Spinner show={settings.isChangingPassword} />
+            Update password
+          </Button>
+        </div>
+      </form>
+    </Card>
+  );
+}
+
+export default function ProfilePage() {
+  const settings = useProfileSettings();
+
+  if (!(settings.isProfileReady && settings.user)) {
+    return (
+      <div aria-busy className="flex max-w-2xl flex-col gap-6">
+        <span className="sr-only" role="status">
+          Loading your profile…
+        </span>
+        <Skeleton className="h-36" />
+        <Skeleton className="h-96" />
+        <Skeleton className="h-72" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex max-w-2xl flex-col gap-6">
+      <PhotoCard settings={settings} />
+      <DetailsCard settings={settings} />
+      <PasswordCard settings={settings} />
     </div>
   );
 }

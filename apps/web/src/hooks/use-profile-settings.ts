@@ -8,7 +8,7 @@ import { authClient } from "@/lib/auth-client";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 
-const WHITESPACE_REGEX = /\s+/;
+const WHITESPACE_REGEX = /\s+/u;
 
 interface PasswordInput {
   confirmPassword: string;
@@ -26,7 +26,7 @@ function extractLinkedAccounts(value: unknown): LinkedAccount[] {
     return [];
   }
 
-  const data = (value as { data?: unknown }).data;
+  const { data } = value as { data?: unknown };
   if (!Array.isArray(data)) {
     return [];
   }
@@ -124,17 +124,20 @@ export function useProfileSettings() {
   const isProfileReady = profile !== undefined;
 
   useEffect(() => {
-    if (!(isProfileReady && !hasSeededFormRef.current)) {
+    // Wait for both the profile and the session, or an empty name from a
+    // session still loading would fill the form and stick.
+    if (!(isProfileReady && user) || hasSeededFormRef.current) {
       return;
     }
 
-    const fromName = splitName(user?.name);
-    setFirstName(profile?.firstName ?? fromName.firstName);
-    setLastName(profile?.lastName ?? fromName.lastName);
+    const fromName = splitName(user.name);
+    // A profile saved with blank names falls back to the account name.
+    setFirstName(profile?.firstName || fromName.firstName);
+    setLastName(profile?.lastName || fromName.lastName);
     setPhone(profile?.phone ?? "");
     setLocation(profile?.location ?? "");
     hasSeededFormRef.current = true;
-  }, [isProfileReady, profile, user?.name]);
+  }, [isProfileReady, profile, user]);
 
   const fullName = useMemo(
     () => `${firstName} ${lastName}`.trim(),

@@ -2,8 +2,10 @@ import { describe, expect, test } from "bun:test";
 import {
   afterSignInPath,
   availableWorkspaces,
+  currentEntry,
   resolveWorkspace,
   settingsBackLink,
+  switcherEntries,
   workspaceForPath,
 } from "./workspaces";
 
@@ -90,5 +92,43 @@ describe("settingsBackLink", () => {
   test("falls back to the workspace picker without a known cookie", () => {
     expect(settingsBackLink(undefined).href).toBe("/workspace");
     expect(settingsBackLink("admin").href).toBe("/workspace");
+  });
+});
+
+describe("switcherEntries", () => {
+  const base = { canAccessSeller: true, hasStore: true };
+
+  test("adds super admin after staff for super admins", () => {
+    expect(
+      switcherEntries({
+        ...base,
+        canAccessStaff: true,
+        canAccessSuperAdmin: true,
+      })
+    ).toEqual(["buy", "sell", "staff", "admin"]);
+  });
+
+  test("leaves it out for staff", () => {
+    expect(
+      switcherEntries({
+        ...base,
+        canAccessStaff: true,
+        canAccessSuperAdmin: false,
+      })
+    ).toEqual(["buy", "sell", "staff"]);
+  });
+});
+
+describe("currentEntry", () => {
+  test("admin pages count as super admin", () => {
+    expect(currentEntry("staff", "/staff/admin")).toBe("admin");
+    expect(currentEntry("staff", "/staff/admin/people")).toBe("admin");
+  });
+
+  test("other pages keep their workspace", () => {
+    expect(currentEntry("staff", "/staff/users")).toBe("staff");
+    expect(currentEntry("staff", "/staff/administer")).toBe("staff");
+    expect(currentEntry("sell", "/sell")).toBe("sell");
+    expect(currentEntry(null, "/settings")).toBeNull();
   });
 });
