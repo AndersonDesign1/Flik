@@ -558,7 +558,7 @@ export function TrendArea({
         />
         <ChartXAxis
           at={xAt}
-          indices={xLabelIndices(count, plot.right - plot.left, 64)}
+          indices={xLabelIndices(count, plot.right - plot.left, 64, 22)}
           labels={model.labels}
           y={height - 6}
         />

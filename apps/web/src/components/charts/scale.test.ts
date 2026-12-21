@@ -86,6 +86,17 @@ describe("xLabelIndices", () => {
     }
   });
 
+  test("leaves room beside labels that hug the edges", () => {
+    // 30 days across 645px: the label 3 days in would crowd the first one.
+    const width = 645;
+    const indices = xLabelIndices(30, width, 64, 22);
+    const spacing = width / 29;
+    expect(indices[0]).toBe(0);
+    expect(indices.at(-1)).toBe(29);
+    expect(indices[1] * spacing).toBeGreaterThanOrEqual(86);
+    expect((29 - (indices.at(-2) ?? 0)) * spacing).toBeGreaterThanOrEqual(86);
+  });
+
   test("handles nothing and one point", () => {
     expect(xLabelIndices(0, 300)).toEqual([]);
     expect(xLabelIndices(1, 300)).toEqual([0]);

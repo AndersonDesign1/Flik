@@ -39,12 +39,25 @@ import {
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 
+/** Paging done by the server. The table's pager buttons drive it. */
+export interface DataTablePager {
+  hasNext: boolean;
+  hasPrevious: boolean;
+  onNext: () => void;
+  onPrevious: () => void;
+}
+
 interface DataTableProps<TData extends RowData> {
   /** Buttons for the toolbar's right end, like "Add product". */
   actions?: ReactNode;
   columns: ColumnDef<DataTableFeatures, TData>[];
   data: TData[];
+  /** Shown when there are no rows at all, as opposed to none matching a search. */
+  emptyLabel?: string;
+  /** True while the first rows are still on their way. */
+  isLoading?: boolean;
   onRowClick?: (row: TData) => void;
+  pager?: DataTablePager;
   selectedId?: string;
 }
 
@@ -52,7 +65,10 @@ export function DataTable<TData extends RowData>({
   actions,
   columns,
   data,
+  emptyLabel = "Nothing here yet.",
+  isLoading = false,
   onRowClick,
+  pager,
   selectedId,
 }: DataTableProps<TData>) {
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -65,6 +81,7 @@ export function DataTable<TData extends RowData>({
     features: dataTableFeatures,
     data,
     columns,
+    manualPagination: pager !== undefined,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
@@ -76,6 +93,27 @@ export function DataTable<TData extends RowData>({
       rowSelection,
     },
   });
+
+  let emptyMessage = "Nothing matches that search.";
+  if (isLoading) {
+    emptyMessage = "Loading…";
+  } else if (data.length === 0) {
+    emptyMessage = emptyLabel;
+  }
+
+  const selectedCount = table.getFilteredSelectedRowModel().rows.length;
+  const shownCount = table.getFilteredRowModel().rows.length;
+  let countLabel = `${shownCount} shown`;
+  if (isLoading) {
+    countLabel = "";
+  } else if (selectedCount > 0) {
+    countLabel = `${selectedCount} of ${shownCount} selected`;
+  }
+
+  const canPrevious = pager
+    ? pager.hasPrevious && !isLoading
+    : table.getCanPreviousPage();
+  const canNext = pager ? pager.hasNext && !isLoading : table.getCanNextPage();
 
   return (
     <div className="space-y-4">
@@ -192,7 +230,7 @@ export function DataTable<TData extends RowData>({
                   className="text-muted-foreground h-24 text-center text-sm"
                   colSpan={columns.length}
                 >
-                  Nothing matches that search.
+                  {emptyMessage}
                 </TableCell>
               </TableRow>
             )}
@@ -202,15 +240,13 @@ export function DataTable<TData extends RowData>({
 
       {/* Pagination */}
       <div className="flex items-center justify-between py-2">
-        <p className="text-muted-foreground text-sm">
-          {table.getFilteredSelectedRowModel().rows.length > 0
-            ? `${table.getFilteredSelectedRowModel().rows.length} of ${table.getFilteredRowModel().rows.length} selected`
-            : `${table.getFilteredRowModel().rows.length} shown`}
-        </p>
+        <p className="text-muted-foreground text-sm">{countLabel}</p>
         <div className="flex items-center gap-2">
           <Button
-            disabled={!table.getCanPreviousPage()}
-            onClick={() => table.previousPage()}
+            disabled={!canPrevious}
+            onClick={() =>
+              pager ? pager.onPrevious() : table.previousPage()
+            }
             size="icon"
             variant="outline"
           >
@@ -218,8 +254,8 @@ export function DataTable<TData extends RowData>({
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <Button
-            disabled={!table.getCanNextPage()}
-            onClick={() => table.nextPage()}
+            disabled={!canNext}
+            onClick={() => (pager ? pager.onNext() : table.nextPage())}
             size="icon"
             variant="outline"
           >
