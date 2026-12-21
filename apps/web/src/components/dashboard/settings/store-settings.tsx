@@ -180,11 +180,13 @@ function ProfileForm({ store }: { store: Store }) {
             ref={nameRef}
             value={values.name}
           />
-          {errors.name ? (
-            <p className="text-body-sm text-danger" id="store-name-error">
-              {errors.name}
-            </p>
-          ) : null}
+          <p
+            aria-live="polite"
+            className="text-body-sm text-danger empty:hidden"
+            id="store-name-error"
+          >
+            {errors.name}
+          </p>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -210,14 +212,13 @@ function ProfileForm({ store }: { store: Store }) {
             rows={3}
             value={values.description}
           />
-          {errors.description ? (
-            <p
-              className="text-body-sm text-danger"
-              id="store-description-error"
-            >
-              {errors.description}
-            </p>
-          ) : null}
+          <p
+            aria-live="polite"
+            className="text-body-sm text-danger empty:hidden"
+            id="store-description-error"
+          >
+            {errors.description}
+          </p>
           <p
             className="text-caption text-muted-foreground tabular-nums"
             id="store-description-count"

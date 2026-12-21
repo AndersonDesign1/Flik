@@ -212,17 +212,25 @@ const PASSWORD_FIELDS: {
   autoComplete: string;
   id: keyof PasswordDraft;
   label: string;
+  name: string;
 }[] = [
   {
     autoComplete: "current-password",
     id: "current",
     label: "Current password",
+    name: "currentPassword",
   },
-  { autoComplete: "new-password", id: "next", label: "New password" },
+  {
+    autoComplete: "new-password",
+    id: "next",
+    label: "New password",
+    name: "newPassword",
+  },
   {
     autoComplete: "new-password",
     id: "confirm",
     label: "Confirm new password",
+    name: "confirmPassword",
   },
 ];
 
@@ -286,6 +294,7 @@ function PasswordCard({ settings }: { settings: Settings }) {
                 aria-invalid={error ? true : undefined}
                 autoComplete={field.autoComplete}
                 id={`password-${field.id}`}
+                name={field.name}
                 onChange={(event) => {
                   const { value } = event.target;
                   setDraft((current) => ({ ...current, [field.id]: value }));
@@ -296,11 +305,14 @@ function PasswordCard({ settings }: { settings: Settings }) {
                 }}
                 value={draft[field.id]}
               />
-              {error ? (
-                <p className="text-body-sm text-danger" id={errorId}>
-                  {error}
-                </p>
-              ) : null}
+              {/* Kept in the page so screen readers hear an error arrive. */}
+              <p
+                aria-live="polite"
+                className="text-body-sm text-danger empty:hidden"
+                id={errorId}
+              >
+                {error}
+              </p>
             </div>
           );
         })}
