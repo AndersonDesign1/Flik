@@ -32,12 +32,6 @@ function slugifyProductName(input: string) {
     .replace(/^-|-$/gu, "");
 }
 
-function getProductSlugForId(name: string, productId: Id<"products"> | string) {
-  const baseSlug = slugifyProductName(name) || "product";
-  const stableSuffix = productId.toString().slice(-6).toLowerCase();
-  return `${baseSlug}-${stableSuffix}`;
-}
-
 function normalizeCategoryValue(input: string) {
   return input.trim().toLowerCase();
 }
@@ -331,7 +325,7 @@ export const listMyProducts = query({
     const page = await Promise.all(
       paginatedProducts.page.map(async (product) => ({
         _id: product._id,
-        slug: product.slug ?? getProductSlugForId(product.name, product._id),
+        slug: product.slug ?? product._id,
         name: product.name,
         category: product.category,
         status: product.status,
@@ -425,7 +419,7 @@ export const getMyProductForEdit = query({
 
     return {
       _id: product._id,
-      slug: product.slug ?? getProductSlugForId(product.name, product._id),
+      slug: product.slug ?? product._id,
       name: product.name,
       description: product.description,
       category: product.category,
@@ -520,7 +514,7 @@ export const getPublicProductBySlug = query({
 
     return {
       _id: product._id,
-      slug: product.slug ?? getProductSlugForId(product.name, product._id),
+      slug: product.slug ?? product._id,
       name: product.name,
       description: product.description,
       category: product.category,
@@ -809,7 +803,7 @@ export const listCatalog = query({
         name: product.name,
         price: product.price,
         sales: product.sales ?? 0,
-        slug: product.slug ?? getProductSlugForId(product.name, product._id),
+        slug: product.slug ?? product._id,
         storeName: store.name,
       }))
     );

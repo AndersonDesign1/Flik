@@ -65,6 +65,43 @@ describe("listCatalog", () => {
     expect(catalog.counts).toEqual({ courses: 1, templates: 2 });
   });
 
+  test("links a product with no stored slug by its id", async () => {
+    const owner = await createUser(t, { userType: "seller" });
+    const now = Date.now();
+    const productId = await t.run(async (ctx) => {
+      await ctx.db.insert("stores", {
+        createdAt: now,
+        name: "Old store",
+        ownerId: owner._id,
+        slug: "old-store",
+        status: "active",
+        updatedAt: now,
+      });
+      return await ctx.db.insert("products", {
+        allowCustomPrice: false,
+        category: "ebooks",
+        createdAt: now,
+        description: "Made before slugs.",
+        files: [],
+        name: "Old guide",
+        price: 5,
+        status: "active",
+        tags: [],
+        updatedAt: now,
+        userId: owner._id,
+      });
+    });
+    const catalog = await t.query(api.products.listCatalog, {
+      category: "ebooks",
+    });
+    const slug = catalog.products[0]?.slug ?? "";
+    expect(slug).toBe(productId);
+    const page = await t.query(api.products.getPublicProductBySlug, {
+      slugOrId: slug,
+    });
+    expect(page?.name).toBe("Old guide");
+  });
+
   test("filters by category, whatever its case", async () => {
     const catalog = await t.query(api.products.listCatalog, {
       category: "Templates",
