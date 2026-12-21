@@ -318,7 +318,7 @@ describe("every module", () => {
       if (!raw) {
         return false;
       }
-      const statement = raw[0];
+      const [statement] = raw;
       const names = statement
         .slice(statement.indexOf("{") + 1, statement.indexOf("}"))
         .split(",")
