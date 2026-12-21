@@ -2,11 +2,17 @@ import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
+interface CardProps extends React.ComponentProps<"div"> {
+  /** "none" for cards whose rows or tables run edge to edge. */
+  padding?: "default" | "none";
+}
+
+function Card({ className, padding = "default", ...props }: CardProps) {
   return (
     <div
       className={cn(
-        "border-border bg-surface-1 rounded-xl border p-5",
+        "border-border bg-surface-1 rounded-xl border",
+        padding === "none" ? "overflow-hidden p-0" : "p-5",
         className
       )}
       data-slot="card"

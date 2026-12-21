@@ -1,9 +1,12 @@
 "use client";
 
-import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FlikLogo, FlikMark } from "@/components/brand/flik-logo";
+import type {
+  WorkspaceNavGroup,
+  WorkspaceNavItem,
+} from "@/components/shared/workspace-nav";
 import { WorkspaceSwitcher } from "@/components/shared/workspace-switcher";
 import {
   Sidebar,
@@ -19,17 +22,6 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import type { WorkspaceId } from "@/lib/workspaces";
-
-export interface WorkspaceNavItem {
-  href: string;
-  icon: PhosphorIcon;
-  label: string;
-}
-
-export interface WorkspaceNavGroup {
-  items: WorkspaceNavItem[];
-  label: string;
-}
 
 interface WorkspaceSidebarProps {
   footerItems?: WorkspaceNavItem[];

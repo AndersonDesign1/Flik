@@ -1,157 +1,112 @@
 import {
   ArrowRightIcon as ArrowRight,
-  DownloadSimpleIcon as Download,
-  HeartIcon as Heart,
-  ShoppingBagIcon as ShoppingBag,
-  StorefrontIcon as Store,
+  StorefrontIcon as Storefront,
 } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { StatsGrid } from "@/components/shared/stats-grid";
+import { OrderRow } from "@/components/buy/order-row";
+import { StatStrip } from "@/components/dashboard/home/stat-strip";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { fetchAuthQuery } from "@/lib/auth-server";
+import { formatMoney } from "@/lib/seller-stats";
 import { api } from "../../../convex/_generated/api";
 
-type SellerState = "live" | "setup" | "none";
+const RECENT_COUNT = 3;
 
-function getSellerState(
-  hasSellerWorkspace: boolean,
-  hasStore: boolean
-): SellerState {
-  if (hasSellerWorkspace && hasStore) {
-    return "live";
-  }
-  return hasSellerWorkspace ? "setup" : "none";
-}
-
-const SELLER_COPY: Record<
-  SellerState,
-  { eyebrow: string; body: string; action: string }
-> = {
-  live: {
-    eyebrow: "Your store is live",
-    body: "Your customer account stays active while you sell. Manage your store from your dashboard.",
-    action: "Go to your dashboard",
-  },
-  setup: {
-    eyebrow: "Finish your store",
-    body: "Selling is on for your account. Create your store to go live.",
-    action: "Finish store setup",
-  },
-  none: {
-    eyebrow: "Start selling",
-    body: "Open a store with the account you already have. No second account needed.",
-    action: "Start selling",
-  },
-};
-
-export default async function AccountDashboardPage() {
-  const [user, profile, workspaceAccess, myStore] = await Promise.all([
+export default async function BuyingOverviewPage() {
+  const [user, profile, access, orders, summary, library] = await Promise.all([
     fetchAuthQuery(api.users.getCurrentUser),
     fetchAuthQuery(api.profiles.getProfile),
     fetchAuthQuery(api.platform.getWorkspaceAccess),
-    fetchAuthQuery(api.stores.getMyStore),
+    fetchAuthQuery(api.payments.listMyOrders),
+    fetchAuthQuery(api.payments.myOrderSummary),
+    fetchAuthQuery(api.payments.listMyLibrary),
   ]);
 
-  const profileDisplayName = [profile?.firstName, profile?.lastName]
-    .filter((part): part is string => Boolean(part))
-    .join(" ");
-  const emailUsername = user?.email ? user.email.split("@")[0] : undefined;
-  const displayName =
-    profileDisplayName || user?.name || emailUsername || "there";
-  const hasSellerWorkspace = !!workspaceAccess?.canAccessSeller;
-  const hasStore = !!myStore;
-  const sellerState = getSellerState(hasSellerWorkspace, hasStore);
-  const sellerCopy = SELLER_COPY[sellerState];
-
-  const userMetrics = [
-    {
-      title: "Total purchases",
-      value: "0",
-      change: "From your account",
-      changeType: "neutral" as const,
-      icon: ShoppingBag,
-    },
-    {
-      title: "Library products",
-      value: "0",
-      change: "From your account",
-      changeType: "neutral" as const,
-      icon: Download,
-    },
-    {
-      title: "Wishlist",
-      value: "0",
-      change: "From your account",
-      changeType: "neutral" as const,
-      icon: Heart,
-    },
-  ];
+  const firstName = profile?.firstName || user?.name?.split(" ")[0] || "there";
+  let spent = "—";
+  if (summary.count === 0) {
+    spent = formatMoney(0);
+  } else if (summary.currency && summary.spentMinor !== undefined) {
+    spent = formatMoney(summary.spentMinor, summary.currency.toUpperCase());
+  }
+  const fileCount = library.reduce((sum, item) => sum + item.files.length, 0);
+  const sells = !!(access?.canAccessSeller && access.hasStore);
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-foreground text-2xl font-semibold">
-          Welcome back, {displayName}
-        </h2>
-        <p className="text-muted-foreground text-sm">
-          Your purchases, library and wishlist live here.
-        </p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <h2 className="text-title-1 text-foreground text-balance">
+        Welcome back, {firstName}
+      </h2>
 
-      <StatsGrid metrics={userMetrics} />
+      <StatStrip
+        stats={[
+          {
+            label: "Orders",
+            value: String(summary.count),
+            caption: "Paid, all time",
+          },
+          {
+            label: "Products owned",
+            value: String(library.length),
+            caption: "In your library",
+          },
+          {
+            label: "Files",
+            value: String(fileCount),
+            caption: "Ready to download",
+          },
+          {
+            label: "Spent",
+            value: spent,
+            caption: "Across your orders",
+          },
+        ]}
+      />
 
-      <Card className="p-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-1">
-            <div className="text-primary-violet flex items-center gap-2 text-sm">
-              <Store className="size-4" />
-              <span className="font-medium">{sellerCopy.eyebrow}</span>
-            </div>
-            <h3 className="text-foreground text-xl font-semibold">
-              {sellerState === "live"
-                ? (myStore?.name ?? "Manage your store")
-                : "Create your store"}
-            </h3>
-            <p className="text-muted-foreground max-w-2xl text-sm">
-              {sellerCopy.body}
+      <Card padding="none">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <h3 className="text-body-sm font-medium">Recent purchases</h3>
+          {orders.length > 0 ? (
+            <Button asChild size="sm" variant="ghost">
+              <Link href="/buy/purchases">All purchases</Link>
+            </Button>
+          ) : null}
+        </div>
+        {orders.length === 0 ? (
+          <p className="text-muted-foreground text-body-sm border-border border-t px-4 py-6 text-center text-pretty sm:px-6">
+            Products you buy show up here.
+          </p>
+        ) : (
+          <ul className="divide-border border-border divide-y border-t">
+            {orders.slice(0, RECENT_COUNT).map((order) => (
+              <OrderRow key={order._id} order={order} />
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      {sells ? null : (
+        <Card className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <span className="bg-muted text-foreground flex size-10 shrink-0 items-center justify-center rounded-md">
+            <Storefront aria-hidden className="size-5" />
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <p className="text-foreground font-medium text-pretty">
+              Sell your own work
+            </p>
+            <p className="text-muted-foreground text-body-sm text-pretty">
+              Open a store on this account. You keep buying as you are.
             </p>
           </div>
-          <Link
-            className="bg-brand hover:bg-brand/90 text-brand-foreground inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors"
-            href={sellerState === "live" ? "/sell" : "/sell/start"}
-          >
-            {sellerCopy.action}
-            <ArrowRight className="size-4" />
-          </Link>
-        </div>
-      </Card>
-
-      <Card className="p-6">
-        <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-foreground font-semibold">Recent purchases</h3>
-          <Link
-            className="text-muted-foreground hover:text-foreground text-sm font-medium"
-            href="/buy/purchases"
-          >
-            View all →
-          </Link>
-        </div>
-
-        <div className="border-border rounded-lg border border-dashed p-6 text-center">
-          <p className="text-foreground text-sm font-medium">
-            No purchases yet.
-          </p>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Products you buy will show up here.
-          </p>
-          <Link
-            className="text-primary-violet mt-4 inline-flex text-xs font-medium hover:underline"
-            href="/buy/discover"
-          >
-            Discover products
-          </Link>
-        </div>
-      </Card>
+          <Button asChild variant="outline">
+            <Link href="/sell/start">
+              Open a store
+              <ArrowRight aria-hidden className="size-4" />
+            </Link>
+          </Button>
+        </Card>
+      )}
     </div>
   );
 }

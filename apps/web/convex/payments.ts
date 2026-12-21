@@ -731,6 +731,92 @@ export const syncMyOrder = action({
 // Library
 // ---------------------------------------------------------------------------
 
+/** How many past orders the Purchases page shows. */
+const MY_ORDERS_LIMIT = 50;
+
+/** A buyer's paid orders, newest first, for the Purchases page. */
+export const listMyOrders = query({
+  args: {},
+  returns: v.array(
+    v.object({
+      _id: v.id("orders"),
+      amount: v.number(),
+      currency: v.string(),
+      items: v.array(
+        v.object({ productId: v.id("products"), name: v.string() })
+      ),
+      paidAt: v.number(),
+      storeName: v.optional(v.string()),
+    })
+  ),
+  handler: async (ctx) => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+    if (!user) {
+      return [];
+    }
+    const paid = await ctx.db
+      .query("orders")
+      .withIndex("by_buyer_id_status_paid_at", (q) =>
+        q.eq("buyerId", user._id).eq("status", "paid")
+      )
+      .order("desc")
+      .take(MY_ORDERS_LIMIT);
+
+    return await Promise.all(
+      paid.map(async (order) => {
+        const store = await ctx.db.get(order.storeId);
+        return {
+          _id: order._id,
+          amount: order.amountMinor / 100,
+          currency: order.currency,
+          items: order.items.map((item) => ({
+            productId: item.productId,
+            name: item.name,
+          })),
+          paidAt: order.paidAt ?? order.createdAt,
+          storeName: store?.name,
+        };
+      })
+    );
+  },
+});
+
+/**
+ * All-time totals for the buyer's paid orders. The list above stops at the
+ * latest 50, so the overview counts from here instead. `spentMinor` is set
+ * only when every order used one currency, since mixed totals don't add up.
+ */
+export const myOrderSummary = query({
+  args: {},
+  returns: v.object({
+    count: v.number(),
+    currency: v.optional(v.string()),
+    spentMinor: v.optional(v.number()),
+  }),
+  handler: async (ctx) => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+    if (!user) {
+      return { count: 0 };
+    }
+    let count = 0;
+    let spentMinor = 0;
+    const currencies = new Set<string>();
+    for await (const order of ctx.db
+      .query("orders")
+      .withIndex("by_buyer_id_status_paid_at", (q) =>
+        q.eq("buyerId", user._id).eq("status", "paid")
+      )) {
+      count += 1;
+      spentMinor += order.amountMinor;
+      currencies.add(order.currency);
+    }
+    const [currency] = [...currencies];
+    return currencies.size === 1 && currency
+      ? { count, currency, spentMinor }
+      : { count };
+  },
+});
+
 export const listMyLibrary = query({
   args: {},
   returns: v.array(
