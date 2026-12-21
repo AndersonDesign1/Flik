@@ -1,33 +1,38 @@
 "use client";
 
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import {
-  ArrowLeftIcon as ArrowLeft,
   ArrowRightIcon as ArrowRight,
   BookOpenIcon as BookOpen,
   BriefcaseIcon as Briefcase,
   CalendarBlankIcon as Calendar,
+  CheckIcon as Check,
   EnvelopeSimpleIcon as Mail,
   PackageIcon as Package,
   ShoppingBagIcon as ShoppingBag,
-  SparkleIcon as Sparkles,
+  CircleNotchIcon as Spinner,
+  StackIcon as Stack,
   StorefrontIcon as Store,
 } from "@phosphor-icons/react/ssr";
 import { useMutation } from "convex/react";
-import { AnimatePresence, motion } from "motion/react";
-import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { FlikLoader } from "@/components/brand/flik-loader";
+import { FocusedLayout } from "@/components/shared/focused-layout";
 import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Button } from "@/components/ui/button";
 import { useRequireAuth } from "@/hooks/use-auth";
+import { DURATION, EASING } from "@/lib/design-system";
 import { cn } from "@/lib/utils";
 import { api } from "../../../convex/_generated/api";
 
 type UserType = "seller" | "buyer" | "both";
 
 interface OnboardingOption {
-  icon: React.ReactNode;
+  description?: string;
+  icon: PhosphorIcon;
   id: string;
   title: string;
   userType?: UserType;
@@ -40,65 +45,47 @@ interface StepData {
   title: string;
 }
 
+/** Sellers have a third step, opening their store, on its own page. */
+const SELLER_STEP_COUNT = 3;
+
 const STEPS: StepData[] = [
   {
     title: "What brings you to Flik?",
-    subtitle: "We'll tailor Flik to your goals",
+    subtitle: "Pick one. You can add the other side later.",
     options: [
       {
         id: "sell",
-        icon: <Package className="size-6" />,
-        title: "I want to sell",
+        icon: Store,
+        title: "Sell my work",
+        description: "Open a store and get paid for what you make.",
         userType: "seller",
       },
       {
         id: "buy",
-        icon: <ShoppingBag className="size-6" />,
-        title: "I want to discover",
+        icon: ShoppingBag,
+        title: "Buy from creators",
+        description: "Find products and keep everything you buy in one place.",
         userType: "buyer",
       },
       {
         id: "both",
-        icon: <Sparkles className="size-6" />,
+        icon: Stack,
         title: "Both",
+        description: "Sell your own work and buy from others with one account.",
         userType: "both",
       },
     ],
   },
   {
-    title: "Which model best describes your offer?",
-    subtitle: "This sets up your dashboard",
+    title: "What will you sell?",
+    subtitle: "Pick all that fit. We’ll set your store up for them.",
     options: [
-      {
-        id: "courses",
-        icon: <BookOpen className="size-6" />,
-        title: "Coaching and courses",
-      },
-      {
-        id: "agency",
-        icon: <Briefcase className="size-6" />,
-        title: "Agency services",
-      },
-      {
-        id: "digital",
-        icon: <Package className="size-6" />,
-        title: "Digital products",
-      },
-      {
-        id: "events",
-        icon: <Calendar className="size-6" />,
-        title: "Events",
-      },
-      {
-        id: "newsletter",
-        icon: <Mail className="size-6" />,
-        title: "Newsletter",
-      },
-      {
-        id: "physical",
-        icon: <Store className="size-6" />,
-        title: "Physical products",
-      },
+      { id: "digital", icon: Package, title: "Digital products" },
+      { id: "courses", icon: BookOpen, title: "Coaching and courses" },
+      { id: "agency", icon: Briefcase, title: "Services" },
+      { id: "events", icon: Calendar, title: "Events" },
+      { id: "newsletter", icon: Mail, title: "Newsletter" },
+      { id: "physical", icon: Store, title: "Physical products" },
     ],
     multiSelect: true,
   },
@@ -106,6 +93,7 @@ const STEPS: StepData[] = [
 
 export function OnboardingFlow() {
   const router = useRouter();
+  const reduceMotion = useReducedMotion();
   const { isLoading: authLoading, isAuthenticated } = useRequireAuth("/signup");
   const [currentStep, setCurrentStep] = useState(0);
   const [selections, setSelections] = useState<
@@ -122,11 +110,8 @@ export function OnboardingFlow() {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <span className="border-primary-violet/20 border-t-primary-violet size-8 animate-spin rounded-full border-4" />
-          <p className="text-muted-foreground text-sm">Loading…</p>
-        </div>
+      <div className="bg-canvas flex min-h-dvh items-center justify-center">
+        <FlikLoader label="Loading" size={32} />
       </div>
     );
   }
@@ -185,9 +170,11 @@ export function OnboardingFlow() {
       });
       toast.success("Profile saved");
       // Sellers open their store next; buyers go straight to buying.
-      router.push(userType === "buyer" ? "/buy" : "/sell/start");
+      router.push(
+        userType === "buyer" ? "/buy" : "/sell/start?from=onboarding"
+      );
     } catch {
-      toast.error("We couldn't save your profile. Try again in a moment.");
+      toast.error("We couldn’t save your profile. Try again in a moment.");
     } finally {
       setIsSaving(false);
     }
@@ -223,159 +210,230 @@ export function OnboardingFlow() {
     await saveProfileAndRedirect("buyer");
   };
 
-  const completedSteps = Object.keys(selections).filter((key) => {
-    const sel = selections[Number(key)];
-    return sel !== undefined && (Array.isArray(sel) ? sel.length > 0 : true);
-  }).length;
-  const totalSteps = isBuyerPath ? 1 : STEPS.length;
-  const progressPercent = (completedSteps / totalSteps) * 100;
+  const totalSteps = isBuyerPath ? 1 : SELLER_STEP_COUNT;
+  const shift = reduceMotion ? 0 : 12;
 
   return (
-    <div className="bg-background relative flex min-h-screen flex-col overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="from-primary-violet-100/20 dark:from-primary-violet-900/10 absolute top-0 left-1/2 h-[600px] w-[800px] -translate-x-1/2 rounded-full bg-gradient-to-b to-transparent blur-3xl" />
-        <div className="from-secondary-magenta-100/10 dark:from-secondary-magenta-50/5 absolute right-1/4 bottom-0 h-[400px] w-[600px] rounded-full bg-gradient-to-t to-transparent blur-3xl" />
-      </div>
-
-      <div className="flex items-center gap-4 px-6 py-4">
-        {currentStep > 0 ? (
-          <button
-            className="text-muted-foreground hover:bg-muted hover:text-foreground flex size-8 items-center justify-center rounded-lg transition-colors"
-            onClick={handleBack}
-            type="button"
-          >
-            <ArrowLeft className="size-5" />
-          </button>
-        ) : (
-          <Link
-            className="text-muted-foreground hover:bg-muted hover:text-foreground flex size-8 items-center justify-center rounded-lg transition-colors"
-            href="/"
-          >
-            <ArrowLeft className="size-5" />
-          </Link>
-        )}
-
-        <div className="bg-muted h-2 flex-1 overflow-hidden rounded-full">
-          <motion.div
-            animate={{ width: `${progressPercent}%` }}
-            className="bg-primary-violet h-full rounded-full"
-            initial={{ width: 0 }}
-            transition={{ duration: 0.3 }}
-          />
-        </div>
-      </div>
-
-      <div className="flex flex-1 flex-col items-center justify-center px-4 py-8">
-        <AnimatePresence mode="wait">
+    <FocusedLayout
+      exitHref="/"
+      exitLabel="Leave setup"
+      step={{ current: currentStep + 1, total: totalSteps }}
+    >
+      <form
+        className="bg-card border-border flex flex-col gap-6 rounded-xl border p-6 shadow-xs sm:p-8"
+        onSubmit={(event) => {
+          event.preventDefault();
+          handleContinue();
+        }}
+      >
+        <AnimatePresence initial={false} mode="wait">
           <motion.div
             animate={{ opacity: 1, y: 0 }}
-            className="flex w-full max-w-3xl flex-col items-center gap-10"
-            exit={{ opacity: 0, y: -20 }}
-            initial={{ opacity: 0, y: 20 }}
+            className="flex flex-col gap-6"
+            exit={{ opacity: 0, y: -shift }}
+            initial={{ opacity: 0, y: shift }}
             key={currentStep}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: DURATION.normal, ease: EASING.outQuart }}
           >
-            <div className="flex flex-col gap-2 text-center">
-              <h1 className="text-foreground text-3xl font-bold tracking-tight sm:text-4xl">
+            <div className="flex flex-col gap-1">
+              <h1
+                className="text-title-1 text-foreground text-balance"
+                id={`step-${currentStep}-title`}
+              >
                 {currentStepData.title}
               </h1>
-              <p className="text-muted-foreground text-lg">
+              <p className="text-muted-foreground text-body-sm text-pretty">
                 {currentStepData.subtitle}
               </p>
             </div>
 
-            <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-3">
-              {currentStepData.options.map((option) => {
-                const selected = isSelected(option.id);
-                return (
-                  <motion.button
-                    animate={{
-                      borderColor: selected
-                        ? "var(--primary-violet)"
-                        : "var(--border)",
-                    }}
-                    className={cn(
-                      "group bg-card relative flex flex-col items-center gap-4 rounded-2xl border-2 p-6 text-center transition-all duration-200",
-                      selected
-                        ? "bg-primary-violet-50 shadow-primary-violet/5 dark:bg-primary-violet-50/10 shadow-sm"
-                        : "hover:bg-primary-violet-50"
-                    )}
-                    initial={false}
-                    key={option.id}
-                    onClick={() => handleSelect(option.id)}
-                    transition={{ duration: 0.2 }}
-                    type="button"
-                    whileTap={{ scale: 0.98 }}
-                  >
-                    <motion.div
-                      animate={{
-                        scale: selected ? [1, 1.15, 1] : 1,
-                      }}
-                      className={cn(
-                        "flex size-14 items-center justify-center rounded-xl transition-colors duration-200",
-                        selected
-                          ? "bg-brand text-brand-foreground"
-                          : "bg-muted text-muted-foreground group-hover:bg-primary-violet-50 group-hover:text-primary-violet"
-                      )}
-                      transition={{
-                        type: "tween",
-                        duration: 0.4,
-                        ease: "easeInOut",
-                      }}
-                    >
-                      {option.icon}
-                    </motion.div>
-
-                    <span className="text-foreground font-medium">
-                      {option.title}
-                    </span>
-                  </motion.button>
-                );
-              })}
-            </div>
+            <OptionGroup
+              labelledBy={`step-${currentStep}-title`}
+              multiSelect={isMultiSelect}
+            >
+              {currentStepData.options.map((option) => (
+                <OptionCard
+                  key={option.id}
+                  multiSelect={isMultiSelect}
+                  name={`step-${currentStep}`}
+                  onSelect={() => handleSelect(option.id)}
+                  option={option}
+                  selected={isSelected(option.id)}
+                />
+              ))}
+            </OptionGroup>
           </motion.div>
         </AnimatePresence>
-      </div>
 
-      <div className="border-border bg-background/80 sm:bg-card/50 sticky bottom-0 z-20 flex items-center justify-between border-t px-6 py-4 backdrop-blur-md">
-        <button
-          className="text-muted-foreground hover:text-foreground text-sm transition-colors"
-          disabled={isSaving}
-          onClick={handleSkip}
-          type="button"
-        >
-          Skip for now
-        </button>
-
-        <Button
-          className={cn(
-            "gap-2 rounded-full px-6 transition-all duration-300",
-            canContinue
-              ? "bg-primary hover:bg-primary-hover text-primary-foreground shadow-sm"
-              : "opacity-50"
-          )}
-          disabled={!canContinue}
-          onClick={handleContinue}
-          size="lg"
-          type="button"
-        >
-          {isSaving ? (
-            <>
-              <span className="size-4 animate-spin rounded-full border-2 border-current/20 border-t-current" />
-              Saving…
-            </>
+        <div className="flex items-center justify-between gap-3">
+          {currentStep > 0 ? (
+            <Button
+              className="h-11 sm:h-9"
+              disabled={isSaving}
+              onClick={handleBack}
+              type="button"
+              variant="ghost"
+            >
+              Back
+            </Button>
           ) : (
-            <>
-              Continue
+            <Button
+              className="h-11 sm:h-9"
+              disabled={isSaving}
+              onClick={handleSkip}
+              type="button"
+              variant="ghost"
+            >
+              Skip for now
+            </Button>
+          )}
+          <Button
+            aria-busy={isSaving}
+            className="h-11 sm:h-9"
+            disabled={!canContinue}
+            type="submit"
+          >
+            Continue
+            {isSaving ? (
+              <Spinner
+                aria-hidden
+                className="size-4 animate-spin motion-reduce:animate-none"
+              />
+            ) : (
               <AnimatedIcon
+                aria-hidden
                 className="size-4"
                 icon={ArrowRight}
                 movement="nudge"
               />
-            </>
-          )}
-        </Button>
-      </div>
-    </div>
+            )}
+          </Button>
+          <span aria-live="polite" className="sr-only">
+            {isSaving ? "Saving your answers" : ""}
+          </span>
+        </div>
+      </form>
+    </FocusedLayout>
+  );
+}
+
+interface OptionCardProps {
+  multiSelect: boolean;
+  name: string;
+  onSelect: () => void;
+  option: OnboardingOption;
+  selected: boolean;
+}
+
+interface OptionGroupProps {
+  children: React.ReactNode;
+  labelledBy: string;
+  multiSelect: boolean;
+}
+
+/**
+ * The answers sit in a fieldset either way. One answer uses native radios,
+ * so arrow keys move between them; several answers use toggle buttons.
+ */
+function OptionGroup({ children, labelledBy, multiSelect }: OptionGroupProps) {
+  return (
+    <fieldset
+      aria-labelledby={labelledBy}
+      className={cn(
+        "m-0 grid min-w-0 gap-2 border-0 p-0",
+        multiSelect && "sm:grid-cols-2"
+      )}
+    >
+      {children}
+    </fieldset>
+  );
+}
+
+const OPTION_CLASS =
+  "flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg border p-3 text-start transition-colors duration-fast";
+
+const FOCUS_CLASS =
+  "focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none";
+
+const RADIO_FOCUS_CLASS =
+  "has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-offset-2";
+
+/** One answer: a row with an icon, a title and an optional line under it. */
+function OptionCard({
+  multiSelect,
+  name,
+  onSelect,
+  option,
+  selected,
+}: OptionCardProps) {
+  const Icon = option.icon;
+  const className = cn(
+    OPTION_CLASS,
+    selected
+      ? "border-brand bg-brand-soft"
+      : "border-border bg-card hover:bg-muted"
+  );
+  const content = (
+    <>
+      <span
+        className={cn(
+          "duration-fast flex size-9 shrink-0 items-center justify-center rounded-md transition-colors",
+          selected
+            ? "bg-brand text-brand-foreground"
+            : "bg-muted text-muted-foreground"
+        )}
+      >
+        <Icon aria-hidden className="size-5" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-foreground text-sm font-medium">
+          {option.title}
+        </span>
+        {option.description ? (
+          <span className="text-muted-foreground text-body-sm text-pretty">
+            {option.description}
+          </span>
+        ) : null}
+      </span>
+      <span
+        aria-hidden
+        className={cn(
+          "duration-fast flex size-5 shrink-0 items-center justify-center border transition-colors",
+          multiSelect ? "rounded" : "rounded-full",
+          selected
+            ? "border-brand bg-brand text-brand-foreground"
+            : "border-border"
+        )}
+      >
+        {selected ? <Check className="size-3" weight="bold" /> : null}
+      </span>
+    </>
+  );
+
+  if (multiSelect) {
+    return (
+      <button
+        aria-pressed={selected}
+        className={cn(className, FOCUS_CLASS)}
+        onClick={onSelect}
+        type="button"
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <label className={cn(className, RADIO_FOCUS_CLASS)}>
+      <input
+        checked={selected}
+        className="sr-only"
+        name={name}
+        onChange={onSelect}
+        type="radio"
+        value={option.id}
+      />
+      {content}
+    </label>
   );
 }
