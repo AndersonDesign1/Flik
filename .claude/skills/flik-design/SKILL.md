@@ -9,6 +9,12 @@ Apply these rules when you build, restyle or review Flik screens. Each rule has 
 
 Before you finish, run from `apps/web`: `bun x tsc --noEmit -p .`, `bun test`, `bun run lint:ui` and `bun x biome check` on the files you changed.
 
+## Demo
+
+### `demo-is-data` The demo is real data in its own realm
+
+Screens never switch to mock data or fixtures for the demo. The `/demo` account sees demo rows through the same queries as everyone else (AGENTS.md, "Live and demo data"). Where the server refuses something in the demo, like uploads, disable the control with `useIsDemo()` and say why in a short note next to it. `DemoBanner` in the dashboard shell already tells people they're in the demo, so don't add more banners.
+
 ## Logo
 
 The mark is two cards, the front one flicked forward. Use the components in
