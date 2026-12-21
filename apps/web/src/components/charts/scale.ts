@@ -92,7 +92,6 @@ export function xLabelIndices(
     return [0];
   }
   const last = count - 1;
-  const spacing = width / last;
   const fit = Math.max(2, Math.floor(width / minGap) + 1);
   const step = count <= fit ? 1 : Math.ceil(last / (fit - 1));
   const indices: number[] = [];
@@ -100,11 +99,15 @@ export function xLabelIndices(
     indices.push(i);
   }
   const edgeRoom = minGap + edgeGap;
-  if (indices.length > 1 && indices[1] * spacing < edgeRoom) {
+  // Pixel distance between two indices. Multiplying before dividing, with a
+  // small tolerance, keeps an exact fit (like 64px for a 64px gap) from
+  // reading as 63.999… and dropping a label it shouldn't.
+  const tooClose = (from: number, to: number) =>
+    ((to - from) * width) / last < edgeRoom - 1e-6;
+  while (indices.length > 1 && tooClose(0, indices[1])) {
     indices.splice(1, 1);
   }
-  const previous = indices.at(-1) ?? 0;
-  if (indices.length > 1 && (last - previous) * spacing < edgeRoom) {
+  while (indices.length > 1 && tooClose(indices.at(-1) ?? 0, last)) {
     indices.pop();
   }
   indices.push(last);
