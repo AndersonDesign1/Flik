@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
 import { KpiStrip } from "@/components/dashboard/home/kpi-strip";
-import type { KpiPeriod } from "@/components/dashboard/home/metrics";
 import {
   analyticsKpis,
   KPI_PERIOD_OPTIONS,
@@ -12,6 +10,7 @@ import { SalesCard } from "@/components/dashboard/home/sales-card";
 import { TopProducts } from "@/components/dashboard/home/top-products";
 import { Card } from "@/components/ui/card";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { useKpiPeriod } from "@/hooks/use-kpi-period";
 import { startOfLastDays, topProducts } from "@/lib/seller-stats";
 import { DashboardSkeleton, NoStoreYet } from "./live-shared";
 import { useSellerSales } from "./use-seller-sales";
@@ -19,7 +18,7 @@ import { useSellerSales } from "./use-seller-sales";
 /** How recent sales break down, by period. Visits aren't tracked yet. */
 export function LiveAnalytics() {
   const { isLoading, hasStore, sales, now } = useSellerSales();
-  const [days, setDays] = useState<KpiPeriod>(30);
+  const [days, setDays] = useKpiPeriod();
 
   if (isLoading) {
     return <DashboardSkeleton />;
@@ -36,7 +35,7 @@ export function LiveAnalytics() {
       <div className="flex justify-end">
         <SegmentedControl
           label="Numbers for the last"
-          onChange={(value) => setDays(Number(value) as KpiPeriod)}
+          onChange={setDays}
           options={KPI_PERIOD_OPTIONS}
           value={String(days)}
         />

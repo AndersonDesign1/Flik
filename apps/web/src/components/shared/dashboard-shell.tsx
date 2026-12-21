@@ -88,10 +88,10 @@ function DashboardContent({
       <SidebarProvider>
         {sidebar}
         <SidebarInset>
-          <header className="border-border/30 bg-surface-1 flex h-14 items-center justify-between border-b px-4">
-            <div className="flex items-center gap-2">
+          <header className="border-border/30 bg-surface-1 flex h-14 items-center justify-between gap-3 border-b px-4">
+            <div className="flex min-w-0 items-center gap-2">
               <SidebarTrigger className="-ml-1" />
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 items-center gap-2">
                 <nav aria-label="Breadcrumb" className="min-w-0">
                   <ol className="flex min-w-0 items-center gap-1.5 text-sm">
                     <li className="text-muted-foreground hidden truncate sm:block">
@@ -120,7 +120,7 @@ function DashboardContent({
                 )}
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               <CommandPalette searchRole={searchRole} />
               {isUser && (
                 <>

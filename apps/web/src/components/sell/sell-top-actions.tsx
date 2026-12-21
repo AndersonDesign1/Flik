@@ -42,7 +42,7 @@ export function SellTopActions({ storeSlug }: { storeSlug: string }) {
   return (
     <>
       <Button
-        className="hidden sm:inline-flex"
+        className="hidden min-h-11 sm:inline-flex sm:min-h-0"
         onClick={copy}
         size="sm"
         variant="quiet"
@@ -54,7 +54,7 @@ export function SellTopActions({ storeSlug }: { storeSlug: string }) {
         {copied ? "Store link copied" : ""}
       </span>
       {pathname === "/sell/products/new" ? null : (
-        <Button asChild size="sm">
+        <Button asChild className="min-h-11 sm:min-h-0" size="sm">
           <Link href="/sell/products/new">
             <Plus aria-hidden />
             New product

@@ -1,10 +1,8 @@
 "use client";
 
 import { useQuery } from "convex/react";
-import { useState } from "react";
 import { HomeHeader } from "@/components/dashboard/home/home-header";
 import { KpiStrip } from "@/components/dashboard/home/kpi-strip";
-import type { KpiPeriod } from "@/components/dashboard/home/metrics";
 import {
   homeKpis,
   KPI_PERIOD_OPTIONS,
@@ -17,6 +15,7 @@ import { TopProducts } from "@/components/dashboard/home/top-products";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSession } from "@/hooks/use-auth";
+import { useKpiPeriod } from "@/hooks/use-kpi-period";
 import { setupSteps } from "@/lib/seller-home";
 import { formatMoney, topProducts, totalsBetween } from "@/lib/seller-stats";
 import { api } from "../../../../convex/_generated/api";
@@ -45,7 +44,7 @@ function HomeSkeleton() {
 export function LiveOverview() {
   const { isLoading, hasStore, sales, now, truncated } = useSellerSales();
   const { user } = useSession();
-  const [days, setDays] = useState<KpiPeriod>(30);
+  const [days, setDays] = useKpiPeriod();
   const payout = useQuery(api.payments.getMyPayoutStatus);
   const products = useQuery(api.products.listMyProducts, {
     paginationOpts: { numItems: 1, cursor: null },
@@ -71,10 +70,10 @@ export function LiveOverview() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <HomeHeader name={user?.name} />
+        <HomeHeader days={days} name={user?.name} />
         <SegmentedControl
           label="Numbers for the last"
-          onChange={(value) => setDays(Number(value) as KpiPeriod)}
+          onChange={setDays}
           options={KPI_PERIOD_OPTIONS}
           value={String(days)}
         />

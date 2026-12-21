@@ -20,7 +20,8 @@ const KINDS: Record<ProductKind, { label: string; tone: TileTone }> = {
 /** The kind a stored category maps to; unknown values count as "other". */
 export function productKind(category: string | undefined): ProductKind {
   const key = (category ?? "").trim().toLowerCase();
-  return key in KINDS ? (key as ProductKind) : "other";
+  // Own keys only: "constructor" or "__proto__" must not count as kinds.
+  return Object.hasOwn(KINDS, key) ? (key as ProductKind) : "other";
 }
 
 export const kindLabel = (category: string | undefined) =>

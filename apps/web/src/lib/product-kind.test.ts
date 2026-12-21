@@ -6,6 +6,9 @@ describe("productKind", () => {
     expect(productKind("Templates")).toBe("templates");
     expect(productKind("music")).toBe("other");
     expect(productKind(undefined)).toBe("other");
+    expect(productKind("__proto__")).toBe("other");
+    expect(productKind("constructor")).toBe("other");
+    expect(kindTone("toString")).toBe("gray");
   });
 
   test("gives each kind its tile hue and label", () => {
