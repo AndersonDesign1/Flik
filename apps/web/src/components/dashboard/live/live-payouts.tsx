@@ -11,6 +11,7 @@ import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { IconTile } from "@/components/ui/icon-tile";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -253,16 +254,16 @@ export function LivePayouts() {
             <Table>
               <TableHeader>
                 <TableRow className="border-border/30 hover:bg-transparent">
-                  <TableHead className="h-11 text-xs font-medium">
+                  <TableHead className="h-11">
                     Date
                   </TableHead>
-                  <TableHead className="h-11 text-xs font-medium">
+                  <TableHead className="h-11">
                     Bank
                   </TableHead>
-                  <TableHead className="h-11 text-xs font-medium">
+                  <TableHead className="h-11">
                     Status
                   </TableHead>
-                  <TableHead className="h-11 text-right text-xs font-medium">
+                  <TableHead className="h-11 text-right">
                     Amount
                   </TableHead>
                 </TableRow>
@@ -276,9 +277,12 @@ export function LivePayouts() {
                   return (
                     <TableRow className="border-border/20" key={payout.id}>
                       <TableCell className="py-3 whitespace-nowrap">
-                        {payout.createdAt
-                          ? dateFormat.format(payout.createdAt)
-                          : "—"}
+                        <span className="flex items-center gap-3">
+                          <IconTile icon={Landmark} tone="green" />
+                          {payout.createdAt
+                            ? dateFormat.format(payout.createdAt)
+                            : "—"}
+                        </span>
                       </TableCell>
                       <TableCell className="text-muted-foreground py-3">
                         {payout.bank ?? "—"}

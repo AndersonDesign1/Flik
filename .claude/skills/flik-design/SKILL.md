@@ -512,6 +512,9 @@ Generated from `apps/web/src/lib/design-catalog.ts`; `design-catalog.test.ts` fa
 | Pagination | Actions | stable | `apps/web/src/components/ui/pagination.tsx` | Page links under long lists. The current page is outlined. |
 | Badge | Status | stable | `apps/web/src/components/ui/badge.tsx` | A pill of words only. Colour says the state, the word says it again. Never a dot. |
 | StatusBadge | Status | stable | `apps/web/src/components/shared/status-badge.tsx` | Order, product and customer states with fixed words and colours. |
+| TrendChip | Status | stable | `apps/web/src/components/ui/trend-chip.tsx` | How a number moved, to one decimal, with the period it compares against. |
+| IconTile | Status | stable | `apps/web/src/components/ui/icon-tile.tsx` | A soft square of colour per product kind, so rows scan by kind. Never for state. |
+| SegmentedControl | Actions | stable | `apps/web/src/components/ui/segmented-control.tsx` | A muted track with a card pill that slides to the chosen period. Five options at most. |
 | Skeleton | Status | review | `apps/web/src/components/ui/skeleton.tsx` | The final layout with the data removed. Still pulses; v4 asks for a slow sheen. |
 | Toaster | Status | stable | `apps/web/src/components/ui/sonner.tsx` | Sonner toasts on the popover ground. One message per event; undo beats confirm. |
 | Tooltip | Status | stable | `apps/web/src/components/ui/tooltip.tsx` | Names an icon button. The first waits 500ms; neighbours open at once. |

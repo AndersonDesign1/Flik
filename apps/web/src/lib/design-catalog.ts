@@ -78,6 +78,33 @@ export const COMPONENT_CATALOG = [
       "Order, product and customer states with fixed words and colours.",
   },
   {
+    slug: "trend-chip",
+    name: "TrendChip",
+    group: "Status",
+    status: "stable",
+    source: "src/components/ui/trend-chip.tsx",
+    description:
+      "How a number moved, to one decimal, with the period it compares against.",
+  },
+  {
+    slug: "icon-tile",
+    name: "IconTile",
+    group: "Status",
+    status: "stable",
+    source: "src/components/ui/icon-tile.tsx",
+    description:
+      "A soft square of colour per product kind, so rows scan by kind. Never for state.",
+  },
+  {
+    slug: "segmented-control",
+    name: "SegmentedControl",
+    group: "Actions",
+    status: "stable",
+    source: "src/components/ui/segmented-control.tsx",
+    description:
+      "A muted track with a card pill that slides to the chosen period. Five options at most.",
+  },
+  {
     slug: "skeleton",
     name: "Skeleton",
     group: "Status",

@@ -1,6 +1,7 @@
 "use client";
 
 import { TableToolbar } from "@/components/shared/table-toolbar";
+import { ProductKindTile } from "@/components/shared/product-kind-tile";
 import { Card } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
@@ -11,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useProductCategories } from "@/hooks/use-product-categories";
 import type { Sale } from "@/lib/seller-stats";
 import { formatMoney, orderNumber } from "@/lib/seller-stats";
 import { downloadCsv } from "./csv";
@@ -81,6 +83,7 @@ export function SalesTable({
 }) {
   const { search, setSearch, page, setPage, openId, setOpenId } =
     useTableUrlState(urlKeys);
+  const categories = useProductCategories();
   const selected = openId
     ? (sales.find((sale) => sale.orderId === openId) ?? null)
     : null;
@@ -121,22 +124,22 @@ export function SalesTable({
           <Table>
             <TableHeader>
               <TableRow className="border-border/30 hover:bg-transparent">
-                <TableHead className="h-11 text-xs font-medium">
+                <TableHead className="h-11">
                   Order
                 </TableHead>
-                <TableHead className="h-11 text-xs font-medium">
+                <TableHead className="h-11">
                   Customer
                 </TableHead>
-                <TableHead className="h-11 text-xs font-medium">
+                <TableHead className="h-11">
                   Product
                 </TableHead>
-                <TableHead className="h-11 text-right text-xs font-medium">
+                <TableHead className="h-11 text-right">
                   Amount
                 </TableHead>
-                <TableHead className="h-11 text-right text-xs font-medium">
+                <TableHead className="h-11 text-right">
                   Your earnings
                 </TableHead>
-                <TableHead className="h-11 text-xs font-medium">Date</TableHead>
+                <TableHead className="h-11">Date</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -159,8 +162,15 @@ export function SalesTable({
                     </button>
                   </TableCell>
                   <TableCell className="py-3">{sale.buyerName}</TableCell>
-                  <TableCell className="text-muted-foreground max-w-56 truncate py-3">
-                    {productNames(sale)}
+                  <TableCell className="max-w-64 py-3">
+                    <span className="flex min-w-0 items-center gap-3">
+                      <ProductKindTile
+                        category={categories.get(sale.items[0]?.productId ?? "")}
+                      />
+                      <span className="text-muted-foreground truncate">
+                        {productNames(sale)}
+                      </span>
+                    </span>
                   </TableCell>
                   <TableCell className="py-3 text-right font-semibold tabular-nums">
                     {formatMoney(sale.amountMinor, sale.currency)}

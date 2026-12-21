@@ -29,6 +29,7 @@ export function ProductsPageClient() {
         inventory: product.inventory,
         sales: product.sales,
         image: product.coverUrl ?? "",
+        category: product.category,
         storeName: product.storeName,
         storeSlug: product.storeSlug,
       })),

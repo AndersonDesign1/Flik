@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FlikLogo, FlikMark } from "@/components/brand/flik-logo";
+import { ProfileMenu } from "@/components/dashboard/profile-menu";
 import type {
   WorkspaceNavGroup,
   WorkspaceNavItem,
@@ -46,6 +47,9 @@ export function activeHrefFor(pathname: string, hrefs: string[]) {
 
 const EMPTY_ITEMS: WorkspaceNavItem[] = [];
 
+const GROUP_LABEL =
+  "text-overline text-muted-foreground font-mono tracking-[0.08em] uppercase";
+
 /** One sidebar for every workspace: logo, switcher, the area's nav, footer. */
 export function WorkspaceSidebar({
   footerItems = EMPTY_ITEMS,
@@ -74,7 +78,7 @@ export function WorkspaceSidebar({
           tooltip={item.label}
         >
           <Link href={item.href} onClick={handleNavigate}>
-            <item.icon />
+            <item.icon weight={item.href === activeHref ? "fill" : "regular"} />
             <span>{item.label}</span>
           </Link>
         </SidebarMenuButton>
@@ -112,7 +116,9 @@ export function WorkspaceSidebar({
       <SidebarContent>
         {groups.map((group) => (
           <SidebarGroup key={group.label}>
-            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+            <SidebarGroupLabel className={GROUP_LABEL}>
+              {group.label}
+            </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>{renderItems(group.items)}</SidebarMenu>
             </SidebarGroupContent>
@@ -120,15 +126,20 @@ export function WorkspaceSidebar({
         ))}
       </SidebarContent>
 
-      {footerItems.length > 0 ? (
-        <SidebarFooter className="border-border border-t">
+      <SidebarFooter className="border-border gap-2 border-t">
+        {footerItems.length > 0 ? (
           <SidebarGroup className="p-0">
             <SidebarGroupContent>
               <SidebarMenu>{renderItems(footerItems)}</SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
-        </SidebarFooter>
-      ) : null}
+        ) : null}
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <ProfileMenu placement="sidebar" />
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   );
 }

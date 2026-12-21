@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { DashboardModeProvider } from "@/components/dashboard/dashboard-mode-context";
 import { DemoModeBanner } from "@/components/dashboard/demo-mode-banner";
 import { DashboardSidebar } from "@/components/dashboard/sidebar";
+import { SellTopActions } from "@/components/sell/sell-top-actions";
 import { DashboardShell } from "@/components/shared/dashboard-shell";
 import { fetchAuthQuery, isAuthenticated } from "@/lib/auth-server";
 import { getViewerDashboardMode } from "@/lib/dashboard-mode";
@@ -9,7 +10,7 @@ import { canAccessSellerWorkspace } from "@/lib/workspaces";
 import { api } from "../../../../convex/_generated/api";
 
 const SELLER_TITLES = {
-  "/sell": "Home",
+  "/sell": "Overview",
   "/sell/products": "Products",
   "/sell/products/new": "New product",
   "/sell/analytics": "Analytics",
@@ -56,6 +57,8 @@ export default async function DashboardLayout({
 
   return (
     <DashboardShell
+      actions={<SellTopActions storeSlug={myStore.slug} />}
+      crumb={myStore.name}
       pageTitles={SELLER_TITLES}
       searchRole="seller"
       sidebar={<DashboardSidebar />}

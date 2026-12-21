@@ -222,9 +222,9 @@ export function InternalTeamRoster() {
         <Table>
           <TableHeader>
             <TableRow className="border-border/20 hover:bg-transparent">
-              <TableHead className="h-11 px-6 text-xs">Team member</TableHead>
-              <TableHead className="h-11 text-xs">Role</TableHead>
-              <TableHead className="h-11 text-xs">Added</TableHead>
+              <TableHead className="h-11 px-6">Team member</TableHead>
+              <TableHead className="h-11">Role</TableHead>
+              <TableHead className="h-11">Added</TableHead>
               <TableHead className="h-11 w-16 px-6" />
             </TableRow>
           </TableHeader>

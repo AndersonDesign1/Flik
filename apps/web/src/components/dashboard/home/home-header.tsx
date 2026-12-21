@@ -1,64 +1,35 @@
 "use client";
 
-import {
-  ArrowUpRightIcon as ArrowUpRight,
-  PlusIcon as Plus,
-} from "@phosphor-icons/react/ssr";
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
 import { firstName, greeting } from "@/lib/seller-home";
 
 interface HomeHeaderProps {
   name?: string | null;
-  storeName?: string;
-  storeSlug?: string;
 }
 
 /**
- * "Good evening, Andy" with the store's name, a link to the live store and
- * the one main action. The greeting is set after mount, from the seller's
- * own clock, so the server and the browser never disagree.
+ * "Good evening, Andy" and which month the numbers below cover. Both are
+ * set after mount, from the seller's own clock, so the server and the
+ * browser never disagree. The page's actions live in the top bar.
  */
-export function HomeHeader({ name, storeName, storeSlug }: HomeHeaderProps) {
+export function HomeHeader({ name }: HomeHeaderProps) {
   const [hello, setHello] = useState("Welcome back");
+  const [month, setMonth] = useState<string | null>(null);
   useEffect(() => {
-    setHello(greeting(new Date().getHours()));
+    const now = new Date();
+    setHello(greeting(now.getHours()));
+    setMonth(now.toLocaleString("en-US", { month: "long" }));
   }, []);
   const first = firstName(name);
 
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <div className="flex min-w-0 flex-col gap-1">
-        <h2 className="text-title-2 text-balance">
-          {first ? `${hello}, ${first}` : `${hello}`}
-        </h2>
-        {storeName ? (
-          <p className="text-body-sm text-muted-foreground truncate">
-            {storeName}
-          </p>
-        ) : null}
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {storeSlug ? (
-          <Button asChild variant="outline">
-            <Link
-              href={`/store/${storeSlug}`}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              View store
-              <ArrowUpRight aria-hidden />
-            </Link>
-          </Button>
-        ) : null}
-        <Button asChild>
-          <Link href="/sell/products/new">
-            <Plus aria-hidden />
-            Add product
-          </Link>
-        </Button>
-      </div>
+    <div className="flex min-w-0 flex-col gap-1">
+      <h2 className="text-title-1 text-balance">
+        {first ? `${hello}, ${first}` : hello}
+      </h2>
+      <p className="text-body-sm text-muted-foreground min-h-5 text-pretty">
+        {month ? `Here’s how ${month} is going.` : null}
+      </p>
     </div>
   );
 }

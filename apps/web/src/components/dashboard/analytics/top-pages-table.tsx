@@ -49,20 +49,20 @@ export function TopPagesTable({ pages, onRowClick }: TopPagesTableProps) {
       <Table>
         <TableHeader>
           <TableRow className="border-border/30 hover:bg-transparent">
-            <TableHead className="h-11 text-xs font-medium">Page</TableHead>
-            <TableHead className="h-11 text-right text-xs font-medium">
+            <TableHead className="h-11">Page</TableHead>
+            <TableHead className="h-11 text-right">
               Views
             </TableHead>
-            <TableHead className="h-11 text-right text-xs font-medium">
+            <TableHead className="h-11 text-right">
               Bounce rate
             </TableHead>
-            <TableHead className="h-11 text-right text-xs font-medium">
+            <TableHead className="h-11 text-right">
               Avg. Time
             </TableHead>
-            <TableHead className="h-11 text-right text-xs font-medium">
+            <TableHead className="h-11 text-right">
               Trend
             </TableHead>
-            <TableHead className="h-11 text-right text-xs font-medium">
+            <TableHead className="h-11 text-right">
               Action
             </TableHead>
           </TableRow>

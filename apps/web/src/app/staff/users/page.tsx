@@ -213,9 +213,9 @@ export default function StaffUsersPage() {
         <Table>
           <TableHeader>
             <TableRow className="border-border/30 hover:bg-transparent">
-              <TableHead className="h-11 text-xs font-medium">User</TableHead>
-              <TableHead className="h-11 text-xs font-medium">Role</TableHead>
-              <TableHead className="h-11 text-xs font-medium">Joined</TableHead>
+              <TableHead className="h-11">User</TableHead>
+              <TableHead className="h-11">Role</TableHead>
+              <TableHead className="h-11">Joined</TableHead>
               <TableHead className="h-11 w-12" />
             </TableRow>
           </TableHeader>

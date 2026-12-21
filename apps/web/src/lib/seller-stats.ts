@@ -71,9 +71,12 @@ export function percentChange(current: number, previous: number) {
   if (previous === 0) {
     return;
   }
-  const change = Math.round(((current - previous) / previous) * 100);
+  // One decimal, so a 0.4% move never reads as 1%. The chip's arrow shows
+  // the direction, so the label carries no sign.
+  const change = ((current - previous) / previous) * 100;
+  const rounded = Math.round(Math.abs(change) * 10) / 10;
   return {
-    label: `${change >= 0 ? "+" : ""}${change}%`,
+    label: `${rounded.toFixed(1)}%`,
     up: change >= 0,
   };
 }

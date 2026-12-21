@@ -1,5 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { ProductKindTile } from "@/components/shared/product-kind-tile";
 import { Card } from "@/components/ui/card";
+import { useProductCategories } from "@/hooks/use-product-categories";
 import type { ProductSales } from "@/lib/seller-stats";
 import { formatMoney } from "@/lib/seller-stats";
 
@@ -14,10 +18,11 @@ export function TopProducts({
   title?: string;
 }) {
   const top = products[0]?.revenueMinor ?? 0;
+  const categories = useProductCategories();
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-body-sm text-muted-foreground">{title}</h3>
+        <h3 className="text-title-3">{title}</h3>
         <Link
           className="text-body-sm text-link underline-offset-4 hover:underline"
           href="/sell/products"
@@ -32,7 +37,9 @@ export function TopProducts({
       ) : (
         <ol className="flex flex-col gap-4">
           {products.map((product) => (
-            <li className="flex flex-col gap-2" key={product.productId}>
+            <li className="flex items-center gap-3" key={product.productId}>
+              <ProductKindTile category={categories.get(product.productId)} />
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-body-sm truncate font-medium">
                   {product.name}
@@ -56,6 +63,7 @@ export function TopProducts({
                     width: `${top ? Math.max(4, (product.revenueMinor / top) * 100) : 0}%`,
                   }}
                 />
+              </div>
               </div>
             </li>
           ))}

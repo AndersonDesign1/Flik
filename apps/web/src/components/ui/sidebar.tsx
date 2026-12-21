@@ -469,7 +469,12 @@ const sidebarMenuButtonVariants = cva(
   {
     variants: {
       variant: {
-        default: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+        // The active page is a raised pill (hairline, shadow), never violet.
+        default:
+          "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground data-[active=true]:text-sidebar-accent-foreground data-[active=true]:ring-border data-[active=true]:shadow-xs data-[active=true]:ring-1",
+        // A row that always looks lifted, like the workspace switcher.
+        raised:
+          "bg-card ring-border hover:bg-card shadow-xs ring-1",
         outline:
           "bg-background hover:bg-sidebar-accent hover:text-sidebar-accent-foreground shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:shadow-[0_0_0_1px_hsl(var(--sidebar-accent))]",
       },

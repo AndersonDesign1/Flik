@@ -106,17 +106,17 @@ export function PayoutsContent({ data }: PayoutsContentProps) {
         <Table>
           <TableHeader>
             <TableRow className="border-border/30 hover:bg-transparent">
-              <TableHead className="h-11 text-xs font-medium">ID</TableHead>
-              <TableHead className="h-11 text-xs font-medium">Method</TableHead>
-              <TableHead className="h-11 text-xs font-medium">
+              <TableHead className="h-11">ID</TableHead>
+              <TableHead className="h-11">Method</TableHead>
+              <TableHead className="h-11">
                 Account
               </TableHead>
-              <TableHead className="h-11 text-right text-xs font-medium">
+              <TableHead className="h-11 text-right">
                 Amount
               </TableHead>
-              <TableHead className="h-11 text-xs font-medium">Status</TableHead>
-              <TableHead className="h-11 text-xs font-medium">Date</TableHead>
-              <TableHead className="h-11 text-right text-xs font-medium">
+              <TableHead className="h-11">Status</TableHead>
+              <TableHead className="h-11">Date</TableHead>
+              <TableHead className="h-11 text-right">
                 Action
               </TableHead>
             </TableRow>

@@ -1,20 +1,25 @@
 "use client";
 
+import { useState } from "react";
 import { KpiStrip } from "@/components/dashboard/home/kpi-strip";
+import type { KpiPeriod } from "@/components/dashboard/home/metrics";
 import {
   analyticsKpis,
+  KPI_PERIOD_OPTIONS,
   salesPeriods,
 } from "@/components/dashboard/home/metrics";
 import { SalesCard } from "@/components/dashboard/home/sales-card";
 import { TopProducts } from "@/components/dashboard/home/top-products";
 import { Card } from "@/components/ui/card";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { startOfLastDays, topProducts } from "@/lib/seller-stats";
 import { DashboardSkeleton, NoStoreYet } from "./live-shared";
 import { useSellerSales } from "./use-seller-sales";
 
-/** How the last 30 days of sales break down. Visits aren't tracked yet. */
+/** How recent sales break down, by period. Visits aren't tracked yet. */
 export function LiveAnalytics() {
   const { isLoading, hasStore, sales, now } = useSellerSales();
+  const [days, setDays] = useState<KpiPeriod>(30);
 
   if (isLoading) {
     return <DashboardSkeleton />;
@@ -23,21 +28,29 @@ export function LiveAnalytics() {
     return <NoStoreYet />;
   }
 
-  const from = startOfLastDays(now, 30);
+  const from = startOfLastDays(now, days);
   const recent = sales.filter((sale) => sale.paidAt >= from);
 
   return (
     <div className="flex flex-col gap-6">
-      <KpiStrip kpis={analyticsKpis(sales, now)} now={now} />
+      <div className="flex justify-end">
+        <SegmentedControl
+          label="Numbers for the last"
+          onChange={(value) => setDays(Number(value) as KpiPeriod)}
+          options={KPI_PERIOD_OPTIONS}
+          value={String(days)}
+        />
+      </div>
+      <KpiStrip kpis={analyticsKpis(sales, now, days)} now={now} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <SalesCard periods={salesPeriods(sales, now)} />
         </div>
         <TopProducts
-          empty="No sales in the last 30 days."
+          empty={`No sales in the last ${days} days.`}
           products={topProducts(recent)}
-          title="Best sellers, last 30 days"
+          title={`Best sellers, last ${days} days`}
         />
       </div>
 

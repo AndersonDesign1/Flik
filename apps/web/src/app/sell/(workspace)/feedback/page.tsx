@@ -132,7 +132,10 @@ export default function FeedbackPage() {
             aria-invalid={errors.subject ? true : undefined}
             id="subject"
             maxLength={FEEDBACK_SUBJECT_MAX}
-            onChange={(event) => setSubject(event.target.value)}
+            onChange={(event) => {
+              setSubject(event.target.value);
+              setErrors(({ subject: _cleared, ...rest }) => rest);
+            }}
             placeholder="Chart dates overlap"
             ref={subjectRef}
             value={subject}
@@ -149,7 +152,10 @@ export default function FeedbackPage() {
             aria-invalid={errors.message ? true : undefined}
             id="message"
             maxLength={FEEDBACK_MESSAGE_MAX}
-            onChange={(event) => setMessage(event.target.value)}
+            onChange={(event) => {
+              setMessage(event.target.value);
+              setErrors(({ message: _cleared, ...rest }) => rest);
+            }}
             placeholder="What happened, and what you expected."
             ref={messageRef}
             rows={6}

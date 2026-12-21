@@ -91,6 +91,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
@@ -110,11 +111,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { TrendChip } from "@/components/ui/trend-chip";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { ProductKindTile } from "@/components/shared/product-kind-tile";
 import type { ComponentSlug } from "@/lib/design-catalog";
 
 // One live demo per catalog entry. The record's type makes a new catalog
@@ -263,6 +266,50 @@ function BadgeDemo() {
       <Badge variant="destructive">Refunded</Badge>
       <Badge variant="info">Processing</Badge>
     </Row>
+  );
+}
+
+function TrendChipDemo() {
+  return (
+    <div className="flex flex-col gap-2">
+      <TrendChip comparison="vs previous 30 days" trend={{ label: "12.4%", up: true }} />
+      <TrendChip comparison="vs previous 30 days" trend={{ label: "3.1%", up: false }} />
+      <TrendChip
+        comparison="refunds, vs previous 30 days"
+        downIsGood
+        trend={{ label: "0.4%", up: false }}
+      />
+      <TrendChip comparison="vs previous 30 days" />
+    </div>
+  );
+}
+
+function IconTileDemo() {
+  return (
+    <Row>
+      <ProductKindTile category="ebooks" />
+      <ProductKindTile category="courses" />
+      <ProductKindTile category="templates" />
+      <ProductKindTile category="design" />
+      <ProductKindTile category="other" />
+      <ProductKindTile category="courses" size="md" />
+    </Row>
+  );
+}
+
+function SegmentedControlDemo() {
+  const [value, setValue] = useState("30");
+  return (
+    <SegmentedControl
+      label="Period"
+      onChange={setValue}
+      options={[
+        { label: "7d", value: "7" },
+        { label: "14d", value: "14" },
+        { label: "30d", value: "30" },
+      ]}
+      value={value}
+    />
   );
 }
 
@@ -736,6 +783,9 @@ export const COMPONENT_DEMOS: Record<ComponentSlug, () => ReactNode> = {
   pagination: PaginationDemo,
   badge: BadgeDemo,
   "status-badge": StatusBadgeDemo,
+  "trend-chip": TrendChipDemo,
+  "icon-tile": IconTileDemo,
+  "segmented-control": SegmentedControlDemo,
   skeleton: SkeletonDemo,
   toast: ToastDemo,
   tooltip: TooltipDemo,
