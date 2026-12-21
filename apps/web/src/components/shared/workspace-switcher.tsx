@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { IconTile } from "@/components/ui/icon-tile";
 import { SidebarMenuButton } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useSession } from "@/hooks/use-auth";
 import type { TileTone } from "@/lib/product-kind";
 import type { WorkspaceId } from "@/lib/workspaces";
@@ -89,6 +90,9 @@ export function WorkspaceSwitcher({
   // In selling the store leads, shown with its owner's photo.
   const heading = storeName ?? (here ? meta.label : "Settings");
   const subline = storeName ? meta.label : undefined;
+  // Until access loads, selling doesn't know its store name yet, so hold a
+  // placeholder rather than flash "Selling" and then swap it out.
+  const loadingStore = here === "sell" && access === undefined;
 
   return (
     <DropdownMenu>
@@ -99,18 +103,26 @@ export function WorkspaceSwitcher({
           tooltip="Switch workspace"
           variant="raised"
         >
-          {storeName ? (
+          {loadingStore ? (
+            <Skeleton aria-hidden className="size-8" />
+          ) : null}
+          {!loadingStore && storeName ? (
             <Avatar aria-hidden shape="square" size="sm">
               {user?.image ? <AvatarImage alt="" src={user.image} /> : null}
               <AvatarFallback tone="brand">
                 {storeName.trim().charAt(0).toUpperCase()}
               </AvatarFallback>
             </Avatar>
-          ) : (
+          ) : null}
+          {loadingStore || storeName ? null : (
             <IconTile icon={meta.icon} tone={meta.tone} />
           )}
           <span className="flex min-w-0 flex-1 flex-col text-start leading-tight">
-            <span className="truncate text-sm font-medium">{heading}</span>
+            {loadingStore ? (
+              <Skeleton aria-hidden className="h-3.5 w-24" />
+            ) : (
+              <span className="truncate text-sm font-medium">{heading}</span>
+            )}
             {subline ? (
               <span className="text-muted-foreground truncate text-xs">
                 {subline}
