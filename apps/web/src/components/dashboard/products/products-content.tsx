@@ -9,13 +9,6 @@ import { DataTable } from "@/components/dashboard/products/data-table";
 import { ProductDetail } from "@/components/dashboard/products/product-detail";
 import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Button } from "@/components/ui/button";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 
 interface ProductsContentProps {
@@ -56,53 +49,13 @@ export function ProductsContent({
           }
           columns={columns}
           data={products}
+          emptyLabel="No products yet. Add one to start selling."
+          isLoading={pagination?.isLoading}
           onRowClick={(row) => setSelectedId(row.id)}
+          pager={pagination}
           selectedId={selectedId || undefined}
         />
       </div>
-
-      {pagination ? (
-        <Pagination className="justify-end">
-          <PaginationContent>
-            <PaginationItem>
-              <PaginationPrevious
-                aria-disabled={!pagination.hasPrevious || pagination.isLoading}
-                className={
-                  pagination.hasPrevious
-                    ? undefined
-                    : "pointer-events-none opacity-50"
-                }
-                href="#"
-                onClick={(event) => {
-                  event.preventDefault();
-                  if (!pagination.hasPrevious || pagination.isLoading) {
-                    return;
-                  }
-                  pagination.onPrevious();
-                }}
-              />
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationNext
-                aria-disabled={!pagination.hasNext || pagination.isLoading}
-                className={
-                  pagination.hasNext
-                    ? undefined
-                    : "pointer-events-none opacity-50"
-                }
-                href="#"
-                onClick={(event) => {
-                  event.preventDefault();
-                  if (!pagination.hasNext || pagination.isLoading) {
-                    return;
-                  }
-                  pagination.onNext();
-                }}
-              />
-            </PaginationItem>
-          </PaginationContent>
-        </Pagination>
-      ) : null}
 
       <Sheet
         onOpenChange={(open) => !open && setSelectedId(null)}

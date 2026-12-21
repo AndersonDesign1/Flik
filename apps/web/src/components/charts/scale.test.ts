@@ -86,9 +86,32 @@ describe("xLabelIndices", () => {
     }
   });
 
+  test("leaves room beside labels that hug the edges", () => {
+    // 30 days across 645px: the label 3 days in would crowd the first one.
+    const width = 645;
+    const indices = xLabelIndices(30, width, 64, 22);
+    const spacing = width / 29;
+    expect(indices[0]).toBe(0);
+    expect(indices.at(-1)).toBe(29);
+    expect(indices[1] * spacing).toBeGreaterThanOrEqual(86);
+    expect((29 - (indices.at(-2) ?? 0)) * spacing).toBeGreaterThanOrEqual(86);
+  });
+
   test("handles nothing and one point", () => {
     expect(xLabelIndices(0, 300)).toEqual([]);
     expect(xLabelIndices(1, 300)).toEqual([0]);
+  });
+
+  test("keeps a label that sits exactly one gap from the first", () => {
+    expect(xLabelIndices(148, 192, 64).slice(0, 2)).toEqual([0, 49]);
+  });
+
+  test("keeps clearing labels until the last one has room", () => {
+    const width = 768;
+    const indices = xLabelIndices(90, width, 64, 22);
+    const beforeLast = indices.at(-2) ?? 0;
+    expect(((89 - beforeLast) * width) / 89).toBeGreaterThanOrEqual(86);
+    expect(indices.at(-1)).toBe(89);
   });
 });
 
