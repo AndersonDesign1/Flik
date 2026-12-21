@@ -1,17 +1,17 @@
 "use client";
 
-import {
-  CurrencyDollarIcon as DollarSign,
-  MagnifyingGlassIcon as Search,
-  StorefrontIcon as Store,
-  UserCheckIcon as UserCheck,
-} from "@phosphor-icons/react/ssr";
+import { StorefrontIcon as Storefront } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { StatsGrid } from "@/components/shared/stats-grid";
+import { StatStrip } from "@/components/dashboard/home/stat-strip";
+import { TablePager } from "@/components/dashboard/live/table-pager";
+import {
+  pageOf,
+  useTableUrlState,
+} from "@/components/dashboard/live/table-url-state";
+import { TableToolbar } from "@/components/shared/table-toolbar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { IconTile } from "@/components/ui/icon-tile";
 import {
   Table,
   TableBody,
@@ -21,7 +21,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-interface StaffSellerRecord {
+export interface StaffSellerRecord {
   activeProducts: number;
   createdAt: number;
   name: string;
@@ -34,175 +34,156 @@ interface StaffSellerRecord {
   userType?: "buyer" | "seller" | "both";
 }
 
-interface StaffSellersTableProps {
+const KEYS = { search: "q", page: "page", open: "store" };
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+const count = (value: number) => value.toLocaleString("en-US");
+const sum = (
+  sellers: StaffSellerRecord[],
+  pick: (s: StaffSellerRecord) => number
+) => sellers.reduce((total, seller) => total + pick(seller), 0);
+
+/** Every store on Flik with its owner and how much it sells. */
+export function StaffSellersTable({
+  sellers,
+}: {
   sellers: StaffSellerRecord[];
-}
+}) {
+  const { search, setSearch, page, setPage } = useTableUrlState(KEYS);
 
-function formatDate(timestamp: number) {
-  return new Date(timestamp).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
-export function StaffSellersTable({ sellers }: StaffSellersTableProps) {
-  const [searchValue, setSearchValue] = useState("");
-
-  const filteredSellers = useMemo(() => {
-    const query = searchValue.toLowerCase();
-    return sellers.filter((seller) => {
-      if (!query) {
-        return true;
-      }
-
-      return (
-        seller.name.toLowerCase().includes(query) ||
-        seller.ownerName.toLowerCase().includes(query) ||
-        seller.ownerEmail.toLowerCase().includes(query) ||
-        seller.slug.toLowerCase().includes(query)
-      );
-    });
-  }, [searchValue, sellers]);
-
-  const metrics = [
-    {
-      title: "Total Stores",
-      value: sellers.length.toString(),
-      change: "Seller workspaces",
-      changeType: "neutral" as const,
-      icon: Store,
-    },
-    {
-      title: "Active Stores",
-      value: sellers
-        .filter((seller) => seller.status === "active")
-        .length.toString(),
-      change: "Live storefronts",
-      changeType: "positive" as const,
-      icon: UserCheck,
-    },
-    {
-      title: "Live Products",
-      value: sellers
-        .reduce((total, seller) => total + seller.activeProducts, 0)
-        .toString(),
-      change: "Published catalog items",
-      changeType: "neutral" as const,
-      icon: Store,
-    },
-    {
-      title: "Recorded Sales",
-      value: sellers
-        .reduce((total, seller) => total + seller.totalSales, 0)
-        .toLocaleString(),
-      change: "Product sales field total",
-      changeType: "positive" as const,
-      icon: DollarSign,
-    },
-  ];
+  const needle = search.trim().toLowerCase();
+  const shown = needle
+    ? sellers.filter((seller) =>
+        [seller.name, seller.ownerName, seller.ownerEmail, seller.slug].some(
+          (field) => field.toLowerCase().includes(needle)
+        )
+      )
+    : sellers;
+  const sorted = [...shown].sort((a, b) => b.createdAt - a.createdAt);
+  const paged = pageOf(sorted, page);
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-foreground text-2xl font-semibold">Sellers</h2>
-        <p className="text-muted-foreground text-sm">
-          Live seller and storefront visibility across the marketplace.
-        </p>
-      </div>
+      <StatStrip
+        stats={[
+          {
+            label: "Stores",
+            value: count(sellers.length),
+            caption: "Opened or still being set up",
+          },
+          {
+            label: "Open stores",
+            value: count(sellers.filter((s) => s.status === "active").length),
+            caption: "Buyers can visit these",
+          },
+          {
+            label: "Live products",
+            value: count(sum(sellers, (s) => s.activeProducts)),
+            caption: "Across every store",
+          },
+          {
+            label: "Sales",
+            value: count(sum(sellers, (s) => s.totalSales)),
+            caption: "Products sold, all time",
+          },
+        ]}
+      />
 
-      <StatsGrid metrics={metrics} />
-
-      <Card className="p-6">
-        <div className="flex items-center gap-2">
-          <Search className="text-muted-foreground size-4" />
-          <Input
-            className="h-10"
-            onChange={(event) => setSearchValue(event.target.value)}
-            placeholder="Search by store, owner, email, or slug..."
-            value={searchValue}
-          />
-        </div>
-      </Card>
-
-      <Card className="overflow-hidden p-0">
-        <Table>
-          <TableHeader>
-            <TableRow className="border-border/20 hover:bg-transparent">
-              <TableHead className="px-6">Store</TableHead>
-              <TableHead>Owner</TableHead>
-              <TableHead>Catalog</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Joined</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filteredSellers.length === 0 ? (
-              <TableRow>
-                <TableCell
-                  className="text-muted-foreground px-6 py-10 text-center"
-                  colSpan={5}
-                >
-                  No sellers match the current search.
-                </TableCell>
-              </TableRow>
-            ) : (
-              filteredSellers.map((seller) => (
-                <TableRow
-                  className="border-border/20 hover:bg-muted/30"
-                  key={seller.slug}
-                >
-                  <TableCell className="px-6 py-4">
-                    <div className="flex flex-col gap-0.5">
-                      <Link
-                        className="text-foreground hover:text-primary-violet text-sm font-medium"
-                        href={`/store/${seller.slug}`}
-                        target="_blank"
-                      >
-                        {seller.name}
-                      </Link>
-                      <span className="text-muted-foreground text-xs">
-                        /store/{seller.slug}
-                      </span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="py-4">
-                    <div className="flex flex-col gap-0.5">
-                      <span className="text-foreground text-sm font-medium">
-                        {seller.ownerName}
-                      </span>
-                      <span className="text-muted-foreground text-xs">
-                        {seller.ownerEmail}
-                      </span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="py-4">
-                    <div className="flex flex-col gap-0.5">
-                      <span className="text-foreground text-sm font-medium">
-                        {seller.activeProducts} live
-                      </span>
-                      <span className="text-muted-foreground text-xs">
-                        {seller.totalProducts} total products
-                      </span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="py-4">
-                    <Badge
-                      variant={
-                        seller.status === "active" ? "success" : "secondary"
-                      }
-                    >
-                      {seller.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground py-4 text-sm">
-                    {formatDate(seller.createdAt)}
-                  </TableCell>
+      <Card padding="none">
+        <TableToolbar
+          onSearchChange={setSearch}
+          searchPlaceholder="Search stores"
+          searchValue={search}
+          showExport={false}
+          showFilter={false}
+          title="All stores"
+        />
+        {sorted.length === 0 ? (
+          <p className="text-body-sm text-muted-foreground px-5 py-10 text-center">
+            {sellers.length === 0
+              ? "No stores yet. They show up here once sellers open one."
+              : "No stores match that search."}
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead>Store</TableHead>
+                  <TableHead>Owner</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-end">Products</TableHead>
+                  <TableHead className="text-end">Sales</TableHead>
+                  <TableHead>Opened</TableHead>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+              </TableHeader>
+              <TableBody>
+                {paged.rows.map((seller) => (
+                  <TableRow key={seller.slug}>
+                    <TableCell>
+                      <div className="flex min-w-0 items-center gap-3">
+                        <IconTile icon={Storefront} tone="violet" />
+                        <div className="flex min-w-0 flex-col">
+                          <Link
+                            className="truncate font-medium underline-offset-4 hover:underline"
+                            href={`/store/${seller.slug}`}
+                            rel="noopener"
+                            target="_blank"
+                          >
+                            {seller.name}
+                          </Link>
+                          <span className="text-caption text-muted-foreground truncate">
+                            /store/{seller.slug}
+                          </span>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex min-w-0 flex-col">
+                        <span className="truncate">{seller.ownerName}</span>
+                        <span className="text-caption text-muted-foreground truncate">
+                          {seller.ownerEmail}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={
+                          seller.status === "active" ? "success" : "secondary"
+                        }
+                      >
+                        {seller.status === "active" ? "Open" : "Setting up"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-end tabular-nums">
+                      {count(seller.activeProducts)}
+                      <span className="text-muted-foreground">
+                        {" "}
+                        of {count(seller.totalProducts)}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-end tabular-nums">
+                      {count(seller.totalSales)}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {dateFormat.format(seller.createdAt)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+        <TablePager
+          label="Stores"
+          onPageChange={setPage}
+          page={paged.page}
+          pageCount={paged.pageCount}
+          total={sorted.length}
+        />
       </Card>
     </div>
   );

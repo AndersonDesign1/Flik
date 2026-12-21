@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { authClient } from "@/lib/auth-client";
+import { getRolePresentation } from "@/lib/roles";
 import { api } from "../../../convex/_generated/api";
 
 type FlikRole = "user" | "staff" | "super_admin";
@@ -127,8 +128,7 @@ interface Confirmation {
 const roles: FlikRole[] = ["user", "staff", "super_admin"];
 
 function getRoleLabel(role?: string | string[] | null) {
-  const value = Array.isArray(role) ? role.join(", ") : role || "user";
-  return value.replaceAll("_", " ");
+  return getRolePresentation(normalizeFlikRole(role)).label;
 }
 
 function isFlikRole(value: unknown): value is FlikRole {
@@ -217,7 +217,9 @@ export function AuthAdminConsole() {
       });
 
       if (result.error) {
-        toast.error(result.error.message || "Could not load users");
+        toast.error(
+          result.error.message || "We couldn’t load accounts. Try again."
+        );
         return;
       }
 
@@ -239,7 +241,9 @@ export function AuthAdminConsole() {
 
       const result = await adminApi.listUserSessions({ userId });
       if (result.error) {
-        toast.error(result.error.message || "Could not load sessions");
+        toast.error(
+          result.error.message || "We couldn’t load sessions. Try again."
+        );
         return;
       }
 
@@ -284,11 +288,11 @@ export function AuthAdminConsole() {
 
   const createUser = () =>
     ask({
-      actionLabel: "Create user",
-      description: `Create ${createForm.email} with the ${getRoleLabel(
+      actionLabel: "Add account",
+      description: `Add ${createForm.email} as ${getRoleLabel(
         createForm.role
-      )} role.`,
-      title: "Create this user?",
+      ).toLowerCase()}.`,
+      title: "Add this account?",
       run: async () => {
         await runAdminAction(
           () =>
@@ -298,7 +302,7 @@ export function AuthAdminConsole() {
               password: createForm.password || undefined,
               role: createForm.role,
             }),
-          "User created"
+          "Account added"
         );
       },
     });
@@ -317,7 +321,7 @@ export function AuthAdminConsole() {
           },
           userId: selectedUser.id,
         }),
-      "User updated",
+      "Name and email saved",
       selectedUser.id
     );
   };
@@ -328,8 +332,8 @@ export function AuthAdminConsole() {
     }
 
     ask({
-      actionLabel: "Set role",
-      description: `Set ${selectedUser.email} to ${getRoleLabel(roleForm)}. This updates the Convex profile and mirrors the role to Better Auth.`,
+      actionLabel: "Change role",
+      description: `${selectedUser.email} becomes ${getRoleLabel(roleForm).toLowerCase()}.`,
       title: "Change this role?",
       run: async () => {
         await runAdminAction(
@@ -359,9 +363,9 @@ export function AuthAdminConsole() {
     }
 
     ask({
-      actionLabel: "Ban user",
-      description: `Ban ${selectedUser.email}. They will not be able to sign in while banned.`,
-      title: "Ban this user?",
+      actionLabel: "Ban account",
+      description: `${selectedUser.email} can’t log in until you lift the ban.`,
+      title: "Ban this account?",
       run: async () => {
         await runAdminAction(
           () =>
@@ -369,7 +373,7 @@ export function AuthAdminConsole() {
               banReason: banReason.trim() || undefined,
               userId: selectedUser.id,
             }),
-          "User banned",
+          "Account banned",
           selectedUser.id
         );
       },
@@ -383,7 +387,7 @@ export function AuthAdminConsole() {
 
     await runAdminAction(
       () => adminApi.unbanUser({ userId: selectedUser.id }),
-      "User unbanned",
+      "Ban lifted",
       selectedUser.id
     );
   };
@@ -418,13 +422,13 @@ export function AuthAdminConsole() {
     }
 
     ask({
-      actionLabel: "Impersonate",
-      description: `Start a temporary impersonation session for ${selectedUser.email}.`,
-      title: "Impersonate this user?",
+      actionLabel: "Log in as them",
+      description: `You’ll be logged in as ${selectedUser.email} until you stop. A bar at the top lets you switch back.`,
+      title: "Log in as this account?",
       run: async () => {
         await runAdminAction(
           () => adminApi.impersonateUser({ userId: selectedUser.id }),
-          "Impersonation started",
+          "You’re logged in as them",
           selectedUser.id
         );
       },
@@ -437,13 +441,13 @@ export function AuthAdminConsole() {
     }
 
     ask({
-      actionLabel: "Delete user",
-      description: `Delete ${selectedUser.email}. This action is destructive.`,
-      title: "Delete this user?",
+      actionLabel: "Delete account",
+      description: `${selectedUser.email} and their sign-in go for good. This can’t be undone.`,
+      title: "Delete this account?",
       run: async () => {
         await runAdminAction(
           () => adminApi.removeUser({ userId: selectedUser.id }),
-          "User deleted",
+          "Account deleted",
           selectedUser.id
         );
         setSelectedUserId(null);
@@ -453,13 +457,13 @@ export function AuthAdminConsole() {
 
   const revokeSession = (session: AdminSession) =>
     ask({
-      actionLabel: "Revoke session",
-      description: `Revoke the session created ${formatDate(session.createdAt)}.`,
-      title: "Revoke this session?",
+      actionLabel: "Log out",
+      description: `This logs them out of the session started ${formatDate(session.createdAt)}.`,
+      title: "Log out this session?",
       run: async () => {
         await runAdminAction(
           () => adminApi.revokeUserSession({ sessionToken: session.token }),
-          "Session revoked",
+          "Logged out",
           session.userId
         );
       },
@@ -471,13 +475,13 @@ export function AuthAdminConsole() {
     }
 
     ask({
-      actionLabel: "Revoke all",
-      description: `Sign ${selectedUser.email} out everywhere.`,
-      title: "Revoke all sessions?",
+      actionLabel: "Log out everywhere",
+      description: `${selectedUser.email} gets logged out on every device.`,
+      title: "Log out everywhere?",
       run: async () => {
         await runAdminAction(
           () => adminApi.revokeUserSessions({ userId: selectedUser.id }),
-          "All sessions revoked",
+          "Logged out everywhere",
           selectedUser.id
         );
       },
@@ -485,116 +489,89 @@ export function AuthAdminConsole() {
   };
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
-      <Card className="overflow-hidden p-0">
-        <div className="border-border/30 flex flex-col gap-3 border-b p-4 sm:flex-row">
-          <div className="relative flex-1">
-            <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-            <Input
-              className="pl-9"
-              onChange={(event) => setSearchValue(event.target.value)}
-              placeholder="Search by email"
-              value={searchValue}
-            />
-          </div>
-          <Button disabled={loading} onClick={refreshUsers} variant="outline">
-            <AnimatedIcon className="size-4" icon={RefreshCw} movement="spin" />
-            Refresh
-          </Button>
-        </div>
-        <div className="divide-border/30 divide-y">
-          {users.map((user) => (
-            <button
-              className="hover:bg-muted/60 data-[selected=true]:bg-muted grid w-full grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 py-3 text-left transition"
-              data-selected={user.id === selectedUserId}
-              key={user.id}
-              onClick={() => setSelectedUserId(user.id)}
-              type="button"
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
+      <Card className="self-start" padding="none">
+        <div className="border-border/30 flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
+          <h2 className="text-title-3">Accounts</h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative">
+              <Search
+                aria-hidden
+                className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+              />
+              <Input
+                aria-label="Search accounts by email"
+                className="h-9 w-52 pl-9"
+                onChange={(event) => setSearchValue(event.target.value)}
+                placeholder="Search by email"
+                value={searchValue}
+              />
+            </div>
+            <Button
+              className="min-h-11 sm:min-h-9"
+              disabled={loading}
+              onClick={refreshUsers}
+              size="sm"
+              variant="quiet"
             >
-              <span className="min-w-0">
-                <span className="block truncate text-sm font-medium">
-                  {user.name || "Unnamed user"}
-                </span>
-                <span className="text-muted-foreground block truncate text-xs">
-                  {user.email}
-                </span>
-              </span>
-              <span className="flex items-center gap-2">
-                {user.banned ? (
-                  <Badge variant="destructive">Banned</Badge>
-                ) : null}
-                <Badge variant="secondary">{getRoleLabel(user.role)}</Badge>
-              </span>
-            </button>
-          ))}
-        </div>
-      </Card>
-
-      <div className="flex flex-col gap-4">
-        <Card className="p-4">
-          <h3 className="text-base font-semibold">Create User</h3>
-          <div className="mt-4 grid gap-3">
-            <Input
-              onChange={(event) =>
-                setCreateForm((form) => ({ ...form, name: event.target.value }))
-              }
-              placeholder="Name"
-              value={createForm.name}
-            />
-            <Input
-              onChange={(event) =>
-                setCreateForm((form) => ({
-                  ...form,
-                  email: event.target.value,
-                }))
-              }
-              placeholder="Email"
-              type="email"
-              value={createForm.email}
-            />
-            <Input
-              onChange={(event) =>
-                setCreateForm((form) => ({
-                  ...form,
-                  password: event.target.value,
-                }))
-              }
-              placeholder="Temporary password"
-              type="password"
-              value={createForm.password}
-            />
-            <Select
-              onValueChange={(value) =>
-                setCreateForm((form) => ({
-                  ...form,
-                  role: value as FlikRole,
-                }))
-              }
-              value={createForm.role}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {roles.map((role) => (
-                  <SelectItem key={role} value={role}>
-                    {getRoleLabel(role)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button onClick={createUser}>
-              <Shield className="size-4" />
-              Create
+              <AnimatedIcon
+                className="size-4"
+                icon={RefreshCw}
+                movement="spin"
+              />
+              Refresh
             </Button>
           </div>
-        </Card>
+        </div>
+        {users.length === 0 ? (
+          <p
+            className="text-body-sm text-muted-foreground px-5 py-10 text-center text-pretty"
+            role="status"
+          >
+            {loading ? "Loading accounts…" : "No accounts match that search."}
+          </p>
+        ) : (
+          <ul className="divide-border/30 divide-y">
+            {users.map((user) => {
+              const role = getRolePresentation(normalizeFlikRole(user.role));
+              return (
+                <li key={user.id}>
+                  <button
+                    aria-pressed={user.id === selectedUserId}
+                    className="hover:bg-muted/60 aria-pressed:bg-muted focus-visible:ring-ring grid min-h-14 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+                    onClick={() => setSelectedUserId(user.id)}
+                    type="button"
+                  >
+                    <span className="min-w-0">
+                      <span className="text-body-sm block truncate font-medium">
+                        {user.name || "No name"}
+                      </span>
+                      <span className="text-caption text-muted-foreground block truncate">
+                        {user.email}
+                      </span>
+                    </span>
+                    <span className="flex items-center gap-2">
+                      {user.banned ? (
+                        <Badge variant="destructive">Banned</Badge>
+                      ) : null}
+                      <Badge variant={role.badgeVariant}>{role.label}</Badge>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Card>
 
-        <Card className="p-4">
-          <h3 className="text-base font-semibold">Selected User</h3>
+      <div className="flex flex-col gap-6">
+        <Card className="flex flex-col gap-4">
+          <h2 className="text-title-3">
+            {selectedUser ? selectedUser.name || selectedUser.email : "Account"}
+          </h2>
           {selectedUser ? (
-            <div className="mt-4 grid gap-4">
-              <div className="grid gap-3">
+            <div className="flex flex-col gap-5">
+              <div className="grid gap-2">
                 <Label htmlFor="update-name">Name</Label>
                 <Input
                   id="update-name"
@@ -618,12 +595,16 @@ export function AuthAdminConsole() {
                   type="email"
                   value={updateForm.email}
                 />
-                <Button onClick={updateUser} variant="outline">
-                  Update user
+                <Button
+                  className="min-h-11 sm:min-h-9"
+                  onClick={updateUser}
+                  variant="quiet"
+                >
+                  Save name and email
                 </Button>
               </div>
 
-              <div className="grid gap-3">
+              <div className="grid gap-2">
                 <Label htmlFor="update-role">Role</Label>
                 <Select
                   onValueChange={(value) => setRoleForm(value as FlikRole)}
@@ -640,104 +621,211 @@ export function AuthAdminConsole() {
                     ))}
                   </SelectContent>
                 </Select>
-                <Button onClick={setRole} variant="outline">
-                  Set role
+                <Button
+                  className="min-h-11 sm:min-h-9"
+                  onClick={setRole}
+                  variant="quiet"
+                >
+                  Change role
                 </Button>
               </div>
 
-              <div className="grid gap-3">
-                <Label htmlFor="ban-reason">Ban reason</Label>
-                <Textarea
-                  id="ban-reason"
-                  onChange={(event) => setBanReason(event.target.value)}
-                  placeholder="Policy violation, chargeback risk, etc."
-                  value={banReason}
-                />
-                <div className="grid grid-cols-2 gap-2">
-                  <Button onClick={banUser} variant="destructive">
-                    <Ban className="size-4" />
-                    Ban
-                  </Button>
-                  <Button onClick={unbanUser} variant="outline">
-                    Unban
-                  </Button>
-                </div>
-              </div>
-
-              <div className="grid gap-3">
+              <div className="grid gap-2">
                 <Label htmlFor="new-password">New password</Label>
                 <Input
+                  autoComplete="new-password"
                   id="new-password"
                   onChange={(event) => setPassword(event.target.value)}
                   type="password"
                   value={password}
                 />
-                <Button onClick={setUserPassword} variant="outline">
-                  <KeyRound className="size-4" />
+                <Button
+                  className="min-h-11 sm:min-h-9"
+                  disabled={!password}
+                  onClick={setUserPassword}
+                  variant="quiet"
+                >
+                  <KeyRound aria-hidden className="size-4" />
                   Set password
                 </Button>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <Button onClick={impersonateUser} variant="outline">
-                  Impersonate
+              {selectedUser.banned ? (
+                <div className="grid gap-2">
+                  <p className="text-body-sm text-muted-foreground">
+                    Banned
+                    {selectedUser.banReason
+                      ? `: ${selectedUser.banReason}`
+                      : ""}
+                    .
+                  </p>
+                  <Button
+                    className="min-h-11 sm:min-h-9"
+                    onClick={unbanUser}
+                    variant="quiet"
+                  >
+                    Lift the ban
+                  </Button>
+                </div>
+              ) : (
+                <div className="grid gap-2">
+                  <Label htmlFor="ban-reason">Reason for a ban</Label>
+                  <Textarea
+                    id="ban-reason"
+                    onChange={(event) => setBanReason(event.target.value)}
+                    placeholder="For example, a chargeback or a policy breach"
+                    value={banReason}
+                  />
+                  <Button
+                    className="min-h-11 sm:min-h-9"
+                    onClick={banUser}
+                    variant="destructive"
+                  >
+                    <Ban aria-hidden className="size-4" />
+                    Ban this account
+                  </Button>
+                </div>
+              )}
+
+              <div className="border-border flex flex-col gap-2 border-t pt-4">
+                <Button
+                  className="min-h-11 sm:min-h-9"
+                  onClick={impersonateUser}
+                  variant="quiet"
+                >
+                  Log in as this account
                 </Button>
-                <Button onClick={removeUser} variant="destructive">
-                  <Trash2 className="size-4" />
-                  Delete
+                <Button
+                  className="min-h-11 sm:min-h-9"
+                  onClick={removeUser}
+                  variant="destructive"
+                >
+                  <Trash2 aria-hidden className="size-4" />
+                  Delete this account
                 </Button>
               </div>
             </div>
           ) : (
-            <p className="text-muted-foreground mt-3 text-sm">
-              Select a user to manage their account.
+            <p className="text-body-sm text-muted-foreground text-pretty">
+              Pick an account from the list to manage it.
             </p>
           )}
         </Card>
 
-        <Card className="p-4">
+        <Card className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="text-base font-semibold">Sessions</h3>
+            <h2 className="text-title-3">Sessions</h2>
             <Button
-              disabled={!selectedUser}
+              className="min-h-11 sm:min-h-8"
+              disabled={!selectedUser || sessions.length === 0}
               onClick={revokeAllSessions}
               size="sm"
-              variant="outline"
+              variant="quiet"
             >
-              Revoke all
+              Log out everywhere
             </Button>
           </div>
-          <div className="mt-4 grid gap-2">
-            {sessions.map((session) => (
-              <div
-                className="border-border/60 rounded-md border p-3 text-sm"
-                key={session.id}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <span className="truncate font-medium">{session.id}</span>
+          {sessions.length === 0 ? (
+            <p className="text-body-sm text-muted-foreground text-pretty">
+              {selectedUser
+                ? "Not logged in anywhere right now."
+                : "Pick an account to see where it’s logged in."}
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {sessions.map((session) => (
+                <li
+                  className="border-border flex items-center justify-between gap-3 rounded-lg border p-3"
+                  key={session.id}
+                >
+                  <div className="flex min-w-0 flex-col">
+                    <span className="text-body-sm font-medium">
+                      Started {formatDate(session.createdAt)}
+                    </span>
+                    <span className="text-caption text-muted-foreground">
+                      Ends {formatDate(session.expiresAt)}
+                      {session.impersonatedBy ? " · Opened by an admin" : ""}
+                    </span>
+                  </div>
                   <Button
+                    className="min-h-11 sm:min-h-8"
                     onClick={() => revokeSession(session)}
                     size="sm"
-                    variant="outline"
+                    variant="quiet"
                   >
-                    Revoke
+                    Log out
                   </Button>
-                </div>
-                <p className="text-muted-foreground mt-1 text-xs">
-                  Expires {formatDate(session.expiresAt)}
-                </p>
-                {session.impersonatedBy ? (
-                  <Badge className="mt-2" variant="warning">
-                    Impersonated
-                  </Badge>
-                ) : null}
-              </div>
-            ))}
-            {sessions.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
-                No active sessions found.
-              </p>
-            ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        <Card className="flex flex-col gap-4">
+          <h2 className="text-title-3">Add an account</h2>
+          <div className="grid gap-2">
+            <Label htmlFor="create-name">Name</Label>
+            <Input
+              id="create-name"
+              onChange={(event) =>
+                setCreateForm((form) => ({ ...form, name: event.target.value }))
+              }
+              value={createForm.name}
+            />
+            <Label htmlFor="create-email">Email</Label>
+            <Input
+              id="create-email"
+              onChange={(event) =>
+                setCreateForm((form) => ({
+                  ...form,
+                  email: event.target.value,
+                }))
+              }
+              type="email"
+              value={createForm.email}
+            />
+            <Label htmlFor="create-password">Temporary password</Label>
+            <Input
+              autoComplete="new-password"
+              id="create-password"
+              onChange={(event) =>
+                setCreateForm((form) => ({
+                  ...form,
+                  password: event.target.value,
+                }))
+              }
+              type="password"
+              value={createForm.password}
+            />
+            <Label htmlFor="create-role">Role</Label>
+            <Select
+              onValueChange={(value) =>
+                setCreateForm((form) => ({
+                  ...form,
+                  role: value as FlikRole,
+                }))
+              }
+              value={createForm.role}
+            >
+              <SelectTrigger id="create-role">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {roles.map((role) => (
+                  <SelectItem key={role} value={role}>
+                    {getRoleLabel(role)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button
+              className="mt-2 min-h-11 sm:min-h-9"
+              disabled={!(createForm.email.trim() && createForm.name.trim())}
+              onClick={createUser}
+            >
+              <Shield aria-hidden className="size-4" />
+              Add account
+            </Button>
           </div>
         </Card>
       </div>

@@ -1,4 +1,4 @@
-import { UnauthorizedView } from "@/components/admin/unauthorized-view";
+import { NoAccess } from "@/components/staff/no-access";
 import { fetchAuthQuery } from "@/lib/auth-server";
 import { api } from "../../../../convex/_generated/api";
 
@@ -13,7 +13,7 @@ export default async function AdminLayout({
 }) {
   const role = await fetchAuthQuery(api.profiles.getRole);
   if (role !== "super_admin") {
-    return <UnauthorizedView isAuthenticated />;
+    return <NoAccess area="admin" />;
   }
   return children;
 }

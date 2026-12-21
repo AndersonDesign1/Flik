@@ -1,18 +1,19 @@
 "use client";
 
 import {
-  DotsThreeIcon as MoreHorizontal,
-  ShieldCheckIcon as ShieldCheck,
-  ShoppingBagIcon as ShoppingBag,
-  SparkleIcon as Sparkles,
-  UserGearIcon as UserCog,
-  UsersIcon as Users,
+  CaretDownIcon as CaretDown,
+  SparkleIcon as Sparkle,
 } from "@phosphor-icons/react/ssr";
 import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { InviteRoleDialog } from "@/components/admin/invite-role-dialog";
-import { StatsGrid } from "@/components/shared/stats-grid";
+import { StatStrip } from "@/components/dashboard/home/stat-strip";
+import { TablePager } from "@/components/dashboard/live/table-pager";
+import {
+  pageOf,
+  useTableUrlState,
+} from "@/components/dashboard/live/table-url-state";
 import { TableToolbar } from "@/components/shared/table-toolbar";
 import {
   AlertDialog,
@@ -24,6 +25,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -32,6 +35,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -41,301 +45,276 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { Role } from "@/lib/roles";
-import { cn } from "@/lib/utils";
+import { getRolePresentation, roleChoices } from "@/lib/roles";
 import { api } from "../../../../convex/_generated/api";
 
-const roleConfig = {
-  user: {
-    bg: "bg-gray-50 dark:bg-gray-500/10",
-    text: "text-gray-600 dark:text-gray-400",
-    border: "border-gray-200 dark:border-gray-500/20",
-  },
-  super_admin: {
-    bg: "bg-amber-50 dark:bg-amber-500/10",
-    text: "text-amber-700 dark:text-amber-400",
-    border: "border-amber-200 dark:border-amber-500/20",
-  },
-  staff: {
-    bg: "bg-accent-teal-50 dark:bg-accent-teal/10",
-    text: "text-accent-teal-700 dark:text-accent-teal",
-    border: "border-accent-teal-200 dark:border-accent-teal/20",
-  },
-} as const;
-
 type PendingAction =
-  | {
-      type: "bootstrap";
-    }
-  | {
-      type: "role-change";
-      nextRole: Role;
-      userEmail: string;
-      userId: string;
-    };
+  | { type: "bootstrap" }
+  | { type: "role-change"; nextRole: Role; userEmail: string; userId: string };
 
-function formatDate(timestamp: number): string {
-  if (timestamp <= 0) {
-    return "Unknown";
-  }
+const KEYS = { search: "q", page: "page", open: "person" };
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+const count = (value: number) => value.toLocaleString("en-US");
 
-  return new Date(timestamp).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+function asRole(value: string | null): Role {
+  return value === "staff" || value === "super_admin" ? value : "user";
+}
+
+function initials(name: string | undefined, email: string) {
+  const letters = (name?.trim() || email)
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase() ?? "");
+  return letters.join("") || "?";
+}
+
+function joined(timestamp: number) {
+  return timestamp > 0 ? dateFormat.format(timestamp) : "Not recorded";
+}
+
+function UsersSkeleton() {
+  return (
+    <div aria-busy className="flex flex-col gap-6">
+      <span className="sr-only" role="status">
+        Loading people…
+      </span>
+      <Skeleton className="h-28 rounded-xl" />
+      <Skeleton className="h-96 rounded-xl" />
+    </div>
+  );
 }
 
 export default function StaffUsersPage() {
-  const [searchValue, setSearchValue] = useState("");
+  const { search, setSearch, page, setPage } = useTableUrlState(KEYS);
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(
     null
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const users = useQuery(api.profiles.getAllUsers) ?? [];
+  const users = useQuery(api.profiles.getAllUsers);
   const myRole = useQuery(api.profiles.getRole);
-  const isRoleLoading = myRole === undefined;
+  const me = useQuery(api.users.getCurrentUser);
   const updateUserRole = useMutation(api.profiles.updateUserRole);
   const promoteSelfToSuperAdmin = useMutation(
     api.profiles.promoteSelfToSuperAdmin
   );
+
+  if (users === undefined) {
+    return <UsersSkeleton />;
+  }
+
+  const viewerRole = myRole === undefined ? undefined : asRole(myRole);
   const hasSuperAdmin = users.some((user) => user.role === "super_admin");
+  const tally = (role: Role) =>
+    users.filter((user) => asRole(user.role) === role).length;
 
-  const filteredUsers = users.filter(
-    (user) =>
-      (user.name?.toLowerCase() ?? "").includes(searchValue.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchValue.toLowerCase())
-  );
+  const needle = search.trim().toLowerCase();
+  const shown = needle
+    ? users.filter(
+        (user) =>
+          (user.name?.toLowerCase() ?? "").includes(needle) ||
+          user.email.toLowerCase().includes(needle)
+      )
+    : users;
+  const paged = pageOf(shown, page);
 
-  const handleRoleChange = async (userId: string, role: Role) => {
+  const runPending = async (action: PendingAction) => {
     try {
-      await updateUserRole({ userId, role });
-      toast.success(`Role updated to ${role.replace("_", " ")}`);
+      if (action.type === "bootstrap") {
+        await promoteSelfToSuperAdmin({});
+        toast.success("You’re now a super admin");
+        return;
+      }
+      await updateUserRole({ userId: action.userId, role: action.nextRole });
+      toast.success(
+        `${action.userEmail} is now ${getRolePresentation(action.nextRole).label.toLowerCase()}`
+      );
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "We couldn't change this role. Try again."
+          : "We couldn’t change this role. Try again."
       );
     }
   };
 
-  const handleBootstrapSuperAdmin = async () => {
-    try {
-      await promoteSelfToSuperAdmin({});
-      toast.success("You are now a super admin");
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "We couldn't change this role. Try again."
-      );
-    }
-  };
-
-  const userMetrics = [
-    {
-      title: "Total People",
-      value: users.length.toString(),
-      change: "Registered accounts",
-      changeType: "neutral" as const,
-      icon: Users,
-    },
-    {
-      title: "Customers",
-      value: users.filter((user) => user.role === "user").length.toString(),
-      change: "Marketplace users",
-      changeType: "positive" as const,
-      icon: ShoppingBag,
-    },
-    {
-      title: "Staff",
-      value: users.filter((user) => user.role === "staff").length.toString(),
-      change: "Operator access",
-      changeType: "neutral" as const,
-      icon: UserCog,
-    },
-    {
-      title: "Super Admins",
-      value: users
-        .filter((user) => user.role === "super_admin")
-        .length.toString(),
-      change: "Owner-level access",
-      changeType: "neutral" as const,
-      icon: ShieldCheck,
-    },
-  ];
-
-  let confirmationTitle = "Change user role?";
-  let confirmationDescription = "";
-
+  let confirmTitle = "Change this role?";
+  let confirmDescription = "";
   if (pendingAction?.type === "bootstrap") {
-    confirmationTitle = "Become super admin?";
-    confirmationDescription =
-      "This will promote your current account to super admin and unlock full role management.";
+    confirmTitle = "Make yourself a super admin?";
+    confirmDescription =
+      "Flik has no super admin yet. This gives your account full access, including other people’s roles.";
   } else if (pendingAction) {
-    confirmationDescription = `This will change ${pendingAction.userEmail} to ${pendingAction.nextRole.replace("_", " ")}.`;
+    confirmDescription = `${pendingAction.userEmail} becomes ${getRolePresentation(pendingAction.nextRole).label.toLowerCase()}. They get the new access on their next page load.`;
   }
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-foreground text-2xl font-semibold">Users</h2>
-          <p className="text-muted-foreground text-sm">
-            Manage platform people and internal access from the staff workspace.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          {!isRoleLoading && myRole !== "super_admin" && !hasSuperAdmin && (
-            <Button
-              disabled={isSubmitting}
-              onClick={() => setPendingAction({ type: "bootstrap" })}
-              variant="outline"
-            >
-              <Sparkles className="size-4" />
-              Become Super Admin
-            </Button>
-          )}
-          <InviteRoleDialog />
-        </div>
+      <div className="flex flex-wrap justify-end gap-2">
+        {viewerRole && viewerRole !== "super_admin" && !hasSuperAdmin ? (
+          <Button
+            className="min-h-11 sm:min-h-9"
+            disabled={isSubmitting}
+            onClick={() => setPendingAction({ type: "bootstrap" })}
+            variant="quiet"
+          >
+            <Sparkle aria-hidden className="size-4" />
+            Become super admin
+          </Button>
+        ) : null}
+        <InviteRoleDialog />
       </div>
 
-      <StatsGrid metrics={userMetrics} />
+      <StatStrip
+        stats={[
+          {
+            label: "People",
+            value: count(users.length),
+            caption: "Every account on Flik",
+          },
+          {
+            label: "Buyers and sellers",
+            value: count(tally("user")),
+            caption: "No team access",
+          },
+          {
+            label: "Staff",
+            value: count(tally("staff")),
+            caption: "Can use this workspace",
+          },
+          {
+            label: "Super admins",
+            value: count(tally("super_admin")),
+            caption: "Can also manage the team",
+          },
+        ]}
+      />
 
-      <Card className="overflow-hidden p-0">
+      <Card padding="none">
         <TableToolbar
-          onSearchChange={setSearchValue}
-          searchPlaceholder="Search people..."
-          searchValue={searchValue}
-          title="All People"
+          onSearchChange={setSearch}
+          searchPlaceholder="Search people"
+          searchValue={search}
+          showExport={false}
+          showFilter={false}
+          title="Everyone"
         />
-
-        <Table>
-          <TableHeader>
-            <TableRow className="border-border/30 hover:bg-transparent">
-              <TableHead className="h-11">User</TableHead>
-              <TableHead className="h-11">Role</TableHead>
-              <TableHead className="h-11">Joined</TableHead>
-              <TableHead className="h-11 w-12" />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filteredUsers.length === 0 ? (
-              <TableRow>
-                <TableCell
-                  className="text-muted-foreground py-8 text-center"
-                  colSpan={4}
-                >
-                  {users.length === 0 ? "No users found" : "No matching users"}
-                </TableCell>
-              </TableRow>
-            ) : (
-              filteredUsers.map((user) => {
-                const role =
-                  roleConfig[user.role as keyof typeof roleConfig] ??
-                  roleConfig.user;
-
-                return (
-                  <TableRow
-                    className="border-border/20 hover:bg-muted/50 transition-colors"
-                    key={user._id}
-                  >
-                    <TableCell className="py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="bg-brand text-brand-foreground flex size-9 items-center justify-center rounded-full text-sm font-medium">
-                          {(user.name ?? user.email).charAt(0).toUpperCase()}
+        {shown.length === 0 ? (
+          <p className="text-body-sm text-muted-foreground px-5 py-10 text-center">
+            {users.length === 0
+              ? "No accounts yet."
+              : "No one matches that search."}
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead>Person</TableHead>
+                  <TableHead>Role</TableHead>
+                  <TableHead>Joined</TableHead>
+                  <TableHead className="w-0">
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {paged.rows.map((user) => {
+                  const role = asRole(user.role);
+                  const presentation = getRolePresentation(role);
+                  const choices = roleChoices({
+                    targetId: user._id,
+                    targetRole: role,
+                    viewerId: me?._id,
+                    viewerRole,
+                  });
+                  return (
+                    <TableRow key={user._id}>
+                      <TableCell>
+                        <div className="flex min-w-0 items-center gap-3">
+                          <Avatar className="size-8">
+                            <AvatarFallback>
+                              {initials(user.name, user.email)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex min-w-0 flex-col">
+                            <span className="truncate font-medium">
+                              {user.name ?? "No name"}
+                            </span>
+                            <span className="text-caption text-muted-foreground truncate">
+                              {user.email}
+                            </span>
+                          </div>
                         </div>
-                        <div className="flex flex-col gap-0.5">
-                          <p className="text-foreground text-sm font-medium">
-                            {user.name ?? "Unnamed User"}
-                          </p>
-                          <p className="text-muted-foreground text-xs">
-                            {user.email}
-                          </p>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="py-4">
-                      <span
-                        className={cn(
-                          "inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium capitalize",
-                          role.bg,
-                          role.text,
-                          role.border
-                        )}
-                      >
-                        {user.role.replace("_", " ")}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground py-4">
-                      {formatDate(user.createdAt)}
-                    </TableCell>
-                    <TableCell className="py-4">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            aria-label="User actions"
-                            className="size-8"
-                            size="icon"
-                            variant="ghost"
-                          >
-                            <MoreHorizontal className="size-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem
-                            onClick={() =>
-                              setPendingAction({
-                                type: "role-change",
-                                nextRole: "user",
-                                userEmail: user.email,
-                                userId: user._id,
-                              })
-                            }
-                          >
-                            Set as User
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() =>
-                              setPendingAction({
-                                type: "role-change",
-                                nextRole: "staff",
-                                userEmail: user.email,
-                                userId: user._id,
-                              })
-                            }
-                          >
-                            Set as Staff
-                          </DropdownMenuItem>
-                          {!isRoleLoading && myRole === "super_admin" && (
-                            <DropdownMenuItem
-                              onClick={() =>
-                                setPendingAction({
-                                  type: "role-change",
-                                  nextRole: "super_admin",
-                                  userEmail: user.email,
-                                  userId: user._id,
-                                })
-                              }
-                            >
-                              <Sparkles className="size-4" />
-                              Set as Super Admin
-                            </DropdownMenuItem>
-                          )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                );
-              })
-            )}
-          </TableBody>
-        </Table>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={presentation.badgeVariant}>
+                          {presentation.label}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap">
+                        {joined(user.createdAt)}
+                      </TableCell>
+                      <TableCell className="text-end">
+                        {choices.length > 0 ? (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                aria-label={`Change role for ${user.email}`}
+                                className="min-h-11 sm:min-h-8"
+                                size="sm"
+                                variant="quiet"
+                              >
+                                Change role
+                                <CaretDown aria-hidden className="size-3.5" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              {choices.map((next) => (
+                                <DropdownMenuItem
+                                  key={next}
+                                  onClick={() =>
+                                    setPendingAction({
+                                      type: "role-change",
+                                      nextRole: next,
+                                      userEmail: user.email,
+                                      userId: user._id,
+                                    })
+                                  }
+                                >
+                                  Make{" "}
+                                  {getRolePresentation(
+                                    next
+                                  ).label.toLowerCase()}
+                                </DropdownMenuItem>
+                              ))}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        ) : null}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+        <TablePager
+          label="People"
+          onPageChange={setPage}
+          page={paged.page}
+          pageCount={paged.pageCount}
+          total={shown.length}
+        />
       </Card>
 
       <AlertDialog
         onOpenChange={(open) => {
-          if (!open) {
+          if (!(open || isSubmitting)) {
             setPendingAction(null);
           }
         }}
@@ -343,39 +322,40 @@ export default function StaffUsersPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{confirmationTitle}</AlertDialogTitle>
+            <AlertDialogTitle>{confirmTitle}</AlertDialogTitle>
             <AlertDialogDescription>
-              {confirmationDescription}
+              {confirmDescription}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={isSubmitting}>
+              Cancel
+            </AlertDialogCancel>
             <AlertDialogAction
               disabled={isSubmitting}
-              onClick={async () => {
+              onClick={async (event) => {
+                event.preventDefault();
                 if (!pendingAction || isSubmitting) {
                   return;
                 }
-
                 setIsSubmitting(true);
-
                 try {
-                  if (pendingAction.type === "bootstrap") {
-                    await handleBootstrapSuperAdmin();
-                    return;
-                  }
-
-                  await handleRoleChange(
-                    pendingAction.userId,
-                    pendingAction.nextRole
-                  );
+                  await runPending(pendingAction);
                 } finally {
                   setIsSubmitting(false);
                   setPendingAction(null);
                 }
               }}
             >
-              {isSubmitting ? "Saving..." : "Confirm"}
+              {isSubmitting ? (
+                <span
+                  aria-hidden
+                  className="size-3 animate-spin rounded-full border border-current border-t-transparent"
+                />
+              ) : null}
+              {pendingAction?.type === "bootstrap"
+                ? "Make me super admin"
+                : "Change role"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
