@@ -3,6 +3,7 @@ import {
   afterSignInPath,
   availableWorkspaces,
   resolveWorkspace,
+  settingsBackLink,
   workspaceForPath,
 } from "./workspaces";
 
@@ -74,5 +75,20 @@ describe("afterSignInPath", () => {
   test("falls back to the workspace picker", () => {
     expect(afterSignInPath(null)).toBe("/workspace");
     expect(afterSignInPath("")).toBe("/workspace");
+  });
+});
+
+describe("settingsBackLink", () => {
+  test("leads back to the workspace used last", () => {
+    expect(settingsBackLink("sell")).toEqual({
+      href: "/sell",
+      label: "Back to your store",
+    });
+    expect(settingsBackLink("staff").href).toBe("/staff");
+  });
+
+  test("falls back to the workspace picker without a known cookie", () => {
+    expect(settingsBackLink(undefined).href).toBe("/workspace");
+    expect(settingsBackLink("admin").href).toBe("/workspace");
   });
 });

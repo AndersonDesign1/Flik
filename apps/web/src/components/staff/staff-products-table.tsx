@@ -131,7 +131,7 @@ export function StaffProductsTable({
             />
           }
           onSearchChange={setSearch}
-          searchPlaceholder="Search products"
+          searchPlaceholder="Search products…"
           searchValue={search}
           showExport={false}
           showFilter={false}

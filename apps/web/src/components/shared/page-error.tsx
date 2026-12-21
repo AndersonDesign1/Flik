@@ -54,6 +54,7 @@ export function PageError({
         }
         className="w-full"
         description="Something went wrong while loading it. Try again, and if it keeps happening, go back to your dashboard."
+        headingLevel={1}
         icon={WarningCircle}
         title="This page didn’t load"
       />

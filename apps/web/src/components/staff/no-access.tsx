@@ -38,6 +38,7 @@ export function NoAccess({ area }: { area: keyof typeof COPY }) {
       }
       className="w-full"
       description={copy.description}
+      headingLevel={area === "staff" ? 1 : 2}
       icon={LockKey}
       title={copy.title}
     />

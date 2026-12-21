@@ -36,7 +36,11 @@ export function NotificationDropdown() {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button className="relative h-8 w-8" size="icon" variant="ghost">
+        <Button
+          className="relative size-11 sm:size-8"
+          size="icon"
+          variant="ghost"
+        >
           <AnimatedIcon className="h-4 w-4" icon={Bell} movement="ring" />
           {unreadCount > 0 && (
             <span className="bg-destructive text-destructive-foreground absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-medium">

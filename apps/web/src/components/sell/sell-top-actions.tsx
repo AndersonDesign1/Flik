@@ -54,10 +54,10 @@ export function SellTopActions({ storeSlug }: { storeSlug: string }) {
         {copied ? "Store link copied" : ""}
       </span>
       {pathname === "/sell/products/new" ? null : (
-        <Button asChild className="min-h-11 sm:min-h-0" size="sm">
+        <Button asChild size="compact">
           <Link href="/sell/products/new">
             <Plus aria-hidden />
-            New product
+            <span className="sr-only sm:not-sr-only">New product</span>
           </Link>
         </Button>
       )}

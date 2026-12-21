@@ -92,11 +92,11 @@ export function CommandPalette({ searchRole }: CommandPaletteProps) {
       <Button
         aria-keyshortcuts="Meta+K Control+K"
         onClick={() => setOpen(true)}
-        size="sm"
+        size="compact"
         variant="outline"
       >
         <Search aria-hidden className="size-4" />
-        <span className="hidden md:inline">Search</span>
+        <span className="sr-only sm:not-sr-only">Search</span>
         <kbd className="text-muted-foreground hidden font-sans md:inline">
           ⌘K
         </kbd>

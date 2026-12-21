@@ -109,7 +109,7 @@ export function InviteRoleDialog() {
               className="h-10"
               id="invite-email"
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@example.com"
+              placeholder="name@example.com…"
               type="email"
               value={email}
             />

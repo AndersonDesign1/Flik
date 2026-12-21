@@ -95,7 +95,7 @@ export function StaffSellersTable({
       <Card padding="none">
         <TableToolbar
           onSearchChange={setSearch}
-          searchPlaceholder="Search stores"
+          searchPlaceholder="Search stores…"
           searchValue={search}
           showExport={false}
           showFilter={false}

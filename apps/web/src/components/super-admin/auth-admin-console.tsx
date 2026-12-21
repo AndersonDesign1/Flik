@@ -147,6 +147,32 @@ function formatDate(value: Date | string) {
   }).format(new Date(value));
 }
 
+/** Ties an input to its error line, for screen readers. */
+function errorProps(id: string, error?: string | null) {
+  return error
+    ? { "aria-describedby": `${id}-error`, "aria-invalid": true as const }
+    : {};
+}
+
+function FieldError({ error, id }: { error?: string | null; id: string }) {
+  return error ? (
+    <p className="text-body-sm text-danger" id={`${id}-error`}>
+      {error}
+    </p>
+  ) : null;
+}
+
+function createFormErrors(form: { email: string; name: string }) {
+  return {
+    name: form.name.trim() ? undefined : "Add their name.",
+    email: form.email.trim() ? undefined : "Add their email.",
+  };
+}
+
+function focusField(id: string) {
+  document.querySelector<HTMLElement>(`#${id}`)?.focus();
+}
+
 export function AuthAdminConsole() {
   const adminApi = useMemo(() => authClient.admin as AdminApi, []);
   const syncMyBetterAuthRole = useMutation(api.profiles.syncMyBetterAuthRole);
@@ -170,6 +196,11 @@ export function AuthAdminConsole() {
   const [updateForm, setUpdateForm] = useState({ email: "", name: "" });
   const [roleForm, setRoleForm] = useState<FlikRole>("user");
   const [password, setPassword] = useState("");
+  const [createErrors, setCreateErrors] = useState<{
+    email?: string;
+    name?: string;
+  }>({});
+  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [banReason, setBanReason] = useState("");
 
   const selectedUser = useMemo(
@@ -286,7 +317,13 @@ export function AuthAdminConsole() {
     setConfirmation(nextConfirmation);
   };
 
-  const createUser = () =>
+  const createUser = () => {
+    const errors = createFormErrors(createForm);
+    setCreateErrors(errors);
+    if (errors.name || errors.email) {
+      focusField(errors.name ? "create-name" : "create-email");
+      return;
+    }
     ask({
       actionLabel: "Add account",
       description: `Add ${createForm.email} as ${getRoleLabel(
@@ -306,6 +343,7 @@ export function AuthAdminConsole() {
         );
       },
     });
+  };
 
   const updateUser = async () => {
     if (!selectedUser) {
@@ -396,6 +434,12 @@ export function AuthAdminConsole() {
     if (!selectedUser) {
       return;
     }
+    if (!password) {
+      setPasswordError("Type the new password first.");
+      focusField("new-password");
+      return;
+    }
+    setPasswordError(null);
 
     ask({
       actionLabel: "Set password",
@@ -503,7 +547,7 @@ export function AuthAdminConsole() {
                 aria-label="Search accounts by email"
                 className="h-9 w-52 pl-9"
                 onChange={(event) => setSearchValue(event.target.value)}
-                placeholder="Search by email"
+                placeholder="name@example.com…"
                 value={searchValue}
               />
             </div>
@@ -633,15 +677,19 @@ export function AuthAdminConsole() {
               <div className="grid gap-2">
                 <Label htmlFor="new-password">New password</Label>
                 <Input
+                  {...errorProps("new-password", passwordError)}
                   autoComplete="new-password"
                   id="new-password"
-                  onChange={(event) => setPassword(event.target.value)}
+                  onChange={(event) => {
+                    setPassword(event.target.value);
+                    setPasswordError(null);
+                  }}
                   type="password"
                   value={password}
                 />
+                <FieldError error={passwordError} id="new-password" />
                 <Button
                   className="min-h-11 sm:min-h-9"
-                  disabled={!password}
                   onClick={setUserPassword}
                   variant="quiet"
                 >
@@ -673,7 +721,7 @@ export function AuthAdminConsole() {
                   <Textarea
                     id="ban-reason"
                     onChange={(event) => setBanReason(event.target.value)}
-                    placeholder="For example, a chargeback or a policy breach"
+                    placeholder="A chargeback or a policy breach…"
                     value={banReason}
                   />
                   <Button
@@ -766,24 +814,33 @@ export function AuthAdminConsole() {
           <div className="grid gap-2">
             <Label htmlFor="create-name">Name</Label>
             <Input
+              {...errorProps("create-name", createErrors.name)}
               id="create-name"
-              onChange={(event) =>
-                setCreateForm((form) => ({ ...form, name: event.target.value }))
-              }
+              onChange={(event) => {
+                setCreateForm((form) => ({
+                  ...form,
+                  name: event.target.value,
+                }));
+                setCreateErrors(({ name: _cleared, ...rest }) => rest);
+              }}
               value={createForm.name}
             />
+            <FieldError error={createErrors.name} id="create-name" />
             <Label htmlFor="create-email">Email</Label>
             <Input
+              {...errorProps("create-email", createErrors.email)}
               id="create-email"
-              onChange={(event) =>
+              onChange={(event) => {
                 setCreateForm((form) => ({
                   ...form,
                   email: event.target.value,
-                }))
-              }
+                }));
+                setCreateErrors(({ email: _cleared, ...rest }) => rest);
+              }}
               type="email"
               value={createForm.email}
             />
+            <FieldError error={createErrors.email} id="create-email" />
             <Label htmlFor="create-password">Temporary password</Label>
             <Input
               autoComplete="new-password"
@@ -818,11 +875,7 @@ export function AuthAdminConsole() {
                 ))}
               </SelectContent>
             </Select>
-            <Button
-              className="mt-2 min-h-11 sm:min-h-9"
-              disabled={!(createForm.email.trim() && createForm.name.trim())}
-              onClick={createUser}
-            >
+            <Button className="min-h-11 sm:min-h-9" onClick={createUser}>
               <Shield aria-hidden className="size-4" />
               Add account
             </Button>

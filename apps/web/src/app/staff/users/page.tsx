@@ -15,6 +15,7 @@ import {
   useTableUrlState,
 } from "@/components/dashboard/live/table-url-state";
 import { TableToolbar } from "@/components/shared/table-toolbar";
+import { TableSkeleton } from "@/components/staff/staff-skeletons";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,7 +36,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -77,18 +77,6 @@ function joined(timestamp: number) {
   return timestamp > 0 ? dateFormat.format(timestamp) : "Not recorded";
 }
 
-function UsersSkeleton() {
-  return (
-    <div aria-busy className="flex flex-col gap-6">
-      <span className="sr-only" role="status">
-        Loading people…
-      </span>
-      <Skeleton className="h-28 rounded-xl" />
-      <Skeleton className="h-96 rounded-xl" />
-    </div>
-  );
-}
-
 export default function StaffUsersPage() {
   const { search, setSearch, page, setPage } = useTableUrlState(KEYS);
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(
@@ -104,7 +92,7 @@ export default function StaffUsersPage() {
   );
 
   if (users === undefined) {
-    return <UsersSkeleton />;
+    return <TableSkeleton />;
   }
 
   const viewerRole = myRole === undefined ? undefined : asRole(myRole);
@@ -197,7 +185,7 @@ export default function StaffUsersPage() {
       <Card padding="none">
         <TableToolbar
           onSearchChange={setSearch}
-          searchPlaceholder="Search people"
+          searchPlaceholder="Search people…"
           searchValue={search}
           showExport={false}
           showFilter={false}

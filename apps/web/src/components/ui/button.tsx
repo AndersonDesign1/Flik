@@ -42,6 +42,9 @@ const buttonVariants = cva(
         sm: "h-8 rounded-md px-3 text-xs",
         lg: "h-11 rounded-lg px-6 text-base",
         icon: "h-9 w-9",
+        // Icon only on phones at a 44px target, a small labelled button from
+        // sm. Wrap the label in "sr-only sm:not-sr-only".
+        compact: "size-11 rounded-md p-0 text-xs sm:h-8 sm:w-auto sm:px-3",
       },
     },
     // After the sizes, so the store's corner style wins over their radius.

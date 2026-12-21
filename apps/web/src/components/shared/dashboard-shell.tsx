@@ -23,9 +23,14 @@ function CartButton() {
   const { totalItems } = useCart();
 
   return (
-    <Button asChild className="relative" size="icon" variant="ghost">
-      <Link href="/cart">
-        <ShoppingCart className="h-5 w-5" />
+    <Button
+      asChild
+      className="relative size-11 sm:size-9"
+      size="icon"
+      variant="ghost"
+    >
+      <Link aria-label="Cart" href="/cart">
+        <ShoppingCart aria-hidden className="h-5 w-5" />
         {totalItems > 0 && (
           <span className="bg-primary text-primary-foreground absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full text-xs font-medium">
             {totalItems > 9 ? "9+" : String(totalItems)}
@@ -88,9 +93,9 @@ function DashboardContent({
       <SidebarProvider>
         {sidebar}
         <SidebarInset>
-          <header className="border-border/30 bg-surface-1 flex h-14 items-center justify-between gap-3 border-b px-4">
+          <header className="border-border/30 bg-surface-1 flex h-14 items-center justify-between gap-2 border-b ps-2 pe-3 sm:gap-3 sm:px-4">
             <div className="flex min-w-0 items-center gap-2">
-              <SidebarTrigger className="-ml-1" />
+              <SidebarTrigger className="size-11 sm:-ml-1 sm:size-7" />
               <div className="flex min-w-0 items-center gap-2">
                 <nav aria-label="Breadcrumb" className="min-w-0">
                   <ol className="flex min-w-0 items-center gap-1.5 text-sm">
@@ -112,7 +117,7 @@ function DashboardContent({
                 </nav>
                 {showRoleBadge && !isRoleLoading && (
                   <Badge
-                    className="rounded-full px-2 py-0 text-[10px] tracking-[0.14em] uppercase"
+                    className="hidden shrink-0 rounded-full px-2 py-0 text-[10px] tracking-[0.14em] uppercase md:inline-flex"
                     variant={rolePresentation.badgeVariant}
                   >
                     {rolePresentation.label}
@@ -120,12 +125,12 @@ function DashboardContent({
                 )}
               </div>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
               <CommandPalette searchRole={searchRole} />
               {isUser && (
                 <>
                   <Link
-                    className="text-muted-foreground hover:text-foreground text-sm font-medium"
+                    className="text-muted-foreground hover:text-foreground hidden text-sm font-medium sm:inline"
                     href="/categories"
                   >
                     Explore
@@ -138,7 +143,7 @@ function DashboardContent({
             </div>
           </header>
 
-          <div className="flex-1 overflow-y-auto p-6">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6">
             <div className="mx-auto w-full max-w-[1400px]">{children}</div>
           </div>
         </SidebarInset>

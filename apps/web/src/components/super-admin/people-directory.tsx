@@ -154,7 +154,7 @@ export function PeopleDirectory({ people, summary }: PeopleDirectoryProps) {
             />
           }
           onSearchChange={setSearch}
-          searchPlaceholder="Search people"
+          searchPlaceholder="Search people…"
           searchValue={search}
           showExport={false}
           showFilter={false}

@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeftIcon as ArrowLeft } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FlikLogo, FlikMark } from "@/components/brand/flik-logo";
@@ -25,6 +26,8 @@ import {
 import type { WorkspaceId } from "@/lib/workspaces";
 
 interface WorkspaceSidebarProps {
+  /** For areas outside the workspaces: a link back, in place of the switcher. */
+  back?: { href: string; label: string };
   footerItems?: WorkspaceNavItem[];
   groups: WorkspaceNavGroup[];
   workspace: WorkspaceId | null;
@@ -52,6 +55,7 @@ const GROUP_LABEL =
 
 /** One sidebar for every workspace: logo, switcher, the area's nav, footer. */
 export function WorkspaceSidebar({
+  back,
   footerItems = EMPTY_ITEMS,
   groups,
   workspace,
@@ -105,10 +109,19 @@ export function WorkspaceSidebar({
         </Link>
         <SidebarMenu>
           <SidebarMenuItem>
-            <WorkspaceSwitcher
-              current={workspace}
-              onNavigate={handleNavigate}
-            />
+            {back ? (
+              <SidebarMenuButton asChild tooltip={back.label}>
+                <Link href={back.href} onClick={handleNavigate}>
+                  <ArrowLeft aria-hidden />
+                  <span>{back.label}</span>
+                </Link>
+              </SidebarMenuButton>
+            ) : (
+              <WorkspaceSwitcher
+                current={workspace}
+                onNavigate={handleNavigate}
+              />
+            )}
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
