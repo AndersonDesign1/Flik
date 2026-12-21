@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { VerifyEmailForm } from "@/components/auth/verify-email-form";
+import { FlikLoader } from "@/components/brand/flik-loader";
 
 export const metadata = {
   title: "Confirm your email · Flik",
@@ -9,8 +10,7 @@ export const metadata = {
 function VerifyEmailLoading() {
   return (
     <div className="flex flex-col items-center gap-4">
-      <div className="border-primary-violet/20 border-t-primary-violet size-8 animate-spin rounded-full border-4" />
-      <p className="text-muted-foreground text-sm">Loading…</p>
+      <FlikLoader label="Loading" size={32} />
     </div>
   );
 }

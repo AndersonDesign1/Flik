@@ -132,7 +132,7 @@ export function ForgotPasswordForm() {
     return (
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-1 text-center">
-          <h1 className="text-foreground text-2xl font-semibold">
+          <h1 className="text-foreground text-title-1 text-balance">
             Forgot password?
           </h1>
           <p className="text-muted-foreground text-sm">
@@ -189,7 +189,7 @@ export function ForgotPasswordForm() {
     return (
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-1 text-center">
-          <h1 className="text-foreground text-2xl font-semibold">
+          <h1 className="text-foreground text-title-1 text-balance">
             Enter your code
           </h1>
           <p className="text-muted-foreground text-sm">
@@ -261,7 +261,7 @@ export function ForgotPasswordForm() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1 text-center">
-        <h1 className="text-foreground text-2xl font-semibold">
+        <h1 className="text-foreground text-title-1 text-balance">
           Set new password
         </h1>
         <p className="text-muted-foreground text-sm">

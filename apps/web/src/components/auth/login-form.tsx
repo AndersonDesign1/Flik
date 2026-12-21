@@ -68,7 +68,9 @@ export function LoginForm() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1 text-center">
-        <h1 className="text-foreground text-2xl font-semibold">Welcome back</h1>
+        <h1 className="text-foreground text-title-1 text-balance">
+          Welcome back
+        </h1>
         <p className="text-muted-foreground text-sm">Log in to your store</p>
       </div>
 
@@ -104,7 +106,7 @@ export function LoginForm() {
           <div className="flex items-center justify-between">
             <Label htmlFor="password">Password</Label>
             <Link
-              className="text-muted-foreground hover:text-primary-violet text-sm font-medium transition-colors"
+              className="text-muted-foreground hover:text-link text-sm font-medium transition-colors"
               href="/forgot-password"
             >
               Forgot password?
@@ -145,10 +147,7 @@ export function LoginForm() {
 
       <p className="text-muted-foreground text-center text-sm">
         Don't have an account?{" "}
-        <Link
-          className="text-primary-violet font-medium hover:underline"
-          href="/signup"
-        >
+        <Link className="text-link font-medium hover:underline" href="/signup">
           Sign up
         </Link>
       </p>

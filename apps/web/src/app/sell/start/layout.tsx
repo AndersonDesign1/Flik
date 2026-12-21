@@ -1,12 +1,10 @@
 import { redirect } from "next/navigation";
-import { AccountSidebar } from "@/components/account/account-sidebar";
-import { DashboardShell } from "@/components/shared/dashboard-shell";
 import { fetchAuthQuery, isAuthenticated } from "@/lib/auth-server";
 import { api } from "../../../../convex/_generated/api";
 
 /**
  * Opening a store happens before the selling workspace exists, so this page
- * sits beside it, in the buying shell, rather than behind its store check.
+ * sits beside it rather than behind its store check.
  */
 export default async function StartSellingLayout({
   children,
@@ -22,13 +20,5 @@ export default async function StartSellingLayout({
     redirect(`/verify-email?email=${encodeURIComponent(user.email)}`);
   }
 
-  return (
-    <DashboardShell
-      searchRole="user"
-      sidebar={<AccountSidebar />}
-      title="Start selling"
-    >
-      {children}
-    </DashboardShell>
-  );
+  return children;
 }

@@ -78,7 +78,7 @@ export function SignupForm() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1 text-center">
-        <h1 className="text-foreground text-2xl font-semibold">
+        <h1 className="text-foreground text-title-1 text-balance">
           Create your account
         </h1>
         <p className="text-muted-foreground text-sm">
@@ -172,14 +172,11 @@ export function SignupForm() {
             htmlFor="terms"
           >
             I agree to the{" "}
-            <Link className="text-primary-violet hover:underline" href="/terms">
+            <Link className="text-link hover:underline" href="/terms">
               Terms of Service
             </Link>{" "}
             and{" "}
-            <Link
-              className="text-primary-violet hover:underline"
-              href="/privacy"
-            >
+            <Link className="text-link hover:underline" href="/privacy">
               Privacy Policy
             </Link>
           </Label>
@@ -203,10 +200,7 @@ export function SignupForm() {
 
       <p className="text-muted-foreground text-center text-sm">
         Already have an account?{" "}
-        <Link
-          className="text-primary-violet font-medium hover:underline"
-          href="/login"
-        >
+        <Link className="text-link font-medium hover:underline" href="/login">
           Log in
         </Link>
       </p>
