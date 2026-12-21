@@ -108,6 +108,9 @@ describe("movedPath", () => {
     ["/admin/users", "/staff/users"],
     ["/admin/products", "/staff/products"],
     ["/admin/unknown", "/staff"],
+    ["/account/wishlist", "/buy"],
+    ["/buy/wishlist", "/buy"],
+    ["/buy/discover", "/"],
   ])("moves %s to %s", (from, to) => {
     expect(movedPath(from)).toBe(to);
   });

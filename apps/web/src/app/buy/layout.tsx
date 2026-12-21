@@ -6,10 +6,8 @@ import { api } from "../../../convex/_generated/api";
 
 const BUY_TITLES = {
   "/buy": "Overview",
-  "/buy/discover": "Discover",
   "/buy/purchases": "Purchases",
   "/buy/library": "Library",
-  "/buy/wishlist": "Wishlist",
   "/sell/start": "Start selling",
 };
 
