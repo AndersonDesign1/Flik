@@ -1,36 +1,18 @@
 "use client";
 
-import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
-import {
-  WarningCircleIcon as AlertCircle,
-  InfoIcon as Info,
-  ShoppingCartIcon as ShoppingCart,
-  TrendUpIcon as TrendingUp,
-  UsersIcon as Users,
-} from "@phosphor-icons/react/ssr";
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-} from "react";
-import { useDashboardMode } from "@/components/dashboard/dashboard-mode-context";
+import { useMutation, useQuery } from "convex/react";
+import type { FunctionReturnType } from "convex/server";
+import { createContext, useCallback, useContext, useMemo } from "react";
+import { api } from "../../convex/_generated/api";
 
-export interface Notification {
-  description: string;
-  details?: string;
-  id: string;
-  read: boolean;
-  time: string;
-  title: string;
-  type: "order" | "customer" | "alert" | "info" | "success";
-}
+export type Notification = FunctionReturnType<
+  typeof api.notifications.listMine
+>["items"][number] & { unread: boolean };
 
 interface NotificationsContextType {
   markAllAsRead: () => void;
-  markAsRead: (id: string) => void;
-  notifications: Notification[];
+  /** Undefined while the feed loads. */
+  notifications: Notification[] | undefined;
   unreadCount: number;
 }
 
@@ -38,107 +20,31 @@ const NotificationsContext = createContext<NotificationsContextType | null>(
   null
 );
 
-const DEMO_NOTIFICATIONS: Notification[] = [
-  {
-    id: "1",
-    type: "order",
-    title: "New order received",
-    description: "Order #1234 from John Doe - $156.00",
-    time: "2 min ago",
-    read: false,
-    details:
-      "A new order has been placed by John Doe. The order includes 3 items totaling $156.00.",
-  },
-  {
-    id: "2",
-    type: "customer",
-    title: "New customer signed up",
-    description: "Sarah Johnson created an account",
-    time: "15 min ago",
-    read: false,
-    details:
-      "Sarah Johnson created a new customer account using sarah.johnson@email.com.",
-  },
-  {
-    id: "3",
-    type: "success",
-    title: "Revenue milestone reached",
-    description: "You've hit $50,000 in monthly sales",
-    time: "1 hour ago",
-    read: false,
-    details:
-      "Your store achieved $50,000 in monthly sales, up 25% versus the previous month.",
-  },
-  {
-    id: "4",
-    type: "alert",
-    title: "Low stock alert",
-    description: "Premium Headphones is running low (3 remaining)",
-    time: "3 hours ago",
-    read: true,
-    details: "The inventory for Premium Headphones is down to 3 units.",
-  },
-];
-
-export const notificationTypeConfig: Record<
-  Notification["type"],
-  { icon: PhosphorIcon; bgColor: string; iconColor: string }
-> = {
-  order: {
-    icon: ShoppingCart,
-    bgColor: "bg-blue-50 dark:bg-blue-950/50",
-    iconColor: "text-blue-600 dark:text-blue-400",
-  },
-  customer: {
-    icon: Users,
-    bgColor: "bg-purple-50 dark:bg-purple-950/50",
-    iconColor: "text-purple-600 dark:text-purple-400",
-  },
-  success: {
-    icon: TrendingUp,
-    bgColor: "bg-success-subtle",
-    iconColor: "text-success",
-  },
-  alert: {
-    icon: AlertCircle,
-    bgColor: "bg-warning-subtle",
-    iconColor: "text-warning",
-  },
-  info: {
-    icon: Info,
-    bgColor: "bg-muted",
-    iconColor: "text-muted-foreground",
-  },
-};
-
+/** The bell's feed: real sales and purchases, read state kept on the profile. */
 export function NotificationsProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const dashboardMode = useDashboardMode();
-  const [notifications, setNotifications] = useState<Notification[]>(() =>
-    dashboardMode === "demo" ? DEMO_NOTIFICATIONS : []
-  );
+  const feed = useQuery(api.notifications.listMine);
+  const markAllSeen = useMutation(api.notifications.markAllSeen);
 
-  const unreadCount = useMemo(
-    () => notifications.filter((n) => !n.read).length,
-    [notifications]
+  const notifications = useMemo(
+    () =>
+      feed?.items.map((item) => ({ ...item, unread: item.at > feed.seenAt })),
+    [feed]
   );
-
-  const markAsRead = useCallback((id: string) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
-    );
-  }, []);
+  const unreadCount = notifications?.filter((item) => item.unread).length ?? 0;
 
   const markAllAsRead = useCallback(() => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-  }, []);
+    markAllSeen().catch(() => {
+      // The badge stays as it was; nothing else depends on this.
+    });
+  }, [markAllSeen]);
 
   const value = useMemo(
-    () => ({ notifications, unreadCount, markAsRead, markAllAsRead }),
-    [notifications, unreadCount, markAsRead, markAllAsRead]
+    () => ({ markAllAsRead, notifications, unreadCount }),
+    [markAllAsRead, notifications, unreadCount]
   );
 
   return (

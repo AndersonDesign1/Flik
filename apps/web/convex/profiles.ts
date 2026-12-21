@@ -75,6 +75,7 @@ export const getProfile = query({
       storeName: v.optional(v.string()),
       offerTypes: v.optional(v.array(v.string())),
       onboardingCompleted: v.optional(v.boolean()),
+      notificationsSeenAt: v.optional(v.float64()),
       createdAt: v.float64(),
       updatedAt: v.float64(),
     }),
