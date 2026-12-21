@@ -5,6 +5,7 @@ import {
   fetchAuthQuery,
   isAuthenticated,
 } from "@/lib/auth-server";
+import { afterSignInPath } from "@/lib/workspaces";
 import { api } from "../../../convex/_generated/api";
 
 export const metadata = {
@@ -12,7 +13,11 @@ export const metadata = {
   description: "Tell us what you want to do on Flik.",
 };
 
-export default async function OnboardingPage() {
+export default async function OnboardingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirect?: string }>;
+}) {
   const authenticated = await isAuthenticated();
 
   if (!authenticated) {
@@ -28,7 +33,7 @@ export default async function OnboardingPage() {
   const profile = await fetchAuthQuery(api.profiles.getProfile);
 
   if (profile?.onboardingCompleted) {
-    redirect("/dashboard");
+    redirect(afterSignInPath((await searchParams).redirect));
   }
 
   // Claim any pending role invite for OAuth/new users

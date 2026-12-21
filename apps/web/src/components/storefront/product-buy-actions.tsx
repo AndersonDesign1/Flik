@@ -34,7 +34,7 @@ export function ProductBuyActions({ product }: ProductBuyActionsProps) {
   if (access === "owned") {
     return (
       <Button asChild className="h-12 gap-2 rounded-full" variant="outline">
-        <Link href="/account/library">
+        <Link href="/buy/library">
           <Download aria-hidden className="size-4" />
           In your library
         </Link>

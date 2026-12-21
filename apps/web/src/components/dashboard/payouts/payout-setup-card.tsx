@@ -97,7 +97,7 @@ export function PayoutSetupCard() {
           </p>
         </div>
         <Button asChild>
-          <Link href="/account/start-selling">Start selling</Link>
+          <Link href="/sell/start">Start selling</Link>
         </Button>
       </Card>
     );

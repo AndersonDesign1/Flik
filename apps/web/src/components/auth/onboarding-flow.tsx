@@ -184,7 +184,8 @@ export function OnboardingFlow() {
         offerTypes: Array.isArray(selections[1]) ? selections[1] : [],
       });
       toast.success("Profile saved");
-      router.push("/dashboard");
+      // Sellers open their store next; buyers go straight to buying.
+      router.push(userType === "buyer" ? "/buy" : "/sell/start");
     } catch {
       toast.error("We couldn't save your profile. Try again in a moment.");
     } finally {

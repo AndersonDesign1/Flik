@@ -20,7 +20,7 @@ export function TopProducts({
         <h3 className="text-body-sm text-muted-foreground">{title}</h3>
         <Link
           className="text-body-sm text-link underline-offset-4 hover:underline"
-          href="/dashboard/products"
+          href="/sell/products"
         >
           All products
         </Link>

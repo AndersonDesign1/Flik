@@ -168,7 +168,7 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
             <DropdownMenuSeparator />
             {product.status !== "archived" && (
               <DropdownMenuItem asChild className="text-sm">
-                <Link href={`/dashboard/products/${product.slug}/edit`}>
+                <Link href={`/sell/products/${product.slug}/edit`}>
                   Edit product
                 </Link>
               </DropdownMenuItem>
@@ -187,9 +187,7 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
             )}
             {!product.storeSlug && (
               <DropdownMenuItem asChild className="text-sm">
-                <Link href="/account/start-selling">
-                  Finish storefront setup
-                </Link>
+                <Link href="/sell/start">Finish storefront setup</Link>
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>

@@ -70,7 +70,7 @@ export function OTPVerificationForm() {
       }
 
       toast.success("Code confirmed");
-      router.push("/dashboard");
+      router.push("/workspace");
     } catch {
       toast.error("We couldn't check your code. Try again in a moment.");
     } finally {

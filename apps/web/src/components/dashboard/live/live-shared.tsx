@@ -32,7 +32,7 @@ export function NoStoreYet() {
         and earnings show up here.
       </p>
       <Button asChild>
-        <Link href="/account/start-selling">Start selling</Link>
+        <Link href="/sell/start">Start selling</Link>
       </Button>
     </Card>
   );

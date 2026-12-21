@@ -1,66 +1,124 @@
 import { getSessionCookie } from "better-auth/cookies";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { WORKSPACE_COOKIE, workspaceForPath } from "@/lib/workspaces";
 
-const LEADING_SLASHES = /^\/+/;
+/** Old admin pages that have a staff page of their own. */
+const ADMIN_PAGES: Record<string, string> = {
+  products: "/staff/products",
+  sellers: "/staff/sellers",
+  users: "/staff/users",
+};
+
+/** Seller pages that were really account settings. */
+const DASHBOARD_TO_SETTINGS: Record<string, string> = {
+  "/dashboard/billing": "/settings/billing",
+  "/dashboard/notifications": "/settings/notifications",
+  "/dashboard/profile": "/settings",
+};
+
+function under(pathname: string, base: string) {
+  return pathname === base || pathname.startsWith(`${base}/`);
+}
+
+/** Where a URL from before the workspace routes lives now, if it moved. */
+export function movedPath(pathname: string): string | null {
+  if (under(pathname, "/admin")) {
+    const [page] = pathname.split("/").slice(2);
+    return (page && ADMIN_PAGES[page]) || "/staff";
+  }
+  if (under(pathname, "/super-admin")) {
+    return `/staff/admin${pathname.slice("/super-admin".length)}`;
+  }
+  if (under(pathname, "/dashboard")) {
+    return (
+      DASHBOARD_TO_SETTINGS[pathname] ??
+      `/sell${pathname.slice("/dashboard".length)}`
+    );
+  }
+  if (under(pathname, "/account")) {
+    if (under(pathname, "/account/settings")) {
+      return "/settings";
+    }
+    if (pathname === "/account/start-selling") {
+      return "/sell/start";
+    }
+    return `/buy${pathname.slice("/account".length)}`;
+  }
+  return null;
+}
+
+/** Link prefetches aren't visits, so they mustn't change the last workspace. */
+function isPrefetch(request: NextRequest) {
+  return (
+    request.headers.has("next-router-prefetch") ||
+    request.headers.get("purpose") === "prefetch" ||
+    request.headers.get("sec-purpose")?.includes("prefetch") === true
+  );
+}
+
+const PROTECTED = [
+  "/buy",
+  "/sell",
+  "/staff",
+  "/settings",
+  "/workspace",
+  "/onboarding",
+];
 
 /**
- * Next.js 16 Proxy - Server-side route protection
- *
- * This performs optimistic auth checks by verifying session cookie presence.
- * Full authorization is handled in Server Components/layouts with database checks.
+ * Next.js 16 proxy: moves old URLs, sends signed-out visitors to login and
+ * remembers the last workspace. This only checks that a session cookie
+ * exists; layouts check the session and role against the database.
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
-    const redirectUrl = request.nextUrl.clone();
-    const adminPath = pathname
-      .slice("/admin".length)
-      .replace(LEADING_SLASHES, "");
-    const adminRouteMap: Record<string, string> = {
-      products: "/staff/products",
-      sellers: "/staff/sellers",
-      users: "/staff/users",
-    };
-
-    redirectUrl.pathname =
-      pathname === "/admin" ? "/staff" : (adminRouteMap[adminPath] ?? "/staff");
-    return NextResponse.redirect(redirectUrl);
+  const moved = movedPath(pathname);
+  if (moved) {
+    const url = request.nextUrl.clone();
+    url.pathname = moved;
+    return NextResponse.redirect(url, 308);
   }
 
-  // Protected routes that require authentication
-  const protectedRoutes = [
-    "/admin",
-    "/staff",
-    "/dashboard",
-    "/account",
-    "/onboarding",
-  ];
-  const isProtectedRoute = protectedRoutes.some((route) =>
-    pathname.startsWith(route)
-  );
-
-  if (isProtectedRoute) {
-    const sessionCookie = getSessionCookie(request);
-
-    // Optimistic check: redirect to login if no session cookie
-    if (!sessionCookie) {
-      const loginUrl = new URL("/login", request.url);
-      loginUrl.searchParams.set("redirect", pathname);
-      return NextResponse.redirect(loginUrl);
-    }
+  if (!PROTECTED.some((route) => under(pathname, route))) {
+    return NextResponse.next();
   }
 
-  return NextResponse.next();
+  if (!getSessionCookie(request)) {
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("redirect", pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  const response = NextResponse.next();
+  const workspace = workspaceForPath(pathname);
+  if (
+    workspace &&
+    !isPrefetch(request) &&
+    request.cookies.get(WORKSPACE_COOKIE)?.value !== workspace
+  ) {
+    response.cookies.set(WORKSPACE_COOKIE, workspace, {
+      httpOnly: true,
+      maxAge: 60 * 60 * 24 * 365,
+      path: "/",
+      sameSite: "lax",
+    });
+  }
+  return response;
 }
 
 export const config = {
   matcher: [
     "/admin/:path*",
-    "/staff/:path*",
+    "/super-admin/:path*",
     "/dashboard/:path*",
     "/account/:path*",
+    "/buy/:path*",
+    "/sell/:path*",
+    "/staff/:path*",
+    "/settings/:path*",
+    "/workspace",
     "/onboarding",
   ],
 };

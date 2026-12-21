@@ -1,13 +1,26 @@
 import { describe, expect, test } from "bun:test";
 import { NextRequest } from "next/server";
-import { proxy } from "./proxy";
+import { movedPath, proxy } from "./proxy";
 
 const BASE = "https://flik.test";
 
-function run(path: string, { signedIn = false } = {}) {
+function run(
+  path: string,
+  { signedIn = false, workspace = "", prefetch = false } = {}
+) {
   const headers = new Headers();
+  if (prefetch) {
+    headers.set("next-router-prefetch", "1");
+  }
+  const cookies: string[] = [];
   if (signedIn) {
-    headers.set("cookie", "better-auth.session_token=abc.def");
+    cookies.push("better-auth.session_token=abc.def");
+  }
+  if (workspace) {
+    cookies.push(`flik_workspace=${workspace}`);
+  }
+  if (cookies.length > 0) {
+    headers.set("cookie", cookies.join("; "));
   }
   return proxy(new NextRequest(`${BASE}${path}`, { headers }));
 }
@@ -19,10 +32,13 @@ function redirectTarget(response: Response) {
 
 describe("proxy", () => {
   test.each([
-    "/dashboard",
-    "/dashboard/products",
-    "/account",
+    "/sell",
+    "/sell/products",
+    "/buy",
     "/staff",
+    "/staff/admin",
+    "/settings",
+    "/workspace",
     "/onboarding",
   ])("sends signed-out visitors from %s to login and back again", (path) => {
     const target = redirectTarget(run(path));
@@ -31,23 +47,75 @@ describe("proxy", () => {
   });
 
   test("lets signed-in visitors through to protected pages", () => {
-    const response = run("/dashboard", { signedIn: true });
+    const response = run("/sell", { signedIn: true });
     expect(redirectTarget(response)).toBeNull();
   });
 
-  test.each(["/", "/pricing", "/p/flik-qa-store"])(
+  test.each(["/", "/pricing", "/p/flik-qa-store", "/store/sellers-shop"])(
     "leaves public page %s alone",
     (path) => {
       expect(redirectTarget(run(path))).toBeNull();
     }
   );
 
+  test("remembers the workspace a signed-in visitor opens", () => {
+    const response = run("/staff/users", { signedIn: true });
+    expect(response.cookies.get("flik_workspace")?.value).toBe("staff");
+  });
+
+  test("leaves the cookie alone when it already matches, and on settings", () => {
+    expect(
+      run("/buy", { signedIn: true, workspace: "buy" }).cookies.get(
+        "flik_workspace"
+      )
+    ).toBeUndefined();
+    expect(
+      run("/settings", { signedIn: true }).cookies.get("flik_workspace")
+    ).toBeUndefined();
+  });
+
+  test("ignores link prefetches when remembering the workspace", () => {
+    const response = run("/sell", { signedIn: true, prefetch: true });
+    expect(response.cookies.get("flik_workspace")).toBeUndefined();
+  });
+
+  test("moves old URLs permanently and keeps the query", () => {
+    const response = run("/dashboard/products?status=draft", {
+      signedIn: true,
+    });
+    expect(response.status).toBe(308);
+    const target = redirectTarget(response);
+    expect(target?.pathname).toBe("/sell/products");
+    expect(target?.searchParams.get("status")).toBe("draft");
+  });
+});
+
+describe("movedPath", () => {
   test.each([
+    ["/dashboard", "/sell"],
+    ["/dashboard/products/abc/edit", "/sell/products/abc/edit"],
+    ["/dashboard/settings", "/sell/settings"],
+    ["/dashboard/profile", "/settings"],
+    ["/dashboard/notifications", "/settings/notifications"],
+    ["/dashboard/billing", "/settings/billing"],
+    ["/account", "/buy"],
+    ["/account/library", "/buy/library"],
+    ["/account/start-selling", "/sell/start"],
+    ["/account/settings", "/settings"],
+    ["/super-admin", "/staff/admin"],
+    ["/super-admin/people", "/staff/admin/people"],
     ["/admin", "/staff"],
     ["/admin/users", "/staff/users"],
     ["/admin/products", "/staff/products"],
     ["/admin/unknown", "/staff"],
-  ])("moves the old %s URL to %s", (from, to) => {
-    expect(redirectTarget(run(from, { signedIn: true }))?.pathname).toBe(to);
+  ])("moves %s to %s", (from, to) => {
+    expect(movedPath(from)).toBe(to);
   });
+
+  test.each(["/", "/sell", "/accounts-help", "/dashboards"])(
+    "leaves %s where it is",
+    (path) => {
+      expect(movedPath(path)).toBeNull();
+    }
+  );
 });

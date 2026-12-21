@@ -3,126 +3,40 @@
 import {
   ChartBarIcon as BarChart3,
   PackageIcon as Box,
-  BriefcaseIcon as BriefcaseBusiness,
   CreditCardIcon as CreditCard,
   QuestionIcon as HelpCircle,
   SquaresFourIcon as LayoutGrid,
   ChatTextIcon as MessageSquare,
-  GearSixIcon as Settings,
+  StorefrontIcon as Storefront,
   UsersIcon as Users,
 } from "@phosphor-icons/react/ssr";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { FlikLogo, FlikMark } from "@/components/brand/flik-logo";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from "@/components/ui/sidebar";
+import { WorkspaceSidebar } from "@/components/shared/workspace-sidebar";
 
-const NAV_ITEMS = [
-  { href: "/dashboard", label: "Home", icon: LayoutGrid },
-  { href: "/dashboard/products", label: "Products", icon: Box },
+const GROUPS = [
   {
-    href: "/dashboard/analytics",
-    label: "Analytics",
-    icon: BarChart3,
+    label: "Menu",
+    items: [
+      { href: "/sell", label: "Home", icon: LayoutGrid },
+      { href: "/sell/products", label: "Products", icon: Box },
+      { href: "/sell/analytics", label: "Analytics", icon: BarChart3 },
+      { href: "/sell/customers", label: "Customers", icon: Users },
+      { href: "/sell/payouts", label: "Payouts", icon: CreditCard },
+    ],
   },
-  { href: "/dashboard/customers", label: "Customers", icon: Users },
-  { href: "/dashboard/payouts", label: "Payouts", icon: CreditCard },
 ];
 
 const FOOTER_ITEMS = [
-  { href: "/account", label: "Your purchases", icon: BriefcaseBusiness },
-  { href: "/dashboard/help", label: "Help centre", icon: HelpCircle },
-  { href: "/dashboard/feedback", label: "Feedback", icon: MessageSquare },
-  { href: "/dashboard/settings", label: "Settings", icon: Settings },
+  { href: "/sell/settings", label: "Store settings", icon: Storefront },
+  { href: "/sell/help", label: "Help centre", icon: HelpCircle },
+  { href: "/sell/feedback", label: "Feedback", icon: MessageSquare },
 ];
 
 export function DashboardSidebar() {
-  const pathname = usePathname();
-  const { isMobile, setOpenMobile } = useSidebar();
-
-  const handleLinkClick = () => {
-    if (isMobile) {
-      setOpenMobile(false);
-    }
-  };
-
   return (
-    <Sidebar variant="inset">
-      <SidebarHeader className="border-border border-b px-4 py-3">
-        <Link
-          className="text-foreground flex min-h-8 items-center transition-opacity duration-200 hover:opacity-80"
-          href="/"
-          onClick={handleLinkClick}
-        >
-          <FlikLogo
-            className="group-data-[collapsible=icon]:hidden"
-            height={20}
-          />
-          <FlikMark
-            className="hidden group-data-[collapsible=icon]:block"
-            label="Flik"
-            size={28}
-          />
-        </Link>
-      </SidebarHeader>
-
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Menu</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {NAV_ITEMS.map((item) => (
-                <SidebarMenuItem key={item.href}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={pathname === item.href}
-                    tooltip={item.label}
-                  >
-                    <Link href={item.href} onClick={handleLinkClick}>
-                      <item.icon />
-                      <span>{item.label}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarContent>
-
-      <SidebarFooter className="border-border border-t">
-        <SidebarGroup className="p-0">
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {FOOTER_ITEMS.map((item) => (
-                <SidebarMenuItem key={item.label}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={pathname === item.href}
-                    tooltip={item.label}
-                  >
-                    <Link href={item.href} onClick={handleLinkClick}>
-                      <item.icon />
-                      <span>{item.label}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarFooter>
-    </Sidebar>
+    <WorkspaceSidebar
+      footerItems={FOOTER_ITEMS}
+      groups={GROUPS}
+      workspace="sell"
+    />
   );
 }

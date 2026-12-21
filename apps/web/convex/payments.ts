@@ -956,8 +956,8 @@ export const startPayoutSetup = action({
         method: "POST",
         body: {
           type: "payout_destination",
-          refresh_url: `${siteUrl}/dashboard/payouts?bank=refresh`,
-          return_url: `${siteUrl}/dashboard/payouts?bank=done`,
+          refresh_url: `${siteUrl}/sell/payouts?bank=refresh`,
+          return_url: `${siteUrl}/sell/payouts?bank=done`,
         },
       }
     );

@@ -97,25 +97,25 @@ export function setupSteps(input: SetupInput): SetupStep[] {
     {
       id: "store",
       label: "Create your store",
-      href: "/account/start-selling",
+      href: "/sell/start",
       done: input.hasStore,
     },
     {
       id: "product",
       label: "Add your first product",
-      href: "/dashboard/products/new",
+      href: "/sell/products/new",
       done: input.hasProduct,
     },
     {
       id: "bank",
       label: "Add the bank you want paid to",
-      href: "/dashboard/payouts",
+      href: "/sell/payouts",
       done: input.bankAdded,
     },
     {
       id: "sale",
       label: "Share your store and make a sale",
-      href: "/dashboard/products",
+      href: "/sell/products",
       done: input.hasSale,
     },
   ];

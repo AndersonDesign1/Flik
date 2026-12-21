@@ -344,7 +344,7 @@ export function PeopleDirectory({ people, summary }: PeopleDirectoryProps) {
                         person.role === "super_admin") && (
                         <Link
                           className="text-primary-violet text-xs font-medium hover:underline"
-                          href="/super-admin/admins"
+                          href="/staff/admin/admins"
                         >
                           Internal roster
                         </Link>
@@ -352,7 +352,7 @@ export function PeopleDirectory({ people, summary }: PeopleDirectoryProps) {
                       {person.storeSlug ? (
                         <Link
                           className="text-primary-violet text-xs font-medium hover:underline"
-                          href="/super-admin/sellers"
+                          href="/staff/admin/sellers"
                         >
                           Seller oversight
                         </Link>

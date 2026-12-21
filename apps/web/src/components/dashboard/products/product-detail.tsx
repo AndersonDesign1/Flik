@@ -73,7 +73,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
           </div>
           <Link
             className="border-border/50 hover:bg-muted inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm"
-            href={`/dashboard/products/${product.slug}/edit`}
+            href={`/sell/products/${product.slug}/edit`}
           >
             <SquarePen className="h-4 w-4" />
             Edit
@@ -119,7 +119,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
       <SheetFooter>
         <Link
           className="bg-primary text-primary-foreground inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm hover:opacity-90"
-          href={`/dashboard/products/${product.slug}/edit`}
+          href={`/sell/products/${product.slug}/edit`}
         >
           <SquarePen className="h-4 w-4" />
           Open full editor
@@ -142,7 +142,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
         {!product.storeSlug && (
           <Link
             className="border-border/50 text-muted-foreground hover:bg-muted inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm"
-            href="/account/start-selling"
+            href="/sell/start"
           >
             <ExternalLink className="h-4 w-4" />
             Finish storefront setup

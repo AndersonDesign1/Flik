@@ -131,25 +131,25 @@ export function Navbar() {
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild className="cursor-pointer gap-2">
-                    <Link href="/dashboard">
+                    <Link href="/sell">
                       <LayoutDashboard className="size-4" />
                       Dashboard
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild className="cursor-pointer gap-2">
-                    <Link href="/dashboard/profile">
+                    <Link href="/settings">
                       <User className="size-4" />
                       Profile
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild className="cursor-pointer gap-2">
-                    <Link href="/dashboard/billing">
+                    <Link href="/settings/billing">
                       <CreditCard className="size-4" />
                       Billing
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild className="cursor-pointer gap-2">
-                    <Link href="/dashboard/settings">
+                    <Link href="/sell/settings">
                       <AnimatedIcon
                         className="size-4"
                         icon={Settings}
@@ -159,7 +159,7 @@ export function Navbar() {
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild className="cursor-pointer gap-2">
-                    <Link href="/dashboard/help">
+                    <Link href="/sell/help">
                       <HelpCircle className="size-4" />
                       Help & Support
                     </Link>
@@ -252,7 +252,7 @@ export function Navbar() {
                       </div>
                       <Link
                         className="text-muted-foreground text-lg font-medium"
-                        href="/dashboard"
+                        href="/sell"
                         onClick={() => setIsOpen(false)}
                       >
                         Dashboard

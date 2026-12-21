@@ -1,16 +1,11 @@
 "use client";
 
 import {
-  BriefcaseIcon as BriefcaseBusiness,
   SignOutIcon as LogOut,
   GearSixIcon as Settings,
-  ShieldCheckIcon as ShieldCheck,
-  ShoppingBagIcon as ShoppingBag,
-  UsersIcon as Users,
 } from "@phosphor-icons/react/ssr";
-import { useQuery } from "convex/react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -26,7 +21,6 @@ import {
 import { useCurrentRole, useSession } from "@/hooks/use-auth";
 import { authClient } from "@/lib/auth-client";
 import { getRolePresentation } from "@/lib/roles";
-import { api } from "../../../convex/_generated/api";
 
 function getInitials(name?: string | null): string {
   if (!name) {
@@ -43,15 +37,10 @@ function getInitials(name?: string | null): string {
 }
 
 export function ProfileMenu() {
-  const pathname = usePathname();
   const router = useRouter();
   const [isMounted, setIsMounted] = useState(false);
   const { user, isLoading } = useSession();
   const { role, isLoading: isRoleLoading } = useCurrentRole();
-  const workspaceAccess = useQuery(
-    api.platform.getWorkspaceAccess,
-    user ? {} : "skip"
-  );
 
   useEffect(() => {
     setIsMounted(true);
@@ -73,15 +62,12 @@ export function ProfileMenu() {
 
   const initials = getInitials(user.name);
   const rolePresentation = getRolePresentation(role);
-  const settingsHref = pathname.startsWith("/dashboard")
-    ? "/dashboard/settings"
-    : "/account/settings";
 
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <button
-          className="from-primary-violet to-secondary-magenta ring-offset-background hover:ring-ring focus-visible:ring-ring relative flex size-8 items-center justify-center rounded-full bg-gradient-to-br text-xs font-semibold text-white transition-all hover:ring-2 hover:ring-offset-2 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="ring-offset-background hover:ring-ring focus-visible:ring-ring relative flex size-8 items-center justify-center rounded-full transition-shadow hover:ring-2 hover:ring-offset-2 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
           type="button"
         >
           <Avatar className="size-8">
@@ -89,7 +75,7 @@ export function ProfileMenu() {
               alt={user.name ?? "Unnamed User"}
               src={user.image ?? undefined}
             />
-            <AvatarFallback className="from-primary-violet to-secondary-magenta bg-gradient-to-br text-white">
+            <AvatarFallback className="bg-brand text-brand-foreground text-xs font-semibold">
               {initials}
             </AvatarFallback>
           </Avatar>
@@ -119,40 +105,9 @@ export function ProfileMenu() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild className="cursor-pointer gap-2">
-          <Link href="/account">
-            <ShoppingBag className="size-4" />
-            Your purchases
-          </Link>
-        </DropdownMenuItem>
-        {workspaceAccess?.canAccessSeller ? (
-          <DropdownMenuItem asChild className="cursor-pointer gap-2">
-            <Link href="/dashboard">
-              <BriefcaseBusiness className="size-4" />
-              Seller Workspace
-            </Link>
-          </DropdownMenuItem>
-        ) : null}
-        {workspaceAccess?.canAccessStaff ? (
-          <DropdownMenuItem asChild className="cursor-pointer gap-2">
-            <Link href="/staff">
-              <Users className="size-4" />
-              Staff Panel
-            </Link>
-          </DropdownMenuItem>
-        ) : null}
-        {workspaceAccess?.canAccessSuperAdmin ? (
-          <DropdownMenuItem asChild className="cursor-pointer gap-2">
-            <Link href="/super-admin">
-              <ShieldCheck className="size-4" />
-              Super Admin
-            </Link>
-          </DropdownMenuItem>
-        ) : null}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem asChild className="cursor-pointer gap-2">
-          <Link href={settingsHref}>
+          <Link href="/settings">
             <AnimatedIcon className="size-4" icon={Settings} movement="turn" />
-            Settings
+            Account settings
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />

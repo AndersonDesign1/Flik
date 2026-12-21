@@ -53,7 +53,7 @@ export function HomeHeader({ name, storeName, storeSlug }: HomeHeaderProps) {
           </Button>
         ) : null}
         <Button asChild>
-          <Link href="/dashboard/products/new">
+          <Link href="/sell/products/new">
             <Plus aria-hidden />
             Add product
           </Link>

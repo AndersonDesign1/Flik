@@ -36,7 +36,7 @@ export function ProductsContent({
         <DataTable
           actions={
             <Button asChild size="sm">
-              <Link href="/dashboard/products/new">
+              <Link href="/sell/products/new">
                 <AnimatedIcon
                   aria-hidden
                   className="size-4"

@@ -308,20 +308,20 @@ export function StoreSettings() {
         <ProfileForm key={store._id} store={store} />
       ) : (
         <LinkCard
-          href="/account/start-selling"
+          href="/sell/start"
           label="Start selling"
           text="Settings need a store to change."
           title="Open a store first"
         />
       )}
       <LinkCard
-        href="/dashboard/payouts"
+        href="/sell/payouts"
         label="Open payouts"
         text="Your bank and payouts are set up through Bachs."
         title="Bank and payouts"
       />
       <LinkCard
-        href="/dashboard/profile"
+        href="/settings"
         label="Open profile"
         text="Your name, email and password live on your profile."
         title="Your account"

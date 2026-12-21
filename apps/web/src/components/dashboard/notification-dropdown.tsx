@@ -115,7 +115,7 @@ export function NotificationDropdown() {
           asChild
           className="text-foreground justify-center text-xs font-medium"
         >
-          <Link href="/dashboard/notifications">View all notifications</Link>
+          <Link href="/settings/notifications">View all notifications</Link>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
