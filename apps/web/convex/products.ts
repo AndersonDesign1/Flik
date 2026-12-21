@@ -32,12 +32,6 @@ function slugifyProductName(input: string) {
     .replace(/^-|-$/gu, "");
 }
 
-function getProductSlugForId(name: string, productId: Id<"products"> | string) {
-  const baseSlug = slugifyProductName(name) || "product";
-  const stableSuffix = productId.toString().slice(-6).toLowerCase();
-  return `${baseSlug}-${stableSuffix}`;
-}
-
 function normalizeCategoryValue(input: string) {
   return input.trim().toLowerCase();
 }
@@ -331,7 +325,7 @@ export const listMyProducts = query({
     const page = await Promise.all(
       paginatedProducts.page.map(async (product) => ({
         _id: product._id,
-        slug: product.slug ?? getProductSlugForId(product.name, product._id),
+        slug: product.slug ?? product._id,
         name: product.name,
         category: product.category,
         status: product.status,
@@ -425,7 +419,7 @@ export const getMyProductForEdit = query({
 
     return {
       _id: product._id,
-      slug: product.slug ?? getProductSlugForId(product.name, product._id),
+      slug: product.slug ?? product._id,
       name: product.name,
       description: product.description,
       category: product.category,
@@ -520,7 +514,7 @@ export const getPublicProductBySlug = query({
 
     return {
       _id: product._id,
-      slug: product.slug ?? getProductSlugForId(product.name, product._id),
+      slug: product.slug ?? product._id,
       name: product.name,
       description: product.description,
       category: product.category,
@@ -733,5 +727,87 @@ export const deleteProduct = mutation({
     );
 
     return "deleted" as const;
+  },
+});
+
+/** Products shown on a category page at most, best sellers first. */
+const CATALOG_LIMIT = 48;
+
+const catalogProductValidator = v.object({
+  _id: v.id("products"),
+  category: v.string(),
+  compareAtPrice: v.optional(v.number()),
+  coverUrl: v.optional(v.string()),
+  name: v.string(),
+  price: v.number(),
+  sales: v.number(),
+  slug: v.string(),
+  storeName: v.string(),
+});
+
+/**
+ * What buyers can browse: published products from open stores, with how
+ * many there are in each category. Pass a category to list only that one.
+ */
+export const listCatalog = query({
+  args: { category: v.optional(v.string()) },
+  returns: v.object({
+    counts: v.record(v.string(), v.number()),
+    products: v.array(catalogProductValidator),
+  }),
+  handler: async (ctx, args) => {
+    const stores = await ctx.db
+      .query("stores")
+      .withIndex("by_status", (q) => q.eq("status", "active"))
+      .collect();
+    const perStore = await Promise.all(
+      stores.map(async (store) => ({
+        products: await ctx.db
+          .query("products")
+          .withIndex("by_user_id_status", (q) =>
+            q.eq("userId", store.ownerId).eq("status", "active")
+          )
+          .collect(),
+        store,
+      }))
+    );
+
+    const counts: Record<string, number> = {};
+    const wanted = args.category
+      ? normalizeCategoryValue(args.category)
+      : undefined;
+    const matches = perStore.flatMap(({ products: listed, store }) =>
+      listed.flatMap((product) => {
+        const category = normalizeCategoryValue(product.category);
+        counts[category] = (counts[category] ?? 0) + 1;
+        return wanted && category !== wanted ? [] : [{ product, store }];
+      })
+    );
+
+    const top = matches
+      .sort(
+        (left, right) =>
+          (right.product.sales ?? 0) - (left.product.sales ?? 0) ||
+          right.product.createdAt - left.product.createdAt
+      )
+      .slice(0, CATALOG_LIMIT);
+
+    const products = await Promise.all(
+      top.map(async ({ product, store }) => ({
+        _id: product._id,
+        category: normalizeCategoryValue(product.category),
+        compareAtPrice: product.compareAtPrice,
+        coverUrl: product.coverStorageId
+          ? ((await ctx.storage.getUrl(product.coverStorageId)) ?? undefined)
+          : undefined,
+        name: product.name,
+        price: product.price,
+        sales: product.sales ?? 0,
+        slug: product.slug ?? product._id,
+        storeName: store.name,
+      }))
+    );
+
+    return { counts, products };
   },
 });

@@ -12,6 +12,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
@@ -79,18 +80,17 @@ export default function LibraryPage() {
       ) : null}
 
       {library?.length === 0 ? (
-        <Card>
-          <div className="flex flex-col items-center gap-3 text-center">
-            <Package aria-hidden className="text-muted-foreground size-8" />
-            <p className="text-foreground font-medium">Nothing here yet</p>
-            <p className="text-muted-foreground text-body-sm text-pretty">
-              Products you buy show up here, ready to download.
-            </p>
+        <EmptyState
+          action={
             <Button asChild variant="outline">
-              <Link href="/">Browse Flik</Link>
+              <Link href="/categories">Explore Flik</Link>
             </Button>
-          </div>
-        </Card>
+          }
+          description="Products you buy show up here, ready to download."
+          icon={Package}
+          title="Your library is empty"
+          tone="blue"
+        />
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -107,17 +107,20 @@ export default function LibraryPage() {
                 />
               ) : (
                 <div className="flex size-full items-center justify-center">
-                  <Package className="text-muted-foreground size-10" />
+                  <Package
+                    aria-hidden
+                    className="text-muted-foreground size-10"
+                  />
                 </div>
               )}
             </div>
 
             <div className="flex flex-col gap-3 p-4">
               <div>
-                <h3 className="text-foreground text-sm font-medium">
+                <h3 className="text-body-sm text-foreground font-medium text-pretty">
                   {item.name}
                 </h3>
-                <p className="text-muted-foreground text-xs">
+                <p className="text-caption text-muted-foreground">
                   {item.storeName ? `by ${item.storeName} · ` : ""}
                   Bought {dateFormatter.format(item.purchasedAt)}
                 </p>
@@ -136,7 +139,7 @@ export default function LibraryPage() {
                         className="flex items-center justify-between gap-2"
                         key={key}
                       >
-                        <span className="text-muted-foreground flex min-w-0 items-center gap-1 text-xs">
+                        <span className="text-caption text-muted-foreground flex min-w-0 items-center gap-1">
                           <FileText className="size-3 shrink-0" />
                           <span className="truncate">{file.fileName}</span>
                           <span className="shrink-0">

@@ -1,32 +1,28 @@
 "use client";
 
-import {
-  ArrowLeftIcon as ArrowLeft,
-  CurrencyDollarIcon as DollarSign,
-  FileTextIcon as FileText,
-  ImageIcon,
-  CircleNotchIcon as Loader2,
-  PlusIcon as Plus,
-  UploadSimpleIcon as Upload,
-  XIcon as X,
-} from "@phosphor-icons/react/ssr";
+import { CircleNotchIcon as Loader2 } from "@phosphor-icons/react/ssr";
 import { useMutation } from "convex/react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { AnimatedIcon } from "@/components/ui/animated-icon";
+import {
+  AddFilesButton,
+  CategorySelect,
+  CoverPicker,
+  Field,
+  FileList,
+  FormSection,
+  GalleryGrid,
+  MoneyInput,
+  ProductFormBar,
+  ProductPreview,
+} from "@/components/dashboard/products/product-form-parts";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { checkPrices } from "@/lib/product-price";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 
@@ -87,8 +83,8 @@ export function AddProductForm() {
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("templates");
   const [tagsInput, setTagsInput] = useState("");
-  const [priceInput, setPriceInput] = useState("29");
-  const [comparePriceInput, setComparePriceInput] = useState("49");
+  const [priceInput, setPriceInput] = useState("");
+  const [comparePriceInput, setComparePriceInput] = useState("");
   const [allowCustomPrice, setAllowCustomPrice] = useState(false);
 
   const [coverPreviewUrl, setCoverPreviewUrl] = useState<string | null>(null);
@@ -200,12 +196,12 @@ export function AddProductForm() {
 
   const uploadCover = async (file: File) => {
     if (!file.type.startsWith("image/")) {
-      toast.error("Cover must be an image file");
+      toast.error("The cover needs to be an image.");
       return;
     }
 
     if (file.size > MAX_IMAGE_SIZE_BYTES) {
-      toast.error("Cover image must be 10MB or smaller");
+      toast.error("The cover needs to be 10 MB or smaller.");
       return;
     }
 
@@ -289,7 +285,7 @@ export function AddProductForm() {
       }
 
       if (file.size > MAX_IMAGE_SIZE_BYTES) {
-        toast.error(`${file.name} must be 10MB or smaller`);
+        toast.error(`${file.name} needs to be 10 MB or smaller.`);
         continue;
       }
 
@@ -372,35 +368,27 @@ export function AddProductForm() {
     const trimmedDescription = description.trim();
 
     if (!trimmedName) {
-      toast.error("Product name is required");
+      toast.error("Add a name first.");
       return false;
     }
 
     if (trimmedSlug.length < 3) {
-      toast.error("Product URL must be at least 3 characters");
+      toast.error("The link needs at least 3 characters.");
       return false;
     }
 
     if (status === "active" && !trimmedDescription) {
-      toast.error("Description is required to publish");
+      toast.error("Add a description before you publish.");
       return false;
     }
 
-    const parsedPrice = Math.max(0, parsePriceValue(priceInput, 0));
-    const parsedComparePriceRaw = parsePriceValue(comparePriceInput, 0);
-    const parsedComparePrice =
-      comparePriceInput.trim().length > 0
-        ? Math.max(0, parsedComparePriceRaw)
-        : undefined;
-
-    if (
-      parsedComparePrice !== undefined &&
-      parsedComparePrice > 0 &&
-      parsedComparePrice < parsedPrice
-    ) {
-      toast.error("Compare-at price must be greater than or equal to price");
+    const prices = checkPrices(priceInput, comparePriceInput);
+    if (!prices.ok) {
+      toast.error(prices.message);
       return false;
     }
+    const parsedPrice = prices.price;
+    const parsedComparePrice = prices.compareAtPrice;
 
     await createProduct({
       name: trimmedName,
@@ -478,10 +466,11 @@ export function AddProductForm() {
   const previewPrice = parsePriceValue(priceInput, 0);
 
   return (
-    <form className="space-y-6" onSubmit={handleSubmit}>
+    <form className="flex flex-col gap-6" noValidate onSubmit={handleSubmit}>
       <input
         accept="image/png,image/jpeg,image/webp"
-        className="hidden"
+        aria-label="Choose a cover image"
+        className="sr-only"
         onChange={(event) => {
           const file = event.target.files?.[0];
           if (file) {
@@ -490,11 +479,13 @@ export function AddProductForm() {
           event.target.value = "";
         }}
         ref={coverInputRef}
+        tabIndex={-1}
         type="file"
       />
       <input
         accept="image/png,image/jpeg,image/webp"
-        className="hidden"
+        aria-label="Choose gallery images"
+        className="sr-only"
         multiple
         onChange={(event) => {
           const selectedImages = Array.from(event.target.files ?? []);
@@ -504,10 +495,12 @@ export function AddProductForm() {
           event.target.value = "";
         }}
         ref={galleryInputRef}
+        tabIndex={-1}
         type="file"
       />
       <input
-        className="hidden"
+        aria-label="Choose product files"
+        className="sr-only"
         multiple
         onChange={(event) => {
           const selectedFiles = Array.from(event.target.files ?? []);
@@ -517,447 +510,222 @@ export function AddProductForm() {
           event.target.value = "";
         }}
         ref={fileInputRef}
+        tabIndex={-1}
         type="file"
       />
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-4">
-          <Link
-            className="border-border bg-card text-muted-foreground hover:bg-muted flex size-10 shrink-0 items-center justify-center rounded-lg border transition-colors"
-            href="/sell/products"
-          >
-            <ArrowLeft className="size-4" />
-          </Link>
-          <div>
-            <h1 className="text-title-1 text-foreground text-balance">
-              Add New Product
-            </h1>
-            <p className="text-muted-foreground hidden text-sm sm:block">
-              Create a new digital product to sell
-            </p>
-          </div>
-        </div>
-        <div className="flex gap-2 sm:gap-3">
-          <Button
-            className="border-border flex-1 sm:flex-none"
-            disabled={isSavingDraft || isSubmitting}
-            onClick={() => {
-              handleSaveDraft().catch(() => undefined);
-            }}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            {isSavingDraft ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              "Save draft"
-            )}
-          </Button>
-          <Button
-            className="flex-1 gap-2 sm:flex-none"
-            disabled={isSubmitting || isSavingDraft}
-            size="sm"
-            type="submit"
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="size-4 animate-spin" />
-                <span className="hidden sm:inline">Publishing...</span>
-              </>
-            ) : (
-              <>
-                <span className="sm:hidden">Publish</span>
-                <span className="hidden sm:inline">Publish product</span>
-              </>
-            )}
-          </Button>
-        </div>
-      </div>
+      <ProductFormBar
+        actions={
+          <>
+            <Button
+              aria-busy={isSavingDraft}
+              disabled={isSavingDraft || isSubmitting}
+              onClick={() => {
+                handleSaveDraft().catch(() => undefined);
+              }}
+              type="button"
+              variant="outline"
+            >
+              {isSavingDraft ? (
+                <Loader2 aria-hidden className="size-4 animate-spin" />
+              ) : null}
+              Save draft
+            </Button>
+            <Button
+              aria-busy={isSubmitting}
+              disabled={isSubmitting || isSavingDraft}
+              type="submit"
+            >
+              {isSubmitting ? (
+                <Loader2 aria-hidden className="size-4 animate-spin" />
+              ) : null}
+              Publish
+            </Button>
+          </>
+        }
+        description="Add what you’re selling, then publish it to your store."
+      />
 
-      <div className="grid gap-8 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <Card className="p-6">
-            <div className="mb-6 flex items-center gap-3">
-              <div className="bg-muted flex size-10 items-center justify-center rounded-lg">
-                <FileText className="text-muted-foreground size-5" />
-              </div>
-              <div>
-                <h2 className="text-foreground font-medium">
-                  Product Information
-                </h2>
-                <p className="text-muted-foreground text-sm">
-                  Basic details about your product
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Product name</Label>
-                <Input
-                  className="h-11"
-                  id="name"
-                  onChange={(event) => setName(event.target.value)}
-                  placeholder="e.g. Ultimate Design System"
-                  required
-                  value={name}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="flex flex-col gap-6 lg:col-span-2">
+          <FormSection title="Details">
+            <Field htmlFor="name" label="Name">
+              <Input
+                autoComplete="off"
+                id="name"
+                name="name"
+                onChange={(event) => setName(event.target.value)}
+                placeholder="Ultimate design system…"
+                required
+                value={name}
+              />
+            </Field>
+            <Field
+              hint={
+                <>
+                  Its page will be flikapp.xyz/products/
+                  {slug || "your-product"}
+                </>
+              }
+              htmlFor="slug"
+              label="Link"
+            >
+              <Input
+                aria-describedby="slug-hint"
+                autoComplete="off"
+                id="slug"
+                name="slug"
+                onChange={(event) => {
+                  setIsSlugManuallyEdited(true);
+                  setSlug(slugifyProductName(event.target.value));
+                }}
+                spellCheck={false}
+                value={slug}
+              />
+            </Field>
+            <Field htmlFor="description" label="Description">
+              <Textarea
+                id="description"
+                name="description"
+                onChange={(event) => setDescription(event.target.value)}
+                placeholder="What’s included and who it’s for…"
+                required
+                rows={6}
+                value={description}
+              />
+            </Field>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field htmlFor="product-category" label="Category">
+                <CategorySelect
+                  id="product-category"
+                  onChange={setCategory}
+                  value={category}
                 />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="slug">Product URL</Label>
-                <Input
-                  className="h-11"
-                  id="slug"
-                  onChange={(event) => {
-                    setIsSlugManuallyEdited(true);
-                    setSlug(slugifyProductName(event.target.value));
-                  }}
-                  placeholder="ultimate-design-system"
-                  value={slug}
-                />
-                <p className="text-muted-foreground text-xs">
-                  Public link:{" "}
-                  <span className="text-foreground font-medium">
-                    /products/{slug || "your-product"}
-                  </span>
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="description">Description</Label>
-                <textarea
-                  className="border-border bg-card placeholder:text-muted-foreground focus:border-ring min-h-[150px] w-full resize-none rounded-lg border px-4 py-3 text-sm focus:ring-0 focus:outline-none"
-                  id="description"
-                  onChange={(event) => setDescription(event.target.value)}
-                  placeholder="Describe your product in detail. What's included? Who is it for?"
-                  required
-                  value={description}
-                />
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="product-category">Category</Label>
-                  <Select onValueChange={setCategory} value={category}>
-                    <SelectTrigger
-                      className="h-11 w-full"
-                      id="product-category"
-                    >
-                      <SelectValue placeholder="Select category" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="templates">Templates</SelectItem>
-                      <SelectItem value="courses">Courses</SelectItem>
-                      <SelectItem value="ebooks">eBooks</SelectItem>
-                      <SelectItem value="software">Software</SelectItem>
-                      <SelectItem value="design">Design Assets</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="tags">Tags</Label>
-                  <Input
-                    className="h-11"
-                    id="tags"
-                    onChange={(event) => setTagsInput(event.target.value)}
-                    placeholder="design, templates, figma"
-                    value={tagsInput}
-                  />
-                </div>
-              </div>
-            </div>
-          </Card>
-
-          <Card className="p-6">
-            <div className="mb-6 flex items-center gap-3">
-              <div className="bg-muted flex size-10 items-center justify-center rounded-lg">
-                <ImageIcon className="text-muted-foreground size-5" />
-              </div>
-              <div>
-                <h2 className="text-foreground font-medium">Gallery images</h2>
-                <p className="text-muted-foreground text-sm">
-                  Add extra screenshots or product previews
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              {galleryImages.length > 0 ? (
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {galleryImages.map((image, index) => (
-                    <div
-                      className="group border-border bg-muted relative overflow-hidden rounded-xl border"
-                      key={image.storageId}
-                    >
-                      {/* biome-ignore lint/performance/noImgElement: previews are local blob URLs, which next/image cannot load. */}
-                      {/* biome-ignore lint/correctness/useImageSize: the 4:3 tile sets the size. */}
-                      <img
-                        alt={image.fileName}
-                        className="aspect-[4/3] h-full w-full object-cover"
-                        src={image.previewUrl}
-                      />
-                      <button
-                        className="bg-card/95 hover:bg-card absolute top-3 right-3 flex size-8 items-center justify-center rounded-full shadow-sm transition"
-                        onClick={() => {
-                          removeGalleryImage(index).catch(() => undefined);
-                        }}
-                        type="button"
-                      >
-                        <X className="size-4" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="border-border bg-surface-2 text-muted-foreground rounded-xl border border-dashed px-4 py-6 text-center text-sm">
-                  Add supporting images to make the storefront page feel richer.
-                </div>
-              )}
-
-              <button
-                className="border-border text-muted-foreground hover:border-border-strong hover:bg-muted flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed p-4 transition-colors"
-                onClick={() => galleryInputRef.current?.click()}
-                type="button"
+              </Field>
+              <Field
+                hint="Separate them with commas."
+                htmlFor="tags"
+                label="Tags"
               >
-                <AnimatedIcon className="size-4" icon={Plus} movement="turn" />
-                <span className="text-sm">Add gallery images</span>
-              </button>
-            </div>
-          </Card>
-
-          <Card className="p-6">
-            <div className="mb-6 flex items-center gap-3">
-              <div className="bg-muted flex size-10 items-center justify-center rounded-lg">
-                <ImageIcon className="text-muted-foreground size-5" />
-              </div>
-              <div>
-                <h2 className="text-foreground font-medium">Cover image</h2>
-                <p className="text-muted-foreground text-sm">
-                  This will be displayed on your product page
-                </p>
-              </div>
-            </div>
-
-            {coverPreviewUrl ? (
-              <div className="border-border bg-muted relative aspect-video overflow-hidden rounded-xl border">
-                {/* biome-ignore lint/performance/noImgElement: local object URL preview for in-form upload */}
-                <img
-                  alt="Product cover preview"
-                  className="h-full w-full object-cover"
-                  height={720}
-                  src={coverPreviewUrl}
-                  width={1280}
+                <Input
+                  aria-describedby="tags-hint"
+                  autoComplete="off"
+                  id="tags"
+                  name="tags"
+                  onChange={(event) => setTagsInput(event.target.value)}
+                  placeholder="figma, templates…"
+                  value={tagsInput}
                 />
-                <button
-                  className="bg-card absolute top-3 right-3 flex size-8 items-center justify-center rounded-full shadow-md"
-                  onClick={() => {
-                    removeCover().catch(() => undefined);
-                  }}
-                  type="button"
-                >
-                  <X className="size-4" />
-                </button>
-              </div>
-            ) : (
-              <button
-                className="border-border bg-surface-2 hover:border-border-strong hover:bg-muted flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed transition-colors"
-                onClick={() => coverInputRef.current?.click()}
-                type="button"
-              >
-                <div className="bg-card flex h-12 w-12 items-center justify-center rounded-full shadow-sm">
-                  <Upload className="text-muted-foreground size-5" />
-                </div>
-                <div className="text-center">
-                  <p className="text-foreground text-sm font-medium">
-                    Click to upload cover image
-                  </p>
-                  <p className="text-muted-foreground text-xs">
-                    PNG, JPG, WEBP up to 10MB (1280x720 recommended)
-                  </p>
-                </div>
-              </button>
-            )}
-          </Card>
-
-          <Card className="p-6">
-            <div className="mb-6 flex items-center gap-3">
-              <div className="bg-muted flex size-10 items-center justify-center rounded-lg">
-                <AnimatedIcon
-                  className="text-muted-foreground size-5"
-                  icon={Upload}
-                  movement="lift"
-                />
-              </div>
-              <div>
-                <h2 className="text-foreground font-medium">Product files</h2>
-                <p className="text-muted-foreground text-sm">
-                  Upload the files customers will download
-                </p>
-              </div>
+              </Field>
             </div>
+          </FormSection>
 
-            <div className="space-y-4">
-              {files.map((file, index) => (
-                <div
-                  className="border-border bg-surface-2 flex items-center justify-between rounded-lg border p-4"
-                  key={file.storageId}
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="bg-card flex size-10 items-center justify-center rounded-lg">
-                      <FileText className="text-muted-foreground size-5" />
-                    </div>
-                    <div>
-                      <p className="text-foreground text-sm font-medium">
-                        {file.fileName}
-                      </p>
-                      <p className="text-muted-foreground text-xs">
-                        {(file.fileSize / (1024 * 1024)).toFixed(2)} MB
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    className="text-muted-foreground hover:text-foreground"
-                    onClick={() => {
-                      removeFile(index).catch(() => undefined);
-                    }}
-                    type="button"
-                  >
-                    <X className="size-4" />
-                  </button>
-                </div>
-              ))}
-
-              <button
-                className="border-border text-muted-foreground hover:border-border-strong hover:bg-muted flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed p-4 transition-colors"
+          <FormSection
+            description="Buyers download these after paying."
+            title="Files"
+          >
+            <FileList
+              files={files.map((file) => ({
+                fileName: file.fileName,
+                fileSize: file.fileSize,
+                key: file.storageId,
+              }))}
+              onRemove={(index) => {
+                removeFile(index).catch(() => undefined);
+              }}
+            />
+            <div>
+              <AddFilesButton
+                label="Add files"
                 onClick={() => fileInputRef.current?.click()}
-                type="button"
-              >
-                <AnimatedIcon className="size-4" icon={Plus} movement="turn" />
-                <span className="text-sm">Add file</span>
-              </button>
+              />
             </div>
-          </Card>
+          </FormSection>
+
+          <FormSection
+            description="Shown at the top of your product page and in your store."
+            title="Cover image"
+          >
+            <CoverPicker
+              onPick={() => coverInputRef.current?.click()}
+              onRemove={() => {
+                removeCover().catch(() => undefined);
+              }}
+              previewUrl={coverPreviewUrl}
+            />
+          </FormSection>
+
+          <FormSection title="Gallery">
+            <GalleryGrid
+              images={galleryImages.map((image) => ({
+                key: image.storageId,
+                name: image.fileName,
+                src: image.previewUrl,
+              }))}
+              onRemove={(index) => {
+                removeGalleryImage(index).catch(() => undefined);
+              }}
+            />
+            <div>
+              <AddFilesButton
+                label="Add images"
+                onClick={() => galleryInputRef.current?.click()}
+              />
+            </div>
+          </FormSection>
         </div>
 
-        <div className="space-y-6">
-          <Card className="p-6">
-            <div className="mb-6 flex items-center gap-3">
-              <div className="bg-muted flex size-10 items-center justify-center rounded-lg">
-                <DollarSign className="text-muted-foreground size-5" />
-              </div>
-              <div>
-                <h2 className="text-foreground font-medium">Pricing</h2>
-                <p className="text-muted-foreground text-sm">
-                  Set your product price
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="price">Price (USD)</Label>
-                <div className="relative">
-                  <span className="text-muted-foreground absolute top-1/2 left-4 -translate-y-1/2">
-                    $
-                  </span>
-                  <Input
-                    className="h-11 pl-8"
-                    id="price"
-                    min="0"
-                    onChange={(event) => setPriceInput(event.target.value)}
-                    placeholder="29"
-                    required
-                    step="0.01"
-                    type="number"
-                    value={priceInput}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="comparePrice">
-                  Compare-at Price (optional)
+        <div className="flex flex-col gap-6">
+          <FormSection title="Price">
+            <Field htmlFor="price" label="Price">
+              <MoneyInput
+                id="price"
+                onChange={setPriceInput}
+                placeholder="0.00"
+                required
+                value={priceInput}
+              />
+            </Field>
+            <Field
+              hint="Shown crossed out beside the price. Leave it empty for no sale price."
+              htmlFor="comparePrice"
+              label="Was (optional)"
+            >
+              <MoneyInput
+                describedBy="comparePrice-hint"
+                id="comparePrice"
+                onChange={setComparePriceInput}
+                value={comparePriceInput}
+              />
+            </Field>
+            <div className="flex items-start gap-3">
+              <Checkbox
+                aria-describedby="allow-custom-price-hint"
+                checked={allowCustomPrice}
+                id="allow-custom-price"
+                onCheckedChange={(checked) =>
+                  setAllowCustomPrice(checked === true)
+                }
+              />
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="allow-custom-price">
+                  Let buyers choose what they pay
                 </Label>
-                <div className="relative">
-                  <span className="text-muted-foreground absolute top-1/2 left-4 -translate-y-1/2">
-                    $
-                  </span>
-                  <Input
-                    className="h-11 pl-8"
-                    id="comparePrice"
-                    min="0"
-                    onChange={(event) =>
-                      setComparePriceInput(event.target.value)
-                    }
-                    placeholder="49"
-                    step="0.01"
-                    type="number"
-                    value={comparePriceInput}
-                  />
-                </div>
-                <p className="text-muted-foreground text-xs">
-                  Shows as original price with discount
-                </p>
-              </div>
-
-              <div className="border-border border-t pt-4">
-                <label className="flex items-center gap-3">
-                  <input
-                    checked={allowCustomPrice}
-                    className="border-border-strong size-4 rounded"
-                    onChange={(event) =>
-                      setAllowCustomPrice(event.target.checked)
-                    }
-                    type="checkbox"
-                  />
-                  <span className="text-foreground text-sm">
-                    Allow customers to pay what they want
-                  </span>
-                </label>
-              </div>
-            </div>
-          </Card>
-
-          <Card className="overflow-hidden">
-            <div className="border-border bg-surface-2 border-b px-6 py-4">
-              <h3 className="text-foreground text-sm font-medium">
-                Product Preview
-              </h3>
-            </div>
-            <div className="p-4">
-              <div className="bg-muted aspect-video overflow-hidden rounded-lg">
-                {coverPreviewUrl ? (
-                  // biome-ignore lint/performance/noImgElement: local object URL preview for in-form upload
-                  <img
-                    alt="Product preview"
-                    className="h-full w-full object-cover"
-                    height={720}
-                    src={coverPreviewUrl}
-                    width={1280}
-                  />
-                ) : (
-                  <div className="text-muted-foreground flex h-full items-center justify-center">
-                    <ImageIcon className="size-8" />
-                  </div>
-                )}
-              </div>
-              <div className="mt-4">
-                <p className="text-foreground font-medium">
-                  {name.trim() || "Your Product Name"}
-                </p>
-                <p className="text-muted-foreground mt-1 text-sm">
-                  {new Intl.NumberFormat("en-US", {
-                    style: "currency",
-                    currency: "USD",
-                  }).format(previewPrice)}
+                <p
+                  className="text-caption text-muted-foreground text-pretty"
+                  id="allow-custom-price-hint"
+                >
+                  Your product page says so. Checkout charges the price above
+                  for now.
                 </p>
               </div>
             </div>
-          </Card>
+          </FormSection>
+          <ProductPreview
+            coverUrl={coverPreviewUrl}
+            name={name}
+            price={previewPrice}
+          />
         </div>
       </div>
     </form>

@@ -17,6 +17,7 @@ import type * as http from "../http.js";
 import type * as lib_bachs from "../lib/bachs.js";
 import type * as lib_directory from "../lib/directory.js";
 import type * as lib_roles from "../lib/roles.js";
+import type * as notifications from "../notifications.js";
 import type * as payments from "../payments.js";
 import type * as platform from "../platform.js";
 import type * as products from "../products.js";
@@ -41,6 +42,7 @@ declare const fullApi: ApiFromModules<{
   "lib/bachs": typeof lib_bachs;
   "lib/directory": typeof lib_directory;
   "lib/roles": typeof lib_roles;
+  notifications: typeof notifications;
   payments: typeof payments;
   platform: typeof platform;
   products: typeof products;

@@ -15,19 +15,6 @@ function slugifyStoreName(input: string) {
     .replace(/^-|-$/gu, "");
 }
 
-function getProductSlug(name: string, productId: string) {
-  const baseSlug =
-    name
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9\s-]/gu, "")
-      .replace(/\s+/gu, "-")
-      .replace(/-+/gu, "-")
-      .replace(/^-|-$/gu, "") || "product";
-
-  return `${baseSlug}-${productId.slice(-6).toLowerCase()}`;
-}
-
 function normalizeOptionalString(input?: string) {
   const trimmed = input?.trim();
   return trimmed || undefined;
@@ -203,7 +190,7 @@ export const getStoreBySlug = query({
     const productsWithAssets = await Promise.all(
       paginatedProducts.map(async (product) => ({
         _id: product._id,
-        slug: product.slug ?? getProductSlug(product.name, product._id),
+        slug: product.slug ?? product._id,
         name: product.name,
         price: product.price,
         compareAtPrice: product.compareAtPrice,

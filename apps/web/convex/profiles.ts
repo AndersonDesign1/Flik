@@ -75,6 +75,7 @@ export const getProfile = query({
       storeName: v.optional(v.string()),
       offerTypes: v.optional(v.array(v.string())),
       onboardingCompleted: v.optional(v.boolean()),
+      notificationsSeenAt: v.optional(v.float64()),
       createdAt: v.float64(),
       updatedAt: v.float64(),
     }),
@@ -689,7 +690,7 @@ export const promoteSelfToSuperAdmin = mutation({
       .withIndex("by_user_id", (q) => q.eq("userId", user._id))
       .first();
 
-    if (!profile) {
+    if (!profile?.onboardingCompleted) {
       throw new Error(
         "Complete onboarding before requesting super admin access"
       );
