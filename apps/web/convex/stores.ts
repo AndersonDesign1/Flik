@@ -62,7 +62,7 @@ export const getMyStore = query({
     v.null()
   ),
   handler: async (ctx) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       return null;
     }
@@ -254,7 +254,7 @@ export const updateMyStore = mutation({
       });
     }
 
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new ConvexError({
         code: "UNAUTHORIZED",
@@ -297,7 +297,7 @@ export const createStore = mutation({
   handler: async (ctx, args) => {
     const validated = createStoreSchema.parse(args);
 
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new ConvexError({
         code: "UNAUTHORIZED",

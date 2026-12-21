@@ -61,7 +61,10 @@ export function ProductsContent({
         onOpenChange={(open) => !open && setSelectedId(null)}
         open={!!selectedId}
       >
-        <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
+        <SheetContent
+          className="w-full overflow-y-auto sm:max-w-lg"
+          srTitle="Product details"
+        >
           {selectedProduct && <ProductDetail product={selectedProduct} />}
         </SheetContent>
       </Sheet>

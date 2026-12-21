@@ -50,10 +50,13 @@ export function DashboardContent({ data }: DashboardContentProps) {
         onOpenChange={(open) => !open && setSelectedTransaction(null)}
         open={!!selectedTransaction}
       >
-        <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
-          {selectedTransaction && (
+        <SheetContent
+          className="w-full overflow-y-auto sm:max-w-lg"
+          srTitle="Sale details"
+        >
+          {selectedTransaction ? (
             <TransactionDetail transaction={selectedTransaction} />
-          )}
+          ) : null}
         </SheetContent>
       </Sheet>
     </div>

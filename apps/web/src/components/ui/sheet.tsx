@@ -76,12 +76,19 @@ const sheetVariants = cva(
 );
 
 type SheetContentProps = DialogPrimitive.Popup.Props &
-  VariantProps<typeof sheetVariants>;
+  VariantProps<typeof sheetVariants> & {
+    /**
+     * A hidden name for screen readers, for sheets that show no SheetTitle
+     * of their own. Sheets with a SheetTitle leave it out.
+     */
+    srTitle?: string;
+  };
 
 function SheetContent({
   side = "right",
   className,
   children,
+  srTitle,
   ...props
 }: SheetContentProps) {
   return (
@@ -92,12 +99,11 @@ function SheetContent({
         data-slot="sheet-content"
         {...props}
       >
-        <DialogPrimitive.Title className="sr-only">
-          Sheet Panel
-        </DialogPrimitive.Title>
-        <DialogPrimitive.Description className="sr-only">
-          Detail view panel
-        </DialogPrimitive.Description>
+        {srTitle ? (
+          <DialogPrimitive.Title className="sr-only">
+            {srTitle}
+          </DialogPrimitive.Title>
+        ) : null}
         {children}
         <DialogPrimitive.Close className="border-border/40 bg-background text-muted-foreground hover:bg-muted hover:text-foreground focus:ring-ring absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-lg border transition-colors focus:ring-2 focus:ring-offset-2 focus:outline-none disabled:pointer-events-none">
           <XIcon className="h-4 w-4" />
