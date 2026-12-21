@@ -6,7 +6,7 @@ export type PriceCheck =
   | { ok: true; price: number; compareAtPrice?: number }
   | { ok: false; field: "price" | "compareAtPrice"; message: string };
 
-const NUMBER = /^\d+(\.\d{1,2})?$/u;
+const NUMBER = /^\d+(?:\.\d{1,2})?$/u;
 
 function readAmount(raw: string): number | null {
   const value = raw.trim().replace(/,/gu, "");

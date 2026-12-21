@@ -782,8 +782,8 @@ export const listCatalog = query({
     const wanted = args.category
       ? normalizeCategoryValue(args.category)
       : undefined;
-    const matches = perStore.flatMap(({ products, store }) =>
-      products.flatMap((product) => {
+    const matches = perStore.flatMap(({ products: listed, store }) =>
+      listed.flatMap((product) => {
         const category = normalizeCategoryValue(product.category);
         counts[category] = (counts[category] ?? 0) + 1;
         return wanted && category !== wanted ? [] : [{ product, store }];
