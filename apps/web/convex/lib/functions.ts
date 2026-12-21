@@ -102,12 +102,14 @@ export function scopeWriter(
     if (hasRealmKey(args.at(-1))) {
       throw new Error("A row can't move between live and demo.");
     }
-    return (fenced.patch as (...a: unknown[]) => Promise<void>)(...args);
+    return await (fenced.patch as (...a: unknown[]) => Promise<void>)(...args);
   }) as typeof fenced.patch;
   scoped.replace = (async (...args: unknown[]) => {
     const values = [...args];
     values[values.length - 1] = stamp(values.at(-1));
-    return (fenced.replace as (...a: unknown[]) => Promise<void>)(...values);
+    return await (fenced.replace as (...a: unknown[]) => Promise<void>)(
+      ...values
+    );
   }) as typeof fenced.replace;
   return scoped;
 }

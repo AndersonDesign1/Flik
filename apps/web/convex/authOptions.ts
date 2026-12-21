@@ -15,7 +15,6 @@ import {
 } from "../src/lib/auth-permissions";
 import type { DataModel } from "./_generated/dataModel";
 import authConfig from "./auth.config";
-import { demoDatabaseHooks, demoGuard, demoSignIn } from "./lib/demo/auth";
 
 function getRequiredEnv(name: string): string {
   const value = process.env[name];
@@ -115,9 +114,6 @@ export function createAuthOptions(
       "https://www.flikapp.xyz",
       convexSiteUrl,
     ],
-    // The demo's fence on the auth side. See authDemo.ts.
-    hooks: { before: demoGuard },
-    databaseHooks: demoDatabaseHooks,
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,
@@ -128,7 +124,6 @@ export function createAuthOptions(
     },
     plugins: [
       convex({ authConfig }),
-      demoSignIn(),
       haveIBeenPwned({
         enabled: forAdapterInit ? false : process.env.NODE_ENV === "production",
       }),

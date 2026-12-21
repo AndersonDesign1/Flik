@@ -46,7 +46,7 @@ const DEMO_TABLES = [
   "role_invites",
   "profiles",
   "demo_people",
-] as const satisfies ReadonlyArray<(typeof REALM_TABLES)[number]>;
+] as const satisfies readonly (typeof REALM_TABLES)[number][];
 
 const demoTable = v.union(...DEMO_TABLES.map((table) => v.literal(table)));
 
@@ -142,12 +142,14 @@ export const insertPeople = demoInternalMutation({
       });
     }
     for (const entry of args.feedback) {
+      // biome-ignore lint/performance/noAwaitInLoops: a handful of rows
       await ctx.db.insert("feedback", {
         ...entry,
         userId: entry.userId === VIEWER ? args.viewerId : entry.userId,
       });
     }
     for (const invite of args.invites) {
+      // biome-ignore lint/performance/noAwaitInLoops: a handful of rows
       await ctx.db.insert("role_invites", {
         ...invite,
         invitedBy: args.viewerId,
@@ -218,6 +220,7 @@ export const insertStores = demoInternalMutation({
         price: number;
       }> = [];
       for (const product of store.products) {
+        // biome-ignore lint/performance/noAwaitInLoops: ids come back in order
         const id = await ctx.db.insert("products", {
           ...product,
           allowCustomPrice: false,
@@ -273,6 +276,7 @@ export const insertOrders = demoInternalMutation({
         updatedAt: order.paidAt,
       });
       for (const item of order.items) {
+        // biome-ignore lint/performance/noAwaitInLoops: one or two items
         await ctx.db.insert("purchases", {
           buyerId: order.buyerId,
           createdAt: order.paidAt,
@@ -341,6 +345,7 @@ export const reset = demoInternalAction({
     const covers: Id<"_storage">[] = [];
     for (let index = 0; index < DEMO_COUNTS.viewerProducts; index += 1) {
       const blob = new Blob([coverSvg(index)], { type: "image/svg+xml" });
+      // biome-ignore lint/performance/noAwaitInLoops: covers keep their order
       covers.push(await ctx.storage.store(blob));
     }
 
@@ -390,6 +395,7 @@ export const reset = demoInternalAction({
       };
     });
     for (let start = 0; start < orders.length; start += ORDER_BATCH) {
+      // biome-ignore lint/performance/noAwaitInLoops: batches run one at a time
       await ctx.runMutation(internal.demo.insertOrders, {
         orders: orders.slice(start, start + ORDER_BATCH),
       });
