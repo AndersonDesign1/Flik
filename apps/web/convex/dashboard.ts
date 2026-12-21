@@ -5,9 +5,13 @@
 
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import { action, query } from "./_generated/server";
 import { authComponent } from "./auth";
 import { bachsRequest, parseMoney } from "./lib/bachs";
+import type { DemoPaidOrder } from "./lib/demo/payouts";
+import { demoPayoutSummary } from "./lib/demo/payouts";
+import { action, internalQuery, query } from "./lib/functions";
+import { getPerson } from "./lib/people";
+import type { Realm } from "./lib/realm";
 
 /** Enough history for the dashboard; older sales still count in Bachs. */
 const MAX_SALES = 1000;
@@ -60,7 +64,7 @@ export const listMySales = query({
     for (const order of paid) {
       if (!buyers.has(order.buyerId)) {
         // biome-ignore lint/performance/noAwaitInLoops: one lookup per distinct buyer
-        const buyer = await authComponent.getAnyUserById(ctx, order.buyerId);
+        const buyer = await getPerson(ctx, order.buyerId);
         buyers.set(order.buyerId, {
           name: buyer?.name || buyer?.email || "Deleted account",
           email: buyer?.email ?? "",
@@ -158,11 +162,12 @@ interface PayoutPage {
 }
 
 /** Every payout on the account, newest first, walking Bachs's pages. */
-async function listAllPayouts(accountId: string) {
+async function listAllPayouts(ctx: { realm: Realm }, accountId: string) {
   const payouts: BachsPayout[] = [];
   for (let page = 0; page < MAX_PAYOUT_PAGES; page += 1) {
     // biome-ignore lint/performance/noAwaitInLoops: each page needs the last one's offset
     const data = await bachsRequest<PayoutPage>(
+      ctx,
       `/v1/payouts?limit=${PAYOUT_PAGE_SIZE}&offset=${page * PAYOUT_PAGE_SIZE}`,
       { accountId }
     );
@@ -258,6 +263,27 @@ type PayoutSummary =
       paidOutComplete: boolean;
     };
 
+/** The demo seller's paid orders, for the made-up payout history. */
+export const listMyDemoPaidOrders = internalQuery({
+  args: {},
+  handler: async (ctx): Promise<DemoPaidOrder[]> => {
+    if (ctx.realm !== "demo" || !ctx.viewer) {
+      return [];
+    }
+    const sellerId = ctx.viewer._id;
+    const paid = await ctx.db
+      .query("orders")
+      .withIndex("by_seller_id_status_paid_at", (q) =>
+        q.eq("sellerId", sellerId).eq("status", "paid")
+      )
+      .collect();
+    return paid.map((order) => ({
+      netMinor: order.amountMinor - order.platformFeeMinor,
+      paidAt: order.paidAt ?? order.createdAt,
+    }));
+  },
+});
+
 /**
  * The seller's money in Bachs: what is available and pending, the banks it
  * can go to, and recent payouts. Read live, since Bachs is the ledger.
@@ -276,6 +302,13 @@ export const getMyPayoutSummary = action({
     })
   ),
   handler: async (ctx): Promise<PayoutSummary> => {
+    if (ctx.realm === "demo") {
+      const orders: DemoPaidOrder[] = await ctx.runQuery(
+        internal.dashboard.listMyDemoPaidOrders,
+        {}
+      );
+      return demoPayoutSummary(orders, Date.now());
+    }
     const store: { bachsAccountId: string | null } | null = await ctx.runQuery(
       internal.payments.getMyStoreForPayouts,
       {}
@@ -286,9 +319,10 @@ export const getMyPayoutSummary = action({
     }
 
     const [balanceData, payoutData, destinationData] = await Promise.all([
-      bachsRequest<BachsBalances>("/v1/balances", { accountId }),
-      listAllPayouts(accountId),
+      bachsRequest<BachsBalances>(ctx, "/v1/balances", { accountId }),
+      listAllPayouts(ctx, accountId),
       bachsRequest<{ destinations?: BachsDestination[] }>(
+        ctx,
         "/v1/payouts/destinations",
         { accountId }
       ),

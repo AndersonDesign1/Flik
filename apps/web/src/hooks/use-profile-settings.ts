@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useSession } from "@/hooks/use-auth";
 import { authClient } from "@/lib/auth-client";
+import { isDemoEmail } from "@/lib/demo";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 
@@ -203,9 +204,11 @@ export function useProfileSettings() {
         location: location.trim(),
       });
 
-      const updateUserResult = await authClient.updateUser({
-        name: fullName,
-      });
+      // The demo account's sign-in record is shared and locked, so only its
+      // demo profile changes.
+      const updateUserResult = isDemoEmail(user?.email)
+        ? { error: null }
+        : await authClient.updateUser({ name: fullName });
 
       if (updateUserResult.error) {
         toast.warning(

@@ -3,7 +3,12 @@
 import { ChartFrame } from "@/components/charts/chart-frame";
 import { SUMMARY_SPACE } from "@/components/charts/chart-summary";
 import { TrendArea } from "@/components/charts/trend-area";
-import type { ChartPoint } from "@/lib/data";
+
+/** One point on a sales chart: its label and the total for it. */
+export interface ChartPoint {
+  name: string;
+  total: number;
+}
 
 interface OverviewChartProps {
   data: ChartPoint[];

@@ -1,34 +1,13 @@
 import { v } from "convex/values";
-import { components } from "./_generated/api";
-import type { MutationCtx } from "./_generated/server";
-import { mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
-import { collectAllAuthUsers } from "./lib/directory";
+import { mutation, query } from "./lib/functions";
+import { getPerson, listPeople, mirrorAuthRole } from "./lib/people";
+import { demoOff } from "./lib/realm";
 import type { PlatformRole } from "./lib/roles";
 import { canManageUsers, getRoleLevel, normalizeRole } from "./lib/roles";
 import { inviteToRoleSchema, updateProfileSchema } from "./validation";
 
 const WHITESPACE_REGEX = /\s+/u;
-
-async function mirrorBetterAuthRole(
-  ctx: MutationCtx,
-  userId: string,
-  role: PlatformRole
-) {
-  // updateOne, not updateMany: updateMany is paginated and requires
-  // paginationOpts, so calling it without them failed validation and rolled
-  // back every role change.
-  await ctx.runMutation(components.betterAuth.adapter.updateOne, {
-    input: {
-      model: "user",
-      update: {
-        role,
-        updatedAt: Date.now(),
-      },
-      where: [{ field: "_id", operator: "eq", value: userId }],
-    },
-  });
-}
 
 function splitName(fullName?: string | null) {
   const trimmed = fullName?.trim();
@@ -63,6 +42,7 @@ export const getProfile = query({
     v.object({
       _id: v.id("profiles"),
       _creationTime: v.number(),
+      realm: v.optional(v.literal("demo")),
       userId: v.string(),
       avatarStorageId: v.optional(v.id("_storage")),
       avatarUrl: v.optional(v.string()),
@@ -134,10 +114,7 @@ export const getAllUsers = query({
     }
 
     const profiles = await ctx.db.query("profiles").collect();
-    const authUsers = await collectAllAuthUsers(
-      ctx,
-      (message) => new Error(message)
-    );
+    const authUsers = await listPeople(ctx, (message) => new Error(message));
 
     const profileByUserId = new Map(
       profiles.map((entry) => [entry.userId, entry] as const)
@@ -165,10 +142,7 @@ export const getAllUsers = query({
       profiles
         .filter((entry: DirectoryProfile) => !authUserIds.has(entry.userId))
         .map(async (entry: DirectoryProfile) => {
-          const authUser = await authComponent.getAnyUserById(
-            ctx,
-            entry.userId
-          );
+          const authUser = await getPerson(ctx, entry.userId);
           return {
             _id: entry.userId,
             createdAt: authUser?.createdAt ?? entry.createdAt,
@@ -306,6 +280,9 @@ export const setAvatar = mutation({
   },
   returns: v.union(v.string(), v.null()),
   handler: async (ctx, args) => {
+    if (ctx.realm === "demo") {
+      throw demoOff("Changing your photo");
+    }
     const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new Error("Not authenticated");
@@ -641,7 +618,7 @@ export const updateUserRole = mutation({
       role: args.role,
       updatedAt: Date.now(),
     });
-    await mirrorBetterAuthRole(ctx, args.userId, args.role);
+    await mirrorAuthRole(ctx, args.userId, args.role);
 
     return true;
   },
@@ -666,7 +643,7 @@ export const syncMyBetterAuthRole = mutation({
       .first();
     const role = normalizeRole(profile?.role);
 
-    await mirrorBetterAuthRole(ctx, user._id, role);
+    await mirrorAuthRole(ctx, user._id, role);
 
     return role;
   },
@@ -725,7 +702,7 @@ export const promoteSelfToSuperAdmin = mutation({
       role: "super_admin",
       updatedAt: Date.now(),
     });
-    await mirrorBetterAuthRole(ctx, user._id, "super_admin");
+    await mirrorAuthRole(ctx, user._id, "super_admin");
 
     return true;
   },

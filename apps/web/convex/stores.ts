@@ -1,6 +1,8 @@
 import { ConvexError, v } from "convex/values";
-import { mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
+import { mutation, query } from "./lib/functions";
+import { getPerson } from "./lib/people";
+import { slugForRealm } from "./lib/realm";
 import { createStoreSchema, updateStoreSchema } from "./validation";
 
 const STORE_STATUS_VALIDATOR = v.union(v.literal("draft"), v.literal("active"));
@@ -36,6 +38,7 @@ export const getMyStore = query({
     v.object({
       _id: v.id("stores"),
       _creationTime: v.number(),
+      realm: v.optional(v.literal("demo")),
       createdAt: v.number(),
       description: v.optional(v.string()),
       name: v.string(),
@@ -116,7 +119,7 @@ export const getStoreBySlug = query({
       return null;
     }
 
-    const owner = await authComponent.getAnyUserById(ctx, store.ownerId);
+    const owner = await getPerson(ctx, store.ownerId);
     const products = await ctx.db
       .query("products")
       .withIndex("by_user_id", (q) => q.eq("userId", store.ownerId))
@@ -332,13 +335,14 @@ export const createStore = mutation({
       });
     }
 
-    const normalizedSlug = slugifyStoreName(validated.slug ?? normalizedName);
-    if (normalizedSlug.length < 3) {
+    const baseSlug = slugifyStoreName(validated.slug ?? normalizedName);
+    if (baseSlug.length < 3) {
       throw new ConvexError({
         code: "INVALID_SLUG",
         message: "Store slug must be at least 3 characters.",
       });
     }
+    const normalizedSlug = slugForRealm(ctx.realm, baseSlug);
 
     const slugTaken = await ctx.db
       .query("stores")

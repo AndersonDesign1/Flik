@@ -14,6 +14,18 @@ Run `bun test` in `apps/web`. Convex functions are tested against an in-memory b
 
 Payments go through Bachs (`convex/payments.ts`, `convex/lib/bachs.ts`; README "Payments"). Keep money in minor units (cents) in the database. Take prices from the database, never from the client. Grant access only from a verified webhook or a status check against Bachs, after the amount and currency match. Webhook handling must stay idempotent.
 
+## Live and demo data
+
+Live data and the `/demo` shop share one Convex deployment. Every row is live (no `realm` field) or demo (`realm: "demo"`), and the caller's realm comes from their account on the server (`convex/lib/realm.ts`). To keep them apart:
+
+- Build every Convex function with `query`, `mutation`, `action` and their internal versions from `convex/lib/functions.ts`, never from `convex/_generated/server`. Those fence `ctx.db` and file storage to the caller's realm. A test in `convex/test/realm.test.ts` fails if a module imports the raw builders.
+- Look people up with `getPerson`, `listPeople` and `mirrorAuthRole` from `convex/lib/people.ts`, never the Better Auth component directly.
+- Give every new table a `realm: v.optional(v.literal("demo"))` field. A table without one can't be read at all, and the realm test fails.
+- Call Bachs only through `bachsRequest(ctx, …)`, which refuses demo callers. Add a demo branch to any action that would reach the outside world.
+- Seed or reset the demo with `bunx convex run demo:reset`. Its functions use the demo-only builders, so they can't touch live rows.
+- Scheduled functions, crons and webhooks run with no signed-in caller, so they are live. Don't schedule work from a demo path.
+- Never run tests, scripts or one-off mutations against live data to try a demo change.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

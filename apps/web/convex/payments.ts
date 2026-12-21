@@ -11,13 +11,6 @@
 import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import type { ActionCtx, MutationCtx } from "./_generated/server";
-import {
-  action,
-  internalMutation,
-  internalQuery,
-  query,
-} from "./_generated/server";
 import { authComponent } from "./auth";
 import type { BachsCheckoutSession } from "./lib/bachs";
 import {
@@ -31,6 +24,14 @@ import {
   STARTER_FEE_RATE,
   toMinorUnits,
 } from "./lib/bachs";
+import type { ActionCtx, MutationCtx } from "./lib/functions";
+import {
+  action,
+  internalMutation,
+  internalQuery,
+  query,
+} from "./lib/functions";
+import { demoOff } from "./lib/realm";
 
 const MAX_ITEMS_PER_ORDER = 20;
 
@@ -264,8 +265,11 @@ export const createPendingOrder = internalMutation({
       0
     );
     const isFree = amountMinor === 0;
+    // Demo checkout is pretend: the order is paid on the spot and no money
+    // moves, so it never needs the seller's Bachs account.
+    const paidNow = isFree || ctx.realm === "demo";
 
-    if (!(isFree || store.bachsAccountId)) {
+    if (!(paidNow || store.bachsAccountId)) {
       fail(
         "SELLER_NOT_CONNECTED",
         "This store hasn't set up payouts yet, so it can't take payments."
@@ -303,23 +307,23 @@ export const createPendingOrder = internalMutation({
         ? 0
         : computePlatformFee(amountMinor, STARTER_FEE_RATE),
       feeRate: STARTER_FEE_RATE,
-      status: isFree ? "paid" : "pending",
+      status: paidNow ? "paid" : "pending",
       createdAt: now,
       updatedAt: now,
-      paidAt: isFree ? now : undefined,
+      paidAt: paidNow ? now : undefined,
     });
 
     const order = await ctx.db.get(orderId);
     if (!order) {
       throw new Error("Order was not saved");
     }
-    if (isFree) {
+    if (paidNow) {
       await grantOrder(ctx, order);
     }
 
     return {
       orderId,
-      isFree,
+      isFree: paidNow,
       amountMinor,
       platformFeeMinor: order.platformFeeMinor,
       currency: order.currency,
@@ -445,6 +449,7 @@ async function settleOpenCheckouts(
       continue;
     }
     const session = await bachsRequest<BachsCheckoutSession>(
+      ctx,
       `/v1/checkout-sessions/${encodeURIComponent(open.checkoutId)}`
     );
     if (isCheckoutSessionPaid(session)) {
@@ -491,7 +496,10 @@ export const startCheckout = action({
     ctx,
     args
   ): Promise<{ orderId: Id<"orders">; checkoutUrl: string | null }> => {
-    const reused = await settleOpenCheckouts(ctx, args.productIds);
+    const reused =
+      ctx.realm === "demo"
+        ? null
+        : await settleOpenCheckouts(ctx, args.productIds);
     if (reused) {
       return reused;
     }
@@ -507,6 +515,7 @@ export const startCheckout = action({
     const siteUrl = getSiteUrl();
     try {
       const session = await bachsRequest<BachsCheckoutSession>(
+        ctx,
         "/v1/checkout-sessions",
         {
           method: "POST",
@@ -706,6 +715,7 @@ export const syncMyOrder = action({
       return order.status;
     }
     const session = await bachsRequest<BachsCheckoutSession>(
+      ctx,
       `/v1/checkout-sessions/${encodeURIComponent(order.checkoutId)}`
     );
     if (isCheckoutSessionPaid(session)) {
@@ -1001,6 +1011,9 @@ export const startPayoutSetup = action({
   args: {},
   returns: v.object({ url: v.string() }),
   handler: async (ctx): Promise<{ url: string }> => {
+    if (ctx.realm === "demo") {
+      throw demoOff("Payout setup");
+    }
     const store: PayoutStore | null = await ctx.runQuery(
       internal.payments.getMyStoreForPayouts,
       {}
@@ -1012,7 +1025,7 @@ export const startPayoutSetup = action({
     let accountId = store.bachsAccountId;
     if (!accountId) {
       const [firstName, ...rest] = (store.name || store.storeName).split(" ");
-      const account = await bachsRequest<{ id: string }>("/v1/accounts", {
+      const account = await bachsRequest<{ id: string }>(ctx, "/v1/accounts", {
         method: "POST",
         idempotencyKey: `flik-store-${store.storeId}`,
         body: {
@@ -1037,6 +1050,7 @@ export const startPayoutSetup = action({
 
     const siteUrl = getSiteUrl();
     const link = await bachsRequest<{ url: string }>(
+      ctx,
       `/v1/accounts/${encodeURIComponent(accountId)}/account-links`,
       {
         method: "POST",
@@ -1066,6 +1080,9 @@ export const refreshPayoutStatus = action({
   args: {},
   returns: v.boolean(),
   handler: async (ctx): Promise<boolean> => {
+    if (ctx.realm === "demo") {
+      return true;
+    }
     const store: PayoutStore | null = await ctx.runQuery(
       internal.payments.getMyStoreForPayouts,
       {}
@@ -1075,7 +1092,7 @@ export const refreshPayoutStatus = action({
     }
     const result = await bachsRequest<{
       destinations?: Array<{ is_usable?: boolean }>;
-    }>("/v1/payouts/destinations", { accountId: store.bachsAccountId });
+    }>(ctx, "/v1/payouts/destinations", { accountId: store.bachsAccountId });
     const ready = (result.destinations ?? []).some(
       (destination) => destination.is_usable
     );

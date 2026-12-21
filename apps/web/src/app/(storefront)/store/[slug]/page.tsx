@@ -1,7 +1,7 @@
-import { fetchQuery } from "convex/nextjs";
 import { notFound } from "next/navigation";
 import { StorePageClient } from "@/components/storefront/store-page-client";
 import { StoreThemeProvider } from "@/components/storefront/store-theme-provider";
+import { fetchPublicQuery } from "@/lib/auth-server";
 import { api } from "../../../../../convex/_generated/api";
 import { storeSearchParamsCache } from "../search-params";
 
@@ -19,7 +19,7 @@ export default async function StorePage({
     await searchParams
   );
 
-  const store = await fetchQuery(api.stores.getStoreBySlug, {
+  const store = await fetchPublicQuery(api.stores.getStoreBySlug, {
     slug,
     search: parsedSearchParams.search || undefined,
     category: parsedSearchParams.category || undefined,

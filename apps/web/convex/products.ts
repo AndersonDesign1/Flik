@@ -1,9 +1,11 @@
 import { paginationOptsValidator } from "convex/server";
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
-import type { MutationCtx } from "./_generated/server";
-import { mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
+import type { MutationCtx } from "./lib/functions";
+import { mutation, query } from "./lib/functions";
+import { getPerson } from "./lib/people";
+import { slugForRealm } from "./lib/realm";
 
 const MAX_FILE_COUNT = 20;
 const MAX_GALLERY_IMAGE_COUNT = 8;
@@ -41,10 +43,11 @@ async function ensureUniqueProductSlug(
   desiredSlug: string,
   excludeProductId?: Id<"products">
 ) {
-  const normalizedBaseSlug = slugifyProductName(desiredSlug);
-  if (normalizedBaseSlug.length < 3) {
+  const baseSlug = slugifyProductName(desiredSlug);
+  if (baseSlug.length < 3) {
     throw new Error("Product slug must be at least 3 characters");
   }
+  const normalizedBaseSlug = slugForRealm(ctx.realm, baseSlug);
 
   const existingProduct = await ctx.db
     .query("products")
@@ -501,7 +504,7 @@ export const getPublicProductBySlug = query({
           url: (await ctx.storage.getUrl(image.storageId)) ?? undefined,
         }))
       ),
-      authComponent.getAnyUserById(ctx, product.userId),
+      getPerson(ctx, product.userId),
       ctx.db
         .query("stores")
         .withIndex("by_owner_id", (q) => q.eq("ownerId", product.userId))

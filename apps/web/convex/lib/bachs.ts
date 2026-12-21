@@ -3,6 +3,9 @@
  * webhook. Pure functions here are unit-tested in bachs.test.ts.
  */
 
+import type { Realm } from "./realm";
+import { demoOff } from "./realm";
+
 const SANDBOX_API_BASE = "https://sandbox-api.bachs.io";
 
 /** Flik's commission on Starter, the only plan billing knows about so far. */
@@ -149,6 +152,8 @@ export function getApiBase() {
 
 /** Calls the Bachs REST API. Writes should always pass an idempotency key. */
 export async function bachsRequest<T>(
+  /** The caller's realm. Demo callers never reach Bachs. */
+  caller: { realm: Realm },
   path: string,
   options: {
     method?: "GET" | "POST" | "PATCH" | "DELETE";
@@ -157,6 +162,9 @@ export async function bachsRequest<T>(
     accountId?: string;
   } = {}
 ): Promise<T> {
+  if (caller.realm !== "live") {
+    throw demoOff("Real payments");
+  }
   const headers: Record<string, string> = {
     Authorization: `Bearer ${getApiKey()}`,
     Accept: "application/json",

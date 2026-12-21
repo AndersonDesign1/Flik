@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useIsDemo } from "@/hooks/use-is-demo";
 import { getInitials, useProfileSettings } from "@/hooks/use-profile-settings";
 
 type Settings = ReturnType<typeof useProfileSettings>;
@@ -32,6 +33,7 @@ function Spinner({ show }: { show: boolean }) {
 function PhotoCard({ settings }: { settings: Settings }) {
   const { fullName, isUploadingAvatar, profile, removeAvatar, user } = settings;
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const isDemo = useIsDemo();
   const photo = profile?.avatarUrl ?? user?.image ?? undefined;
   const name = fullName || user?.name || "Your account";
 
@@ -59,7 +61,7 @@ function PhotoCard({ settings }: { settings: Settings }) {
           <div className="flex flex-wrap items-center gap-2">
             <Button
               aria-busy={isUploadingAvatar}
-              disabled={isUploadingAvatar}
+              disabled={isUploadingAvatar || isDemo}
               onClick={() => fileInputRef.current?.click()}
               variant="outline"
             >
@@ -68,7 +70,7 @@ function PhotoCard({ settings }: { settings: Settings }) {
             </Button>
             {photo ? (
               <Button
-                disabled={isUploadingAvatar}
+                disabled={isUploadingAvatar || isDemo}
                 onClick={removeAvatar}
                 variant="ghost"
               >
@@ -76,6 +78,11 @@ function PhotoCard({ settings }: { settings: Settings }) {
               </Button>
             ) : null}
           </div>
+          {isDemo ? (
+            <p className="text-caption text-muted-foreground text-pretty">
+              Photos can’t change in the demo.
+            </p>
+          ) : null}
         </div>
         <input
           accept="image/*"

@@ -1,10 +1,10 @@
 "use client";
 
 import { parseAsStringLiteral, useQueryState } from "nuqs";
+import type { ChartPoint } from "@/components/dashboard/overview-chart";
 import { OverviewChart } from "@/components/dashboard/overview-chart";
 import { Card } from "@/components/ui/card";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import type { ChartPoint } from "@/lib/data";
 import { formatMoney } from "@/lib/seller-stats";
 
 export interface SalesPeriod {

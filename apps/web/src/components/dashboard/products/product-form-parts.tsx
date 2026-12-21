@@ -24,6 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useIsDemo } from "@/hooks/use-is-demo";
 import { formatMoney } from "@/lib/seller-stats";
 
 /** The categories a product can sit in, in the order the picker lists them. */
@@ -182,11 +183,29 @@ export function AddFilesButton({
   label: string;
   onClick: () => void;
 }) {
+  const isDemo = useIsDemo();
   return (
-    <Button onClick={onClick} type="button" variant="outline">
-      <AnimatedIcon className="size-4" icon={Plus} movement="turn" />
-      {label}
-    </Button>
+    <div className="flex flex-wrap items-center gap-3">
+      <Button
+        disabled={isDemo}
+        onClick={onClick}
+        type="button"
+        variant="outline"
+      >
+        <AnimatedIcon className="size-4" icon={Plus} movement="turn" />
+        {label}
+      </Button>
+      {isDemo ? <DemoUploadNote /> : null}
+    </div>
+  );
+}
+
+/** Says why upload controls are switched off in the demo. */
+function DemoUploadNote() {
+  return (
+    <p className="text-caption text-muted-foreground text-pretty">
+      Uploading is off in the demo.
+    </p>
   );
 }
 
@@ -200,6 +219,7 @@ export function CoverPicker({
   onRemove: () => void;
   previewUrl: string | null;
 }) {
+  const isDemo = useIsDemo();
   if (previewUrl) {
     return (
       <div className="border-border bg-muted relative aspect-video overflow-hidden rounded-lg border">
@@ -223,6 +243,13 @@ export function CoverPicker({
             <X aria-hidden className="size-4" />
           </Button>
         </div>
+      </div>
+    );
+  }
+  if (isDemo) {
+    return (
+      <div className="border-border-strong bg-surface-2 flex aspect-video w-full items-center justify-center rounded-lg border border-dashed">
+        <DemoUploadNote />
       </div>
     );
   }

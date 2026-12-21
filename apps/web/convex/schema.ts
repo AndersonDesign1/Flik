@@ -3,6 +3,8 @@ import { v } from "convex/values";
 
 export default defineSchema({
   profiles: defineTable({
+    /** Demo rows carry "demo"; live rows leave it out. See convex/lib/realm.ts. */
+    realm: v.optional(v.literal("demo")),
     userId: v.string(),
     avatarStorageId: v.optional(v.id("_storage")),
     firstName: v.optional(v.string()),
@@ -27,6 +29,8 @@ export default defineSchema({
     .index("by_role", ["role"]),
 
   role_invites: defineTable({
+    /** Demo rows carry "demo"; live rows leave it out. See convex/lib/realm.ts. */
+    realm: v.optional(v.literal("demo")),
     email: v.string(),
     role: v.union(v.literal("staff"), v.literal("super_admin")),
     invitedBy: v.string(),
@@ -35,6 +39,8 @@ export default defineSchema({
   }).index("by_email", ["email"]),
 
   stores: defineTable({
+    /** Demo rows carry "demo"; live rows leave it out. See convex/lib/realm.ts. */
+    realm: v.optional(v.literal("demo")),
     createdAt: v.float64(),
     description: v.optional(v.string()),
     name: v.string(),
@@ -53,6 +59,8 @@ export default defineSchema({
     .index("by_status", ["status"]),
 
   product_uploads: defineTable({
+    /** Demo rows carry "demo"; live rows leave it out. See convex/lib/realm.ts. */
+    realm: v.optional(v.literal("demo")),
     userId: v.string(),
     storageId: v.id("_storage"),
     fileName: v.string(),
@@ -65,6 +73,8 @@ export default defineSchema({
     .index("by_storage_id", ["storageId"])
     .index("by_user_id_storage_id", ["userId", "storageId"]),
   products: defineTable({
+    /** Demo rows carry "demo"; live rows leave it out. See convex/lib/realm.ts. */
+    realm: v.optional(v.literal("demo")),
     userId: v.string(),
     slug: v.optional(v.string()),
     name: v.string(),
@@ -109,6 +119,8 @@ export default defineSchema({
 
   /** One checkout. Flik takes the buyer's payment and Bachs sends the seller their share. */
   orders: defineTable({
+    /** Demo rows carry "demo"; live rows leave it out. See convex/lib/realm.ts. */
+    realm: v.optional(v.literal("demo")),
     buyerId: v.string(),
     sellerId: v.string(),
     storeId: v.id("stores"),
@@ -147,6 +159,8 @@ export default defineSchema({
 
   /** What a buyer owns. A paid order adds one row per product. */
   purchases: defineTable({
+    /** Demo rows carry "demo"; live rows leave it out. See convex/lib/realm.ts. */
+    realm: v.optional(v.literal("demo")),
     buyerId: v.string(),
     productId: v.id("products"),
     orderId: v.id("orders"),
@@ -158,6 +172,8 @@ export default defineSchema({
 
   /** What sellers send from the Feedback page, for the team to read. */
   feedback: defineTable({
+    /** Demo rows carry "demo"; live rows leave it out. See convex/lib/realm.ts. */
+    realm: v.optional(v.literal("demo")),
     userId: v.string(),
     type: v.union(
       v.literal("bug"),
@@ -173,7 +189,30 @@ export default defineSchema({
     .index("by_user_id_created_at", ["userId", "createdAt"]),
 
   /** Bachs delivers webhooks at least once, so each event id is handled once. */
+  /**
+   * The made-up buyers and sellers behind demo orders. They are not accounts,
+   * so nobody can sign in as them, and live lookups never see them.
+   */
+  demo_people: defineTable({
+    /** Demo rows carry "demo"; live rows leave it out. See convex/lib/realm.ts. */
+    realm: v.optional(v.literal("demo")),
+    personId: v.string(),
+    name: v.string(),
+    email: v.string(),
+    createdAt: v.float64(),
+  }).index("by_person_id", ["personId"]),
+
+  /** The seed's cover images, kept so a reset reuses them, not stores more. */
+  demo_covers: defineTable({
+    /** Demo rows carry "demo"; live rows leave it out. See convex/lib/realm.ts. */
+    realm: v.optional(v.literal("demo")),
+    index: v.number(),
+    storageId: v.id("_storage"),
+  }).index("by_index", ["index"]),
+
   bachs_events: defineTable({
+    /** Demo rows carry "demo"; live rows leave it out. See convex/lib/realm.ts. */
+    realm: v.optional(v.literal("demo")),
     eventId: v.string(),
     type: v.string(),
     receivedAt: v.float64(),

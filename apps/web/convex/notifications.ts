@@ -4,8 +4,9 @@
  * profile says what has been seen.
  */
 import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
+import { mutation, query } from "./lib/functions";
+import { getPerson } from "./lib/people";
 
 /** How far back the bell looks, per side. */
 const FEED_LIMIT = 20;
@@ -69,7 +70,7 @@ export const listMine = query({
     for (const order of sales) {
       if (!buyerNames.has(order.buyerId)) {
         // biome-ignore lint/performance/noAwaitInLoops: one lookup per distinct buyer
-        const buyer = await authComponent.getAnyUserById(ctx, order.buyerId);
+        const buyer = await getPerson(ctx, order.buyerId);
         buyerNames.set(order.buyerId, buyer?.name || "A customer");
       }
     }
