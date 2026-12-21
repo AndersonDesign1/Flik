@@ -14,16 +14,14 @@ import { api } from "../../../convex/_generated/api";
 const RECENT_COUNT = 3;
 
 export default async function BuyingOverviewPage() {
-  const [user, profile, access, orders, summary, library] = await Promise.all(
-    [
-      fetchAuthQuery(api.users.getCurrentUser),
-      fetchAuthQuery(api.profiles.getProfile),
-      fetchAuthQuery(api.platform.getWorkspaceAccess),
-      fetchAuthQuery(api.payments.listMyOrders),
-      fetchAuthQuery(api.payments.myOrderSummary),
-      fetchAuthQuery(api.payments.listMyLibrary),
-    ]
-  );
+  const [user, profile, access, orders, summary, library] = await Promise.all([
+    fetchAuthQuery(api.users.getCurrentUser),
+    fetchAuthQuery(api.profiles.getProfile),
+    fetchAuthQuery(api.platform.getWorkspaceAccess),
+    fetchAuthQuery(api.payments.listMyOrders),
+    fetchAuthQuery(api.payments.myOrderSummary),
+    fetchAuthQuery(api.payments.listMyLibrary),
+  ]);
 
   const firstName = profile?.firstName || user?.name?.split(" ")[0] || "there";
   let spent = "—";
