@@ -12,6 +12,9 @@ const FEEDBACK_TYPE = v.union(
 export const SUBJECT_MAX = 120;
 export const MESSAGE_MIN = 10;
 export const MESSAGE_MAX = 4000;
+/** How many notes one person can send in an hour, to keep spam out. */
+export const HOURLY_LIMIT = 5;
+const HOUR = 60 * 60 * 1000;
 
 /** Saves a signed-in person's feedback so the team can read it. */
 export const submitFeedback = mutation({
@@ -22,7 +25,7 @@ export const submitFeedback = mutation({
   },
   returns: v.id("feedback"),
   handler: async (ctx, args) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new ConvexError({
         code: "UNAUTHORIZED",
@@ -45,12 +48,26 @@ export const submitFeedback = mutation({
       });
     }
 
+    const now = Date.now();
+    const recent = await ctx.db
+      .query("feedback")
+      .withIndex("by_user_id_created_at", (q) =>
+        q.eq("userId", user._id).gt("createdAt", now - HOUR)
+      )
+      .take(HOURLY_LIMIT);
+    if (recent.length >= HOURLY_LIMIT) {
+      throw new ConvexError({
+        code: "RATE_LIMITED",
+        message: "You’ve sent a lot this hour. Try again later.",
+      });
+    }
+
     return await ctx.db.insert("feedback", {
       userId: user._id,
       type: args.type,
       subject,
       message,
-      createdAt: Date.now(),
+      createdAt: now,
     });
   },
 });

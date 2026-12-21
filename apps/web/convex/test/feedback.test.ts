@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { HOURLY_LIMIT } from "../feedback";
 import type { TestBackend, TestUser } from "./harness.utils";
 import { api, createTestBackend, createUser, signInAs } from "./harness.utils";
 
@@ -39,6 +40,15 @@ describe("submitFeedback", () => {
     await expect(
       t.mutation(api.feedback.submitFeedback, { ...valid, message: "short" })
     ).rejects.toThrow();
+  });
+
+  test("stops after the hourly limit", async () => {
+    for (let i = 0; i < HOURLY_LIMIT; i += 1) {
+      await t.mutation(api.feedback.submitFeedback, valid);
+    }
+    await expect(
+      t.mutation(api.feedback.submitFeedback, valid)
+    ).rejects.toThrow("RATE_LIMITED");
   });
 
   test("refuses someone signed out", async () => {

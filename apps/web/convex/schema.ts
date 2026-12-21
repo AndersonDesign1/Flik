@@ -165,7 +165,9 @@ export default defineSchema({
     subject: v.string(),
     message: v.string(),
     createdAt: v.float64(),
-  }).index("by_created_at", ["createdAt"]),
+  })
+    .index("by_created_at", ["createdAt"])
+    .index("by_user_id_created_at", ["userId", "createdAt"]),
 
   /** Bachs delivers webhooks at least once, so each event id is handled once. */
   bachs_events: defineTable({
