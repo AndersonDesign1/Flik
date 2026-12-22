@@ -36,11 +36,13 @@ export function NotificationsProvider({
   );
   const unreadCount = notifications?.filter((item) => item.unread).length ?? 0;
 
+  const newest = feed?.items.reduce((max, item) => Math.max(max, item.at), 0);
   const markAllAsRead = useCallback(() => {
-    markAllSeen().catch(() => {
+    // Only what's on screen: a sale that lands right now still shows as new.
+    markAllSeen({ upTo: newest }).catch(() => {
       // The badge stays as it was; nothing else depends on this.
     });
-  }, [markAllSeen]);
+  }, [markAllSeen, newest]);
 
   const value = useMemo(
     () => ({ markAllAsRead, notifications, unreadCount }),

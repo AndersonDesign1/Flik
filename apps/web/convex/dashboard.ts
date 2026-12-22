@@ -161,9 +161,13 @@ interface PayoutPage {
   pagination?: { has_more?: boolean };
 }
 
-/** Every payout on the account, newest first, walking Bachs's pages. */
+/**
+ * Every payout on the account, newest first, walking Bachs's pages. A payout
+ * made while we walk pushes the rest down a place, so the next page repeats
+ * one we already have: each is kept once, by its id.
+ */
 async function listAllPayouts(ctx: { realm: Realm }, accountId: string) {
-  const payouts: BachsPayout[] = [];
+  const byId = new Map<string, BachsPayout>();
   for (let page = 0; page < MAX_PAYOUT_PAGES; page += 1) {
     // biome-ignore lint/performance/noAwaitInLoops: each page needs the last one's offset
     const data = await bachsRequest<PayoutPage>(
@@ -172,14 +176,16 @@ async function listAllPayouts(ctx: { realm: Realm }, accountId: string) {
       { accountId }
     );
     const items = data.items ?? data.data ?? [];
-    payouts.push(...items);
+    for (const payout of items) {
+      byId.set(payout.id, payout);
+    }
     const hasMore =
       data.pagination?.has_more ?? items.length === PAYOUT_PAGE_SIZE;
     if (!hasMore || items.length === 0) {
-      return { payouts, complete: true };
+      return { payouts: [...byId.values()], complete: true };
     }
   }
-  return { payouts, complete: false };
+  return { payouts: [...byId.values()], complete: false };
 }
 
 /** What has reached the seller's banks, per currency. */

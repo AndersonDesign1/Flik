@@ -3,7 +3,6 @@ import { DashboardSidebar } from "@/components/dashboard/sidebar";
 import { SellTopActions } from "@/components/sell/sell-top-actions";
 import { DashboardShell } from "@/components/shared/dashboard-shell";
 import { fetchAuthQuery, isAuthenticated } from "@/lib/auth-server";
-import { canAccessSellerWorkspace } from "@/lib/workspaces";
 import { api } from "../../../../convex/_generated/api";
 
 const SELLER_TITLES = {
@@ -42,10 +41,7 @@ export default async function DashboardLayout({
     redirect("/onboarding");
   }
 
-  if (!canAccessSellerWorkspace(profile.userType)) {
-    redirect("/sell/start");
-  }
-
+  // Owning a store is what lets someone in, whatever their profile says.
   if (!myStore) {
     redirect("/sell/start");
   }

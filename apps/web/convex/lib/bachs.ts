@@ -228,3 +228,17 @@ export function isCheckoutSessionPaid(
     PAID_SESSION_STATUSES.has(session.payment_status ?? "")
   );
 }
+
+/**
+ * Whether money may still be moving on a checkout that isn't open any more,
+ * like a bank transfer sent just before the page expired.
+ */
+export function isPaymentInFlight(
+  session: Pick<BachsCheckoutSession, "status" | "payment_status">
+) {
+  return (
+    session.status !== "open" &&
+    !isCheckoutSessionPaid(session) &&
+    (session.status === "completed" || session.payment_status === "processing")
+  );
+}

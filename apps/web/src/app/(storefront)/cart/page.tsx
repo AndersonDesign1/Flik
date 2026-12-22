@@ -12,6 +12,7 @@ import Link from "next/link";
 import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/cart-context";
+import { usePricedCart } from "@/hooks/use-priced-cart";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import {
   createStaggerContainer,
@@ -22,7 +23,8 @@ import {
 } from "@/lib/design-system";
 
 export default function CartPage() {
-  const { items, removeItem, totalPrice, clearCart } = useCart();
+  const { removeItem, clearCart } = useCart();
+  const { items, totalPrice } = usePricedCart();
   const { ref: contentRef, isInView: contentInView } = useScrollReveal({
     threshold: 0.2,
   });
@@ -170,7 +172,9 @@ export default function CartPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-foreground font-bold">
-                      {`$${item.price.toFixed(2)}`}
+                      {item.available
+                        ? `$${item.price.toFixed(2)}`
+                        : "No longer for sale"}
                     </span>
                     <Button
                       className="text-muted-foreground h-8 w-8 hover:text-red-500"

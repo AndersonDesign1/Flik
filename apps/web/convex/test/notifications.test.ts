@@ -99,6 +99,17 @@ describe("notifications", () => {
     expect(feed.seenAt).toBeGreaterThan(1000);
   });
 
+  test("a sale that arrives as they click still shows as new", async () => {
+    await addOrder("paid", 1000);
+    await addOrder("paid", 2000);
+    signInAs(seller);
+    await t.mutation(api.notifications.markAllSeen, { upTo: 1000 });
+    expect((await t.query(api.notifications.listMine, {})).seenAt).toBe(1000);
+    // An older tab never moves it back.
+    await t.mutation(api.notifications.markAllSeen, { upTo: 500 });
+    expect((await t.query(api.notifications.listMine, {})).seenAt).toBe(1000);
+  });
+
   test("a buyer with no profile yet can mark all as seen", async () => {
     const newBuyer = await createUser(t, { profile: false });
     signInAs(newBuyer);

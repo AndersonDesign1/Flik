@@ -231,7 +231,24 @@ describe("getMyPayoutSummary", () => {
                 pagination: { has_more: true },
               }
             : {
+                // A payout made meanwhile pushed po_2 onto this page too.
                 items: [
+                  {
+                    id: "po_2",
+                    amount: "1.00",
+                    currency: "USD",
+                    status: "failed",
+                    created_at: "2026-11-30T10:00:00Z",
+                    destination: "pd_1",
+                  },
+                  {
+                    id: "po_1",
+                    amount: "5.00",
+                    currency: "USD",
+                    status: "completed",
+                    created_at: "2026-12-01T10:00:00Z",
+                    destination: "pd_1",
+                  },
                   {
                     id: "po_0",
                     amount: "2.50",

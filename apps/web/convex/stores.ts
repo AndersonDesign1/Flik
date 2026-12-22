@@ -119,7 +119,11 @@ export const getStoreBySlug = query({
       return null;
     }
 
+    // The store of a deleted account is closed.
     const owner = await getPerson(ctx, store.ownerId);
+    if (!owner) {
+      return null;
+    }
     const products = await ctx.db
       .query("products")
       .withIndex("by_user_id", (q) => q.eq("userId", store.ownerId))
@@ -210,7 +214,7 @@ export const getStoreBySlug = query({
     return {
       description: store.description,
       name: store.name,
-      ownerName: owner?.name ?? owner?.email ?? "Store owner",
+      ownerName: owner.name ?? owner.email,
       productCount: activeProducts.length,
       slug: store.slug,
       totalSales: activeProducts.reduce(
@@ -320,6 +324,10 @@ export const createStore = mutation({
       .first();
 
     if (existingStore) {
+      const userType = getNextUserTypeForStore(profile.userType);
+      if (userType !== profile.userType) {
+        await ctx.db.patch(profile._id, { updatedAt: Date.now(), userType });
+      }
       return {
         _id: existingStore._id,
         name: existingStore.name,

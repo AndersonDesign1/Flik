@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/cart-context";
+import { usePricedCart } from "@/hooks/use-priced-cart";
 import { api } from "../../../../convex/_generated/api";
 
 function formatPrice(amount: number) {
@@ -42,7 +43,8 @@ function readError(error: unknown): CheckoutError {
 }
 
 export default function CheckoutPage() {
-  const { items, totalPrice, clearCart } = useCart();
+  const { clearCart } = useCart();
+  const { amountMinor, isPricing, items, totalPrice } = usePricedCart();
   const { isAuthenticated, isLoading } = useConvexAuth();
   const startCheckout = useAction(api.payments.startCheckout);
   const router = useRouter();
@@ -51,12 +53,14 @@ export default function CheckoutPage() {
 
   const sellers = new Set(items.map((item) => item.seller));
   const hasManyStores = sellers.size > 1;
+  const hasUnavailable = items.some((item) => !item.available);
 
   const handlePay = async () => {
     setError(null);
     setIsStarting(true);
     try {
       const { orderId, checkoutUrl } = await startCheckout({
+        expectedAmountMinor: amountMinor,
         productIds: items.map((item) => item.id),
       });
       if (checkoutUrl) {
@@ -127,6 +131,13 @@ export default function CheckoutPage() {
             </p>
           ) : null}
 
+          {hasUnavailable ? (
+            <p className="bg-warning-subtle text-warning rounded-lg px-3 py-2 text-sm text-pretty">
+              Something in your cart is no longer for sale. Remove it from your
+              cart to check out.
+            </p>
+          ) : null}
+
           {error ? (
             <div
               className="bg-danger-subtle text-danger flex flex-col items-start gap-2 rounded-lg px-3 py-2 text-sm"
@@ -147,7 +158,13 @@ export default function CheckoutPage() {
           {isAuthenticated || isLoading ? (
             <Button
               className="w-full gap-2"
-              disabled={isStarting || isLoading || hasManyStores}
+              disabled={
+                isStarting ||
+                isLoading ||
+                isPricing ||
+                hasManyStores ||
+                hasUnavailable
+              }
               onClick={handlePay}
               size="lg"
             >
@@ -193,7 +210,9 @@ export default function CheckoutPage() {
                   </p>
                 </div>
                 <span className="text-foreground text-sm font-medium">
-                  {formatPrice(item.price)}
+                  {item.available
+                    ? formatPrice(item.price)
+                    : "No longer for sale"}
                 </span>
               </div>
             ))}

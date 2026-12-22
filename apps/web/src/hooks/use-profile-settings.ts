@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery } from "convex/react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useSession } from "@/hooks/use-auth";
@@ -86,7 +86,13 @@ export function getInitials(name?: string | null) {
 
 export function useProfileSettings() {
   const { user } = useSession();
-  const profile = useQuery(api.profiles.getProfile) as
+  // Until Convex knows who this is, it answers null, which would fill the form
+  // with blanks and save them over the real phone and location.
+  const { isAuthenticated } = useConvexAuth();
+  const profile = useQuery(
+    api.profiles.getProfile,
+    isAuthenticated ? {} : "skip"
+  ) as
     | {
         avatarUrl?: string;
         firstName?: string;
@@ -231,9 +237,9 @@ export function useProfileSettings() {
       return false;
     }
 
-    const currentPassword = payload.currentPassword.trim();
-    const newPassword = payload.newPassword.trim();
-    const confirmPassword = payload.confirmPassword.trim();
+    // Used exactly as typed: login doesn't trim, so trimming here would save a
+    // different password from the one the person knows.
+    const { confirmPassword, currentPassword, newPassword } = payload;
 
     if (!(currentPassword && newPassword && confirmPassword)) {
       toast.error("Please fill all password fields");

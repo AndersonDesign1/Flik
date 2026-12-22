@@ -76,6 +76,37 @@ export const saveCover = demoInternalMutation({
   },
 });
 
+/** Longer than an action can run, so a crashed reset doesn't block the next. */
+const RESET_LOCK_MS = 15 * 60 * 1000;
+
+/** Starts a reset, or refuses while another one is running. */
+export const startReset = demoInternalMutation({
+  args: {},
+  returns: v.id("demo_resets"),
+  handler: async (ctx) => {
+    const now = Date.now();
+    const running = await ctx.db.query("demo_resets").first();
+    if (running && now - running.startedAt < RESET_LOCK_MS) {
+      throw new Error("Another demo reset is running. Try again when it ends.");
+    }
+    if (running) {
+      await ctx.db.delete(running._id);
+    }
+    return await ctx.db.insert("demo_resets", { startedAt: now });
+  },
+});
+
+export const finishReset = demoInternalMutation({
+  args: { resetId: v.id("demo_resets") },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    if (await ctx.db.get(args.resetId)) {
+      await ctx.db.delete(args.resetId);
+    }
+    return null;
+  },
+});
+
 export const clearBatch = demoInternalMutation({
   args: { table: demoTable },
   returns: v.number(),
@@ -346,6 +377,99 @@ async function ensureViewer(
   return created._id;
 }
 
+interface ResetResult {
+  customers: number;
+  orders: number;
+  products: number;
+}
+
+async function seedDemo(
+  ctx: Pick<ActionCtx, "runMutation" | "runQuery" | "storage">
+): Promise<ResetResult> {
+  const viewerId = await ensureViewer(ctx);
+
+  for (const table of DEMO_TABLES) {
+    let removed = CLEAR_BATCH;
+    while (removed === CLEAR_BATCH) {
+      // biome-ignore lint/performance/noAwaitInLoops: batches run in order
+      removed = await ctx.runMutation(internal.demo.clearBatch, { table });
+    }
+  }
+
+  const plan = buildDemoPlan(Date.now());
+  // Covers are stored once and reused, so resets don't pile up files.
+  const saved = await ctx.runQuery(internal.demo.savedCovers, {});
+  const covers = new Map(saved.map((row) => [row.index, row.storageId]));
+  for (let index = 0; index < DEMO_COUNTS.viewerProducts; index += 1) {
+    if (covers.has(index)) {
+      continue;
+    }
+    const blob = new Blob([coverSvg(index)], { type: "image/svg+xml" });
+    // biome-ignore lint/performance/noAwaitInLoops: covers keep their order
+    const storageId = await ctx.storage.store(blob);
+    await ctx.runMutation(internal.demo.saveCover, { index, storageId });
+    covers.set(index, storageId);
+  }
+
+  await ctx.runMutation(internal.demo.insertPeople, {
+    feedback: plan.feedback,
+    invites: plan.invites,
+    people: plan.people,
+    viewerId,
+  });
+
+  const stores: SavedStore[] = await ctx.runMutation(
+    internal.demo.insertStores,
+    {
+      stores: plan.stores.map((store) => ({
+        ...store,
+        products: store.products.map(({ coverIndex, ...product }) => ({
+          ...product,
+          coverStorageId: covers.get(coverIndex),
+        })),
+      })),
+      viewerId,
+    }
+  );
+
+  const orders: OrderInput[] = plan.orders.flatMap((order) => {
+    const store = stores[order.storeIndex];
+    if (!store) {
+      return [];
+    }
+    return {
+      buyerId: order.buyerId === VIEWER ? viewerId : order.buyerId,
+      items: order.items.flatMap((index) => {
+        const product = store.products[index];
+        return product
+          ? [
+              {
+                name: product.name,
+                price: product.price,
+                productId: product.id,
+              },
+            ]
+          : [];
+      }),
+      paidAt: order.paidAt,
+      sellerId: store.ownerId,
+      storeId: store.storeId,
+    };
+  });
+  for (let start = 0; start < orders.length; start += ORDER_BATCH) {
+    // biome-ignore lint/performance/noAwaitInLoops: batches run one at a time
+    await ctx.runMutation(internal.demo.insertOrders, {
+      orders: orders.slice(start, start + ORDER_BATCH),
+    });
+  }
+
+  return {
+    customers: DEMO_COUNTS.buyers,
+    orders: orders.length,
+    products: stores.reduce((sum, store) => sum + store.products.length, 0),
+  };
+}
+
 /** Clears the demo and seeds it again. Safe to run as often as you like. */
 export const reset = demoInternalAction({
   args: {},
@@ -354,90 +478,15 @@ export const reset = demoInternalAction({
     orders: v.number(),
     products: v.number(),
   }),
-  handler: async (
-    ctx
-  ): Promise<{ customers: number; orders: number; products: number }> => {
-    const viewerId = await ensureViewer(ctx);
-
-    for (const table of DEMO_TABLES) {
-      let removed = CLEAR_BATCH;
-      while (removed === CLEAR_BATCH) {
-        // biome-ignore lint/performance/noAwaitInLoops: batches run in order
-        removed = await ctx.runMutation(internal.demo.clearBatch, { table });
-      }
-    }
-
-    const plan = buildDemoPlan(Date.now());
-    // Covers are stored once and reused, so resets don't pile up files.
-    const saved = await ctx.runQuery(internal.demo.savedCovers, {});
-    const covers = new Map(saved.map((row) => [row.index, row.storageId]));
-    for (let index = 0; index < DEMO_COUNTS.viewerProducts; index += 1) {
-      if (covers.has(index)) {
-        continue;
-      }
-      const blob = new Blob([coverSvg(index)], { type: "image/svg+xml" });
-      // biome-ignore lint/performance/noAwaitInLoops: covers keep their order
-      const storageId = await ctx.storage.store(blob);
-      await ctx.runMutation(internal.demo.saveCover, { index, storageId });
-      covers.set(index, storageId);
-    }
-
-    await ctx.runMutation(internal.demo.insertPeople, {
-      feedback: plan.feedback,
-      invites: plan.invites,
-      people: plan.people,
-      viewerId,
-    });
-
-    const stores: SavedStore[] = await ctx.runMutation(
-      internal.demo.insertStores,
-      {
-        stores: plan.stores.map((store) => ({
-          ...store,
-          products: store.products.map(({ coverIndex, ...product }) => ({
-            ...product,
-            coverStorageId: covers.get(coverIndex),
-          })),
-        })),
-        viewerId,
-      }
+  handler: async (ctx): Promise<ResetResult> => {
+    const resetId: Id<"demo_resets"> = await ctx.runMutation(
+      internal.demo.startReset,
+      {}
     );
-
-    const orders: OrderInput[] = plan.orders.flatMap((order) => {
-      const store = stores[order.storeIndex];
-      if (!store) {
-        return [];
-      }
-      return {
-        buyerId: order.buyerId === VIEWER ? viewerId : order.buyerId,
-        items: order.items.flatMap((index) => {
-          const product = store.products[index];
-          return product
-            ? [
-                {
-                  name: product.name,
-                  price: product.price,
-                  productId: product.id,
-                },
-              ]
-            : [];
-        }),
-        paidAt: order.paidAt,
-        sellerId: store.ownerId,
-        storeId: store.storeId,
-      };
-    });
-    for (let start = 0; start < orders.length; start += ORDER_BATCH) {
-      // biome-ignore lint/performance/noAwaitInLoops: batches run one at a time
-      await ctx.runMutation(internal.demo.insertOrders, {
-        orders: orders.slice(start, start + ORDER_BATCH),
-      });
+    try {
+      return await seedDemo(ctx);
+    } finally {
+      await ctx.runMutation(internal.demo.finishReset, { resetId });
     }
-
-    return {
-      customers: DEMO_COUNTS.buyers,
-      orders: orders.length,
-      products: stores.reduce((sum, store) => sum + store.products.length, 0),
-    };
   },
 });

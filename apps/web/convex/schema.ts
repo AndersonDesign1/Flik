@@ -66,6 +66,11 @@ export default defineSchema({
     fileName: v.string(),
     fileSize: v.float64(),
     mimeType: v.optional(v.string()),
+    /**
+     * Set once a product uses the file. The row stays as the record of who
+     * uploaded it, so a file in use can't be registered or deleted again.
+     */
+    attachedAt: v.optional(v.float64()),
     createdAt: v.float64(),
     updatedAt: v.float64(),
   })
@@ -108,6 +113,21 @@ export default defineSchema({
         mimeType: v.optional(v.string()),
       })
     ),
+    /**
+     * Files the seller took off a product that had buyers. Anyone who ordered
+     * before `removedAt` can still download them.
+     */
+    previousFiles: v.optional(
+      v.array(
+        v.object({
+          storageId: v.id("_storage"),
+          fileName: v.string(),
+          fileSize: v.float64(),
+          mimeType: v.optional(v.string()),
+          removedAt: v.float64(),
+        })
+      )
+    ),
     sales: v.optional(v.float64()),
     createdAt: v.float64(),
     updatedAt: v.float64(),
@@ -146,6 +166,14 @@ export default defineSchema({
     /** Hosted checkout page, so a second tab can reuse an open checkout. */
     bachsCheckoutUrl: v.optional(v.string()),
     bachsChargeId: v.optional(v.string()),
+    /**
+     * Money the team needs to look at: a payment that doesn't match the order,
+     * or one for something the buyer had already paid for. List them with
+     * `bunx convex run payments:listPaymentsToReview`.
+     */
+    review: v.optional(
+      v.union(v.literal("amount_mismatch"), v.literal("duplicate_payment"))
+    ),
     createdAt: v.float64(),
     updatedAt: v.float64(),
     paidAt: v.optional(v.float64()),
@@ -155,7 +183,8 @@ export default defineSchema({
     /** A seller's paid orders, newest payment first, for the dashboard. */
     .index("by_seller_id_status_paid_at", ["sellerId", "status", "paidAt"])
     .index("by_buyer_id_status_paid_at", ["buyerId", "status", "paidAt"])
-    .index("by_bachs_checkout_id", ["bachsCheckoutId"]),
+    .index("by_bachs_checkout_id", ["bachsCheckoutId"])
+    .index("by_review", ["review"]),
 
   /** What a buyer owns. A paid order adds one row per product. */
   purchases: defineTable({
@@ -188,7 +217,6 @@ export default defineSchema({
     .index("by_created_at", ["createdAt"])
     .index("by_user_id_created_at", ["userId", "createdAt"]),
 
-  /** Bachs delivers webhooks at least once, so each event id is handled once. */
   /**
    * The made-up buyers and sellers behind demo orders. They are not accounts,
    * so nobody can sign in as them, and live lookups never see them.
@@ -210,11 +238,21 @@ export default defineSchema({
     storageId: v.id("_storage"),
   }).index("by_index", ["index"]),
 
+  /** One row while a demo reset runs, so two can't mix their rows. */
+  demo_resets: defineTable({
+    /** Demo rows carry "demo"; live rows leave it out. See convex/lib/realm.ts. */
+    realm: v.optional(v.literal("demo")),
+    startedAt: v.float64(),
+  }),
+
+  /** Bachs delivers webhooks at least once, so each event id is handled once. */
   bachs_events: defineTable({
     /** Demo rows carry "demo"; live rows leave it out. See convex/lib/realm.ts. */
     realm: v.optional(v.literal("demo")),
     eventId: v.string(),
     type: v.string(),
     receivedAt: v.float64(),
+    /** What handling it did. A "mismatch" is tried again when Bachs resends it. */
+    outcome: v.optional(v.string()),
   }).index("by_event_id", ["eventId"]),
 });

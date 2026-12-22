@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { authClient } from "@/lib/auth-client";
+import { createLatest } from "@/lib/latest";
 import { getRolePresentation } from "@/lib/roles";
 import { api } from "../../../convex/_generated/api";
 
@@ -177,15 +178,24 @@ export function AuthAdminConsole() {
   const adminApi = useMemo(() => authClient.admin as AdminApi, []);
   const syncMyBetterAuthRole = useMutation(api.profiles.syncMyBetterAuthRole);
   const mirrorProfileRole = useMutation(api.profiles.updateUserRole);
+  const inviteToRole = useMutation(api.profiles.inviteToRole);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
-  const [sessions, setSessions] = useState<AdminSession[]>([]);
+  const [loadedSessions, setLoadedSessions] = useState<{
+    sessions: AdminSession[];
+    userId: string | null;
+  }>({ sessions: [], userId: null });
+  // Never another account's sessions, even while this one's are loading.
+  const sessions =
+    loadedSessions.userId === selectedUserId ? loadedSessions.sessions : [];
   const [searchValue, setSearchValue] = useState("");
   const [loading, setLoading] = useState(false);
   const [debouncedSearchValue, setDebouncedSearchValue] = useState("");
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [isConfirming, setIsConfirming] = useState(false);
-  const inFlightRef = useRef(false);
+  const selectedUserIdRef = useRef(selectedUserId);
+  const [latestUsers] = useState(createLatest);
+  const [latestSessions] = useState(createLatest);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [createForm, setCreateForm] = useState({
     email: "",
@@ -208,6 +218,10 @@ export function AuthAdminConsole() {
     [selectedUserId, users]
   );
 
+  useEffect(() => {
+    selectedUserIdRef.current = selectedUserId;
+  }, [selectedUserId]);
+
   // Sync the admin's role once on mount so the admin API accepts our requests.
   useEffect(() => {
     void syncMyBetterAuthRole({});
@@ -229,10 +243,7 @@ export function AuthAdminConsole() {
   }, [searchValue]);
 
   const refreshUsers = useCallback(async () => {
-    if (inFlightRef.current) {
-      return;
-    }
-    inFlightRef.current = true;
+    const isLatest = latestUsers.next();
     setLoading(true);
     try {
       const result = await adminApi.listUsers({
@@ -246,6 +257,10 @@ export function AuthAdminConsole() {
           sortDirection: "desc",
         },
       });
+      // A newer search has started, so this answer is out of date.
+      if (!isLatest()) {
+        return;
+      }
 
       if (result.error) {
         toast.error(
@@ -258,19 +273,24 @@ export function AuthAdminConsole() {
       setUsers(nextUsers);
       setSelectedUserId((current) => current ?? nextUsers[0]?.id ?? null);
     } finally {
-      setLoading(false);
-      inFlightRef.current = false;
+      if (isLatest()) {
+        setLoading(false);
+      }
     }
-  }, [adminApi, debouncedSearchValue]);
+  }, [adminApi, debouncedSearchValue, latestUsers]);
 
   const refreshSessions = useCallback(
     async (userId = selectedUserId) => {
-      if (!userId) {
-        setSessions([]);
+      // Another account was picked while an action on this one finished.
+      if (!userId || userId !== selectedUserIdRef.current) {
         return;
       }
 
+      const isLatest = latestSessions.next();
       const result = await adminApi.listUserSessions({ userId });
+      if (!isLatest()) {
+        return;
+      }
       if (result.error) {
         toast.error(
           result.error.message || "We couldn’t load sessions. Try again."
@@ -278,9 +298,9 @@ export function AuthAdminConsole() {
         return;
       }
 
-      setSessions(result.data?.sessions ?? []);
+      setLoadedSessions({ sessions: result.data?.sessions ?? [], userId });
     },
-    [adminApi, selectedUserId]
+    [adminApi, latestSessions, selectedUserId]
   );
 
   useEffect(() => {
@@ -326,21 +346,40 @@ export function AuthAdminConsole() {
     }
     ask({
       actionLabel: "Add account",
-      description: `Add ${createForm.email} as ${getRoleLabel(
-        createForm.role
-      ).toLowerCase()}.`,
+      description:
+        createForm.role === "user"
+          ? `Add ${createForm.email} as a user.`
+          : `Add ${createForm.email} and invite them as ${getRoleLabel(
+              createForm.role
+            ).toLowerCase()}. They get the role once they confirm their email and log in.`,
       title: "Add this account?",
       run: async () => {
-        await runAdminAction(
-          () =>
-            adminApi.createUser({
-              email: createForm.email.trim(),
-              name: createForm.name.trim(),
-              password: createForm.password || undefined,
-              role: createForm.role,
-            }),
-          "Account added"
-        );
+        await runAdminAction(async () => {
+          // The role itself comes from an invite, so the sign-in record and
+          // the Flik profile always say the same thing.
+          const created = await adminApi.createUser({
+            email: createForm.email.trim(),
+            name: createForm.name.trim(),
+            password: createForm.password || undefined,
+            role: "user",
+          });
+          if (!created.error && createForm.role !== "user") {
+            try {
+              await inviteToRole({
+                email: createForm.email.trim(),
+                role: createForm.role,
+              });
+            } catch {
+              return {
+                error: {
+                  message:
+                    "The account was added, but not the invite. Invite them from the team page.",
+                },
+              };
+            }
+          }
+          return created;
+        }, "Account added");
       },
     });
   };
