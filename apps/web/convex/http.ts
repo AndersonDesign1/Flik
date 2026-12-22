@@ -43,12 +43,19 @@ http.route({
     }
 
     try {
-      await ctx.runMutation(internal.payments.handleBachsEvent, {
-        eventId: event.id,
-        type: event.type,
-        account: event.account ?? undefined,
-        data: event.data ?? null,
-      });
+      const outcome = await ctx.runMutation(
+        internal.payments.handleBachsEvent,
+        {
+          eventId: event.id,
+          type: event.type,
+          account: event.account ?? undefined,
+          data: event.data ?? null,
+        }
+      );
+      if (outcome === "mismatch") {
+        // Not handled: Bachs keeps the delivery open and tries it again.
+        return new Response("Payment doesn't match its order", { status: 500 });
+      }
     } catch (error) {
       console.error("Bachs webhook failed", event.type, error);
       return new Response("Processing failed", { status: 500 });

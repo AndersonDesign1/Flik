@@ -277,6 +277,17 @@ describe("the demo seed", () => {
     );
   });
 
+  test("a second reset is refused while one is running", async () => {
+    await seedDemo();
+    signInAs(null);
+    const resetId = await t.mutation(internal.demo.startReset, {});
+    await expect(t.action(internal.demo.reset, {})).rejects.toThrow(
+      "Another demo reset is running"
+    );
+    await t.mutation(internal.demo.finishReset, { resetId });
+    await seedDemo();
+  });
+
   test("reuses its cover images on every reset", async () => {
     const countFiles = () =>
       t.run(

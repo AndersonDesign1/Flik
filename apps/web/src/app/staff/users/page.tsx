@@ -44,6 +44,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { getErrorMessage } from "@/lib/error-message";
 import type { Role } from "@/lib/roles";
 import { getRolePresentation, roleChoices } from "@/lib/roles";
 import { api } from "../../../../convex/_generated/api";
@@ -123,9 +124,7 @@ export default function StaffUsersPage() {
       );
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "We couldn’t change this role. Try again."
+        getErrorMessage(error, "We couldn’t change this role. Try again.")
       );
     }
   };

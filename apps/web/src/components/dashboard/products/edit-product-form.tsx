@@ -41,6 +41,8 @@ import { Label } from "@/components/ui/label";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { usePendingUploads } from "@/hooks/use-pending-uploads";
+import { getErrorMessage } from "@/lib/error-message";
 import { checkPrices } from "@/lib/product-price";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
@@ -106,6 +108,9 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
   const [isInitialized, setIsInitialized] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const { hasPendingUploads, isUploading, trackUpload } = usePendingUploads();
+  // The version this form was filled from, sent back with the save.
+  const [openedAt, setOpenedAt] = useState<number | undefined>();
 
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -125,7 +130,6 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
     []
   );
   const [files, setFiles] = useState<UploadedProductFile[]>([]);
-  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(false);
 
   const coverInputRef = useRef<HTMLInputElement | null>(null);
   const galleryInputRef = useRef<HTMLInputElement | null>(null);
@@ -150,16 +154,9 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
     setCoverPreviewUrl(product.coverUrl ?? null);
     setGalleryImages(product.galleryImages);
     setFiles(product.files);
+    setOpenedAt(product.updatedAt);
     setIsInitialized(true);
   }, [isInitialized, product]);
-
-  useEffect(() => {
-    if (!isInitialized || isSlugManuallyEdited) {
-      return;
-    }
-
-    setSlug(slugifyProductName(name));
-  }, [isInitialized, isSlugManuallyEdited, name]);
 
   useEffect(
     () => () => {
@@ -340,7 +337,9 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
         await deleteUploadedFile({ storageId: fileToRemove.storageId });
         uploadedStorageIdsRef.current.delete(fileToRemove.storageId);
       }
-      setFiles((prev) => prev.filter((_, i) => i !== index));
+      setFiles((prev) =>
+        prev.filter((file) => file.storageId !== fileToRemove.storageId)
+      );
     } catch {
       toast.error("We couldn't remove that file. Try again.");
     }
@@ -360,7 +359,9 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       if (imageToRemove.url?.startsWith("blob:")) {
         URL.revokeObjectURL(imageToRemove.url);
       }
-      setGalleryImages((prev) => prev.filter((_, i) => i !== index));
+      setGalleryImages((prev) =>
+        prev.filter((image) => image.storageId !== imageToRemove.storageId)
+      );
       toast.success("Gallery image removed");
     } catch {
       toast.error("We couldn't remove that image. Try again.");
@@ -395,6 +396,12 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       return;
     }
 
+    if (hasPendingUploads()) {
+      toast.error("Your files are still uploading. Save when they’re done.");
+      setIsSubmitting(false);
+      return;
+    }
+
     const prices = checkPrices(priceInput, comparePriceInput);
     if (!prices.ok) {
       toast.error(prices.message);
@@ -414,6 +421,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
     try {
       await updateProduct({
         productId: product._id,
+        expectedUpdatedAt: openedAt,
         name: name.trim(),
         slug: trimmedSlug,
         description: description.trim(),
@@ -438,9 +446,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       router.refresh();
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "We couldn't save your changes. Try again."
+        getErrorMessage(error, "We couldn’t save your changes. Try again.")
       );
     } finally {
       setIsSubmitting(false);
@@ -467,9 +473,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       router.refresh();
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "We couldn't delete this product. Try again."
+        getErrorMessage(error, "We couldn’t delete this product. Try again.")
       );
     } finally {
       setIsDeleting(false);
@@ -512,7 +516,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
         onChange={(event) => {
           const file = event.target.files?.[0];
           if (file) {
-            uploadCover(file).catch(() => undefined);
+            trackUpload(uploadCover(file)).catch(() => undefined);
           }
           event.target.value = "";
         }}
@@ -528,7 +532,9 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
         onChange={(event) => {
           const selectedImages = Array.from(event.target.files ?? []);
           if (selectedImages.length > 0) {
-            uploadGalleryImages(selectedImages).catch(() => undefined);
+            trackUpload(uploadGalleryImages(selectedImages)).catch(
+              () => undefined
+            );
           }
           event.target.value = "";
         }}
@@ -543,7 +549,9 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
         onChange={(event) => {
           const selectedFiles = Array.from(event.target.files ?? []);
           if (selectedFiles.length > 0) {
-            uploadProductFiles(selectedFiles).catch(() => undefined);
+            trackUpload(uploadProductFiles(selectedFiles)).catch(
+              () => undefined
+            );
           }
           event.target.value = "";
         }}
@@ -592,11 +600,11 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
               </AlertDialogContent>
             </AlertDialog>
             <Button
-              aria-busy={isSubmitting}
-              disabled={isSubmitting}
+              aria-busy={isSubmitting || isUploading}
+              disabled={isSubmitting || isUploading}
               type="submit"
             >
-              {isSubmitting ? (
+              {isSubmitting || isUploading ? (
                 <Loader2 aria-hidden className="size-4 animate-spin" />
               ) : null}
               Save changes
@@ -639,7 +647,6 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                 id="slug"
                 name="slug"
                 onChange={(event) => {
-                  setIsSlugManuallyEdited(true);
                   setSlug(slugifyProductName(event.target.value));
                 }}
                 spellCheck={false}

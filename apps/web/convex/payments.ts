@@ -20,6 +20,7 @@ import {
   DEFAULT_CURRENCY,
   formatMinorUnits,
   isCheckoutSessionPaid,
+  isPaymentInFlight,
   parseMoney,
   STARTER_FEE_RATE,
   toMinorUnits,
@@ -31,7 +32,9 @@ import {
   internalQuery,
   query,
 } from "./lib/functions";
+import { getPerson } from "./lib/people";
 import { demoOff } from "./lib/realm";
+import { filesForBuyer } from "./lib/uploads";
 
 const MAX_ITEMS_PER_ORDER = 20;
 
@@ -56,7 +59,14 @@ function getSiteUrl() {
   return url.replace(TRAILING_SLASHES, "");
 }
 
-async function grantOrder(ctx: MutationCtx, order: Doc<"orders">) {
+/**
+ * Adds the order's products to the buyer's library. Returns false when the
+ * buyer already had one of them, which means they have paid for it twice.
+ */
+async function grantOrder(
+  ctx: MutationCtx,
+  order: Doc<"orders">
+): Promise<boolean> {
   const now = Date.now();
   // Items are unique per order, so each can be granted independently.
   const grantItem = async (item: Doc<"orders">["items"][number]) => {
@@ -66,20 +76,23 @@ async function grantOrder(ctx: MutationCtx, order: Doc<"orders">) {
         q.eq("buyerId", order.buyerId).eq("productId", item.productId)
       )
       .first();
-    if (!owned) {
-      await ctx.db.insert("purchases", {
-        buyerId: order.buyerId,
-        productId: item.productId,
-        orderId: order._id,
-        createdAt: now,
-      });
+    if (owned) {
+      return false;
     }
+    await ctx.db.insert("purchases", {
+      buyerId: order.buyerId,
+      productId: item.productId,
+      orderId: order._id,
+      createdAt: now,
+    });
     const product = await ctx.db.get(item.productId);
     if (product) {
       await ctx.db.patch(product._id, { sales: (product.sales ?? 0) + 1 });
     }
+    return true;
   };
-  await Promise.all(order.items.map(grantItem));
+  const granted = await Promise.all(order.items.map(grantItem));
+  return granted.every(Boolean);
 }
 
 type PaidResult = "paid" | "already_paid" | "mismatch" | "not_found";
@@ -144,6 +157,7 @@ async function markOrderPaid(
       orderId: order._id,
       checkoutId: args.checkoutId,
     });
+    await ctx.db.patch(order._id, { review: "amount_mismatch" });
     return "mismatch";
   }
 
@@ -153,9 +167,20 @@ async function markOrderPaid(
     bachsCheckoutId: args.checkoutId,
     bachsChargeId: args.chargeId,
     paidAt: now,
+    review: undefined,
     updatedAt: now,
   });
-  await grantOrder(ctx, { ...order, status: "paid" });
+  const allNew = await grantOrder(ctx, { ...order, status: "paid" });
+  if (!allNew) {
+    // An expired checkout can still be paid, so a buyer who started again can
+    // end up paying twice. Bachs can't refund every payment method, so a
+    // person decides what happens next.
+    console.error("Buyer paid twice for the same product", {
+      orderId: order._id,
+      checkoutId: args.checkoutId,
+    });
+    await ctx.db.patch(order._id, { review: "duplicate_payment" });
+  }
   return "paid";
 }
 
@@ -182,10 +207,23 @@ async function markPayoutsReady(ctx: MutationCtx, bachsAccountId: string) {
 // Checkout
 // ---------------------------------------------------------------------------
 
+/** The buyer pays the total they were shown, or is told the new one. */
+function assertExpectedTotal(amountMinor: number, expected?: number) {
+  if (expected !== undefined && expected !== amountMinor) {
+    fail(
+      "PRICE_CHANGED",
+      `A price in your cart has changed. The total is now $${formatMinorUnits(amountMinor)}. Check it, then pay again.`
+    );
+  }
+}
+
 export const createPendingOrder = internalMutation({
   // Plain strings: carts kept in the browser can hold ids that no longer
   // exist, and those should get a clear message, not a validator error.
-  args: { productIds: v.array(v.string()) },
+  args: {
+    productIds: v.array(v.string()),
+    expectedAmountMinor: v.optional(v.number()),
+  },
   handler: async (ctx, args): Promise<PendingOrder> => {
     const buyer = await authComponent.safeGetAuthUser(ctx);
     if (!buyer) {
@@ -250,7 +288,9 @@ export const createPendingOrder = internalMutation({
       .query("stores")
       .withIndex("by_owner_id", (q) => q.eq("ownerId", sellerId))
       .first();
-    if (store?.status !== "active") {
+    // A seller whose account was deleted can't be paid.
+    const seller = await getPerson(ctx, sellerId);
+    if (!seller || store?.status !== "active") {
       fail("STORE_UNAVAILABLE", "This store isn't open right now.");
     }
 
@@ -264,6 +304,7 @@ export const createPendingOrder = internalMutation({
       (sum, item) => sum + toMinorUnits(item.price),
       0
     );
+    assertExpectedTotal(amountMinor, args.expectedAmountMinor);
     const isFree = amountMinor === 0;
     // Demo checkout is pretend: the order is paid on the spot and no money
     // moves, so it never needs the seller's Bachs account.
@@ -335,36 +376,44 @@ export const createPendingOrder = internalMutation({
   },
 });
 
+/**
+ * Saves the Bachs page on its order. Returns false when the order was released
+ * while Bachs was still answering: another tab has its own checkout by then,
+ * so this page must never reach the buyer.
+ */
 export const attachCheckout = internalMutation({
   args: {
     orderId: v.id("orders"),
     checkoutId: v.string(),
     checkoutUrl: v.string(),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<boolean> => {
+    const order = await ctx.db.get(args.orderId);
+    if (order?.status !== "pending") {
+      return false;
+    }
     await ctx.db.patch(args.orderId, {
       bachsCheckoutId: args.checkoutId,
       bachsCheckoutUrl: args.checkoutUrl,
       updatedAt: Date.now(),
     });
+    return true;
   },
 });
+
+interface OpenOrder {
+  amountMinor: number;
+  checkoutId: string | null;
+  checkoutUrl: string | null;
+  createdAt: number;
+  orderId: Id<"orders">;
+  sameItems: boolean;
+}
 
 /** The buyer's unpaid orders that share a product with this cart. */
 export const findOpenOrdersForCart = internalQuery({
   args: { productIds: v.array(v.string()) },
-  handler: async (
-    ctx,
-    args
-  ): Promise<
-    Array<{
-      orderId: Id<"orders">;
-      checkoutId: string | null;
-      checkoutUrl: string | null;
-      createdAt: number;
-      sameItems: boolean;
-    }>
-  > => {
+  handler: async (ctx, args): Promise<OpenOrder[]> => {
     const buyer = await authComponent.safeGetAuthUser(ctx);
     if (!buyer) {
       return [];
@@ -379,6 +428,7 @@ export const findOpenOrdersForCart = internalQuery({
       .filter((order) => order.items.some((item) => wanted.has(item.productId)))
       .map((order) => ({
         orderId: order._id,
+        amountMinor: order.amountMinor,
         checkoutId: order.bachsCheckoutId ?? null,
         checkoutUrl: order.bachsCheckoutUrl ?? null,
         createdAt: order.createdAt,
@@ -403,6 +453,25 @@ export const markOrderCancelled = internalMutation({
   },
 });
 
+/**
+ * Releases an order that never got a Bachs page. Returns false when it has one
+ * after all (it arrived just now), so the caller looks at that page instead.
+ */
+export const releaseUnstartedOrder = internalMutation({
+  args: { orderId: v.id("orders") },
+  handler: async (ctx, args): Promise<boolean> => {
+    const order = await ctx.db.get(args.orderId);
+    if (order?.status !== "pending" || order.bachsCheckoutId) {
+      return false;
+    }
+    await ctx.db.patch(args.orderId, {
+      status: "cancelled",
+      updatedAt: Date.now(),
+    });
+    return true;
+  },
+});
+
 export const markOrderFailed = internalMutation({
   args: { orderId: v.id("orders") },
   handler: async (ctx, args) => {
@@ -416,6 +485,98 @@ export const markOrderFailed = internalMutation({
   },
 });
 
+interface OpenCheckout {
+  checkoutUrl: string;
+  orderId: Id<"orders">;
+}
+
+/** The page of a checkout that can still be paid, or a refusal linking to it. */
+function reuseOpenCheckout(
+  open: OpenOrder,
+  checkoutUrl: string | null,
+  expectedAmountMinor: number | undefined
+): OpenCheckout {
+  // Still payable, so never released: Bachs has no way to close it.
+  if (!(open.sameItems && checkoutUrl)) {
+    fail(
+      "CHECKOUT_OPEN",
+      "You already have a checkout open with some of these products. Finish or leave that one first.",
+      checkoutUrl ? { checkoutUrl } : {}
+    );
+  }
+  if (
+    expectedAmountMinor !== undefined &&
+    expectedAmountMinor !== open.amountMinor
+  ) {
+    fail(
+      "CHECKOUT_OPEN",
+      `You already have a checkout open for this at $${formatMinorUnits(open.amountMinor)}, from before the price changed. Finish that one, or try again in an hour.`,
+      { checkoutUrl }
+    );
+  }
+  return { orderId: open.orderId, checkoutUrl };
+}
+
+/**
+ * Settles one earlier order: "settled" when it no longer blocks a new one,
+ * "changed" when it moved while we looked, or its page when it's still open.
+ */
+async function settleOrder(
+  ctx: ActionCtx,
+  open: OpenOrder,
+  expectedAmountMinor: number | undefined
+): Promise<OpenCheckout | "changed" | "settled"> {
+  if (!open.checkoutId) {
+    if (Date.now() - open.createdAt < STALE_UNSTARTED_ORDER_MS) {
+      fail(
+        "CHECKOUT_IN_PROGRESS",
+        "Checkout is already opening for this in another tab. Finish it there, or try again in a minute."
+      );
+    }
+    const released: boolean = await ctx.runMutation(
+      internal.payments.releaseUnstartedOrder,
+      { orderId: open.orderId }
+    );
+    return released ? "settled" : "changed";
+  }
+  const session = await bachsRequest<BachsCheckoutSession>(
+    ctx,
+    `/v1/checkout-sessions/${encodeURIComponent(open.checkoutId)}`
+  );
+  if (isCheckoutSessionPaid(session)) {
+    // Paid but the webhook hasn't landed: record it, so the new order
+    // then stops the buyer paying again ("You already own…").
+    await ctx.runMutation(internal.payments.applyCheckoutSession, {
+      orderId: open.orderId,
+      checkoutId: session.checkout_id,
+      chargeId: session.charge?.payment_id ?? session.charge?.id,
+      amount: session.amount,
+      currency: session.currency,
+    });
+    return "settled";
+  }
+  if (session.status === "open") {
+    return reuseOpenCheckout(
+      open,
+      session.checkout_url ?? open.checkoutUrl,
+      expectedAmountMinor
+    );
+  }
+  if (isPaymentInFlight(session)) {
+    // The page has closed but the money is on its way, so a second checkout
+    // here would charge the buyer twice.
+    fail(
+      "PAYMENT_PROCESSING",
+      "Your payment for this is still on its way. Your downloads appear in your library when it arrives."
+    );
+  }
+  // Expired or closed without payment.
+  await ctx.runMutation(internal.payments.markOrderCancelled, {
+    orderId: open.orderId,
+  });
+  return "settled";
+}
+
 /**
  * One open checkout per product: a second tab or a retry gets the same Bachs
  * page back instead of a second one it could also pay. Earlier checkouts that
@@ -423,63 +584,22 @@ export const markOrderFailed = internalMutation({
  */
 async function settleOpenCheckouts(
   ctx: ActionCtx,
-  productIds: string[]
-): Promise<{ orderId: Id<"orders">; checkoutUrl: string } | null> {
-  const openOrders: Array<{
-    orderId: Id<"orders">;
-    checkoutId: string | null;
-    checkoutUrl: string | null;
-    createdAt: number;
-    sameItems: boolean;
-  }> = await ctx.runQuery(internal.payments.findOpenOrdersForCart, {
-    productIds,
-  });
+  productIds: string[],
+  expectedAmountMinor?: number
+): Promise<OpenCheckout | null> {
+  const openOrders: OpenOrder[] = await ctx.runQuery(
+    internal.payments.findOpenOrdersForCart,
+    { productIds }
+  );
   for (const open of openOrders) {
-    if (!open.checkoutId) {
-      if (Date.now() - open.createdAt < STALE_UNSTARTED_ORDER_MS) {
-        fail(
-          "CHECKOUT_IN_PROGRESS",
-          "Checkout is already opening for this in another tab. Finish it there, or try again in a minute."
-        );
-      }
-      // biome-ignore lint/performance/noAwaitInLoops: a buyer has few open orders, settled one by one
-      await ctx.runMutation(internal.payments.markOrderCancelled, {
-        orderId: open.orderId,
-      });
-      continue;
+    // biome-ignore lint/performance/noAwaitInLoops: a buyer has few open orders, settled one by one
+    const result = await settleOrder(ctx, open, expectedAmountMinor);
+    if (result === "changed") {
+      return await settleOpenCheckouts(ctx, productIds, expectedAmountMinor);
     }
-    const session = await bachsRequest<BachsCheckoutSession>(
-      ctx,
-      `/v1/checkout-sessions/${encodeURIComponent(open.checkoutId)}`
-    );
-    if (isCheckoutSessionPaid(session)) {
-      // Paid but the webhook hasn't landed: record it, so the new order
-      // then stops the buyer paying again ("You already own…").
-      await ctx.runMutation(internal.payments.applyCheckoutSession, {
-        orderId: open.orderId,
-        checkoutId: session.checkout_id,
-        chargeId: session.charge?.payment_id ?? session.charge?.id,
-        amount: session.amount,
-        currency: session.currency,
-      });
-      continue;
+    if (result !== "settled") {
+      return result;
     }
-    if (session.status === "open") {
-      // Still payable, so never released: Bachs has no way to close it.
-      const checkoutUrl = session.checkout_url ?? open.checkoutUrl;
-      if (open.sameItems && checkoutUrl) {
-        return { orderId: open.orderId, checkoutUrl };
-      }
-      fail(
-        "CHECKOUT_OPEN",
-        "You already have a checkout open with some of these products. Finish or leave that one first.",
-        checkoutUrl ? { checkoutUrl } : {}
-      );
-    }
-    // Expired or closed without payment.
-    await ctx.runMutation(internal.payments.markOrderCancelled, {
-      orderId: open.orderId,
-    });
   }
   return null;
 }
@@ -487,7 +607,11 @@ async function settleOpenCheckouts(
 export const startCheckout = action({
   // Plain strings: carts kept in the browser can hold ids that no longer
   // exist, and those should get a clear message, not a validator error.
-  args: { productIds: v.array(v.string()) },
+  args: {
+    productIds: v.array(v.string()),
+    /** The total the buyer was shown, so a changed price is never a surprise. */
+    expectedAmountMinor: v.optional(v.number()),
+  },
   returns: v.object({
     orderId: v.id("orders"),
     checkoutUrl: v.union(v.string(), v.null()),
@@ -499,7 +623,11 @@ export const startCheckout = action({
     const reused =
       ctx.realm === "demo"
         ? null
-        : await settleOpenCheckouts(ctx, args.productIds);
+        : await settleOpenCheckouts(
+            ctx,
+            args.productIds,
+            args.expectedAmountMinor
+          );
     if (reused) {
       return reused;
     }
@@ -513,6 +641,8 @@ export const startCheckout = action({
     }
 
     const siteUrl = getSiteUrl();
+    let checkoutUrl: string;
+    let attached: boolean;
     try {
       const session = await bachsRequest<BachsCheckoutSession>(
         ctx,
@@ -540,12 +670,12 @@ export const startCheckout = action({
       if (!session.checkout_url) {
         throw new Error("Bachs returned no checkout URL");
       }
-      await ctx.runMutation(internal.payments.attachCheckout, {
+      checkoutUrl = session.checkout_url;
+      attached = await ctx.runMutation(internal.payments.attachCheckout, {
         orderId: order.orderId,
         checkoutId: session.checkout_id,
-        checkoutUrl: session.checkout_url,
+        checkoutUrl,
       });
-      return { orderId: order.orderId, checkoutUrl: session.checkout_url };
     } catch (error) {
       await ctx.runMutation(internal.payments.markOrderFailed, {
         orderId: order.orderId,
@@ -558,12 +688,55 @@ export const startCheckout = action({
           : "We couldn't start checkout. Try again in a moment."
       );
     }
+    if (!attached) {
+      fail(
+        "CHECKOUT_REPLACED",
+        "Checkout for this was opened again in another tab. Finish it there, or try again."
+      );
+    }
+    return { orderId: order.orderId, checkoutUrl };
   },
 });
 
 // ---------------------------------------------------------------------------
 // Webhook (called from http.ts after the signature is checked)
 // ---------------------------------------------------------------------------
+
+async function applyBachsEvent(
+  ctx: MutationCtx,
+  args: { account?: string; data: unknown; type: string }
+): Promise<string> {
+  if (args.type === "payout_destination.approved") {
+    const usable = (args.data as { is_usable?: boolean } | null)?.is_usable;
+    return usable && args.account
+      ? await markPayoutsReady(ctx, args.account)
+      : "ignored";
+  }
+  if (args.type !== "checkout.completed") {
+    return "ignored";
+  }
+  const data = args.data as {
+    checkout_id?: string;
+    payment_status?: string;
+    amount?: string;
+    currency?: string;
+    charge?: { id?: string } | null;
+    metadata?: { order_id?: string } | null;
+  };
+  if (data.payment_status !== "paid" || !data.checkout_id) {
+    return "not_paid";
+  }
+
+  return await markOrderPaid(ctx, {
+    orderId: data.metadata?.order_id
+      ? ctx.db.normalizeId("orders", data.metadata.order_id)
+      : null,
+    checkoutId: data.checkout_id,
+    chargeId: data.charge?.id,
+    amountMinor: parseMoney(data.amount),
+    currency: data.currency ?? "",
+  });
+}
 
 export const handleBachsEvent = internalMutation({
   args: {
@@ -578,45 +751,23 @@ export const handleBachsEvent = internalMutation({
       .query("bachs_events")
       .withIndex("by_event_id", (q) => q.eq("eventId", args.eventId))
       .first();
-    if (seen) {
+    // A payment that didn't match its order is checked again each time Bachs
+    // resends it, so it's never dropped.
+    if (seen && seen.outcome !== "mismatch") {
       return "duplicate";
     }
-    await ctx.db.insert("bachs_events", {
-      eventId: args.eventId,
-      type: args.type,
-      receivedAt: Date.now(),
-    });
-
-    if (args.type === "payout_destination.approved") {
-      const usable = (args.data as { is_usable?: boolean } | null)?.is_usable;
-      return usable && args.account
-        ? await markPayoutsReady(ctx, args.account)
-        : "ignored";
+    const outcome = await applyBachsEvent(ctx, args);
+    if (seen) {
+      await ctx.db.patch(seen._id, { outcome });
+    } else {
+      await ctx.db.insert("bachs_events", {
+        eventId: args.eventId,
+        type: args.type,
+        receivedAt: Date.now(),
+        outcome,
+      });
     }
-    if (args.type !== "checkout.completed") {
-      return "ignored";
-    }
-    const data = args.data as {
-      checkout_id?: string;
-      payment_status?: string;
-      amount?: string;
-      currency?: string;
-      charge?: { id?: string } | null;
-      metadata?: { order_id?: string } | null;
-    };
-    if (data.payment_status !== "paid" || !data.checkout_id) {
-      return "not_paid";
-    }
-
-    return await markOrderPaid(ctx, {
-      orderId: data.metadata?.order_id
-        ? ctx.db.normalizeId("orders", data.metadata.order_id)
-        : null,
-      checkoutId: data.checkout_id,
-      chargeId: data.charge?.id,
-      amountMinor: parseMoney(data.amount),
-      currency: data.currency ?? "",
-    });
+    return outcome;
   },
 });
 
@@ -639,6 +790,8 @@ export const getMyOrder = query({
       status: orderStatusValidator,
       amount: v.number(),
       currency: v.string(),
+      /** The buyer had already paid for something in this order. */
+      paidTwice: v.boolean(),
       storeName: v.optional(v.string()),
       items: v.array(
         v.object({ productId: v.id("products"), name: v.string() })
@@ -662,6 +815,7 @@ export const getMyOrder = query({
       status: order.status,
       amount: order.amountMinor / 100,
       currency: order.currency,
+      paidTwice: order.review === "duplicate_payment",
       storeName: store?.name,
       items: order.items.map((item) => ({
         productId: item.productId,
@@ -701,7 +855,26 @@ export const applyCheckoutSession = internalMutation({
     }),
 });
 
-/** Asks Bachs for the checkout's status, in case the webhook hasn't arrived. */
+/** Payments that need a person: mismatched amounts and double payments. */
+export const listPaymentsToReview = internalQuery({
+  args: {},
+  handler: async (ctx) => {
+    const perReason = await Promise.all(
+      (["amount_mismatch", "duplicate_payment"] as const).map((review) =>
+        ctx.db
+          .query("orders")
+          .withIndex("by_review", (q) => q.eq("review", review))
+          .collect()
+      )
+    );
+    return perReason.flat();
+  },
+});
+
+/**
+ * Asks Bachs for the checkout's status, in case the webhook hasn't arrived. A
+ * cancelled order is checked too: its page can still be paid late.
+ */
 export const syncMyOrder = action({
   args: { orderId: v.id("orders") },
   returns: v.union(orderStatusValidator, v.null()),
@@ -711,7 +884,7 @@ export const syncMyOrder = action({
     if (!order) {
       return null;
     }
-    if (order.status !== "pending" || !order.checkoutId) {
+    if (order.status === "paid" || !order.checkoutId) {
       return order.status;
     }
     const session = await bachsRequest<BachsCheckoutSession>(
@@ -733,7 +906,7 @@ export const syncMyOrder = action({
         ? "paid"
         : "pending";
     }
-    return "pending";
+    return order.status;
   },
 });
 
@@ -857,6 +1030,7 @@ export const listMyLibrary = query({
         if (!product) {
           return null;
         }
+        const files = await filesForBuyer(ctx, product, purchase);
         const store = await ctx.db
           .query("stores")
           .withIndex("by_owner_id", (q) => q.eq("ownerId", product.userId))
@@ -871,7 +1045,7 @@ export const listMyLibrary = query({
           storeName: store?.name,
           coverUrl: coverUrl ?? undefined,
           purchasedAt: purchase.createdAt,
-          files: product.files.map((file) => ({
+          files: files.map((file) => ({
             fileName: file.fileName,
             fileSize: file.fileSize,
           })),
@@ -920,10 +1094,10 @@ export const getMyDownloadUrl = query({
       return null;
     }
     const product = await ctx.db.get(args.productId);
-    const file = product?.files[args.fileIndex];
-    if (!(product && file)) {
+    if (!product) {
       return null;
     }
+    let { files }: { files: Array<{ storageId: Id<"_storage"> }> } = product;
     if (product.userId !== user._id) {
       const purchase = await ctx.db
         .query("purchases")
@@ -934,8 +1108,10 @@ export const getMyDownloadUrl = query({
       if (!purchase) {
         return null;
       }
+      files = await filesForBuyer(ctx, product, purchase);
     }
-    return await ctx.storage.getUrl(file.storageId);
+    const file = files[args.fileIndex];
+    return file ? await ctx.storage.getUrl(file.storageId) : null;
   },
 });
 

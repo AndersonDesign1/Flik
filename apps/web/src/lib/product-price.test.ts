@@ -30,6 +30,14 @@ describe("checkPrices", () => {
     });
   });
 
+  test("one cent is too little to charge", () => {
+    expect(checkPrices("0.01", "")).toMatchObject({
+      field: "price",
+      ok: false,
+    });
+    expect(checkPrices("0.02", "")).toEqual({ ok: true, price: 0.02 });
+  });
+
   test("the was price can't be below the price", () => {
     expect(checkPrices("30", "20")).toMatchObject({
       ok: false,

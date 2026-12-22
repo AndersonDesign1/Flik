@@ -1,10 +1,17 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { authComponent } from "./auth";
-import { mutation, query } from "./lib/functions";
+import type { MutationCtx } from "./lib/functions";
+import {
+  internalMutation,
+  internalQuery,
+  mutation,
+  query,
+} from "./lib/functions";
 import { getPerson, listPeople, mirrorAuthRole } from "./lib/people";
 import { demoOff } from "./lib/realm";
 import type { PlatformRole } from "./lib/roles";
 import { canManageUsers, getRoleLevel, normalizeRole } from "./lib/roles";
+import { assertUnclaimedUpload } from "./lib/uploads";
 import { inviteToRoleSchema, updateProfileSchema } from "./validation";
 
 const WHITESPACE_REGEX = /\s+/u;
@@ -20,6 +27,32 @@ function splitName(fullName?: string | null) {
     firstName,
     lastName: rest.length > 0 ? rest.join(" ") : undefined,
   };
+}
+
+async function findInvite(ctx: MutationCtx, email: string) {
+  return await ctx.db
+    .query("role_invites")
+    .withIndex("by_email", (q) => q.eq("email", email.trim().toLowerCase()))
+    .first();
+}
+
+/**
+ * Uses up the person's pending invite and gives the role it was for, with the
+ * sign-in record kept in step. An invite belongs to whoever owns the email
+ * address, so an unconfirmed one gets nothing and the invite stays.
+ */
+async function takeInvitedRole(
+  ctx: MutationCtx,
+  user: { _id: string; email: string; emailVerified: boolean }
+): Promise<PlatformRole> {
+  const invite = user.emailVerified ? await findInvite(ctx, user.email) : null;
+  if (!invite) {
+    return "user";
+  }
+  const role = normalizeRole(invite.role);
+  await ctx.db.delete(invite._id);
+  await mirrorAuthRole(ctx, user._id, role);
+  return role;
 }
 
 interface DirectoryProfile {
@@ -211,6 +244,16 @@ export const updateProfile = mutation({
     const now = Date.now();
     const nameParts = splitName(user.name);
 
+    // Someone with a store stays a seller, even when onboarding left open in
+    // another tab says they only want to buy.
+    const ownsStore =
+      validated.userType === "buyer" &&
+      (await ctx.db
+        .query("stores")
+        .withIndex("by_owner_id", (q) => q.eq("ownerId", user._id))
+        .first()) !== null;
+    const userType = ownsStore ? "both" : validated.userType;
+
     if (existingProfile) {
       await ctx.db.patch(existingProfile._id, {
         firstName:
@@ -221,7 +264,7 @@ export const updateProfile = mutation({
           validated.lastName ?? existingProfile.lastName ?? nameParts.lastName,
         phone: validated.phone ?? existingProfile.phone,
         location: validated.location ?? existingProfile.location,
-        userType: validated.userType ?? existingProfile.userType,
+        userType: userType ?? existingProfile.userType,
         storeName: validated.storeName ?? existingProfile.storeName,
         offerTypes: validated.offerTypes ?? existingProfile.offerTypes,
         onboardingCompleted: true,
@@ -230,19 +273,7 @@ export const updateProfile = mutation({
       return existingProfile._id;
     }
 
-    // Check for pending role invite before creating profile
-    const pendingInvite = await ctx.db
-      .query("role_invites")
-      .withIndex("by_email", (q) => q.eq("email", user.email))
-      .first();
-
-    // Use invited role if exists, otherwise default to "user"
-    const role = normalizeRole(pendingInvite?.role);
-
-    // Delete the invite if claimed during profile creation
-    if (pendingInvite) {
-      await ctx.db.delete(pendingInvite._id);
-    }
+    const role = await takeInvitedRole(ctx, user);
 
     return ctx.db.insert("profiles", {
       userId: user._id,
@@ -250,7 +281,7 @@ export const updateProfile = mutation({
       lastName: validated.lastName ?? nameParts.lastName,
       phone: validated.phone,
       location: validated.location,
-      userType: validated.userType ?? "buyer",
+      userType: userType ?? "buyer",
       role,
       storeName: validated.storeName,
       offerTypes: validated.offerTypes,
@@ -296,7 +327,11 @@ export const setAvatar = mutation({
     const now = Date.now();
     const nameParts = splitName(user.name);
 
-    if (existingProfile?.avatarStorageId) {
+    await assertUnclaimedUpload(ctx, args.storageId);
+    if (
+      existingProfile?.avatarStorageId &&
+      existingProfile.avatarStorageId !== args.storageId
+    ) {
       await ctx.storage.delete(existingProfile.avatarStorageId);
     }
 
@@ -309,16 +344,7 @@ export const setAvatar = mutation({
       return await ctx.storage.getUrl(args.storageId);
     }
 
-    const pendingInvite = await ctx.db
-      .query("role_invites")
-      .withIndex("by_email", (q) => q.eq("email", user.email))
-      .first();
-
-    const role = normalizeRole(pendingInvite?.role);
-
-    if (pendingInvite) {
-      await ctx.db.delete(pendingInvite._id);
-    }
+    const role = await takeInvitedRole(ctx, user);
 
     await ctx.db.insert("profiles", {
       userId: user._id,
@@ -367,6 +393,23 @@ export const removeAvatar = mutation({
   },
 });
 
+/** Whether an invite is waiting for the signed-in person's confirmed email. */
+export const hasRoleInvite = query({
+  args: {},
+  returns: v.boolean(),
+  handler: async (ctx) => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+    if (!user?.emailVerified) {
+      return false;
+    }
+    const invite = await ctx.db
+      .query("role_invites")
+      .withIndex("by_email", (q) => q.eq("email", user.email.toLowerCase()))
+      .first();
+    return invite !== null;
+  },
+});
+
 export const claimRoleInvite = mutation({
   args: {},
   returns: v.union(v.string(), v.null()),
@@ -381,51 +424,43 @@ export const claimRoleInvite = mutation({
       throw new Error("Email must be verified to claim role invite");
     }
 
-    const invite = await ctx.db
-      .query("role_invites")
-      .withIndex("by_email", (q) => q.eq("email", user.email))
-      .first();
-
+    const invite = await findInvite(ctx, user.email);
     if (!invite) {
       return null;
     }
 
-    // Store the role before any operations
     const invitedRole = normalizeRole(invite.role);
-
     const existingProfile = await ctx.db
       .query("profiles")
       .withIndex("by_user_id", (q) => q.eq("userId", user._id))
       .first();
 
+    // An invite only ever raises a role.
+    if (
+      existingProfile &&
+      getRoleLevel(invitedRole) <= getRoleLevel(existingProfile.role)
+    ) {
+      await ctx.db.delete(invite._id);
+      return invitedRole;
+    }
+
     const now = Date.now();
-    const nameParts = splitName(user.name);
-
+    const role = await takeInvitedRole(ctx, user);
     if (existingProfile) {
-      const currentLevel = getRoleLevel(existingProfile.role);
-      const inviteLevel = getRoleLevel(invitedRole);
-
-      if (inviteLevel > currentLevel) {
-        await ctx.db.patch(existingProfile._id, {
-          role: invitedRole,
-          updatedAt: now,
-        });
-      }
+      await ctx.db.patch(existingProfile._id, { role, updatedAt: now });
     } else {
+      const nameParts = splitName(user.name);
       await ctx.db.insert("profiles", {
         userId: user._id,
         firstName: nameParts.firstName,
         lastName: nameParts.lastName,
         userType: "buyer",
-        role: invitedRole,
+        role,
         onboardingCompleted: false,
         createdAt: now,
         updatedAt: now,
       });
     }
-
-    // Delete invite AFTER profile update (Convex mutations are transactional)
-    await ctx.db.delete(invite._id);
     return invitedRole;
   },
 });
@@ -468,6 +503,16 @@ export const inviteToRole = mutation({
       .query("role_invites")
       .withIndex("by_email", (q) => q.eq("email", validated.email))
       .first();
+
+    if (
+      existingInvite?.role === "super_admin" &&
+      normalizeRole(profile?.role) !== "super_admin"
+    ) {
+      throw new ConvexError({
+        code: "FORBIDDEN",
+        message: "Only a super admin can change a super admin invite.",
+      });
+    }
 
     const now = Date.now();
 
@@ -519,6 +564,16 @@ export const revokeInvite = mutation({
       .query("role_invites")
       .withIndex("by_email", (q) => q.eq("email", email))
       .first();
+
+    if (
+      invite?.role === "super_admin" &&
+      normalizeRole(profile?.role) !== "super_admin"
+    ) {
+      throw new ConvexError({
+        code: "FORBIDDEN",
+        message: "Only a super admin can cancel a super admin invite.",
+      });
+    }
 
     if (invite) {
       await ctx.db.delete(invite._id);
@@ -614,13 +669,86 @@ export const updateUserRole = mutation({
       throw new Error("Only super admins can modify super admin accounts");
     }
 
+    // Until the email is confirmed, the account may not belong to the person
+    // it names, so staff can take a role away from it but not give it one.
+    // Super admins can: they can confirm an email by hand too.
+    const target = await getPerson(ctx, args.userId);
+    if (
+      actorRole !== "super_admin" &&
+      getRoleLevel(args.role) > getRoleLevel(targetRole) &&
+      !target?.emailVerified
+    ) {
+      throw new ConvexError({
+        code: "EMAIL_NOT_VERIFIED",
+        message: "They need to confirm their email before they get this role.",
+      });
+    }
+
     await ctx.db.patch(targetProfile._id, {
       role: args.role,
       updatedAt: Date.now(),
     });
     await mirrorAuthRole(ctx, args.userId, args.role);
 
+    // The new role replaces any invite still waiting, or the person could
+    // claim it and undo this. Staff can't touch a super admin invite.
+    const invite = target ? await findInvite(ctx, target.email) : null;
+    if (
+      invite &&
+      (invite.role !== "super_admin" || actorRole === "super_admin")
+    ) {
+      await ctx.db.delete(invite._id);
+    }
+
     return true;
+  },
+});
+
+/** Someone's role, for the sign-in server's admin checks. */
+export const getRoleForAuth = internalQuery({
+  args: { userId: v.string() },
+  returns: v.union(
+    v.literal("user"),
+    v.literal("staff"),
+    v.literal("super_admin")
+  ),
+  handler: async (ctx, args) => {
+    const profile = await ctx.db
+      .query("profiles")
+      .withIndex("by_user_id", (q) => q.eq("userId", args.userId))
+      .first();
+    return normalizeRole(profile?.role);
+  },
+});
+
+/**
+ * Runs after an account is deleted: closes its store and drops its role.
+ * Orders and products stay, so buyers keep their downloads.
+ */
+export const closeDeletedAccount = internalMutation({
+  args: { email: v.string(), userId: v.string() },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const now = Date.now();
+    const store = await ctx.db
+      .query("stores")
+      .withIndex("by_owner_id", (q) => q.eq("ownerId", args.userId))
+      .first();
+    if (store) {
+      await ctx.db.patch(store._id, { status: "draft", updatedAt: now });
+    }
+    const profile = await ctx.db
+      .query("profiles")
+      .withIndex("by_user_id", (q) => q.eq("userId", args.userId))
+      .first();
+    if (profile) {
+      await ctx.db.patch(profile._id, { role: "user", updatedAt: now });
+    }
+    const invite = await findInvite(ctx, args.email);
+    if (invite) {
+      await ctx.db.delete(invite._id);
+    }
+    return null;
   },
 });
 

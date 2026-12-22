@@ -283,6 +283,24 @@ describe("handleBachsEvent", () => {
     expect((await getOrder(orderId))?.status).toBe("pending");
   });
 
+  test("a mismatch is flagged, and tried again when Bachs resends it", async () => {
+    const productId = await addProduct(seller);
+    const orderId = await pendingOrderWithCheckout(productId);
+    const send = (amount: string) =>
+      t.mutation(internal.payments.handleBachsEvent, {
+        data: completed(orderId, { amount }),
+        eventId: "evt_1",
+        type: "checkout.completed",
+      });
+
+    expect(await send("1.00")).toBe("mismatch");
+    expect((await getOrder(orderId))?.review).toBe("amount_mismatch");
+    expect(await send("1.00")).toBe("mismatch");
+    expect(await send("12.00")).toBe("paid");
+    expect((await getOrder(orderId))?.review).toBeUndefined();
+    expect(await send("12.00")).toBe("duplicate");
+  });
+
   test("an unpaid checkout changes nothing", async () => {
     const productId = await addProduct(seller);
     const orderId = await pendingOrderWithCheckout(productId);
@@ -409,8 +427,14 @@ describe("one open checkout per product", () => {
     globalThis.fetch = realFetch;
   });
 
-  function startCheckout(productIds: Id<"products">[]) {
-    return t.action(api.payments.startCheckout, { productIds });
+  function startCheckout(
+    productIds: Id<"products">[],
+    expectedAmountMinor?: number
+  ) {
+    return t.action(api.payments.startCheckout, {
+      expectedAmountMinor,
+      productIds,
+    });
   }
 
   test("a second tab gets the same open checkout back", async () => {
@@ -500,6 +524,146 @@ describe("one open checkout per product", () => {
     const error = await startCheckout([productId]).catch((e) => e);
 
     expect(error.data).toMatchObject({ code: "CHECKOUT_IN_PROGRESS" });
+  });
+
+  test("a payment still on its way blocks a second checkout", async () => {
+    const productId = await addProduct(seller);
+    signInAs(buyer);
+    const first = await startCheckout([productId]);
+    sessions.cs_new_1 = {
+      checkout_id: "cs_new_1",
+      payment_status: "processing",
+      status: "expired",
+    };
+
+    const error = await startCheckout([productId]).catch((e) => e);
+
+    expect(error.data).toMatchObject({ code: "PAYMENT_PROCESSING" });
+    expect((await getOrder(first.orderId))?.status).toBe("pending");
+    expect(created).toBe(1);
+  });
+
+  test("a page that opens after its order was released never reaches the buyer", async () => {
+    const productId = await addProduct(seller);
+    signInAs(buyer);
+    const answer = globalThis.fetch;
+    // Another tab gives up on this order while Bachs is still answering.
+    globalThis.fetch = (async (
+      input: string | URL | Request,
+      init?: RequestInit
+    ) => {
+      if (init?.method === "POST") {
+        await t.run(async (ctx) => {
+          const pending = await ctx.db.query("orders").first();
+          if (pending) {
+            await ctx.db.patch(pending._id, { status: "cancelled" });
+          }
+        });
+      }
+      return await answer(input, init);
+    }) as typeof fetch;
+
+    const error = await startCheckout([productId]).catch((e) => e);
+
+    expect(error.data).toMatchObject({ code: "CHECKOUT_REPLACED" });
+    const saved = await t.run(async (ctx) => ctx.db.query("orders").first());
+    expect(saved?.bachsCheckoutId).toBeUndefined();
+  });
+
+  test("an order that just got its page isn't released", async () => {
+    const productId = await addProduct(seller);
+    const orderId = await pendingOrderWithCheckout(productId);
+    expect(
+      await t.mutation(internal.payments.releaseUnstartedOrder, { orderId })
+    ).toBe(false);
+    expect((await getOrder(orderId))?.status).toBe("pending");
+  });
+
+  test("a changed price stops checkout until the buyer has seen it", async () => {
+    const productId = await addProduct(seller, { price: 20 });
+    signInAs(buyer);
+
+    const error = await startCheckout([productId], 1200).catch((e) => e);
+    expect(error.data).toMatchObject({ code: "PRICE_CHANGED" });
+    expect(error.data.message).toContain("$20.00");
+    expect(created).toBe(0);
+
+    await startCheckout([productId], 2000);
+    expect(created).toBe(1);
+  });
+
+  test("an open checkout at the old price is linked to, not opened", async () => {
+    const productId = await addProduct(seller);
+    signInAs(buyer);
+    await startCheckout([productId], 1200);
+    sessions.cs_new_1 = {
+      checkout_id: "cs_new_1",
+      checkout_url: "https://checkout.test/cs_new_1",
+      status: "open",
+    };
+    await t.run(async (ctx) => ctx.db.patch(productId, { price: 20 }));
+
+    const error = await startCheckout([productId], 2000).catch((e) => e);
+
+    expect(error.data).toMatchObject({
+      checkoutUrl: "https://checkout.test/cs_new_1",
+      code: "CHECKOUT_OPEN",
+    });
+  });
+
+  test("a cancelled order that was paid after all is found on the order page", async () => {
+    const productId = await addProduct(seller);
+    signInAs(buyer);
+    const { orderId } = await startCheckout([productId]);
+    await t.mutation(internal.payments.markOrderCancelled, { orderId });
+    expect(await t.action(api.payments.syncMyOrder, { orderId })).toBe(
+      "cancelled"
+    );
+    sessions.cs_new_1 = {
+      amount: "12.00",
+      checkout_id: "cs_new_1",
+      currency: "USD",
+      payment_status: "succeeded",
+      status: "completed",
+    };
+    expect(await t.action(api.payments.syncMyOrder, { orderId })).toBe("paid");
+  });
+
+  test("paying a closed checkout late, after a new one, is flagged once", async () => {
+    const productId = await addProduct(seller);
+    signInAs(buyer);
+    const first = await startCheckout([productId]);
+    const second = await startCheckout([productId]);
+    const pay = (orderId: Id<"orders">, checkoutId: string) =>
+      t.mutation(internal.payments.handleBachsEvent, {
+        data: completed(orderId, { checkout_id: checkoutId }),
+        eventId: `evt_${checkoutId}`,
+        type: "checkout.completed",
+      });
+    await pay(second.orderId, "cs_new_2");
+    await pay(first.orderId, "cs_new_1");
+
+    const product = await t.run(async (ctx) => ctx.db.get(productId));
+    expect(product?.sales).toBe(1);
+    const review = await t.query(internal.payments.listPaymentsToReview, {});
+    expect(review.map((entry) => [entry._id, entry.review])).toEqual([
+      [first.orderId, "duplicate_payment"],
+    ]);
+    expect(
+      await t.query(api.payments.getMyOrder, { orderId: first.orderId })
+    ).toMatchObject({ paidTwice: true, status: "paid" });
+  });
+
+  test("a deleted seller's product can't be bought", async () => {
+    const ghost = await createUser(t, { userType: "seller" });
+    await addStore(ghost);
+    const productId = await addProduct(ghost);
+    await t.mutation(internal.profiles.closeDeletedAccount, {
+      email: ghost.email,
+      userId: ghost._id,
+    });
+    signInAs(buyer);
+    await expect(startCheckout([productId])).rejects.toThrow("isn't open");
   });
 
   test("a late payment still completes a cancelled order", async () => {

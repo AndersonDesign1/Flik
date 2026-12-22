@@ -32,6 +32,14 @@ export function checkPrices(
       message: "The price needs to be a number, like 12 or 12.50.",
     };
   }
+  // Flik's fee is at least a cent and has to be less than the sale.
+  if (Math.round(price * 100) === 1) {
+    return {
+      ok: false,
+      field: "price",
+      message: "The lowest price is $0.02. Enter 0 to give it away for free.",
+    };
+  }
   if (!compareInput.trim()) {
     return { ok: true, price };
   }

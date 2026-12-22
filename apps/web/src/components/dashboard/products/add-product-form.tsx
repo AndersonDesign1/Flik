@@ -22,6 +22,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { usePendingUploads } from "@/hooks/use-pending-uploads";
+import { getErrorMessage } from "@/lib/error-message";
 import { checkPrices } from "@/lib/product-price";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
@@ -77,6 +79,7 @@ export function AddProductForm() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSavingDraft, setIsSavingDraft] = useState(false);
+  const { hasPendingUploads, isUploading, trackUpload } = usePendingUploads();
 
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -318,7 +321,9 @@ export function AddProductForm() {
     try {
       await deleteUploadedFile({ storageId: fileToRemove.storageId });
       uploadedStorageIdsRef.current.delete(fileToRemove.storageId);
-      setFiles((prev) => prev.filter((_, i) => i !== index));
+      setFiles((prev) =>
+        prev.filter((file) => file.storageId !== fileToRemove.storageId)
+      );
       toast.success("File removed");
     } catch {
       toast.error("We couldn't remove that file. Try again.");
@@ -335,7 +340,9 @@ export function AddProductForm() {
       await deleteUploadedFile({ storageId: imageToRemove.storageId });
       uploadedStorageIdsRef.current.delete(imageToRemove.storageId);
       URL.revokeObjectURL(imageToRemove.previewUrl);
-      setGalleryImages((prev) => prev.filter((_, i) => i !== index));
+      setGalleryImages((prev) =>
+        prev.filter((image) => image.storageId !== imageToRemove.storageId)
+      );
       toast.success("Gallery image removed");
     } catch {
       toast.error("We couldn't remove that image. Try again.");
@@ -366,6 +373,11 @@ export function AddProductForm() {
     const trimmedName = name.trim();
     const trimmedSlug = slugifyProductName(slug);
     const trimmedDescription = description.trim();
+
+    if (hasPendingUploads()) {
+      toast.error("Your files are still uploading. Save when they’re done.");
+      return false;
+    }
 
     if (!trimmedName) {
       toast.error("Add a name first.");
@@ -430,9 +442,10 @@ export function AddProductForm() {
       router.refresh();
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "We couldn't publish your product. Check the required fields and try again."
+        getErrorMessage(
+          error,
+          "We couldn’t publish your product. Check the required fields and try again."
+        )
       );
     } finally {
       setIsSubmitting(false);
@@ -454,9 +467,7 @@ export function AddProductForm() {
       router.refresh();
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "We couldn't save your draft. Try again."
+        getErrorMessage(error, "We couldn’t save your draft. Try again.")
       );
     } finally {
       setIsSavingDraft(false);
@@ -474,7 +485,7 @@ export function AddProductForm() {
         onChange={(event) => {
           const file = event.target.files?.[0];
           if (file) {
-            uploadCover(file).catch(() => undefined);
+            trackUpload(uploadCover(file)).catch(() => undefined);
           }
           event.target.value = "";
         }}
@@ -490,7 +501,9 @@ export function AddProductForm() {
         onChange={(event) => {
           const selectedImages = Array.from(event.target.files ?? []);
           if (selectedImages.length > 0) {
-            uploadGalleryImages(selectedImages).catch(() => undefined);
+            trackUpload(uploadGalleryImages(selectedImages)).catch(
+              () => undefined
+            );
           }
           event.target.value = "";
         }}
@@ -505,7 +518,9 @@ export function AddProductForm() {
         onChange={(event) => {
           const selectedFiles = Array.from(event.target.files ?? []);
           if (selectedFiles.length > 0) {
-            uploadProductFiles(selectedFiles).catch(() => undefined);
+            trackUpload(uploadProductFiles(selectedFiles)).catch(
+              () => undefined
+            );
           }
           event.target.value = "";
         }}
@@ -519,7 +534,7 @@ export function AddProductForm() {
           <>
             <Button
               aria-busy={isSavingDraft}
-              disabled={isSavingDraft || isSubmitting}
+              disabled={isSavingDraft || isSubmitting || isUploading}
               onClick={() => {
                 handleSaveDraft().catch(() => undefined);
               }}
@@ -532,11 +547,11 @@ export function AddProductForm() {
               Save draft
             </Button>
             <Button
-              aria-busy={isSubmitting}
-              disabled={isSubmitting || isSavingDraft}
+              aria-busy={isSubmitting || isUploading}
+              disabled={isSubmitting || isSavingDraft || isUploading}
               type="submit"
             >
-              {isSubmitting ? (
+              {isSubmitting || isUploading ? (
                 <Loader2 aria-hidden className="size-4 animate-spin" />
               ) : null}
               Publish

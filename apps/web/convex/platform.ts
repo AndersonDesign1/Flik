@@ -291,7 +291,8 @@ export const getWorkspaceAccess = query({
     const userType = normalizeUserType(profile?.userType);
     const canAccessSuperAdmin = role === "super_admin";
     const canAccessStaff = role === "staff" || role === "super_admin";
-    const canAccessSeller = canAccessSellerWorkspace(userType);
+    // Whoever owns a store can run it, whatever their profile says.
+    const canAccessSeller = canAccessSellerWorkspace(userType) || !!store;
     const availableWorkspaces = ["buyer"];
 
     if (canAccessSeller) {

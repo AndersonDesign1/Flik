@@ -156,6 +156,21 @@ export async function getProfile(t: TestBackend, userId: string) {
   );
 }
 
+/** Opens a store, which a seller needs before they can publish. */
+export async function openStore(t: TestBackend, owner: TestUser) {
+  const now = Date.now();
+  return await t.run(async (ctx) =>
+    ctx.db.insert("stores", {
+      createdAt: now,
+      name: `${owner.name}’s store`,
+      ownerId: owner._id,
+      slug: `store-${owner._id}`,
+      status: "active",
+      updatedAt: now,
+    })
+  );
+}
+
 /** Stores a blob and registers it as the user's pending upload. */
 export async function uploadFile(
   t: TestBackend,

@@ -26,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { getErrorMessage } from "@/lib/error-message";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 
@@ -66,11 +67,12 @@ export function InviteRoleDialog() {
       );
       setEmail("");
     } catch (error) {
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "We couldn't send the invite. Check the email and try again.";
-      toast.error(errorMessage);
+      toast.error(
+        getErrorMessage(
+          error,
+          "We couldn’t send the invite. Check the email and try again."
+        )
+      );
     } finally {
       setIsLoading(false);
     }
@@ -80,8 +82,10 @@ export function InviteRoleDialog() {
     try {
       await revokeInvite({ email: inviteEmail });
       toast.success("Invite cancelled");
-    } catch {
-      toast.error("We couldn't cancel the invite. Try again.");
+    } catch (error) {
+      toast.error(
+        getErrorMessage(error, "We couldn’t cancel the invite. Try again.")
+      );
     }
   };
 
@@ -170,15 +174,18 @@ export function InviteRoleDialog() {
                       {invite.role === "super_admin" ? "Super admin" : "Staff"}
                     </p>
                   </div>
-                  <Button
-                    aria-label={`Cancel the invite for ${invite.email}`}
-                    className="size-11 sm:size-9"
-                    onClick={() => handleRevoke(invite.email)}
-                    size="icon"
-                    variant="ghost"
-                  >
-                    <Trash2 aria-hidden className="text-danger size-4" />
-                  </Button>
+                  {invite.role === "super_admin" &&
+                  currentRole !== "super_admin" ? null : (
+                    <Button
+                      aria-label={`Cancel the invite for ${invite.email}`}
+                      className="size-11 sm:size-9"
+                      onClick={() => handleRevoke(invite.email)}
+                      size="icon"
+                      variant="ghost"
+                    >
+                      <Trash2 aria-hidden className="text-danger size-4" />
+                    </Button>
+                  )}
                 </div>
               ))}
             </div>

@@ -31,9 +31,10 @@ function OrderStatus() {
   const attempts = useRef(0);
 
   // The webhook normally marks the order paid within seconds. If it hasn't
-  // yet, ask Bachs directly a few times.
+  // yet, ask Bachs directly a few times. A cancelled order is checked too: its
+  // page can still be paid after it closes, by a slow bank transfer.
   useEffect(() => {
-    if (order?.status !== "pending") {
+    if (!order || order.status === "paid" || order.status === "failed") {
       return;
     }
     const timer = setInterval(() => {
@@ -47,7 +48,7 @@ function OrderStatus() {
       });
     }, SYNC_INTERVAL_MS);
     return () => clearInterval(timer);
-  }, [order?._id, order?.status, syncMyOrder]);
+  }, [order, syncMyOrder]);
 
   // Take only this order's products out of the cart: an old success link
   // must not wipe a cart the buyer has filled since.
@@ -97,11 +98,17 @@ function OrderStatus() {
   let body = "Nothing was charged. Go back to your cart to try again.";
   if (paid) {
     heading = "You're all set";
-    body = "Your downloads are in your library, ready whenever you are.";
+    body = order.paidTwice
+      ? "You had already paid for some of this, so you’ve been charged twice. We’ve flagged it for the Flik team to look at."
+      : "Your downloads are in your library, ready whenever you are.";
   } else if (pending) {
     heading = "Confirming your payment";
     body =
       "This usually takes a few seconds. Bank transfers and stablecoin payments can take a little longer. You can leave this page; your library updates on its own.";
+  } else if (order.status === "cancelled") {
+    heading = "This checkout has closed";
+    body =
+      "If you’ve already paid, don’t pay again: your downloads appear in your library when the money arrives. If you haven’t, go back to your cart to start over.";
   }
 
   return (

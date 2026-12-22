@@ -16,6 +16,7 @@ export interface Person {
   _id: string;
   createdAt?: number;
   email: string;
+  emailVerified: boolean;
   image?: string;
   name?: string;
 }
@@ -34,6 +35,8 @@ export async function getPerson(
           _id: row.personId,
           createdAt: row.createdAt,
           email: row.email,
+          // Made-up people have no inbox to confirm.
+          emailVerified: true,
           name: row.name,
         }
       : null;
@@ -46,6 +49,7 @@ export async function getPerson(
     _id: user._id,
     createdAt: user.createdAt,
     email: user.email,
+    emailVerified: user.emailVerified,
     image: user.image ?? undefined,
     name: user.name ?? undefined,
   };

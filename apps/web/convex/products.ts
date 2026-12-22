@@ -1,11 +1,16 @@
 import { paginationOptsValidator } from "convex/server";
-import { v } from "convex/values";
-import type { Id } from "./_generated/dataModel";
+import { ConvexError, v } from "convex/values";
+import type { Doc, Id } from "./_generated/dataModel";
 import { authComponent } from "./auth";
-import type { MutationCtx } from "./lib/functions";
+import type { MutationCtx, QueryCtx } from "./lib/functions";
 import { mutation, query } from "./lib/functions";
 import { getPerson } from "./lib/people";
 import { slugForRealm } from "./lib/realm";
+import {
+  assertUnclaimedUpload,
+  deleteProductFile,
+  findPendingUpload,
+} from "./lib/uploads";
 
 const MAX_FILE_COUNT = 20;
 const MAX_GALLERY_IMAGE_COUNT = 8;
@@ -77,11 +82,87 @@ async function ensureUniqueProductSlug(
   throw new Error("That product URL is already taken");
 }
 
+function refuse(code: string, message: string): never {
+  throw new ConvexError({ code, message });
+}
+
+/**
+ * Prices are whole cents, and either free or more than one cent: Flik's fee is
+ * at least a cent and has to be less than the sale.
+ */
+function assertPrices(price: number, compareAtPrice: number | undefined) {
+  const cents = price * 100;
+  if (
+    !Number.isFinite(price) ||
+    price < 0 ||
+    Math.abs(cents - Math.round(cents)) > 1e-6
+  ) {
+    refuse(
+      "INVALID_PRICE",
+      "The price needs to be a number, like 12 or 12.50."
+    );
+  }
+  if (Math.round(cents) === 1) {
+    refuse(
+      "INVALID_PRICE",
+      "The lowest price is $0.02. Enter 0 to give it away for free."
+    );
+  }
+  if (compareAtPrice === undefined) {
+    return;
+  }
+  if (!Number.isFinite(compareAtPrice)) {
+    refuse(
+      "INVALID_PRICE",
+      "The “was” price needs to be a number, like 20 or 19.99."
+    );
+  }
+  if (compareAtPrice > 0 && compareAtPrice < price) {
+    refuse("INVALID_PRICE", "The “was” price needs to be at least the price.");
+  }
+}
+
+/** A published product is sold by a store, so there has to be one. */
+async function assertCanPublish(ctx: MutationCtx, userId: string) {
+  const store = await ctx.db
+    .query("stores")
+    .withIndex("by_owner_id", (q) => q.eq("ownerId", userId))
+    .first();
+  if (store?.status !== "active") {
+    refuse(
+      "NO_STORE",
+      "Open your store before you publish. You can save this as a draft for now."
+    );
+  }
+}
+
+/**
+ * Whether anyone has bought this, or still could from a checkout they opened:
+ * a pending order, or a cancelled one whose Bachs page can be paid late.
+ */
+async function hasBuyers(ctx: MutationCtx, product: Doc<"products">) {
+  const sold = await ctx.db
+    .query("purchases")
+    .withIndex("by_product_id", (q) => q.eq("productId", product._id))
+    .first();
+  if (sold) {
+    return true;
+  }
+  const orders = await ctx.db
+    .query("orders")
+    .withIndex("by_seller_id", (q) => q.eq("sellerId", product.userId))
+    .filter((q) => q.neq(q.field("status"), "failed"))
+    .collect();
+  return orders.some((order) =>
+    order.items.some((item) => item.productId === product._id)
+  );
+}
+
 function getStorageIdsFromProduct(product: {
-  coverStorageId?: string;
-  galleryImages?: Array<{ storageId: string }>;
-  files: Array<{ storageId: string }>;
-}) {
+  coverStorageId?: Id<"_storage">;
+  galleryImages?: Array<{ storageId: Id<"_storage"> }>;
+  files: Array<{ storageId: Id<"_storage"> }>;
+}): Id<"_storage">[] {
   const fileStorageIds = product.files.map((file) => file.storageId);
   const galleryStorageIds =
     product.galleryImages?.map((image) => image.storageId) ?? [];
@@ -109,7 +190,15 @@ async function assertSellerWorkspaceAccess(ctx: MutationCtx, userId: string) {
     .withIndex("by_user_id", (q) => q.eq("userId", userId))
     .first();
 
-  if (!(profile?.userType === "seller" || profile?.userType === "both")) {
+  if (profile?.userType === "seller" || profile?.userType === "both") {
+    return;
+  }
+  // Whoever owns a store can run it, whatever their profile says.
+  const store = await ctx.db
+    .query("stores")
+    .withIndex("by_owner_id", (q) => q.eq("ownerId", userId))
+    .first();
+  if (!store) {
     throw new Error("Seller workspace required");
   }
 }
@@ -143,23 +232,18 @@ export const registerUploadedFile = mutation({
     }
     await assertSellerWorkspaceAccess(ctx, user._id);
 
-    const existingRegistration = await ctx.db
-      .query("product_uploads")
-      .withIndex("by_user_id_storage_id", (q) =>
-        q.eq("userId", user._id).eq("storageId", args.storageId)
-      )
-      .first();
-
-    if (existingRegistration) {
-      await ctx.db.patch(existingRegistration._id, {
+    const pending = await findPendingUpload(ctx, user._id, args.storageId);
+    if (pending) {
+      await ctx.db.patch(pending._id, {
         fileName: args.fileName,
         fileSize: args.fileSize,
         mimeType: args.mimeType,
         updatedAt: Date.now(),
       });
-      return existingRegistration._id;
+      return pending._id;
     }
 
+    await assertUnclaimedUpload(ctx, args.storageId);
     return await ctx.db.insert("product_uploads", {
       userId: user._id,
       storageId: args.storageId,
@@ -184,20 +268,12 @@ export const deleteUploadedFile = mutation({
     }
     await assertSellerWorkspaceAccess(ctx, user._id);
 
-    const uploadRegistration = await ctx.db
-      .query("product_uploads")
-      .withIndex("by_user_id_storage_id", (q) =>
-        q.eq("userId", user._id).eq("storageId", args.storageId)
-      )
-      .first();
-
-    if (!uploadRegistration) {
+    const pending = await findPendingUpload(ctx, user._id, args.storageId);
+    if (!pending) {
       throw new Error("Only pending uploads can be deleted directly");
     }
 
-    await ctx.db.delete(uploadRegistration._id);
-
-    await ctx.storage.delete(args.storageId);
+    await deleteProductFile(ctx, args.storageId);
     return null;
   },
 });
@@ -235,19 +311,11 @@ export const createProduct = mutation({
       throw new Error("Description is required to publish");
     }
 
-    if (args.price < 0) {
-      throw new Error("Price must be 0 or greater");
+    if (args.status === "active") {
+      await assertCanPublish(ctx, user._id);
     }
 
-    if (
-      args.compareAtPrice !== undefined &&
-      args.compareAtPrice > 0 &&
-      args.compareAtPrice < args.price
-    ) {
-      throw new Error(
-        "Compare-at price must be greater than or equal to price"
-      );
-    }
+    assertPrices(args.price, args.compareAtPrice);
 
     if (args.files.length > MAX_FILE_COUNT) {
       throw new Error(`Maximum ${MAX_FILE_COUNT} product files allowed`);
@@ -268,12 +336,7 @@ export const createProduct = mutation({
     const uploadRegistrations = requiredStorageIds.length
       ? await Promise.all(
           requiredStorageIds.map((storageId) =>
-            ctx.db
-              .query("product_uploads")
-              .withIndex("by_user_id_storage_id", (q) =>
-                q.eq("userId", user._id).eq("storageId", storageId)
-              )
-              .first()
+            findPendingUpload(ctx, user._id, storageId)
           )
         )
       : [];
@@ -307,7 +370,9 @@ export const createProduct = mutation({
     await Promise.all(
       uploadRegistrations
         .filter((registration) => registration !== null)
-        .map((registration) => ctx.db.delete(registration._id))
+        .map((registration) =>
+          ctx.db.patch(registration._id, { attachedAt: now })
+        )
     );
 
     return productId;
@@ -394,6 +459,8 @@ export const getMyProductForEdit = query({
         })
       ),
       files: v.array(productFileValidator),
+      /** Send it back with a save, so an old form can't undo newer changes. */
+      updatedAt: v.number(),
     }),
     v.null()
   ),
@@ -451,6 +518,7 @@ export const getMyProductForEdit = query({
       coverUrl: coverUrl ?? undefined,
       galleryImages,
       files: product.files,
+      updatedAt: product.updatedAt,
     };
   },
 });
@@ -527,9 +595,10 @@ export const getPublicProductBySlug = query({
         .first(),
     ]);
 
-    const activeStore = store?.status === "active" ? store : null;
-    const sellerName =
-      activeStore?.name ?? owner?.name ?? owner?.email ?? "Store owner";
+    // Nobody can buy from a closed store or a deleted seller.
+    if (!owner || store?.status !== "active") {
+      return null;
+    }
 
     return {
       _id: product._id,
@@ -550,9 +619,9 @@ export const getPublicProductBySlug = query({
         fileSize: file.fileSize,
         mimeType: file.mimeType,
       })),
-      sellerName,
-      storeName: activeStore?.name,
-      storeSlug: activeStore?.slug,
+      sellerName: store.name,
+      storeName: store.name,
+      storeSlug: store.slug,
     };
   },
 });
@@ -572,6 +641,8 @@ export const updateProduct = mutation({
     coverStorageId: v.optional(v.id("_storage")),
     galleryImages: v.array(productImageValidator),
     files: v.array(productFileValidator),
+    /** The product's `updatedAt` when the form was opened. */
+    expectedUpdatedAt: v.optional(v.number()),
   },
   returns: v.id("products"),
   handler: async (ctx, args) => {
@@ -586,6 +657,21 @@ export const updateProduct = mutation({
       user._id,
       args.productId
     );
+    if (currentProduct.status === "archived") {
+      refuse(
+        "PRODUCT_ARCHIVED",
+        "This product was deleted, so it can't change."
+      );
+    }
+    if (
+      args.expectedUpdatedAt !== undefined &&
+      args.expectedUpdatedAt !== currentProduct.updatedAt
+    ) {
+      refuse(
+        "PRODUCT_CHANGED",
+        "This product changed after you opened it. Reload the page, then make your changes again."
+      );
+    }
 
     const name = args.name.trim();
     if (!name) {
@@ -595,26 +681,18 @@ export const updateProduct = mutation({
     const description = args.description.trim();
     const resolvedSlug = await ensureUniqueProductSlug(
       ctx,
-      args.slug ?? name,
+      args.slug ?? currentProduct.slug ?? name,
       args.productId
     );
     if (args.status === "active" && !description) {
       throw new Error("Description is required to publish");
     }
 
-    if (args.price < 0) {
-      throw new Error("Price must be 0 or greater");
+    if (args.status === "active") {
+      await assertCanPublish(ctx, user._id);
     }
 
-    if (
-      args.compareAtPrice !== undefined &&
-      args.compareAtPrice > 0 &&
-      args.compareAtPrice < args.price
-    ) {
-      throw new Error(
-        "Compare-at price must be greater than or equal to price"
-      );
-    }
+    assertPrices(args.price, args.compareAtPrice);
 
     if (args.files.length > MAX_FILE_COUNT) {
       throw new Error(`Maximum ${MAX_FILE_COUNT} product files allowed`);
@@ -626,7 +704,7 @@ export const updateProduct = mutation({
       );
     }
 
-    const nextStorageIds = new Set<string>([
+    const nextStorageIds = new Set<Id<"_storage">>([
       ...(args.coverStorageId ? [args.coverStorageId] : []),
       ...args.galleryImages.map((image) => image.storageId),
       ...args.files.map((file) => file.storageId),
@@ -643,14 +721,7 @@ export const updateProduct = mutation({
     const newRegistrations = newlyAddedStorageIds.length
       ? await Promise.all(
           newlyAddedStorageIds.map((storageId) =>
-            ctx.db
-              .query("product_uploads")
-              .withIndex("by_user_id_storage_id", (q) =>
-                q
-                  .eq("userId", user._id)
-                  .eq("storageId", storageId as Id<"_storage">)
-              )
-              .first()
+            findPendingUpload(ctx, user._id, storageId)
           )
         )
       : [];
@@ -659,8 +730,20 @@ export const updateProduct = mutation({
       throw new Error("One or more files are not owned by the current user");
     }
 
+    const now = Date.now();
+    // Buyers keep what they paid for: files taken off a product someone has
+    // bought stay in those buyers' libraries.
+    const removedFiles = currentProduct.files.filter(
+      (file) => !nextStorageIds.has(file.storageId)
+    );
+    const keptForBuyers =
+      removedFiles.length > 0 && (await hasBuyers(ctx, currentProduct))
+        ? removedFiles
+        : [];
+    const keptStorageIds = new Set(keptForBuyers.map((file) => file.storageId));
     const removedStorageIds = [...existingStorageIds].filter(
-      (storageId) => !nextStorageIds.has(storageId)
+      (storageId) =>
+        !(nextStorageIds.has(storageId) || keptStorageIds.has(storageId))
     );
 
     await ctx.db.patch(args.productId, {
@@ -676,19 +759,27 @@ export const updateProduct = mutation({
       coverStorageId: args.coverStorageId,
       galleryImages: args.galleryImages,
       files: args.files,
-      updatedAt: Date.now(),
+      previousFiles: keptForBuyers.length
+        ? [
+            ...(currentProduct.previousFiles ?? []),
+            ...keptForBuyers.map((file) => ({ ...file, removedAt: now })),
+          ]
+        : currentProduct.previousFiles,
+      // Always later than before, so an older form is noticed even when two
+      // saves land in the same millisecond.
+      updatedAt: Math.max(now, currentProduct.updatedAt + 1),
     });
 
     await Promise.all(
       newRegistrations
         .filter((registration) => registration !== null)
-        .map((registration) => ctx.db.delete(registration._id))
+        .map((registration) =>
+          ctx.db.patch(registration._id, { attachedAt: now })
+        )
     );
 
     await Promise.all(
-      removedStorageIds.map(async (storageId) => {
-        await ctx.storage.delete(storageId as Id<"_storage">);
-      })
+      removedStorageIds.map((storageId) => deleteProductFile(ctx, storageId))
     );
 
     return args.productId;
@@ -713,22 +804,7 @@ export const deleteProduct = mutation({
     // store, still in their library with its files), never deleted. So is
     // one in any checkout that can still be paid: a pending order, or a
     // cancelled one whose Bachs page a buyer can still complete late.
-    const sold = await ctx.db
-      .query("purchases")
-      .withIndex("by_product_id", (q) => q.eq("productId", product._id))
-      .first();
-    const inCheckout =
-      sold === null &&
-      (
-        await ctx.db
-          .query("orders")
-          .withIndex("by_seller_id", (q) => q.eq("sellerId", product.userId))
-          .filter((q) => q.neq(q.field("status"), "failed"))
-          .collect()
-      ).some((order) =>
-        order.items.some((item) => item.productId === product._id)
-      );
-    if (sold || inCheckout) {
+    if (await hasBuyers(ctx, product)) {
       await ctx.db.patch(product._id, {
         status: "archived",
         updatedAt: Date.now(),
@@ -736,18 +812,22 @@ export const deleteProduct = mutation({
       return "archived" as const;
     }
 
-    const storageIds = getStorageIdsFromProduct(product);
+    const storageIds = new Set([
+      ...getStorageIdsFromProduct(product),
+      ...(product.previousFiles ?? []).map((file) => file.storageId),
+    ]);
     await ctx.db.delete(args.productId);
 
     await Promise.all(
-      storageIds.map(async (storageId) => {
-        await ctx.storage.delete(storageId as Id<"_storage">);
-      })
+      [...storageIds].map((storageId) => deleteProductFile(ctx, storageId))
     );
 
     return "deleted" as const;
   },
 });
+
+/** More than a checkout takes, so every cart that can be paid is covered. */
+const CART_PRICES_LIMIT = 50;
 
 /** Products shown on a category page at most, best sellers first. */
 const CATALOG_LIMIT = 48;
@@ -764,6 +844,44 @@ const catalogProductValidator = v.object({
   storeName: v.string(),
 });
 
+/** Whether someone's store can take an order, as checkout decides it. */
+async function hasOpenStore(ctx: QueryCtx, ownerId: string) {
+  const [owner, store] = await Promise.all([
+    getPerson(ctx, ownerId),
+    ctx.db
+      .query("stores")
+      .withIndex("by_owner_id", (q) => q.eq("ownerId", ownerId))
+      .first(),
+  ]);
+  return owner !== null && store?.status === "active";
+}
+
+/** Today's prices for a cart. Anything no longer for sale is left out. */
+export const getCartPrices = query({
+  args: { productIds: v.array(v.string()) },
+  returns: v.array(v.object({ price: v.number(), productId: v.string() })),
+  handler: async (ctx, args) => {
+    const products = await Promise.all(
+      args.productIds.slice(0, CART_PRICES_LIMIT).map((id) => {
+        const productId = ctx.db.normalizeId("products", id);
+        return productId ? ctx.db.get(productId) : null;
+      })
+    );
+    const sellerIds = [
+      ...new Set(products.flatMap((product) => product?.userId ?? [])),
+    ];
+    const open = await Promise.all(
+      sellerIds.map((sellerId) => hasOpenStore(ctx, sellerId))
+    );
+    const openSellers = new Set(sellerIds.filter((_id, index) => open[index]));
+    return products.flatMap((product) =>
+      product?.status === "active" && openSellers.has(product.userId)
+        ? [{ price: product.price, productId: product._id }]
+        : []
+    );
+  },
+});
+
 /**
  * What buyers can browse: published products from open stores, with how
  * many there are in each category. Pass a category to list only that one.
@@ -775,10 +893,15 @@ export const listCatalog = query({
     products: v.array(catalogProductValidator),
   }),
   handler: async (ctx, args) => {
-    const stores = await ctx.db
+    const openStores = await ctx.db
       .query("stores")
       .withIndex("by_status", (q) => q.eq("status", "active"))
       .collect();
+    // A store whose owner's account was deleted can't sell.
+    const owners = await Promise.all(
+      openStores.map((store) => getPerson(ctx, store.ownerId))
+    );
+    const stores = openStores.filter((_store, index) => owners[index]);
     const perStore = await Promise.all(
       stores.map(async (store) => ({
         products: await ctx.db

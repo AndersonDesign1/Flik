@@ -110,11 +110,14 @@ export const listMine = query({
   },
 });
 
-/** Marks everything up to now as seen. */
+/**
+ * Marks everything up to `upTo` as seen: the newest item on the person's
+ * screen, so one that arrives as they click still shows as new.
+ */
 export const markAllSeen = mutation({
-  args: {},
+  args: { upTo: v.optional(v.number()) },
   returns: v.null(),
-  handler: async (ctx) => {
+  handler: async (ctx, args) => {
     const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new Error("Not authenticated");
@@ -124,9 +127,13 @@ export const markAllSeen = mutation({
       .withIndex("by_user_id", (q) => q.eq("userId", user._id))
       .first();
     const now = Date.now();
+    const seenAt = Math.max(
+      profile?.notificationsSeenAt ?? 0,
+      Math.min(args.upTo ?? now, now)
+    );
     if (profile) {
       await ctx.db.patch(profile._id, {
-        notificationsSeenAt: now,
+        notificationsSeenAt: seenAt,
         updatedAt: now,
       });
     } else {
@@ -134,7 +141,7 @@ export const markAllSeen = mutation({
       // yet. Start one that only remembers this, without finishing onboarding.
       await ctx.db.insert("profiles", {
         createdAt: now,
-        notificationsSeenAt: now,
+        notificationsSeenAt: seenAt,
         updatedAt: now,
         userId: user._id,
       });

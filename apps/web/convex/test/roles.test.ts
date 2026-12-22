@@ -6,6 +6,8 @@ import {
   createUser,
   getBetterAuthRole,
   getProfile,
+  openStore,
+  productArgs,
   signInAs,
 } from "./harness.utils";
 
@@ -41,6 +43,37 @@ describe("updateUserRole", () => {
 
     expect((await getProfile(t, target._id))?.role).toBe("staff");
     expect(await getBetterAuthRole(t, target._id)).toBe("staff");
+  });
+
+  test("staff can't give a role to someone with an unconfirmed email", async () => {
+    const target = await createUser(t, { emailVerified: false });
+
+    signInAs(await createUser(t, { role: "staff" }));
+    await expect(
+      t.mutation(api.profiles.updateUserRole, {
+        userId: target._id,
+        role: "staff",
+      })
+    ).rejects.toThrow("confirm their email");
+    expect((await getProfile(t, target._id))?.role).toBe("user");
+    expect(await getBetterAuthRole(t, target._id)).not.toBe("staff");
+
+    signInAs(await createUser(t, { role: "super_admin" }));
+    await t.mutation(api.profiles.updateUserRole, {
+      userId: target._id,
+      role: "staff",
+    });
+    expect((await getProfile(t, target._id))?.role).toBe("staff");
+  });
+
+  test("staff can still take a role from someone with an unconfirmed email", async () => {
+    const target = await createUser(t, { emailVerified: false, role: "staff" });
+    signInAs(await createUser(t, { role: "staff" }));
+    await t.mutation(api.profiles.updateUserRole, {
+      userId: target._id,
+      role: "user",
+    });
+    expect((await getProfile(t, target._id))?.role).toBe("user");
   });
 
   test("staff cannot make anyone a super admin", async () => {
@@ -266,5 +299,106 @@ describe("promoteSelfToSuperAdmin", () => {
     await expect(
       t.mutation(api.profiles.promoteSelfToSuperAdmin, {})
     ).rejects.toThrow("Email must be verified");
+  });
+});
+
+describe("invites and unconfirmed emails", () => {
+  async function invite(email: string, role: "staff" | "super_admin") {
+    signInAs(await createUser(t, { role: "super_admin" }));
+    await t.mutation(api.profiles.inviteToRole, { email, role });
+  }
+  const pendingInvites = () =>
+    t.run(async (ctx) => ctx.db.query("role_invites").collect());
+
+  test("a photo or a profile save doesn't claim one", async () => {
+    await invite("boss@flik.test", "super_admin");
+    const stranger = await createUser(t, {
+      email: "boss@flik.test",
+      emailVerified: false,
+      profile: false,
+    });
+    signInAs(stranger);
+    const storageId = await t.run(async (ctx) =>
+      ctx.storage.store(new Blob(["photo"]))
+    );
+    await t.mutation(api.profiles.setAvatar, { storageId });
+    expect((await getProfile(t, stranger._id))?.role).toBe("user");
+    expect(await t.query(api.profiles.hasRoleInvite, {})).toBe(false);
+    expect(await pendingInvites()).toHaveLength(1);
+  });
+
+  test("a confirmed email claims it, and both records agree", async () => {
+    await invite("new@flik.test", "staff");
+    const person = await createUser(t, {
+      email: "new@flik.test",
+      profile: false,
+    });
+    signInAs(person);
+    const storageId = await t.run(async (ctx) =>
+      ctx.storage.store(new Blob(["photo"]))
+    );
+    await t.mutation(api.profiles.setAvatar, { storageId });
+    expect((await getProfile(t, person._id))?.role).toBe("staff");
+    expect(await getBetterAuthRole(t, person._id)).toBe("staff");
+  });
+
+  test("someone invited after they joined can claim it", async () => {
+    const person = await createUser(t, { email: "old@flik.test" });
+    await invite("old@flik.test", "staff");
+    signInAs(person);
+    expect(await t.query(api.profiles.hasRoleInvite, {})).toBe(true);
+    await t.mutation(api.profiles.claimRoleInvite, {});
+    expect((await getProfile(t, person._id))?.role).toBe("staff");
+    expect(await getBetterAuthRole(t, person._id)).toBe("staff");
+    expect(await t.query(api.profiles.hasRoleInvite, {})).toBe(false);
+  });
+
+  test("a new role replaces a waiting invite", async () => {
+    const person = await createUser(t, {
+      email: "ex@flik.test",
+      role: "staff",
+    });
+    await invite("ex@flik.test", "staff");
+    await t.mutation(api.profiles.updateUserRole, {
+      role: "user",
+      userId: person._id,
+    });
+    expect(await pendingInvites()).toHaveLength(0);
+  });
+
+  test("staff can't change or cancel a super admin invite", async () => {
+    await invite("boss@flik.test", "super_admin");
+    signInAs(await createUser(t, { role: "staff" }));
+    await expect(
+      t.mutation(api.profiles.inviteToRole, {
+        email: "boss@flik.test",
+        role: "staff",
+      })
+    ).rejects.toThrow("Only a super admin");
+    await expect(
+      t.mutation(api.profiles.revokeInvite, { email: "boss@flik.test" })
+    ).rejects.toThrow("Only a super admin");
+    expect((await pendingInvites())[0].role).toBe("super_admin");
+  });
+});
+
+describe("store owners", () => {
+  test("a late onboarding answer doesn't lock them out of selling", async () => {
+    const owner = await createUser(t, { userType: "seller" });
+    await openStore(t, owner);
+    signInAs(owner);
+    await t.mutation(api.profiles.updateProfile, { userType: "buyer" });
+    expect((await getProfile(t, owner._id))?.userType).toBe("both");
+  });
+
+  test("one who is already locked out can sell again", async () => {
+    const owner = await createUser(t, { userType: "buyer" });
+    await openStore(t, owner);
+    signInAs(owner);
+    const access = await t.query(api.platform.getWorkspaceAccess, {});
+    expect(access?.canAccessSeller).toBe(true);
+    await expect(
+      t.mutation(api.products.createProduct, productArgs())
+    ).resolves.toBeDefined();
   });
 });

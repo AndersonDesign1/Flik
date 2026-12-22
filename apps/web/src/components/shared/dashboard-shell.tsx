@@ -8,6 +8,7 @@ import { NotificationDropdown } from "@/components/dashboard/notification-dropdo
 import type { SearchRole } from "@/components/shared/command-palette";
 import { CommandPalette } from "@/components/shared/command-palette";
 import { DemoBanner } from "@/components/shared/demo-banner";
+import { RoleInviteClaimer } from "@/components/shared/role-invite-claimer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -91,6 +92,7 @@ function DashboardContent({
 
   return (
     <NotificationsProvider>
+      <RoleInviteClaimer />
       <SidebarProvider>
         {sidebar}
         <SidebarInset>

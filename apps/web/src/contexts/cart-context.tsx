@@ -6,28 +6,18 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
-
-// Saved so the cart survives logging in and the trip to Bachs checkout.
-const STORAGE_KEY = "flik-cart";
-
-function readStoredCart(): CartItem[] {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-export interface CartItem {
-  id: string;
-  image?: string;
-  name: string;
-  price: number;
-  seller: string;
-}
+import type { CartItem } from "@/lib/cart-storage";
+import {
+  CART_STORAGE_KEY,
+  changeCart,
+  parseCart,
+  readCart,
+  withItem,
+  withoutItem,
+} from "@/lib/cart-storage";
 
 interface CartContextType {
   addItem: (item: CartItem) => void;
@@ -43,35 +33,45 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const shown = useRef<CartItem[]>([]);
 
-  useEffect(() => {
-    setItems(readStoredCart());
-    setLoaded(true);
+  const show = useCallback((next: CartItem[]) => {
+    shown.current = next;
+    setItems(next);
   }, []);
 
+  // Saved so the cart survives logging in and the trip to Bachs checkout, and
+  // followed so a change in one tab shows in the others.
   useEffect(() => {
-    if (loaded) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    }
-  }, [items, loaded]);
-
-  const addItem = useCallback((item: CartItem) => {
-    setItems((prev) => {
-      if (prev.some((i) => i.id === item.id)) {
-        return prev;
+    show(readCart(localStorage) ?? []);
+    const onStorage = (event: StorageEvent) => {
+      // A null key means everything was cleared.
+      if (event.key === CART_STORAGE_KEY || event.key === null) {
+        show(parseCart(event.newValue));
       }
-      return [...prev, item];
-    });
-  }, []);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [show]);
 
-  const removeItem = useCallback((id: string) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
-  }, []);
+  const change = useCallback(
+    (update: (current: CartItem[]) => CartItem[]) => {
+      show(changeCart(localStorage, shown.current, update));
+    },
+    [show]
+  );
 
-  const clearCart = useCallback(() => {
-    setItems([]);
-  }, []);
+  const addItem = useCallback(
+    (item: CartItem) => change((current) => withItem(current, item)),
+    [change]
+  );
+
+  const removeItem = useCallback(
+    (id: string) => change((current) => withoutItem(current, id)),
+    [change]
+  );
+
+  const clearCart = useCallback(() => change(() => []), [change]);
 
   const isInCart = useCallback(
     (id: string) => items.some((item) => item.id === id),

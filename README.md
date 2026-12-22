@@ -39,6 +39,7 @@ The tests run the real Convex queries and mutations against an in-memory backend
 - `convex/test/products.test.ts`: who can sell, product validation, file ownership, and that drafts stay private
 - `convex/test/stores.test.ts`: store creation rules and the public store page (filters, sorting, paging)
 - `convex/test/platform.test.ts`: which workspaces each role sees, and that admin data is locked to the right roles
+- `convex/test/guard.test.ts`: staff can't ban, edit or log out a super admin
 - `convex/test/payments.test.ts` and `convex/lib/bachs.test.ts`: checkout rules, webhook handling (repeats, wrong amounts, unknown orders), who can download a file, fees and webhook signatures
 - `src/proxy.test.ts` and `src/lib/auth-permissions.test.ts`: login redirects, and what staff can do through Better Auth
 
@@ -53,8 +54,10 @@ Checkout runs on [Bachs](https://docs.bachs.io) Connect, in sandbox (test) mode.
 How a purchase works:
 
 1. `/checkout` calls `startCheckout`. It saves a pending order, using prices from the database and never from the browser, then creates the Bachs checkout and sends the buyer there.
-2. Bachs calls `POST /bachs/webhook` on the Convex site URL. `convex/http.ts` checks the signature, then `handleBachsEvent` marks the order paid once the amount and currency match, and adds the products to the buyer's library. Each event is handled once.
+2. Bachs calls `POST /bachs/webhook` on the Convex site URL. `convex/http.ts` checks the signature, then `handleBachsEvent` marks the order paid once the amount and currency match, and adds the products to the buyer's library. Each event is handled once, except a payment that doesn't match its order: that one is flagged, answered with a `500` and tried again when Bachs resends it.
 3. Bachs sends the buyer back to `/order/success`. That page also asks Bachs for the checkout status, in case the webhook is late.
+
+A buyer can still be charged twice in one case: a bank transfer sent just before a checkout expires can arrive after they've paid on a new one. Bachs can't cancel a checkout or refund every payment method, so nothing is refunded automatically. The order is flagged instead, and the buyer is told. List flagged orders with `bunx convex run payments:listPaymentsToReview`.
 
 Sellers add their bank on `/dashboard/payouts`, which creates their Bachs connected account (Nigeria only for now). A store without one can still give away free products, but can't take payments.
 
