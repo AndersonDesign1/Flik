@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { authClient } from "@/lib/auth-client";
+import { getErrorMessage } from "@/lib/error-message";
 import { createLatest } from "@/lib/latest";
 import { getRolePresentation } from "@/lib/roles";
 import { api } from "../../../convex/_generated/api";
@@ -957,9 +958,7 @@ export function AuthAdminConsole() {
                   await confirmation.run();
                   setConfirmation(null);
                 } catch (error) {
-                  toast.error(
-                    error instanceof Error ? error.message : "Action failed"
-                  );
+                  toast.error(getErrorMessage(error, "Action failed"));
                 } finally {
                   setIsConfirming(false);
                 }

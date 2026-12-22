@@ -669,6 +669,21 @@ export const updateUserRole = mutation({
       throw new Error("Only super admins can modify super admin accounts");
     }
 
+    // Until the email is confirmed, the account may not belong to the person
+    // it names, so staff can take a role away from it but not give it one.
+    // Super admins can: they can confirm an email by hand too.
+    const target = await getPerson(ctx, args.userId);
+    if (
+      actorRole !== "super_admin" &&
+      getRoleLevel(args.role) > getRoleLevel(targetRole) &&
+      !target?.emailVerified
+    ) {
+      throw new ConvexError({
+        code: "EMAIL_NOT_VERIFIED",
+        message: "They need to confirm their email before they get this role.",
+      });
+    }
+
     await ctx.db.patch(targetProfile._id, {
       role: args.role,
       updatedAt: Date.now(),
@@ -677,7 +692,6 @@ export const updateUserRole = mutation({
 
     // The new role replaces any invite still waiting, or the person could
     // claim it and undo this. Staff can't touch a super admin invite.
-    const target = await getPerson(ctx, args.userId);
     const invite = target ? await findInvite(ctx, target.email) : null;
     if (
       invite &&

@@ -45,6 +45,37 @@ describe("updateUserRole", () => {
     expect(await getBetterAuthRole(t, target._id)).toBe("staff");
   });
 
+  test("staff can't give a role to someone with an unconfirmed email", async () => {
+    const target = await createUser(t, { emailVerified: false });
+
+    signInAs(await createUser(t, { role: "staff" }));
+    await expect(
+      t.mutation(api.profiles.updateUserRole, {
+        userId: target._id,
+        role: "staff",
+      })
+    ).rejects.toThrow("confirm their email");
+    expect((await getProfile(t, target._id))?.role).toBe("user");
+    expect(await getBetterAuthRole(t, target._id)).not.toBe("staff");
+
+    signInAs(await createUser(t, { role: "super_admin" }));
+    await t.mutation(api.profiles.updateUserRole, {
+      userId: target._id,
+      role: "staff",
+    });
+    expect((await getProfile(t, target._id))?.role).toBe("staff");
+  });
+
+  test("staff can still take a role from someone with an unconfirmed email", async () => {
+    const target = await createUser(t, { emailVerified: false, role: "staff" });
+    signInAs(await createUser(t, { role: "staff" }));
+    await t.mutation(api.profiles.updateUserRole, {
+      userId: target._id,
+      role: "user",
+    });
+    expect((await getProfile(t, target._id))?.role).toBe("user");
+  });
+
   test("staff cannot make anyone a super admin", async () => {
     const staff = await createUser(t, { role: "staff" });
     const target = await createUser(t);
