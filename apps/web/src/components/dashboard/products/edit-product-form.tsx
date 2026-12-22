@@ -600,14 +600,14 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
               </AlertDialogContent>
             </AlertDialog>
             <Button
-              aria-busy={isSubmitting}
+              aria-busy={isSubmitting || isUploading}
               disabled={isSubmitting || isUploading}
               type="submit"
             >
-              {isSubmitting ? (
+              {isSubmitting || isUploading ? (
                 <Loader2 aria-hidden className="size-4 animate-spin" />
               ) : null}
-              {isUploading ? "Uploading files…" : "Save changes"}
+              Save changes
             </Button>
           </>
         }

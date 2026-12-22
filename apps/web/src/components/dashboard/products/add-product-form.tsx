@@ -547,14 +547,14 @@ export function AddProductForm() {
               Save draft
             </Button>
             <Button
-              aria-busy={isSubmitting}
+              aria-busy={isSubmitting || isUploading}
               disabled={isSubmitting || isSavingDraft || isUploading}
               type="submit"
             >
-              {isSubmitting ? (
+              {isSubmitting || isUploading ? (
                 <Loader2 aria-hidden className="size-4 animate-spin" />
               ) : null}
-              {isUploading ? "Uploading files…" : "Publish"}
+              Publish
             </Button>
           </>
         }

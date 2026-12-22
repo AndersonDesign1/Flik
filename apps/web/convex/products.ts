@@ -2,7 +2,7 @@ import { paginationOptsValidator } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { authComponent } from "./auth";
-import type { MutationCtx } from "./lib/functions";
+import type { MutationCtx, QueryCtx } from "./lib/functions";
 import { mutation, query } from "./lib/functions";
 import { getPerson } from "./lib/people";
 import { slugForRealm } from "./lib/realm";
@@ -844,6 +844,18 @@ const catalogProductValidator = v.object({
   storeName: v.string(),
 });
 
+/** Whether someone's store can take an order, as checkout decides it. */
+async function hasOpenStore(ctx: QueryCtx, ownerId: string) {
+  const [owner, store] = await Promise.all([
+    getPerson(ctx, ownerId),
+    ctx.db
+      .query("stores")
+      .withIndex("by_owner_id", (q) => q.eq("ownerId", ownerId))
+      .first(),
+  ]);
+  return owner !== null && store?.status === "active";
+}
+
 /** Today's prices for a cart. Anything no longer for sale is left out. */
 export const getCartPrices = query({
   args: { productIds: v.array(v.string()) },
@@ -855,8 +867,15 @@ export const getCartPrices = query({
         return productId ? ctx.db.get(productId) : null;
       })
     );
+    const sellerIds = [
+      ...new Set(products.flatMap((product) => product?.userId ?? [])),
+    ];
+    const open = await Promise.all(
+      sellerIds.map((sellerId) => hasOpenStore(ctx, sellerId))
+    );
+    const openSellers = new Set(sellerIds.filter((_id, index) => open[index]));
     return products.flatMap((product) =>
-      product?.status === "active"
+      product?.status === "active" && openSellers.has(product.userId)
         ? [{ price: product.price, productId: product._id }]
         : []
     );

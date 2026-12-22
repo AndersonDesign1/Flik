@@ -339,6 +339,27 @@ describe("prices", () => {
       })
     ).toEqual([{ price: 15, productId }]);
   });
+
+  test("nothing from a closed store can be bought", async () => {
+    const productId = await t.mutation(
+      api.products.createProduct,
+      productArgs()
+    );
+    const prices = () =>
+      t.query(api.products.getCartPrices, { productIds: [productId] });
+    expect(await prices()).toHaveLength(1);
+
+    await t.run(async (ctx) => {
+      const store = await ctx.db
+        .query("stores")
+        .withIndex("by_owner_id", (q) => q.eq("ownerId", seller._id))
+        .first();
+      if (store) {
+        await ctx.db.patch(store._id, { status: "draft" });
+      }
+    });
+    expect(await prices()).toEqual([]);
+  });
 });
 
 describe("publishing needs a store", () => {
