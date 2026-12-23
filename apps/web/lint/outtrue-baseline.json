@@ -8,7 +8,6 @@
     "src/app/(storefront)/how-it-works/page.tsx": 2,
     "src/app/(storefront)/p/[slug]/page.tsx": 2,
     "src/app/(storefront)/pricing/page.tsx": 2,
-    "src/app/(storefront)/search/page.tsx": 1,
     "src/app/sell/(workspace)/analytics/loading.tsx": 4,
     "src/app/sell/(workspace)/customers/loading.tsx": 2,
     "src/app/sell/(workspace)/loading.tsx": 4,
@@ -55,7 +54,6 @@
   "outtrue/logical-properties": {
     "src/app/(storefront)/order/success/page.tsx": 1,
     "src/app/(storefront)/p/[slug]/page.tsx": 1,
-    "src/app/(storefront)/search/page.tsx": 3,
     "src/components/auth/forgot-password-form.tsx": 2,
     "src/components/auth/oauth-buttons.tsx": 2,
     "src/components/cart/cart-button.tsx": 1,
@@ -150,7 +148,6 @@
     "src/app/(storefront)/layout.tsx": 1,
     "src/app/(storefront)/p/[slug]/page.tsx": 6,
     "src/app/(storefront)/pricing/page.tsx": 2,
-    "src/app/(storefront)/search/page.tsx": 4,
     "src/components/dashboard/products/data-table.tsx": 3,
     "src/components/dashboard/recent-sales.tsx": 3,
     "src/components/dev/role-switcher.tsx": 4,
@@ -180,7 +177,6 @@
   },
   "outtrue/semantic-tokens-only": {
     "src/app/(storefront)/cart/page.tsx": 1,
-    "src/app/(storefront)/search/page.tsx": 14,
     "src/components/dev/role-switcher.tsx": 3,
     "src/components/marketing/feature-grid.tsx": 22,
     "src/components/shared/data-table-toolbar.tsx": 1
@@ -192,7 +188,6 @@
     "src/app/(storefront)/cart/page.tsx": 1,
     "src/app/(storefront)/checkout/page.tsx": 1,
     "src/app/(storefront)/order/success/page.tsx": 1,
-    "src/app/(storefront)/search/page.tsx": 2,
     "src/components/admin/invite-role-dialog.tsx": 1,
     "src/components/auth/forgot-password-form.tsx": 9,
     "src/components/auth/impersonation-banner.tsx": 1,
@@ -222,7 +217,6 @@
     "src/app/(storefront)/order/success/page.tsx": 2,
     "src/app/(storefront)/p/[slug]/page.tsx": 1,
     "src/app/(storefront)/pricing/page.tsx": 4,
-    "src/app/(storefront)/search/page.tsx": 2,
     "src/app/sell/(workspace)/feedback/page.tsx": 1,
     "src/app/staff/users/page.tsx": 1,
     "src/components/auth/forgot-password-form.tsx": 3,

@@ -752,6 +752,20 @@ export const deleteProduct = mutation({
 /** Products shown on a category page at most, best sellers first. */
 const CATALOG_LIMIT = 48;
 
+/** Longest search text that is matched; anything past it is ignored. */
+const CATALOG_SEARCH_LIMIT = 100;
+const WHITESPACE_RUN = /\s+/u;
+
+/** Whether every word searched for appears somewhere in what a buyer can see. */
+function matchesSearch(search: string, fields: string[]) {
+  const text = fields.join(" ").toLowerCase();
+  return search
+    .slice(0, CATALOG_SEARCH_LIMIT)
+    .toLowerCase()
+    .split(WHITESPACE_RUN)
+    .every((word) => text.includes(word));
+}
+
 const catalogProductValidator = v.object({
   _id: v.id("products"),
   category: v.string(),
@@ -766,10 +780,15 @@ const catalogProductValidator = v.object({
 
 /**
  * What buyers can browse: published products from open stores, with how
- * many there are in each category. Pass a category to list only that one.
+ * many there are in each category. Pass a category to list only that one,
+ * and search text to match product names, store names, tags and categories.
+ * The counts always cover the whole catalogue.
  */
 export const listCatalog = query({
-  args: { category: v.optional(v.string()) },
+  args: {
+    category: v.optional(v.string()),
+    search: v.optional(v.string()),
+  },
   returns: v.object({
     counts: v.record(v.string(), v.number()),
     products: v.array(catalogProductValidator),
@@ -797,7 +816,15 @@ export const listCatalog = query({
       listed.flatMap((product) => {
         const category = catalogCategory(product.category);
         counts[category] = (counts[category] ?? 0) + 1;
-        return wanted && category !== wanted ? [] : [{ product, store }];
+        const hidden =
+          (wanted !== undefined && category !== wanted) ||
+          !matchesSearch(args.search ?? "", [
+            product.name,
+            store.name,
+            category,
+            ...product.tags,
+          ]);
+        return hidden ? [] : [{ product, store }];
       })
     );
 
