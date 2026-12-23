@@ -1,0 +1,73 @@
+/* A shelf on the violet wall: products stand on its front edge, labels sit on
+   the edge itself. Shared by the first and the last section. */
+.wall {
+  --rail: 96px;
+  position: relative;
+  background:
+    linear-gradient(transparent, var(--shelf-lit)) 0 calc(100% - var(--rail)) /
+    100% 92px no-repeat,
+    radial-gradient(60% 70% at 32% 26%, var(--shelf-lit), transparent 75%),
+    var(--shelf);
+  isolation: isolate;
+}
+
+.wall::after {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: var(--rail);
+  content: "";
+  background: var(--violet-800);
+  border-top: 3px solid var(--violet-400);
+}
+
+/* The pictures have air around the product. Its feet are 82% of the way down,
+   so the rest hangs over the edge and it stands on the shelf, not above it. */
+.stand {
+  width: 124%;
+  margin-inline: -12%;
+  margin-bottom: calc(-0.18 * 124% + 6px);
+}
+
+.rail {
+  position: relative;
+  display: grid;
+  align-items: center;
+  height: var(--rail);
+}
+
+/* Set down one after the other as the page opens. Plain CSS, so it needs no
+   script and always ends with the product in place. */
+@media (prefers-reduced-motion: no-preference) {
+  .put {
+    animation: put 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--n) * 70ms);
+  }
+}
+
+@keyframes put {
+  from {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+}
+
+/* The row of products. Narrow windows show two and swipe along the rest. */
+.row {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+@supports (scrollbar-width: none) {
+  .row {
+    scrollbar-width: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .row {
+    justify-content: center;
+    overflow: visible;
+  }
+}

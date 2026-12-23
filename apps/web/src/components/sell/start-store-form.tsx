@@ -17,25 +17,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { forgetClaimedName, readClaimedName } from "@/lib/claimed-name";
+import { slugify } from "@/lib/slugify";
 import { api } from "../../../convex/_generated/api";
 
 const DESCRIPTION_MAX = 280;
-const SLUG_DROP = /[^a-z0-9\s-]/gu;
-const SLUG_SPACES = /\s+/gu;
-const SLUG_DASHES = /-+/gu;
-const SLUG_EDGES = /^-|-$/gu;
-
-/** "Studio North!" becomes "studio-north", the store's web address. */
-export function slugify(input: string) {
-  return input
-    .trim()
-    .toLowerCase()
-    .replace(SLUG_DROP, "")
-    .replace(SLUG_SPACES, "-")
-    .replace(SLUG_DASHES, "-")
-    .replace(SLUG_EDGES, "");
-}
-
 interface Draft {
   description: string;
   name: string;
@@ -73,11 +59,11 @@ export function StartStoreForm() {
   const myStore = useQuery(api.stores.getMyStore);
   const createStore = useMutation(api.stores.createStore);
   const router = useRouter();
-  const [draft, setDraft] = useState<Draft>({
+  const [draft, setDraft] = useState<Draft>(() => ({
     description: "",
-    name: "",
+    name: readClaimedName(),
     slug: "",
-  });
+  }));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const fields = {
@@ -146,6 +132,7 @@ export function StartStoreForm() {
         name: draft.name.trim(),
         slug: slug || undefined,
       });
+      forgetClaimedName();
       toast.success("Your store is open");
       router.push("/sell");
       router.refresh();

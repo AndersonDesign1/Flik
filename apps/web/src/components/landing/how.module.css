@@ -1,0 +1,844 @@
+/* From file to first sale: words on one side, one long shelf on the other. */
+.story {
+  --beat-line: 0.8;
+  --stage: max(19rem, 50svh);
+}
+
+.title {
+  padding: 4rem 1.25rem 2rem;
+}
+
+.scene {
+  position: sticky;
+  top: 4rem;
+  z-index: 1;
+}
+
+.stage {
+  position: relative;
+  height: var(--stage);
+  contain: strict;
+  container-type: size;
+  overflow: clip;
+}
+
+.steps {
+  padding: 2.5rem 1.25rem 0;
+}
+
+.step {
+  min-height: 52svh;
+}
+
+.step:last-child {
+  min-height: 34svh;
+}
+
+/* The words stay beside their picture until the next step pushes them on, so
+   there is never a picture with nothing to read. */
+.words {
+  position: sticky;
+  top: calc(4rem + var(--stage) + 2.5rem);
+  padding-bottom: 2.5rem;
+  transition: color 200ms ease-out;
+}
+
+.waiting .words {
+  color: color-mix(in srgb, var(--tint-foreground) 68%, var(--shelf-muted));
+}
+
+@media (min-width: 768px) {
+  .story {
+    --beat-line: 0.62;
+    --stage: min(100dvh - 6rem, 42rem, 58vw);
+
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+    column-gap: clamp(2rem, 4vw, 4rem);
+    max-width: 80rem;
+    padding: 0 1.25rem;
+    margin-inline: auto;
+  }
+
+  .title {
+    padding: 5rem 0 0;
+  }
+
+  .scene {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    padding: 1rem 0;
+  }
+
+  /* Held in the middle of the window, under the bar. */
+  .stage {
+    position: sticky;
+    top: calc(4rem + (100dvh - 4rem - var(--stage)) / 2);
+    border-radius: var(--radius-2xl);
+  }
+
+  .steps {
+    grid-row: 2;
+    grid-column: 1;
+    padding: clamp(4rem, 100dvh - 34rem, 26rem) 0 0;
+  }
+
+  .step {
+    min-height: 82dvh;
+  }
+
+  .step:last-child {
+    min-height: 62dvh;
+  }
+
+  .words {
+    top: 42dvh;
+  }
+}
+
+@media (min-width: 1024px) {
+  .story {
+    padding: 0 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .words {
+    transition: none;
+  }
+}
+
+/* ---------- The shelf ----------
+   Everything on it is drawn in one unit, --u, so it scales as one picture. The
+   drawing is 680 by 620 units, or 400 by 430 where there is less room. */
+.world,
+.board {
+  --w: 680;
+  --h: 620;
+  --board: calc(var(--u) * 64);
+  --text: calc(var(--u) * 15);
+  --kit: 520;
+  --kit-a: 204;
+  --kit-b: -90;
+  --kit-c: -104;
+  --tag-at: 76%;
+  --tag: 1;
+  --u: min(100cqw / var(--w), 100cqh / var(--h));
+}
+
+/* Four stops long. Its resting place is the last one. */
+.world {
+  position: absolute;
+  inset: 0 0 var(--board) -300cqw;
+  display: flex;
+  width: 400cqw;
+  font-size: var(--text);
+  line-height: 1.35;
+  color: var(--gray-900);
+}
+
+.board {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--board);
+  background: var(--violet-800);
+  border-top: 3px solid var(--violet-400);
+}
+
+.stop {
+  --left: calc((100cqw - var(--u) * var(--w)) / 2);
+
+  position: relative;
+  flex: none;
+  width: 100cqw;
+  background: var(--tint-violet);
+}
+
+.stop:nth-child(2) {
+  background: var(--violet-300);
+}
+
+.stop:nth-child(3) {
+  background: var(--violet-700);
+}
+
+.stop:nth-child(4) {
+  background: var(--violet-950);
+}
+
+/* ---------- What stands on it ---------- */
+.kit {
+  position: absolute;
+  bottom: calc(var(--u) * var(--kit) * -0.172 + 5px);
+  left: calc(var(--left) + var(--u) * var(--kit-a));
+  z-index: 2;
+  width: calc(var(--u) * var(--kit));
+  height: calc(var(--u) * var(--kit));
+}
+
+.stop:nth-child(3) .kit {
+  left: calc(var(--left) + var(--u) * var(--kit-b));
+}
+
+.stop:nth-child(4) .kit {
+  left: calc(var(--left) + var(--u) * var(--kit-c));
+}
+
+/* Its shadow ends at the edge of the shelf. */
+.box {
+  width: 100%;
+  height: 100%;
+  clip-path: inset(0 0 calc(17.2% - 5px));
+}
+
+.card {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--left) + var(--u) * 20);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--u) * 288);
+  padding: calc(var(--u) * 24);
+  background: var(--gray-0);
+  border-radius: calc(var(--u) * 18) calc(var(--u) * 18) 0 0;
+  box-shadow: 0 -2px 40px rgb(46 20 98 / 0.16);
+}
+
+.heading {
+  font-family: var(--font-bricolage), sans-serif;
+  font-size: calc(var(--u) * 27);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.line {
+  display: flex;
+  gap: 0.75em;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+  color: var(--gray-700);
+}
+
+.line > :last-child {
+  white-space: nowrap;
+}
+
+.strong {
+  font-weight: 600;
+  color: var(--gray-900);
+}
+
+.button {
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--u) * 46);
+  font-weight: 600;
+  color: var(--gray-0);
+  white-space: nowrap;
+  background: var(--violet-600);
+  border-radius: calc(var(--u) * 9);
+}
+
+.button svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+/* The file */
+.file {
+  --fold: calc(var(--f) * 38);
+  --f: var(--u);
+
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: calc(var(--f) * 150);
+  height: calc(var(--f) * 188);
+  padding: calc(var(--f) * 14);
+  background: var(--gray-0);
+  border-radius: calc(var(--f) * 9);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--fold)) 0,
+    100% var(--fold),
+    100% 100%,
+    0 100%
+  );
+}
+
+.file::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--fold);
+  height: var(--fold);
+  content: "";
+  background: var(--violet-300);
+  border-radius: 0 0 0 calc(var(--f) * 7);
+}
+
+.file svg {
+  width: calc(var(--f) * 62);
+  height: calc(var(--f) * 62);
+  margin: calc(var(--f) * -5);
+  color: var(--violet-600);
+}
+
+.file span {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: calc(var(--f) * 13.5);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.dropped {
+  bottom: 0;
+  left: calc(var(--left) + var(--u) * 424);
+  z-index: 4;
+}
+
+.upload {
+  gap: calc(var(--u) * 15);
+  height: calc(var(--u) * 440);
+}
+
+.drop {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(var(--u) * 11);
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.9em;
+  background: var(--violet-100);
+  border-radius: calc(var(--u) * 12);
+}
+
+.hint {
+  position: absolute;
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: calc(1em / 0.9);
+  color: var(--gray-700);
+  opacity: 0;
+}
+
+.zone {
+  width: calc(var(--u) * 75);
+  height: calc(var(--u) * 94);
+}
+
+.bar {
+  width: 76%;
+  height: calc(var(--u) * 6);
+  overflow: hidden;
+  background: var(--violet-300);
+  border-radius: 99px;
+}
+
+.bar s {
+  display: block;
+  height: 100%;
+  background: var(--violet-600);
+  transform-origin: 0 50%;
+}
+
+/* The price */
+.pricing {
+  gap: calc(var(--u) * 11);
+}
+
+.amount {
+  display: flex;
+  margin-bottom: calc(var(--u) * 22);
+  overflow: hidden;
+  font-family: var(--font-bricolage), sans-serif;
+  font-size: calc(var(--u) * 124);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+/* The tag hangs from the kit's top corner. */
+.hang {
+  --t: calc(var(--u) * var(--tag));
+
+  position: absolute;
+  top: 12.6%;
+  left: var(--tag-at);
+  width: calc(var(--t) * 132);
+  margin-left: calc(var(--t) * -66);
+  filter: drop-shadow(0 5px 10px rgb(30 20 56 / 0.28));
+  transform-origin: 50% 0;
+  perspective: 700px;
+}
+
+.hang::before {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  width: calc(var(--t) * 9);
+  height: calc(var(--t) * 50);
+  margin-left: calc(var(--t) * -4.5);
+  content: "";
+  border: calc(var(--t) * 2) solid var(--gray-900);
+  border-radius: 99px;
+  clip-path: inset(0 0 12%);
+}
+
+.tag {
+  position: relative;
+  height: calc(var(--t) * 132);
+  margin-top: calc(var(--t) * 32);
+  transform: rotateY(180deg);
+  transform-style: preserve-3d;
+}
+
+.tag > span {
+  position: absolute;
+  inset: 0;
+  padding: calc(var(--t) * 32) calc(var(--t) * 6) 0;
+  font-size: calc(var(--t) * 13);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  text-align: center;
+  background: var(--gray-0);
+  clip-path: polygon(24% 0, 76% 0, 100% 22%, 100% 100%, 0 100%, 0 22%);
+  mask: radial-gradient(
+    circle at 50% calc(var(--t) * 15),
+    transparent calc(var(--t) * 5),
+    black calc(var(--t) * 6)
+  );
+  backface-visibility: hidden;
+}
+
+.tag > .sold {
+  color: var(--gray-0);
+  background: var(--violet-600);
+  transform: rotateY(180deg);
+}
+
+.tag b {
+  display: block;
+  font-family: var(--font-bricolage), sans-serif;
+  font-size: calc(var(--t) * 46);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+/* The store */
+.window {
+  left: calc(var(--left) + var(--u) * 16);
+  z-index: 1;
+  width: calc(var(--u) * 648);
+  height: calc(var(--u) * 460);
+  padding: 0;
+  overflow: hidden;
+}
+
+.address {
+  display: flex;
+  flex: none;
+  gap: calc(var(--u) * 10);
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--u) * 56);
+  padding: 0 calc(var(--u) * 8) 0 calc(var(--u) * 22);
+  font-family: var(--font-geist-mono), monospace;
+}
+
+.url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.copy {
+  position: relative;
+  flex: none;
+  width: calc(var(--u) * 116);
+  height: calc(var(--u) * 40);
+  overflow: hidden;
+  font-family: var(--font-geist-sans), sans-serif;
+  font-weight: 500;
+  color: var(--gray-0);
+  background: var(--gray-900);
+  border-radius: calc(var(--u) * 9);
+}
+
+.copy > span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+  justify-content: center;
+}
+
+.copy > .copied {
+  background: var(--violet-600);
+}
+
+.page {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1.1fr 1fr;
+  min-height: 0;
+}
+
+.alcove {
+  background: var(--tint-violet);
+}
+
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 12);
+  min-width: 0;
+  padding: calc(var(--u) * 26) calc(var(--u) * 24);
+}
+
+.shop {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  margin-bottom: auto;
+  overflow: hidden;
+  -webkit-line-clamp: 4;
+  font-family: var(--font-bricolage), sans-serif;
+  font-size: calc(var(--u) * 42);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+/* The link. At rest it is the address bar of the customer's phone. */
+.link {
+  position: absolute;
+  z-index: 5;
+  visibility: hidden;
+  height: calc(var(--u) * 38);
+  padding: 0 calc(var(--u) * 16);
+  font-family: var(--font-geist-mono), monospace;
+  line-height: calc(var(--u) * 38);
+  white-space: nowrap;
+  background: var(--gray-0);
+  border-radius: 99px;
+  box-shadow: var(--shadow-md);
+}
+
+/* The customer's phone */
+.phone {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--left) + var(--u) * 392);
+  z-index: 3;
+  width: calc(var(--u) * 266);
+  height: calc(var(--u) * 536);
+  padding: calc(var(--u) * 9);
+  background: var(--gray-950);
+  border-radius: calc(var(--u) * 42);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.26);
+}
+
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(var(--u) * 14) calc(var(--u) * 14) 0;
+  overflow: hidden;
+  background: var(--gray-0);
+  border-radius: calc(var(--u) * 33);
+}
+
+.bubble {
+  flex: none;
+  height: calc(var(--u) * 36);
+  padding: 0 calc(var(--u) * 10);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: calc(var(--u) * 12.6);
+  line-height: calc(var(--u) * 36);
+  text-align: center;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  background: var(--gray-100);
+  border-radius: 99px;
+}
+
+.views {
+  position: relative;
+  flex: 1;
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 10);
+  padding: calc(var(--u) * 12) 0 calc(var(--u) * 24);
+}
+
+.buy {
+  visibility: hidden;
+}
+
+.thumb {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--tint-violet);
+  border-radius: calc(var(--u) * 12);
+}
+
+.thumb img {
+  width: 100%;
+  height: auto;
+  scale: 1.02;
+}
+
+.field {
+  display: flex;
+  flex: none;
+  gap: 0.5em;
+  align-items: center;
+  height: calc(var(--u) * 42);
+  padding: 0 calc(var(--u) * 11);
+  color: var(--gray-600);
+  border: 1px solid var(--gray-200);
+  border-radius: calc(var(--u) * 9);
+}
+
+.field svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.paid {
+  align-items: center;
+  text-align: center;
+}
+
+.paid .button {
+  align-self: stretch;
+  margin-top: auto;
+}
+
+.tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--u) * 54);
+  height: calc(var(--u) * 54);
+  margin-top: calc(var(--u) * 16);
+  color: var(--gray-0);
+  background: var(--violet-600);
+  border-radius: 50%;
+}
+
+.tick svg {
+  width: 48%;
+  height: 48%;
+}
+
+.got {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 10);
+  align-items: center;
+  align-self: stretch;
+  padding: calc(var(--u) * 14) calc(var(--u) * 6);
+  margin-top: calc(var(--u) * 8);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.86em;
+  background: var(--violet-100);
+  border-radius: calc(var(--u) * 12);
+}
+
+.slot {
+  position: relative;
+  width: calc(var(--u) * 90);
+  height: calc(var(--u) * 113);
+}
+
+.slot .file {
+  --f: calc(var(--u) * 0.6);
+}
+
+/* The customer's copy, before it leaves. Behind the kit, and never at rest. */
+.sent {
+  --f: calc(var(--u) * 0.74);
+
+  bottom: 0;
+  left: calc(var(--left) + var(--u) * (var(--kit-c) + var(--kit) * 0.5 - 56));
+  z-index: 1;
+  visibility: hidden;
+}
+
+/* Phones, narrow columns and short windows: the same shelf, closer up. */
+@container (max-width: 519px) or (max-height: 459px) {
+  .world,
+  .board {
+    --w: 400;
+    --h: 430;
+    --board: calc(var(--u) * 42);
+    --text: calc(var(--u) * 12.5);
+    --kit: 300;
+    --kit-a: 148;
+    --kit-b: -48;
+    --kit-c: -64;
+    --tag-at: 68%;
+    --tag: 0.58;
+  }
+
+  .card {
+    left: calc(var(--left) + var(--u) * 10);
+    width: calc(var(--u) * 196);
+    padding: calc(var(--u) * 14);
+    border-radius: calc(var(--u) * 14) calc(var(--u) * 14) 0 0;
+  }
+
+  .heading {
+    font-size: calc(var(--u) * 20);
+  }
+
+  .button {
+    height: calc(var(--u) * 36);
+  }
+
+  .file {
+    --f: calc(var(--u) * 0.68);
+  }
+
+  .file span {
+    font-size: calc(var(--f) * 15);
+  }
+
+  .dropped {
+    left: calc(var(--left) + var(--u) * 256);
+  }
+
+  .upload {
+    gap: calc(var(--u) * 10);
+    height: calc(var(--u) * 290);
+  }
+
+  .drop {
+    gap: calc(var(--u) * 8);
+  }
+
+  .zone {
+    width: calc(var(--u) * 51);
+    height: calc(var(--u) * 64);
+  }
+
+  .pricing {
+    gap: calc(var(--u) * 7);
+  }
+
+  .amount {
+    margin-bottom: calc(var(--u) * 8);
+    font-size: calc(var(--u) * 78);
+  }
+
+  .window {
+    left: calc(var(--left) + var(--u) * 8);
+    width: calc(var(--u) * 384);
+    height: calc(var(--u) * 312);
+    padding: 0;
+  }
+
+  .address {
+    gap: calc(var(--u) * 6);
+    height: calc(var(--u) * 44);
+    padding-left: calc(var(--u) * 14);
+  }
+
+  .copy {
+    width: calc(var(--u) * 88);
+    height: calc(var(--u) * 32);
+  }
+
+  .about {
+    padding: calc(var(--u) * 16) calc(var(--u) * 14);
+  }
+
+  .shop {
+    font-size: calc(var(--u) * 30);
+  }
+
+  .link {
+    height: calc(var(--u) * 30);
+    padding: 0 calc(var(--u) * 12);
+    line-height: calc(var(--u) * 30);
+  }
+
+  .phone {
+    left: calc(var(--left) + var(--u) * 194);
+    width: calc(var(--u) * 200);
+    height: calc(var(--u) * 376);
+    padding: calc(var(--u) * 7);
+    border-radius: calc(var(--u) * 30);
+  }
+
+  .screen {
+    padding: calc(var(--u) * 9) calc(var(--u) * 9) 0;
+    border-radius: calc(var(--u) * 23);
+  }
+
+  .bubble {
+    height: calc(var(--u) * 26);
+    padding: 0 calc(var(--u) * 4);
+    font-size: calc(var(--u) * 10.3);
+    line-height: calc(var(--u) * 26);
+  }
+
+  .view {
+    gap: calc(var(--u) * 7);
+    padding: calc(var(--u) * 8) 0 calc(var(--u) * 14);
+  }
+
+  .field {
+    height: calc(var(--u) * 32);
+  }
+
+  .tick {
+    width: calc(var(--u) * 38);
+    height: calc(var(--u) * 38);
+    margin-top: calc(var(--u) * 8);
+  }
+
+  .got {
+    gap: calc(var(--u) * 7);
+    padding: calc(var(--u) * 9) calc(var(--u) * 4);
+    margin-top: calc(var(--u) * 2);
+  }
+
+  .slot {
+    width: calc(var(--u) * 63);
+    height: calc(var(--u) * 79);
+  }
+
+  .slot .file {
+    --f: calc(var(--u) * 0.42);
+  }
+
+  .sent {
+    left: calc(var(--left) + var(--u) * (var(--kit-c) + var(--kit) * 0.5 - 51));
+  }
+}

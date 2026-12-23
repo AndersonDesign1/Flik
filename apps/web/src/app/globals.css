@@ -108,6 +108,18 @@
   --sidebar-ring: var(--violet-600);
   --glow-1: var(--violet-300);
   --glow-2: var(--violet-100);
+  /* The shop shelf on the home page. Fixed, so products sit on the same colours in both themes. */
+  --shelf: #6d28d9;
+  --shelf-lit: #8150ea;
+  --shelf-edge: #5b21b6;
+  --shelf-foreground: #ffffff;
+  --shelf-muted: #ebe4ff;
+  --tint-violet: #d8cbff;
+  --tint-peach: #ffd2b0;
+  --tint-pink: #f9bcd9;
+  --tint-blue: #bdd0ff;
+  --tint-sand: #e9d2b4;
+  --tint-foreground: #191918;
   --band: var(--gray-950);
   --band-foreground: var(--gray-50);
   --band-muted: var(--gray-400);
@@ -416,6 +428,17 @@
 }
 
 @theme inline {
+  --color-shelf: var(--shelf);
+  --color-shelf-lit: var(--shelf-lit);
+  --color-shelf-edge: var(--shelf-edge);
+  --color-shelf-foreground: var(--shelf-foreground);
+  --color-shelf-muted: var(--shelf-muted);
+  --color-tint-violet: var(--tint-violet);
+  --color-tint-peach: var(--tint-peach);
+  --color-tint-pink: var(--tint-pink);
+  --color-tint-blue: var(--tint-blue);
+  --color-tint-sand: var(--tint-sand);
+  --color-tint-foreground: var(--tint-foreground);
   --color-logo-front: var(--logo-front);
   --color-logo-back: var(--logo-back);
   --color-logo-back-on-brand: var(--logo-back-on-brand);

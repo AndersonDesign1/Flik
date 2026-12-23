@@ -1,0 +1,245 @@
+/* Cards off the same shelf, and the sign on the door. Both are objects, so
+   their colours stay put in either theme. */
+.layout {
+  display: grid;
+  gap: 40px;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+.door {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+}
+
+.sign {
+  width: 220px;
+  color: var(--foreground);
+  perspective: 900px;
+}
+
+.sign svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.board {
+  position: relative;
+  height: 96px;
+  margin-top: -6px;
+  transform-style: preserve-3d;
+}
+
+.board span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 6px;
+  font-size: 2.875rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--gray-0);
+  letter-spacing: -0.04em;
+  background: var(--gray-900);
+  border-radius: 16px;
+  /* Keeps its edge on a dark page. */
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2);
+  backface-visibility: hidden;
+}
+
+.board span + span {
+  background: var(--violet-600);
+  transform: rotateX(180deg);
+}
+
+.sign[data-open] .board {
+  transform: rotateX(180deg);
+}
+
+.card {
+  --ledge: 64px;
+  --size: 190px;
+  position: relative;
+  height: 220px;
+  color: var(--tint-foreground);
+  perspective: 1400px;
+}
+
+/* The whole card is the button. It lies over the faces and holds still. */
+.press {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.flip {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  backface-visibility: hidden;
+}
+
+.back {
+  visibility: hidden;
+  background: var(--gray-0);
+  border: 2px solid var(--violet-300);
+  transform: rotateY(180deg);
+}
+
+.card[data-open] .flip {
+  transform: rotateY(180deg);
+}
+
+.card[data-open] .back {
+  visibility: visible;
+}
+
+/* The product's feet are 82% of the way down its picture. */
+.stand {
+  position: absolute;
+  right: calc(var(--size) * -0.1);
+  bottom: calc(var(--ledge) - var(--size) * 0.18 + 4px);
+  width: var(--size);
+}
+
+.stand img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ledge {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  align-items: center;
+  height: var(--ledge);
+  padding-inline: 12px;
+  background: var(--violet-800);
+  border-top: 3px solid var(--violet-400);
+}
+
+.ledge p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  padding-inline: 14px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--gray-900);
+  background: var(--gray-0);
+  border-radius: 6px;
+}
+
+.ledge svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (min-width: 768px) {
+  .card {
+    --size: 232px;
+    height: 272px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  .door {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+@media (min-width: 1280px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+    gap: 72px;
+    align-items: center;
+  }
+
+  .door {
+    gap: 36px;
+  }
+
+  .sign {
+    width: 300px;
+  }
+
+  .board {
+    height: 132px;
+  }
+
+  .board span {
+    font-size: 4rem;
+  }
+
+  .card {
+    --size: 252px;
+    height: 292px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flip,
+  .board {
+    transition: transform 450ms cubic-bezier(0.45, 0.05, 0.2, 1);
+  }
+
+  /* The back stays readable until the turn away from it has finished. */
+  .back {
+    transition: visibility 0s 450ms;
+  }
+
+  .card[data-open] .back {
+    transition-delay: 0s;
+  }
+
+  @media (hover: hover) {
+    .card:hover .flip {
+      transform: rotateY(7deg);
+    }
+
+    .card[data-open]:hover .flip {
+      transform: rotateY(173deg);
+    }
+  }
+}
+
+/* No turning: the faces cross-fade. */
+@media (prefers-reduced-motion: reduce) {
+  .back {
+    opacity: 0;
+    transform: none;
+    transition:
+      opacity 150ms linear,
+      visibility 0s 150ms;
+  }
+
+  .front {
+    transition: opacity 150ms linear;
+  }
+
+  .card[data-open] .flip {
+    transform: none;
+  }
+
+  .card[data-open] .back {
+    opacity: 1;
+    transition-delay: 0s;
+  }
+
+  .card[data-open] .front {
+    opacity: 0;
+  }
+}
