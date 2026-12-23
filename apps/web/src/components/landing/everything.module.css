@@ -1,9 +1,7 @@
-/* A shop cabinet cut into the wall: one wood, one compartment per feature, and
-   a lit edge under each one that carries its label. */
+/* A shop cabinet cut into the wall. One wood throughout: what isn't on it is a
+   window in it, stands on it or hangs from it. */
 .cabinet {
-  --row: 296px;
-  --board: 44px;
-  --gap: 16px;
+  --gutter: 16px;
   position: relative;
   overflow: clip;
   color: var(--shelf-foreground);
@@ -11,54 +9,125 @@
   background: var(--violet-800);
 }
 
-.inside {
-  width: min(100% - 32px, 1280px);
-  padding: 64px 0 48px;
-  margin-inline: auto;
-}
-
-.grid {
+/* Twelve columns, and an edge column on each side for what runs off the page. */
+.wall {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--board) 12px;
+  grid-template-columns:
+    [full-start] minmax(var(--gutter), 1fr) [in-start] repeat(
+      12,
+      minmax(0, 106.6px)
+    )
+    [in-end] minmax(var(--gutter), 1fr) [full-end];
 }
 
-.box {
+.wall > * {
+  grid-column: in-start / in-end;
+}
+
+/* ---- The checkout film, and the words that lean over it ---- */
+
+.first {
   position: relative;
-  grid-column: 1 / -1;
+  z-index: 1;
+  padding-top: 56px;
+}
+
+.wall > .checkout {
+  position: relative;
+  grid-column: full-start / full-end;
+  aspect-ratio: 1;
+  margin-top: 28px;
+}
+
+.plate,
+.slip {
+  position: relative;
+  z-index: 1;
+  padding: 16px 18px 18px;
+  border-radius: 6px;
+  box-shadow: 0 18px 36px -12px rgb(30 20 56 / 0.5);
+}
+
+/* Leaves the film's own button clear. */
+.plate {
+  width: calc(100% - 68px);
+  margin-block: -64px -52px;
+}
+
+/* ---- Best sellers: the wood itself climbs, against a blue window ---- */
+
+.sales {
+  position: relative;
+  padding-top: 84px;
 }
 
 /* Light catches the front of every shelf, as on the hero's. */
-.box::after {
+.sales::after {
   position: absolute;
-  inset: 100% 0 auto;
+  inset: auto 0 0;
   height: 3px;
   content: "";
   background: var(--violet-400);
 }
 
-.label {
-  position: absolute;
-  top: calc(100% + 11px);
-  left: 12px;
-  line-height: 24px;
+.count {
+  padding-inline: var(--gutter);
 }
 
-.words {
+.total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+.stairs {
+  --base: 60px;
+  --rise: 108px;
+  --w: 150px;
   position: relative;
   z-index: 1;
-  padding: 20px 20px 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: end;
+  height: 316px;
+  margin-top: -28px;
+  clip-path: inset(-400px 0 0);
+}
+
+.step {
+  position: relative;
+  height: calc(var(--base) + var(--rise));
+  padding-top: 10px;
+  color: var(--shelf-foreground);
+  text-align: center;
+  background: var(--violet-800);
+  border-top: 3px solid var(--violet-400);
+  transform: translateY(calc((1 - var(--share)) * var(--rise)));
+}
+
+.step[data-best] {
+  background: var(--shelf);
+}
+
+.stairs li + li .step {
+  box-shadow: -1px 0 0 rgb(255 255 255 / 0.16);
 }
 
 /* The pictures have air around the product: its feet are 82% of the way down.
-   --w is the picture's width, and what holds it cuts it off at the floor. */
-.good {
+   --w is the picture's width. */
+.step img {
   position: absolute;
-  bottom: calc(var(--w) * -0.172);
+  bottom: calc(100% + 3px + var(--w) * -0.172);
+  left: calc(50% - var(--w) * var(--mid, 0.5));
   width: var(--w);
   max-width: none;
   height: auto;
   pointer-events: none;
+}
+
+.stairs > :first-child {
+  --mid: 0.56;
+  --w: 128px;
 }
 
 /* ---- Numbers ---- */
@@ -70,7 +139,7 @@
 
 .digit {
   height: 1.2em;
-  overflow: clip;
+  overflow: visible clip;
 }
 
 .reel {
@@ -79,218 +148,68 @@
   transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ---- The bottom edge ---- */
-.also {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  padding-top: calc(var(--board) + 20px);
-}
+/* ---- A discount code, and the tag it marks down ---- */
 
-.also li {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 56px;
-}
-
-.also > :first-child {
-  grid-column: 1 / -1;
-}
-
-/* ---- Checkout ---- */
-
-.checkout {
-  display: grid;
-  justify-items: center;
-}
-
-.leadWords {
-  width: 100%;
-}
-
-.can {
-  --w: 256px;
+.second {
   position: relative;
-  width: 100%;
-  height: 168px;
-  overflow: hidden;
+  z-index: 2;
 }
-
-.can img {
-  left: calc(50% - 128px);
-}
-
-.pay {
-  position: relative;
-  width: min(100% - 24px, 400px);
-  margin-bottom: 20px;
-  overflow: hidden;
-  box-shadow: 0 20px 36px -14px rgb(110 50 10 / 0.45);
-}
-
-.field {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  height: 42px;
-  padding-inline: 12px;
-  border-width: 1px;
-  border-radius: 8px;
-}
-
-.fill {
-  position: absolute;
-  inset: 0;
-  background: var(--violet-900);
-  opacity: 0;
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-  transition: opacity 150ms linear;
-}
-
-.pay[data-step="paying"] .fill,
-.pay[data-step="paid"] .fill {
-  opacity: 1;
-  transform: scaleX(1);
-  transition: transform 860ms cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-/* Slides up from the card's lower edge, over the form it replaces. */
-.done {
-  position: absolute;
-  inset: -4px -20px -20px;
-  transform: translateY(100%);
-  transition: transform 260ms cubic-bezier(0.4, 0, 1, 1);
-}
-
-.pay[data-step="paid"] .done {
-  transform: none;
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* ---- Payouts ---- */
-
-.week {
-  padding: 24px 20px 20px;
-  margin-top: auto;
-}
-
-.track {
-  height: 48px;
-  overflow: hidden;
-  background: var(--violet-700);
-  border-radius: 4px;
-}
-
-.strip {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  height: 100%;
-  padding-right: 12px;
-  color: var(--gray-900);
-  background: var(--gray-0);
-  border-radius: 4px;
-  transition: transform 760ms cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-.week ol {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  margin-top: 8px;
-  color: var(--violet-200);
-  text-align: center;
-}
-
-.week li {
-  transition: color 300ms linear;
-}
-
-.week li[data-on] {
-  color: var(--shelf-foreground);
-}
-
-/* ---- Discount code ---- */
 
 .code {
   display: grid;
-  grid-template-rows: auto 1fr;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 8px;
-  height: 328px;
-  container-type: inline-size;
-}
-
-.codeWords {
-  padding-right: 4px;
-}
-
-.entry {
-  display: grid;
-  gap: 8px;
-  align-content: end;
-  padding: 0 4px 16px 20px;
-}
-
-.entry [role="status"] {
-  min-height: 34px;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 20px;
 }
 
 .hang {
   position: relative;
-  grid-row: 1 / 3;
-  grid-column: 2;
-  width: 122px;
-  margin-right: 12px;
   transform-origin: 50% 0;
 }
 
+/* Over the shelf's edge and through the hole. */
 .cord {
   position: absolute;
-  top: 0;
-  left: calc(50% - 6px);
+  top: -12px;
+  left: calc(50% - 7px);
   z-index: 1;
-  width: 12px;
-  height: 60px;
-  border: solid var(--gray-900);
-  border-width: 0 2px 2px;
-  border-radius: 0 0 6px 6px;
+  width: 14px;
+  height: 92px;
+  border: 2px solid var(--gray-900);
+  border-radius: 7px;
 }
 
 .price {
+  --hole: 24px;
+  --cut: 34px;
   display: flex;
   flex-direction: column;
-  height: 228px;
-  padding: 58px 12px 16px;
-  margin-top: 28px;
+  height: 244px;
+  padding: 56px 14px 16px;
+  margin-top: 46px;
   color: var(--gray-900);
   background: var(--gray-0);
   clip-path: polygon(
-    28px 0,
-    calc(100% - 28px) 0,
-    100% 28px,
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
     100% 100%,
     0 100%,
-    0 28px
+    0 var(--cut)
   );
-  mask: radial-gradient(circle at 50% 26px, transparent 8px, black 9px);
+  mask: radial-gradient(circle at 50% var(--hole), transparent 8px, #000 9px);
 }
 
 .was {
-  margin-top: 8px;
+  margin-top: auto;
   color: var(--gray-600);
 }
 
 .now {
-  font-size: 56px;
+  font-size: 68px;
   font-weight: 700;
-  letter-spacing: -0.03em;
+  line-height: 1;
+  letter-spacing: -0.035em;
   transition: color 200ms linear;
-}
-
-.off {
-  margin-top: auto;
 }
 
 .was,
@@ -308,643 +227,371 @@
   color: var(--violet-600);
 }
 
-/* ---- Library ---- */
-
-.files {
-  display: flex;
-  flex-direction: column;
-  height: 304px;
+.offer {
+  padding-top: 36px;
 }
 
-.library {
-  --w: 148px;
+.entry {
   display: grid;
-  flex: 1;
-  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  padding: 8px 12px 0;
-  overflow: hidden;
+  margin-top: 16px;
 }
 
-.library li {
+.entry [role="status"] {
+  min-height: 34px;
+}
+
+/* ---- The delivery film, in the shape of the file it delivers ---- */
+
+.wall > .delivery {
+  grid-column: 3 / full-end;
+  margin-top: 40px;
+}
+
+.file {
+  --fold: 44px;
   position: relative;
-  display: grid;
-  place-items: end center;
-  padding-bottom: 12px;
+  aspect-ratio: 16 / 9;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--fold)) 0,
+    100% var(--fold),
+    100% 100%,
+    0 100%
+  );
 }
 
-/* The ledge they stand on, with their downloads along its edge. */
-.library::after {
+/* The corner that's turned over. */
+.file::after {
   position: absolute;
-  inset: auto 0 0;
-  height: 68px;
+  top: 0;
+  right: 0;
+  width: var(--fold);
+  height: var(--fold);
   content: "";
-  background: var(--violet-800);
-  border-top: 3px solid var(--violet-400);
+  background: linear-gradient(45deg, var(--violet-300) 50%, transparent 50%);
 }
 
-.library button {
-  z-index: 1;
+.slip {
+  width: calc(100% - 56px);
+  margin: -12px 0 0 -36px;
 }
 
-.library .good {
-  bottom: calc(68px + var(--w) * -0.172);
-  left: calc(50% - var(--w) / 2);
-  z-index: 1;
+/* ---- Everything else, in type ---- */
+
+.also {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  align-items: center;
+  width: min(100% - var(--gutter) * 2, 1280px);
+  padding-block: 56px 60px;
+  margin-inline: auto;
 }
 
-/* ---- Best sellers ---- */
-
-.sales {
-  height: 476px;
+.also li {
+  --line: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: center;
+  min-height: var(--line);
 }
 
-.salesHead {
-  padding: 20px 20px 0;
+.show {
+  display: flex;
+  align-items: center;
+  height: var(--line);
 }
 
-.steps {
-  --rise: 28%;
-  position: relative;
-  display: grid;
-  flex: 1;
-  grid-template-columns: repeat(4, 1fr);
-  margin-top: 8px;
-  overflow: hidden;
+/* Bigger than the line they stand in. */
+.goods {
+  display: flex;
+  margin: -10px -4px 0;
 }
 
-.step {
-  --w: 122px;
-  --mid: 0.5;
-  position: relative;
-  padding-top: 10px;
-  color: var(--shelf-foreground);
-  text-align: center;
-  background: var(--violet-800);
-  border-top: 3px solid var(--violet-400);
-  transform: translateY(calc(100% - 56px - var(--share) * var(--rise)));
-  transition:
-    transform 760ms cubic-bezier(0.65, 0, 0.35, 1),
-    background-color 300ms linear;
+.goods img {
+  width: calc(var(--line) * 1.7);
+  max-width: none;
+  height: auto;
 }
 
-.step[data-best] {
-  background: var(--shelf);
+.goods img + img {
+  margin-left: calc(var(--line) * -0.7);
 }
 
-.step + .step {
-  box-shadow: -1px 0 0 rgb(255 255 255 / 0.16);
-}
-
-.step .good {
-  bottom: calc(100% + 3px + var(--w) * -0.172);
-  left: calc(50% - var(--w) * var(--mid));
-}
-
-/* The film needs room to the right. */
-.step:last-child {
-  --w: 104px;
-  --mid: 0.56;
-}
-
-.step p {
-  display: grid;
-  justify-items: center;
-}
-
-/* ---- Bundle, refunds: words on one side, the thing on the other ---- */
-
-.half {
-  width: 48%;
-  padding-right: 0;
-}
-
-.bundle,
-.refund {
-  height: 288px;
+.keys {
+  width: auto;
+  height: calc(var(--line) * 1.5);
+  margin-block: -10px -24px;
   overflow: visible;
 }
 
-.tray {
-  --w: 148px;
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-.tray p {
-  position: absolute;
-  right: 12px;
-  bottom: 0;
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  justify-content: center;
-  width: 216px;
-  height: 48px;
-  border-radius: 6px 6px 0 0;
-}
-
-.tray .good {
-  bottom: calc(48px + var(--w) * -0.172);
-  transition: transform 640ms cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-.tray .good:first-child {
-  right: 98px;
-}
-
-.tray .good:nth-child(2) {
-  right: -2px;
-}
-
-.tray[data-apart] .good:first-child {
-  transform: translateX(-10px);
-}
-
-.tray[data-apart] .good:nth-child(2) {
-  transform: translateX(14px);
-}
-
-/* ---- Affiliates ---- */
-
-.share,
-.team {
-  grid-column: span 1;
-  height: 304px;
-}
-
-.share {
-  background: var(--violet-300);
-}
-
-.team {
-  background: var(--violet-950);
+.stamp {
+  padding: 2px 12px 4px;
+  font-size: calc(var(--line) * 0.42);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--tint-peach);
+  border: 3px solid;
+  border-radius: 6px;
+  transform: rotate(-6deg);
 }
 
 .ticket {
-  position: absolute;
-  right: 26px;
-  bottom: 24px;
-  left: 14px;
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
+  display: flex;
+  font-size: calc(var(--line) * 0.44);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--gray-900);
 }
 
-.ticket p {
-  padding: 10px 6px 6px 10px;
-  color: var(--gray-900);
+.ticket span {
+  padding: 0.5em 0.9em 0.5em 0.6em;
   background: var(--gray-0);
   border-radius: 6px 0 0 6px;
 }
 
-.ticket p + p {
+.ticket span + span {
+  padding: 0.5em 0.6em;
   color: var(--shelf-foreground);
-  background: var(--violet-900);
+  background: var(--violet-600);
   border-radius: 0 6px 6px 0;
-  transform: translate(8px, 3px) rotate(6deg);
+  transform: translate(4px, 2px) rotate(8deg);
   transform-origin: 0 100%;
-  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.ticket[data-whole] p + p {
-  transform: none;
-}
-
-.ticket b {
-  display: block;
-}
-
-/* ---- Keys ---- */
-
-.keys {
-  position: absolute;
-  inset: auto 10px 18px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-top: 8px solid var(--violet-800);
-}
-
-.keys li {
-  display: grid;
-  justify-items: center;
-  margin-top: -12px;
-  transform-origin: 50% 4px;
-}
-
-.keys li:nth-child(3) {
-  display: none;
-}
-
-.keys svg {
-  width: 30px;
-}
-
-.keys li > span {
-  margin-top: 6px;
-}
-
-/* ---- Refund ---- */
-
-.slip {
-  position: absolute;
-  top: 0;
-  right: 14px;
-  width: 172px;
-  height: 100%;
-  clip-path: inset(0 -40px -40px);
-  transition:
-    translate 620ms cubic-bezier(0.22, 1, 0.36, 1),
-    clip-path 620ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Not fed all the way out, with every line of it showing. */
-.slip[data-short] {
-  clip-path: inset(18px -40px -40px);
-  translate: 0 -18px;
-}
-
-.sheet {
-  position: absolute;
-  inset: 0 0 auto;
-  display: grid;
-  gap: 6px;
-  align-content: start;
-  height: 252px;
-  padding: 24px 14px 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--gray-900);
-  background:
-    linear-gradient(
-      90deg,
-      rgb(25 25 24 / 0.13),
-      rgb(25 25 24 / 0.035) 3%,
-      transparent 9%,
-      transparent 88%,
-      rgb(25 25 24 / 0.04) 96%,
-      rgb(25 25 24 / 0.16)
-    ),
-    var(--gray-25);
-  mask:
-    conic-gradient(
-      from -45deg at 50% 100%,
-      transparent,
-      black 1deg 89deg,
-      transparent 90deg
-    )
-    50% 100% / 10px 100% repeat-x;
-  transform-origin: 97% 0;
-}
-
-.stamp {
-  width: fit-content;
-  height: 38px;
-  padding-inline: 12px;
-  line-height: 32px;
-  border-width: 3px;
-  border-radius: 6px;
-  opacity: 0;
-  transform: rotate(-7deg);
-}
-
-.stamp[data-yes] {
-  opacity: 1;
-}
-
-.approve {
-  position: absolute;
-  top: 188px;
-  right: 14px;
-  left: 14px;
-}
-
-/* Half a phone wide, so everything in them is a size down. */
+/* No room for it beside its words. */
 @media (max-width: 639px) {
-  .share .words,
-  .team .words {
-    padding-inline: 14px 10px;
-  }
-
-  .share h3,
-  .team h3 {
-    font-size: 21px;
-  }
-
-  .keys li > span {
-    padding-inline: 5px;
-  }
-
-  .ticket {
-    right: 30px;
-  }
-
-  .ticket p b {
-    font-size: 26px;
-  }
-
-  .ticket p + p b {
-    font-size: 20px;
-  }
-
-  .refund h3 {
-    font-size: 24px;
-  }
-
-  .slip {
-    width: 158px;
-  }
-
-  .sheet {
-    padding-inline: 12px;
-    font-size: 12px;
+  .show:has(.stamp) {
+    display: none;
   }
 }
 
-/* Tablets: two across under the checkout. */
 @media (min-width: 640px) {
-  .inside {
-    width: min(100% - 48px, 1280px);
+  .cabinet {
+    --gutter: 24px;
   }
 
-  .grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-auto-rows: var(--row);
-    grid-auto-flow: row dense;
-    gap: var(--board) var(--gap);
+  .wall > .checkout {
+    aspect-ratio: 16 / 10;
   }
 
-  .box {
-    height: auto;
+  .plate {
+    width: 380px;
   }
 
-  .also {
-    display: flex;
-    flex-wrap: wrap;
+  /* Clear of what stands on the highest step. */
+  .total {
+    gap: 40px;
+    justify-content: flex-start;
   }
 
-  .also li {
-    flex: 1 1 30%;
+  .stairs {
+    --base: 72px;
+    --rise: 150px;
+    --w: 230px;
+    height: 400px;
   }
 
-  .checkout {
-    grid-row: span 2;
-    grid-column: 1 / -1;
-    container-type: inline-size;
-  }
-
-  .payout {
-    grid-column: span 6;
+  .stairs > :first-child {
+    --w: 196px;
   }
 
   .code {
-    grid-column: span 6;
-  }
-
-  .files,
-  .bundle,
-  .share,
-  .team {
-    grid-column: span 6;
-  }
-
-  .sales {
-    grid-row: span 2;
-    grid-column: 1 / -1;
-  }
-
-  .salesHead {
-    padding: 28px 28px 0;
-  }
-
-  .steps {
-    --rise: 38%;
-  }
-
-  .step {
-    --w: 184px;
-  }
-
-  .step:last-child {
-    --w: 160px;
+    grid-template-columns: 220px minmax(0, 380px);
+    gap: 40px;
   }
 
   .slip {
-    right: 24px;
-    width: 300px;
-  }
-
-  .refund {
-    grid-column: 1 / -1;
-  }
-
-  .keys {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  .keys li:nth-child(3) {
-    display: grid;
-  }
-
-  .leadWords {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 62%;
-    padding: 28px 0 0 28px;
-  }
-
-  .can {
-    --w: 68%;
-    position: absolute;
-    inset: 0;
-    height: auto;
-  }
-
-  .can img {
-    bottom: calc(68cqw * -0.172);
-    left: -7%;
-  }
-
-  .pay {
-    position: absolute;
-    right: 24px;
-    bottom: 24px;
-    width: 320px;
-    margin: 0;
+    width: 380px;
+    margin-top: -48px;
   }
 }
 
 @media (min-width: 1024px) {
-  .inside {
-    padding-block: 96px 64px;
+  .first {
+    grid-template-rows: auto 1fr;
+    column-gap: 0;
+    padding-top: 80px;
   }
 
-  .checkout {
-    grid-column: 1 / 8;
+  .wall > .head {
+    grid-row: 1;
+    grid-column: 10 / in-end;
+    padding-left: 28px;
   }
 
-  .payout,
-  .code {
-    grid-column: 8 / -1;
+  .wall > .checkout {
+    grid-row: 1 / 3;
+    grid-column: full-start / 10;
+    height: clamp(440px, 42vw, 640px);
+    aspect-ratio: auto;
+    margin: 0;
   }
 
-  .files,
-  .bundle {
-    grid-column: 1 / 6;
+  /* Leans over the film's far edge, clear of its button. */
+  .wall > .plate {
+    grid-row: 2;
+    grid-column: 9 / 13;
+    align-self: start;
+    width: auto;
+    padding: 20px 24px 22px;
+    margin: 36px 0 0;
   }
 
   .sales {
-    grid-row: 3 / 5;
-    grid-column: 6 / -1;
+    display: grid;
+    grid-template-columns: max(24px, calc((100vw - 1280px) / 2)) 300px minmax(
+        0,
+        1fr
+      );
+    column-gap: 0;
+    height: 500px;
+    padding: 0;
   }
 
-  .share,
-  .team {
-    grid-column: span 3;
+  .count {
+    display: flex;
+    flex-direction: column;
+    grid-column: 2;
+    padding: 64px 0 40px;
   }
 
-  .refund {
-    grid-column: span 6;
+  .total {
+    flex-direction: column;
+    gap: 16px;
+    margin-top: auto;
   }
 
-  .slip {
-    width: 172px;
+  .stairs {
+    --base: 92px;
+    --rise: 270px;
+    --w: 280px;
+    grid-column: 3;
+    height: 100%;
+    margin: 0 0 0 40px;
   }
 
-  .also li {
-    flex-basis: auto;
+  .stairs > :first-child {
+    --w: 236px;
   }
-}
 
-@media (min-width: 1024px) and (max-width: 1199px) {
+  .stairs > :last-child {
+    --w: 330px;
+  }
+
   .step {
-    --w: 160px;
+    padding-top: 18px;
   }
 
-  .step:last-child {
-    --w: 136px;
+  .second {
+    align-items: start;
   }
 
-  .keys {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .keys li:nth-child(3) {
-    display: none;
-  }
-}
-
-@media (min-width: 1200px) {
-  .share,
-  .team,
-  .refund {
-    grid-column: span 4;
-  }
-
-  .ticket {
-    left: 20px;
-  }
-
-  .ticket p {
-    padding: 14px 16px 10px;
-  }
-
-  .keys {
-    inset-inline: 20px;
-  }
-
-  .keys svg {
-    width: 38px;
-  }
-
-  .tray p {
-    right: 20px;
-    width: 288px;
-  }
-
-  .tray {
-    --w: 196px;
-  }
-
-  .tray .good:first-child {
-    right: 134px;
-  }
-
-  .tray .good:nth-child(2) {
-    right: 6px;
-  }
-}
-
-/* The code's own compartment, when it's wide enough for one line. */
-@container (min-width: 460px) {
-  .entry {
-    grid-template-columns: minmax(0, 260px) auto;
-    justify-content: start;
-  }
-
-  .hang {
-    width: 164px;
-    margin-right: 28px;
+  .wall > .code {
+    grid-template-columns: 232px minmax(0, 1fr);
+    grid-column: in-start / 8;
+    gap: 28px;
+    padding-right: 28px;
   }
 
   .price {
-    height: 244px;
-    padding: 56px 20px 18px;
+    --hole: 34px;
+    --cut: 56px;
+    height: 372px;
+    padding: 88px 24px 24px;
+    margin-top: 70px;
+  }
+
+  .cord {
+    top: -16px;
+    left: calc(50% - 9px);
+    width: 18px;
+    height: 132px;
+    border-width: 3px;
+    border-radius: 9px;
   }
 
   .now {
-    font-size: 64px;
+    font-size: 108px;
+  }
+
+  .offer {
+    padding-top: 84px;
+  }
+
+  .wall > .delivery {
+    grid-column: 8 / full-end;
+    margin-top: 72px;
+  }
+
+  .file {
+    --fold: 72px;
+    width: 100%;
+    max-height: 470px;
+  }
+
+  .slip {
+    padding: 20px 24px 22px;
+    margin: -56px 0 0 24px;
+  }
+
+  .also {
+    gap: 18px 44px;
+    padding-block: 56px 72px;
+  }
+
+  .also li {
+    --line: 60px;
+    gap: 14px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .sales {
+    grid-template-columns: max(24px, calc((100vw - 1280px) / 2)) 340px minmax(
+        0,
+        1fr
+      );
+  }
+
+  .stairs {
+    --w: 330px;
+  }
+
+  .stairs > :first-child {
+    --w: 280px;
+  }
+
+  .slip {
+    margin-left: -48px;
+  }
+
+  .wall > .code {
+    gap: 36px;
+    padding-right: 72px;
+  }
+
+  .stairs > :last-child {
+    --w: 370px;
+  }
+
+  .also li {
+    --line: 68px;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .stamp[data-yes] {
-    animation: stamp 200ms cubic-bezier(0.4, 0, 1, 1);
-  }
-
-  .old {
-    animation: drop 260ms cubic-bezier(0.4, 0, 1, 1) both;
-  }
-
-  .fresh {
-    animation: feed 420ms 90ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-}
-
-@keyframes stamp {
-  from {
-    opacity: 0;
-    transform: rotate(-11deg) scale(1.25);
-  }
-}
-
-@keyframes drop {
-  to {
-    opacity: 0;
-    transform: translateY(200px) rotate(-7deg);
-  }
-}
-
-@keyframes feed {
-  from {
-    transform: translateY(-101%);
+  .step {
+    transition:
+      transform 620ms cubic-bezier(0.65, 0, 0.35, 1),
+      background-color 300ms linear;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .old {
-    display: none;
-  }
-
-  .reel,
-  .slip,
-  .fill,
-  .strip,
-  .step,
-  .done,
-  .tray .good,
-  .ticket p + p {
-    transition: none !important;
+  .reel {
+    transition: none;
   }
 }

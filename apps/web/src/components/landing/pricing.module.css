@@ -5,10 +5,22 @@
   background: var(--violet-100);
 }
 
+/* The words stand on the same two columns as what hangs below them. */
+.head {
+  display: grid;
+  gap: 12px;
+  width: min(100% - 32px, 1280px);
+  padding-block: 56px 32px;
+  margin-inline: auto;
+}
+
 .compare {
   --link: var(--violet-700);
   --ring: var(--violet-600);
   --ring-offset: var(--violet-100);
+  display: flex;
+  justify-content: center;
+  padding-bottom: 56px;
 }
 
 .rail {
@@ -255,6 +267,14 @@
 }
 
 @media (min-width: 768px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) 344px;
+    gap: 30px;
+    align-items: end;
+    width: min(100% - 40px, 1280px);
+    padding-block: 80px 36px;
+  }
+
   .hang {
     width: min(100% - 40px, 1280px);
   }
@@ -303,6 +323,14 @@
 
 /* Room for the receipt to hang beside the tags from the same rail. */
 @media (min-width: 1280px) {
+  /* Into the corner under the receipt. */
+  .compare {
+    position: relative;
+    width: 344px;
+    padding: 0 0 72px;
+    margin: -108px max(20px, calc((100% - 1280px) / 2)) 0 auto;
+  }
+
   .hang {
     grid-template-columns: minmax(0, 1fr) 344px;
     gap: 30px;

@@ -1,9 +1,7 @@
 "use client";
 
-import gsap from "gsap";
 import { useEffect, useRef, useState } from "react";
 import { usd } from "@/components/landing/goods";
-import { usePlayOnce } from "@/components/landing/motion";
 import type { PlanId } from "@/components/landing/pricing-plans";
 import {
   bestPlans,
@@ -13,19 +11,12 @@ import {
 } from "@/components/landing/pricing-plans";
 import { PricingReceipt, verdict } from "@/components/landing/pricing-receipt";
 import { PricingTag } from "@/components/landing/pricing-tag";
+import { useDrift } from "@/components/landing/scroll";
+import { hang, swing } from "@/components/landing/swing";
 import styles from "./pricing.module.css";
 
 /** Long enough that dragging a slider speaks once, when it stops. */
 const SPEAK_AFTER = 700;
-
-/** One small swing as the tags come into view, ending where they began. */
-const swing = (scope: HTMLElement) =>
-  gsap.timeline().to(scope.querySelectorAll("[data-tag]"), {
-    keyframes: { rotation: [0, 3, -1.4, 0], easeEach: "sine.inOut" },
-    duration: 1.1,
-    ease: "none",
-    stagger: 0.07,
-  });
 
 export function PricingBoard() {
   const [dollars, setDollars] = useState(29);
@@ -38,7 +29,14 @@ export function PricingBoard() {
   const best = bestPlans(dollars * 100, count);
   const shown = picked ?? best.at(-1) ?? "starter";
 
-  usePlayOnce(tags, swing, 0.25);
+  // Pushed along the rail by the scroll, one after the other, and hanging
+  // straight again before they're halfway up the window.
+  useDrift(tags, (at) => {
+    for (const [place, tag] of [...(tags.current?.children ?? [])].entries()) {
+      const from = 0.02 + place * 0.035;
+      hang(tag, swing(at, from, from + 0.42, 7));
+    }
+  });
 
   useEffect(() => {
     if (!touched.current) {

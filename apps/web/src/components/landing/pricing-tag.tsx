@@ -23,11 +23,7 @@ export function PricingTag({
 }) {
   const plan = PLANS[id];
   return (
-    <li
-      className={cn(styles.tag, styles[id])}
-      data-best={best || undefined}
-      data-tag
-    >
+    <li className={cn(styles.tag, styles[id])} data-best={best || undefined}>
       <article className={styles.ticket}>
         <h3 className="font-display text-title-2 md:text-display-md">
           {plan.name}

@@ -1,0 +1,131 @@
+/* The board of the shelf above runs on down here, into the night of the
+   counter below, and a film is let into it. */
+.how {
+  overflow: clip;
+  color: var(--shelf-foreground);
+  scroll-margin-top: 2.5rem;
+  background: linear-gradient(var(--violet-800) 50%, var(--violet-950));
+}
+
+.scene {
+  /* 1 while the film is inset, 0 once it fills the window. Without a script,
+     or with reduced motion, it simply fills it. */
+  --shut: 0;
+  --gutter: 1.25rem;
+  --letters: 18.8vw;
+  --inset: calc(var(--shut) * 1.25rem);
+  --round: calc(var(--shut) * 24px);
+  position: relative;
+  padding-top: 2.75rem;
+}
+
+.title {
+  padding-inline: var(--gutter);
+  font-size: var(--letters);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.022em;
+}
+
+.title span {
+  display: block;
+  white-space: nowrap;
+}
+
+.facts {
+  max-width: 34rem;
+  padding: 1.25rem var(--gutter) 2rem;
+}
+
+.picture {
+  position: relative;
+  aspect-ratio: 4 / 5;
+}
+
+.window {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 var(--inset) round var(--round));
+}
+
+.corner {
+  display: none;
+}
+
+/* Wide enough for the title to end inside the picture: its last two words
+   stand in a corner cut out of the film. */
+@media (min-width: 768px) {
+  .scene {
+    --gutter: clamp(1.5rem, 3.2vw, 4rem);
+    --inset: calc(var(--shut) * 6vw);
+    --letters: min(13.1vw, 25svh);
+    /* The corner: as high as the line, as wide as the words. */
+    --notch: calc(var(--letters) * 0.93);
+    --words: calc(var(--letters) * 3.84 + var(--gutter));
+    --bend: 28px;
+    padding-top: clamp(2.5rem, 7svh, 5rem);
+  }
+
+  .title {
+    position: relative;
+    z-index: 1;
+    font-size: var(--letters);
+    line-height: 1;
+  }
+
+  .title .end {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-end: 0;
+    box-sizing: border-box;
+    width: var(--words);
+    height: var(--notch);
+    padding-inline: 0.2em var(--gutter);
+    line-height: 0.86;
+    background: var(--violet-800);
+    border-end-start-radius: var(--bend);
+  }
+
+  .facts {
+    position: absolute;
+    inset-block-start: clamp(2.5rem, 7svh, 5rem);
+    inset-inline-end: var(--gutter);
+    display: flex;
+    align-items: flex-end;
+    width: calc(100% - var(--letters) * 4.88 - var(--gutter) * 2);
+    height: calc(var(--letters) * 0.86);
+    padding: 0;
+  }
+
+  .picture {
+    width: 100%;
+    max-height: 124svh;
+    aspect-ratio: 16 / 9;
+  }
+
+  /* Where the cut meets the film's edges, rounded the other way. */
+  .corner {
+    position: absolute;
+    display: block;
+    width: var(--bend);
+    height: var(--bend);
+    pointer-events: none;
+    background: radial-gradient(
+      circle at 0 100%,
+      transparent calc(var(--bend) - 0.5px),
+      var(--violet-800) var(--bend)
+    );
+  }
+
+  .inner {
+    inset-block-start: 0;
+    inset-inline-end: var(--words);
+  }
+
+  .outer {
+    inset-block-start: var(--notch);
+    inset-inline-end: 0;
+    transform: translateX(calc(var(--inset) * -1)) scale(var(--shut));
+    transform-origin: 100% 0;
+  }
+}

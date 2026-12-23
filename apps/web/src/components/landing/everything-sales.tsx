@@ -1,23 +1,23 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState } from "react";
-import { Compartment, Standing } from "@/components/landing/everything-parts";
 import { Roll } from "@/components/landing/everything-roll";
-import { useTurn } from "@/components/landing/everything-turn";
 import type { GoodId } from "@/components/landing/goods";
-import { GOODS, usd } from "@/components/landing/goods";
+import { GOODS, goodImage, usd } from "@/components/landing/goods";
+import { ease, useDrift } from "@/components/landing/scroll";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { cn } from "@/lib/utils";
 import styles from "./everything.module.css";
 
 type Period = "month" | "week";
 
-/** Sample sales, most in a week first. */
+/** Sample sales, fewest in a week first, so the stairs climb to the best. */
 const SOLD: { id: GoodId; month: number; week: number }[] = [
-  { id: "box", month: 38, week: 14 },
-  { id: "cass", month: 52, week: 9 },
-  { id: "font", month: 21, week: 6 },
   { id: "can", month: 17, week: 4 },
+  { id: "font", month: 21, week: 6 },
+  { id: "cass", month: 52, week: 9 },
+  { id: "box", month: 38, week: 14 },
 ];
 
 const sum = (period: Period) =>
@@ -26,43 +26,51 @@ const sum = (period: Period) =>
 const best = (period: Period) =>
   SOLD.reduce((top, good) => (good[period] > top[period] ? good : top));
 
-/** Products stand on steps as high as what they sold. */
+/**
+ * Products stand on steps as high as what they sold. The steps grow out of the
+ * cabinet as you scroll to them and are at full height once they're in view.
+ */
 export function BestSellers() {
-  const scope = useRef<HTMLElement>(null);
+  const scope = useRef<HTMLDivElement>(null);
+  const stairs = useRef<HTMLOListElement>(null);
   const [period, setPeriod] = useState<Period>("week");
   const [say, setSay] = useState("");
-  const take = useTurn(scope, {
-    before: () => setPeriod("month"),
-    play: () => setPeriod("week"),
-  });
   const top = best(period);
 
+  useDrift(scope, (at) => {
+    for (const [place, step] of [
+      ...(stairs.current?.children ?? []),
+    ].entries()) {
+      const up = ease(at, 0.04 + place * 0.03, 0.27 + place * 0.03);
+      (step as HTMLElement).style.transform =
+        up < 1 ? `translate3d(0, ${(1 - up) * 45}%, 0)` : "none";
+    }
+  });
+
   return (
-    <Compartment
-      area="sales"
-      className="bg-tint-blue flex flex-col"
+    <div
+      className={cn(styles.sales, "bg-tint-blue text-tint-foreground")}
       ref={scope}
     >
-      <div className={styles.salesHead}>
+      <div className={styles.count}>
         <h3 className="font-display text-title-1 lg:text-display-md">
           See what sells best
         </h3>
-        <p className="text-body-sm lg:text-body mt-1.5">
+        <p className="text-body-sm lg:text-body mt-1.5 max-w-72">
           Sales, customers and top products, all in one place.
         </p>
-        <div className="mt-4 flex items-center justify-between gap-4">
-          <p className="flex flex-wrap items-baseline gap-x-2">
+        <div className={styles.total}>
+          <p>
             <Roll
-              className="font-display text-display-md lg:text-display-lg"
+              className="font-display text-display-xl xl:text-display-2xl block"
               value={usd(sum(period), true)}
             />
             <span className="text-body-sm">in a sample {period}</span>
           </p>
           <SegmentedControl
-            className="shrink-0"
+            className="self-end lg:self-start"
             label="Period"
             onChange={(next) => {
-              take();
               setPeriod(next);
               setSay(
                 `${usd(sum(next), true)} in a sample ${next}. Best seller: ${GOODS[best(next).id].name}, ${best(next)[next]} sold.`
@@ -76,32 +84,41 @@ export function BestSellers() {
           />
         </div>
       </div>
-      <ol className={styles.steps}>
+      <ol className={styles.stairs} ref={stairs}>
         {SOLD.map((good) => (
-          <li
-            className={styles.step}
-            data-best={good === top || undefined}
-            key={good.id}
-            style={
-              {
-                "--share": good[period] / top[period],
-              } as React.CSSProperties
-            }
-          >
-            <Standing id={good.id} sizes="200px" />
-            <p className="text-body-sm">
-              <Roll
-                className={cn(styles.count, "font-display text-title-1")}
-                value={String(good[period])}
+          <li key={good.id}>
+            <div
+              className={styles.step}
+              data-best={good === top || undefined}
+              style={
+                {
+                  "--share": good[period] / top[period],
+                } as React.CSSProperties
+              }
+            >
+              <Image
+                alt={GOODS[good.id].alt}
+                className="select-none"
+                draggable={false}
+                height={900}
+                sizes="(min-width: 1024px) 360px, 200px"
+                src={goodImage(good.id)}
+                width={900}
               />
-              sold
-            </p>
+              <p className="text-body-sm">
+                <Roll
+                  className="font-display text-title-1 lg:text-display-md block"
+                  value={String(good[period])}
+                />
+                sold
+              </p>
+            </div>
           </li>
         ))}
       </ol>
       <p className="sr-only" role="status">
         {say}
       </p>
-    </Compartment>
+    </div>
   );
 }

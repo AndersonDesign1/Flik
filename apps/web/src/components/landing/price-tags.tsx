@@ -17,18 +17,18 @@ export function PriceTags() {
           }
         </style>
       </noscript>
-      <div className="mx-auto flex flex-col items-center gap-4 px-5 pt-20 pb-10 text-center lg:pt-28">
-        <h2 className="font-display text-display-md md:text-display-xl text-balance">
+      <div className={styles.head}>
+        <h2 className="font-display text-display-lg md:text-display-xl xl:text-display-2xl text-balance">
           Pick your price tag
         </h2>
-        <p className="text-body-lg max-w-[52ch] text-pretty">
+        <p className="text-body lg:text-body-lg text-pretty">
           Set your price and sales on the receipt. The tag that keeps you the
           most lifts itself up.
         </p>
       </div>
       <div className={styles.rail} />
       <PricingBoard />
-      <div className={cn(styles.compare, "flex justify-center pb-16 lg:pb-20")}>
+      <div className={styles.compare}>
         <Button asChild className="h-11" variant="link">
           <Link href="/pricing">Compare plans</Link>
         </Button>

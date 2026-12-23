@@ -164,7 +164,7 @@
     --size: min(
       42rem,
       60vw,
-      (100svh - var(--board) - 7rem - var(--word) * 0.62) /
+      (100svh - var(--board) - 7rem - var(--word) * 0.8) /
       0.72
     );
   }

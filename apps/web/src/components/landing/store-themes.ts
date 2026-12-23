@@ -1,38 +1,39 @@
-import type {
-  StoreCorners,
-  StoreFontPairing,
-  StoreTheme,
-} from "@/lib/store-theme/theme";
+import type { StoreTheme } from "@/lib/store-theme/theme";
 
-/** Example looks for the sample store: a real base plus an accent colour. */
+/**
+ * Four looks for the sample store, all from the theme settings every creator
+ * has. The first is Flik's own, so the next ones can leave it behind.
+ */
 export const STORE_LOOKS = [
-  { accent: "#6d28d9", base: "light", name: "Violet" },
-  { accent: "#ffd34d", base: "dark", name: "Midnight" },
-  { accent: "#b23f0c", base: "warm", name: "Sunday" },
-  { accent: "#1f6b45", base: "light", name: "Garden" },
-] as const satisfies readonly (Pick<StoreTheme, "accent" | "base"> & {
-  name: string;
-})[];
+  {
+    accent: "#6d28d9",
+    base: "light",
+    corners: "round",
+    fonts: "flik",
+    name: "Violet",
+  },
+  {
+    accent: "#b23f0c",
+    base: "warm",
+    corners: "soft",
+    fonts: "editorial",
+    name: "Sunday",
+  },
+  {
+    accent: "#1f6b45",
+    base: "light",
+    corners: "round",
+    fonts: "friendly",
+    name: "Garden",
+  },
+  {
+    accent: "#ffd34d",
+    base: "dark",
+    corners: "sharp",
+    fonts: "technical",
+    name: "Midnight",
+  },
+] as const satisfies readonly (Partial<StoreTheme> & { name: string })[];
 
-export type StoreLookName = (typeof STORE_LOOKS)[number]["name"];
-
-export interface StoreChoice {
-  corners: StoreCorners;
-  fonts: StoreFontPairing;
-  look: StoreLookName;
-}
-
-export const FIRST_CHOICE: StoreChoice = {
-  corners: "round",
-  fonts: "flik",
-  look: "Sunday",
-};
-
-export function themeFor({
-  corners,
-  fonts,
-  look,
-}: StoreChoice): Partial<StoreTheme> {
-  const found = STORE_LOOKS.find((item) => item.name === look);
-  return { accent: found?.accent, base: found?.base, corners, fonts };
-}
+export type StoreLook = (typeof STORE_LOOKS)[number];
+export type StoreLookName = StoreLook["name"];

@@ -1,0 +1,218 @@
+/* A tall track with one screen in it that stays put. Four whole looks lie on
+   top of each other there, and the scroll pulls them up one by one. */
+.track {
+  --look: 260px;
+  position: relative;
+  height: calc(100svh + var(--look) * 3.45);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+}
+
+.look {
+  position: absolute;
+  inset: 0;
+}
+
+.look + .look {
+  visibility: hidden;
+}
+
+.inside {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 24px;
+  height: 100%;
+  padding: 92px 16px 0;
+}
+
+.title {
+  --size: 2.25rem;
+  height: calc(var(--size) * 2.2);
+  font-size: calc(var(--size) * var(--fit, 1));
+  font-weight: 700;
+  line-height: calc(var(--size) * 1.1);
+  letter-spacing: -0.03em;
+}
+
+/* Each type at the size where it looks as big as the others. */
+.inside[data-fonts="editorial"] {
+  --fit: 0.97;
+}
+
+.inside[data-fonts="friendly"] {
+  --fit: 0.92;
+}
+
+.inside[data-fonts="technical"] {
+  --fit: 0.74;
+}
+
+.settings {
+  display: none;
+}
+
+/* Its foot is below the screen: there's more store than fits. */
+.window {
+  margin-bottom: -40px;
+  overflow: hidden;
+  border-radius: 14px 14px 0 0;
+}
+
+.page {
+  padding: 16px 16px 0;
+}
+
+.top {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.top > :first-child {
+  width: 100%;
+}
+
+.owner {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: calc(1.875rem * var(--fit, 1));
+  font-weight: 700;
+  line-height: 2.5rem;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+  margin-top: 18px;
+}
+
+.product p {
+  height: 40px;
+}
+
+.product img {
+  width: 100%;
+  height: auto;
+}
+
+.stage .picker {
+  position: absolute;
+  right: 0;
+  bottom: 20px;
+  left: 0;
+  width: fit-content;
+  margin-inline: auto;
+  color: var(--foreground);
+  box-shadow: 0 12px 28px -6px rgb(25 25 24 / 0.45);
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .inside {
+    padding-inline: 40px;
+  }
+
+  .title {
+    --size: 3.25rem;
+  }
+
+  .top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+
+  .page {
+    padding: 28px 28px 0;
+  }
+
+  .products {
+    gap: 8px 20px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .track {
+    --look: 290px;
+  }
+
+  .inside {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 5.6fr) minmax(0, 11fr);
+    gap: clamp(32px, 4vw, 64px);
+    padding: 112px 0 0 max(24px, calc((100vw - 1280px) / 2));
+  }
+
+  .title {
+    --size: clamp(2.75rem, 4.4vw, 4.25rem);
+    height: calc(var(--size) * 3.2);
+    line-height: calc(var(--size) * 1.04);
+    white-space: nowrap;
+  }
+
+  .settings {
+    display: grid;
+    gap: 2px;
+    margin-top: 28px;
+  }
+
+  .settings > div {
+    display: grid;
+    grid-template-columns: 88px 1fr;
+    align-items: baseline;
+    height: 36px;
+  }
+
+  .settings dd {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* Runs off the page to the right as well. */
+  .window {
+    margin: 0 -140px -60px 0;
+    border-radius: 18px 0 0;
+  }
+
+  .page {
+    padding: 36px 40px 0;
+  }
+
+  .top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    padding-right: 140px;
+  }
+
+  .owner {
+    font-size: calc(3.5rem * var(--fit, 1));
+    line-height: 4.25rem;
+  }
+
+  .products {
+    grid-template-rows: repeat(2, auto);
+    grid-template-columns: minmax(0, 2.12fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px 20px;
+    margin-top: 28px;
+  }
+
+  .big {
+    grid-row: span 2;
+  }
+
+  .stage .picker {
+    right: auto;
+    bottom: 40px;
+    left: max(24px, calc((100vw - 1280px) / 2));
+    margin: 0;
+  }
+}

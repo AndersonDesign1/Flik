@@ -1,20 +1,28 @@
-import { HowStory } from "@/components/landing/how-story";
+import { GOODS, keepOf, usd } from "@/components/landing/goods";
+import { HowFilm } from "@/components/landing/how-film";
+import { cn } from "@/lib/utils";
+import styles from "./how-it-works.module.css";
+
+const { price } = GOODS.box;
 
 export function HowItWorks() {
   return (
-    <section
-      aria-labelledby="how-title"
-      className="bg-shelf-muted text-tint-foreground scroll-mt-16"
-      id="how"
-    >
-      <HowStory>
-        <h2
-          className="font-display text-display-lg lg:text-display-xl max-w-[8em] text-balance"
-          id="how-title"
-        >
-          From file to first sale
+    <section aria-labelledby="how-title" className={styles.how} id="how">
+      <HowFilm>
+        <h2 className={cn(styles.title, "font-display")} id="how-title">
+          <span>From file to </span>
+          <span className={styles.end}>first sale</span>
         </h2>
-      </HowStory>
+        <p
+          className={cn(
+            styles.facts,
+            "text-body lg:text-body-lg text-shelf-muted text-pretty"
+          )}
+        >
+          Upload it once, set a price and share one link. Sell it for{" "}
+          {usd(price, true)} on Starter and you keep {usd(keepOf(price))}.
+        </p>
+      </HowFilm>
     </section>
   );
 }

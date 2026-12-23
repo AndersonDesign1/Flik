@@ -2,7 +2,13 @@
 
 import Image from "next/image";
 import type { PointerEvent, Ref } from "react";
-import { useEffect, useImperativeHandle, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import type { GoodId } from "@/components/landing/goods";
 import { GOODS, goodImage } from "@/components/landing/goods";
 import type { Spring } from "@/components/landing/scroll";
@@ -16,8 +22,10 @@ const IDS = Object.keys(GOODS) as GoodId[];
 const FULL_TURN = 360;
 /** Stiffness of the way home after a drag, per second. */
 const HOME = 7;
-/** Frames in a row this slow, and the picture is drawn less sharply. */
+/** This many slow frames, and the picture is drawn with fewer pixels. */
 const SLOW = { frames: 6, ms: 34 };
+/** How sharply it can still be drawn, before the stills take over. */
+const SHARPNESS = [1, 0.7];
 const TURNED = 0.05;
 
 const savesData = () =>
@@ -71,6 +79,14 @@ export function Product3D({
     }
   };
 
+  // The stills that were just added take up the pose.
+  const settle = useEffectEvent(paint);
+  useEffect(() => {
+    if (near && !live) {
+      settle();
+    }
+  }, [near, live]);
+
   useImperativeHandle(ref, () => ({
     show(id, angle) {
       pose.current = { angle, id };
@@ -105,6 +121,7 @@ export function Product3D({
       size.disconnect();
       studio.current?.close();
       studio.current = null;
+      hand.current = { speed: 0, value: 0 };
       canvas.remove();
       if (!gone) {
         setLive(false);
@@ -113,14 +130,25 @@ export function Product3D({
     canvas.addEventListener("webglcontextlost", giveUp, { once: true });
 
     // Watches real scrolling: too many slow frames, and it draws fewer pixels.
+    // Where even that is slow, the stills turn instead.
     const watch = () => {
       const now = performance.now();
       const ms = now - last;
       last = now;
-      slow = ms > SLOW.ms && ms < 200 ? slow + 1 : 0;
-      if (slow > SLOW.frames && sharpness > 1) {
-        sharpness = 1;
+      if (ms > 400) {
+        return;
+      }
+      slow = ms > SLOW.ms ? slow + 1 : Math.max(0, slow - 0.5);
+      if (slow <= SLOW.frames) {
+        return;
+      }
+      slow = 0;
+      const next = SHARPNESS.find((ratio) => ratio < sharpness);
+      if (next) {
+        sharpness = next;
         fit();
+      } else {
+        giveUp();
       }
     };
 
@@ -143,7 +171,9 @@ export function Product3D({
           ...open,
           draw(id, degrees) {
             watch();
-            open.draw(id, degrees);
+            if (studio.current) {
+              open.draw(id, degrees);
+            }
           },
         };
         size.observe(place);
