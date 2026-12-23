@@ -19,6 +19,7 @@ export const PLANS: Record<PlanId, Plan> = {
     action: "Start free",
     extras: [
       "Unlimited products",
+      "Your logo, colours and themes",
       "Secure checkout and file delivery",
       "Sales dashboard",
     ],
@@ -30,7 +31,7 @@ export const PLANS: Record<PlanId, Plan> = {
   pro: {
     action: "Try Pro free for 1 month",
     extras: [
-      "Your own domain and themes",
+      "Your own domain",
       "Discount codes and affiliate links",
       "Worth it above $1,450 a month in sales",
     ],

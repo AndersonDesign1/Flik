@@ -24,6 +24,7 @@ const PLANS = [
     features: [
       "Unlimited products",
       "Digital and physical products",
+      "Your logo, colours and themes",
       "Secure checkout",
       "Instant file delivery",
       "Sales dashboard",
@@ -45,7 +46,6 @@ const PLANS = [
     features: [
       "Everything in Starter",
       "Flik-Speed payouts within 24 hours",
-      "Your logo, colours and themes",
       "Your own domain",
       "Discount codes",
       "Affiliate links",

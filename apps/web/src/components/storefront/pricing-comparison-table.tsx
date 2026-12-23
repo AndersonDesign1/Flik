@@ -57,11 +57,11 @@ const FEATURES_COMPARISON: FeatureSection[] = [
         business: true,
       },
       {
-        name: "Custom themes",
-        description: "Your logo, colours and layout.",
-        starter: false,
-        pro: "Basic",
-        business: "Advanced",
+        name: "Store themes",
+        description: "Your logo, colours, type and corners.",
+        starter: true,
+        pro: true,
+        business: true,
       },
       {
         name: "Your own domain",
