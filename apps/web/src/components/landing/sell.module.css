@@ -1,40 +1,89 @@
-/* What people put on their shelf: a wall painted for the product on show. */
-.shop {
-  --board: 208px;
+/* What people put on their shelf. The stage holds still while the scroll takes
+   one kind of product after another past it. */
+.track {
+  --step: 42svh;
+
+  height: calc(100svh + 4.45 * var(--step));
+
+  /* The shelf goes on below the stage while a phone's address bar folds away. */
+  background: var(--violet-800);
+}
+
+.stage {
+  --board: 190px;
+  --word: min(20.5vw, 30svh);
+  --size: min(34rem, 112vw, (100svh - var(--board) - 11rem) / 0.72);
+
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.walls,
+.walls > * {
+  position: absolute;
+  inset: 0;
+}
+
+.walls {
+  z-index: -3;
+}
+
+/* Everything after the first waits on the right, out of sight. */
+.walls > * + * {
+  transform: translateX(100%);
 }
 
 .board {
   position: absolute;
   inset: auto 0 0;
-  z-index: -1;
+  z-index: -2;
   height: var(--board);
   background: var(--violet-800);
   border-top: 3px solid var(--violet-400);
 }
 
-/* A new colour slides in over the last one, from the same side as the turn. */
-.grounds {
+.head {
   position: absolute;
-  inset: 0;
-  z-index: -2;
-  overflow: hidden;
+  inset: 5.5rem 0 auto;
+  padding-inline: 1.25rem;
+  text-align: center;
 }
 
-.grounds > * {
+/* One word to a window, side by side. */
+.strip {
   position: absolute;
-  inset: 0;
+  inset: 7.5rem 0 auto;
+  z-index: -1;
+  color: var(--tint-foreground);
+}
+
+.words {
+  display: flex;
+  width: 500%;
+}
+
+.words > * {
+  width: 20%;
+  font-size: var(--word);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
 }
 
 /* The pictures have air around the product. Its feet are 82.8% of the way
    down, so the rest hangs over the board and it stands on the shelf. */
 .product {
-  --size: min(36rem, 118vw, 48svh);
-
-  position: relative;
-  flex: none;
+  position: absolute;
+  bottom: calc(var(--board) - var(--size) * 0.172 + 8px);
+  left: calc(50% - var(--size) / 2);
   width: var(--size);
   aspect-ratio: 1;
-  margin-bottom: calc(var(--size) * -0.172 + 8px);
   touch-action: pan-y;
 }
 
@@ -51,20 +100,13 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0;
-  transition: opacity 100ms ease-in;
-}
-
-/* The old picture is gone before the new one shows. */
-.photo[data-shown] {
-  opacity: 1;
-  transition: opacity 180ms 110ms ease-out;
 }
 
 /* The live picture comes up over the still, which only then lets go, so
    nothing dips or jumps in between. */
 .product[data-live] .photo {
-  transition: opacity 200ms 260ms linear;
+  visibility: hidden;
+  transition: visibility 0s 260ms;
 }
 
 .canvas {
@@ -82,52 +124,74 @@
   }
 }
 
-.kind {
-  color: color-mix(in srgb, var(--tint-foreground) 66%, transparent);
-  transition:
-    color 200ms ease-out,
-    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+.counter {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  height: var(--board);
+  padding-inline: 1.25rem;
 }
 
-:active + .kind,
-:checked + .kind {
-  color: var(--tint-foreground);
+/* All five labels are here to be read; the scroll slides them by. */
+.labels {
+  display: grid;
+  width: 100%;
+  max-width: 28rem;
+  overflow: clip;
 }
 
-@media (hover: hover) {
-  :hover + .kind {
-    color: var(--tint-foreground);
-  }
+.label {
+  grid-area: 1 / 1;
 }
 
-/* The label's words change at once and come up in place. */
-.words > * {
-  animation: develop 180ms 60ms ease-out backwards;
+.kinds {
+  display: flex;
+  justify-content: center;
 }
 
-/* Always room for two lines, so the label keeps its size. */
-.line {
-  min-height: 2lh;
+.kinds button {
+  padding-inline: 0.625rem;
 }
 
 @media (min-width: 1024px) {
-  .shop {
-    --board: clamp(160px, 19svh, 184px);
+  .stage {
+    --board: clamp(136px, 18svh, 164px);
+    --word: min(21vw, 38svh);
+    --size: min(
+      42rem,
+      60vw,
+      (100svh - var(--board) - 7rem - var(--word) * 0.62) /
+      0.72
+    );
   }
 
-  .product {
-    --size: min(47rem, 62vw, (100svh - 6rem - var(--board)) / 0.828);
+  .head {
+    inset-block-start: 5.75rem;
   }
 
-  :checked + .kind {
-    transform: translateX(28px);
+  .strip {
+    inset-block-start: 7rem;
+  }
+
+  .counter {
+    flex-direction: row;
+    justify-content: space-between;
+    max-width: 80rem;
+    padding-inline: 2.5rem;
+    margin-inline: auto;
+  }
+
+  .kinds button {
+    padding-inline: 0.875rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kind,
-  .words > * {
-    transition: none;
+  .canvas {
     animation: none;
   }
 }

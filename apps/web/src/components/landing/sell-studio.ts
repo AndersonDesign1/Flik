@@ -22,7 +22,7 @@ import {
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { GoodId } from "@/components/landing/goods";
 import { GOODS } from "@/components/landing/goods";
-import { REST } from "@/components/landing/sell-turntable";
+import { REST } from "@/components/landing/sell-turn";
 
 /**
  * A small photo studio for the five products. The models come from Blender

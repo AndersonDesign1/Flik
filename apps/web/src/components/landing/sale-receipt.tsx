@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import type { Ref } from "react";
 import { useClaimName } from "@/components/landing/claim-name";
 import type { GoodId } from "@/components/landing/goods";
@@ -15,76 +14,66 @@ import { slugify } from "@/lib/slugify";
 import { cn } from "@/lib/utils";
 import styles from "./sale.module.css";
 
-export interface Slip {
-  id: GoodId;
-  /** What all the sample sales so far leave you with, in cents. */
-  kept: number;
-  /** How many cards the printer has taken. 0 is the sample it starts with. */
-  sales: number;
+/** What a number of sales adds up to, in cents. */
+export function sumOf(ids: readonly GoodId[]) {
+  let fee = 0;
+  let kept = 0;
+  for (const id of ids) {
+    fee += feeOn(GOODS[id].price);
+    kept += keepOf(GOODS[id].price);
+  }
+  return { fee, kept };
 }
 
-/** The paper hanging from the printer: one sample sale and what's left of it. */
+/**
+ * The paper in the printer. It comes out foot first, so the newest sale is
+ * always at the slot and the shop's name comes last. The scroll moves it and
+ * writes the two sums, so it is drawn here as it ends.
+ */
 export function Receipt({
   ref,
-  slip,
-  total,
+  sales,
 }: {
-  ref: Ref<HTMLElement>;
-  slip: Slip;
-  total: Ref<HTMLParagraphElement>;
+  ref: Ref<HTMLDivElement>;
+  /** First sold first. */
+  sales: readonly GoodId[];
 }) {
   const typed = useClaimName().trim();
-  const { name, price } = GOODS[slip.id];
-  const [dollars, cents] = usd(keepOf(price)).split(".");
+  const { fee, kept } = sumOf(sales);
   return (
-    <article
-      aria-label="Sample receipt"
+    <div
+      aria-hidden="true"
       className={cn(styles.paper, "font-mono tabular-nums")}
       ref={ref}
     >
       <div className={styles.top}>
-        <div className={styles.dots}>
-          {[124, 74].map((dots) => (
-            <Image
-              alt=""
-              data-dots={dots}
-              height={dots}
-              key={dots}
-              loading="eager"
-              src={`/landing/receipt/${slip.id}-${dots}.png`}
-              unoptimized
-              width={dots}
-            />
-          ))}
-        </div>
         <p className={cn(styles.store, "font-display truncate")}>
           {typed || "Ada"}
         </p>
-        <p className={cn(styles.address, "line-clamp-2")}>
+        <p className="line-clamp-1">
           {STORE_ADDRESS}
-          <wbr />
           {slugify(typed) || "ada"}
         </p>
       </div>
-      <p className={styles.row}>
-        <span>{name}</span>
-        <span>{usd(price)}</span>
-      </p>
-      <p className={styles.row}>
-        <span>Flik fee, 7%</span>
-        <span>−{usd(feeOn(price))}</span>
-      </p>
-      <p className={styles.label}>You keep</p>
-      <p className={styles.total} ref={total}>
-        {dollars}
-        <span className={styles.point}>.</span>
-        {cents}
-      </p>
-      <p className={cn(styles.note, "text-balance")}>
-        {slip.sales > 1
-          ? `${slip.sales} sample sales, you keep ${usd(slip.kept)}.`
-          : "Sample receipt. No one was charged."}
-      </p>
-    </article>
+      {sales.toReversed().map((id) => (
+        <p className={styles.row} data-row key={id}>
+          <span>{GOODS[id].name}</span>
+          <span>{usd(GOODS[id].price)}</span>
+        </p>
+      ))}
+      <div className={styles.foot} data-foot>
+        <p className={styles.row}>
+          <span>Flik fee, 7%</span>
+          <span data-fee>−{usd(fee)}</span>
+        </p>
+        <p className={styles.keep}>You keep</p>
+        <p className={styles.total} data-kept>
+          {usd(kept)}
+        </p>
+        <p className={cn(styles.note, "text-balance")}>
+          Sample receipt. No one was charged.
+        </p>
+      </div>
+    </div>
   );
 }

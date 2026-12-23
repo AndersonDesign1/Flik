@@ -1,7 +1,10 @@
 /**
- * The maths behind the flicked card. Positions are in card widths, measured
- * from where the deck sits, so a resize never leaves a card behind.
+ * The flicked card, as plain sums of how far the scroll has come. Positions
+ * are in card widths, measured from where the deck sits, so a resize never
+ * leaves a card behind, and scrolling back up plays it backwards.
  */
+
+import { ease } from "@/components/landing/scroll";
 
 /** Card height over card width. */
 export const TALL = 1.32;
@@ -15,14 +18,21 @@ export interface Pose {
 /** Fanned from the bottom left corner, front card first: degrees, nudge. */
 const FAN = [
   [5, 0, 0],
-  [0, -0.025, 0.013],
-  [-5, -0.05, 0.025],
-  [-10, -0.07, 0.038],
+  [-3, -0.03, 0.01],
+  [-11, -0.06, 0.02],
+  [-19, -0.08, 0.03],
+  [-27, -0.1, 0.04],
 ] as const;
 
-/** Where a card rests, by its place in the deck. */
+const mix = (from: number, to: number, u: number) => from + (to - from) * u;
+
+/** Where a card rests, by its place in the deck. Between places, in between. */
 export function restAt(place: number): Pose {
-  const [deg, dx, dy] = FAN[Math.min(place, FAN.length - 1)];
+  const last = FAN.length - 1;
+  const at = Math.min(last, Math.max(0, place));
+  const low = FAN[Math.floor(at)];
+  const high = FAN[Math.ceil(at)];
+  const [deg, dx, dy] = low.map((value, i) => mix(value, high[i], at % 1));
   const angle = (deg * Math.PI) / 180;
   const lean = 1 - Math.cos(angle);
   return {
@@ -35,17 +45,28 @@ export function restAt(place: number): Pose {
 export const toTransform = ({ r, x, y }: Pose, scale = 1) =>
   `translate(${(x * 100).toFixed(3)}%, ${((y / TALL) * 100).toFixed(3)}%) rotate(${r.toFixed(3)}deg) scale(${scale.toFixed(4)})`;
 
-/**
- * A curve that starts at `from` with speed `v0` and arrives at `to` with speed
- * `v1`, both in units per whole trip. `u` runs from 0 to 1.
- */
-export function glide(
-  from: number,
-  v0: number,
-  to: number,
-  v1: number,
-  u: number
-) {
+/** The parts of one step, one after the other. */
+const PULL = 0.16;
+const LAND = 0.6;
+const GONE = 0.78;
+const PRINT = { from: 0.68, to: 0.97 };
+
+/** Where the printer's slot is, as the deck sees it. */
+export interface Slot {
+  /** The card's size as it goes in, so it fits. */
+  scale: number;
+  x: number;
+  y: number;
+}
+
+export interface Flight extends Pose {
+  scale: number;
+  /** Share of the card already inside the printer, from its top edge. */
+  taken: number;
+}
+
+/** A curve that leaves at one speed and arrives at another. */
+function glide(from: number, v0: number, to: number, v1: number, u: number) {
   const u2 = u * u;
   const u3 = u2 * u;
   return (
@@ -56,35 +77,53 @@ export function glide(
   );
 }
 
-/** The further you pull, the less it follows, and never past `limit`. */
-export const rubber = (distance: number, limit: number) =>
-  limit * (1 - 1 / ((distance * 0.6) / limit + 1));
-
-export type Verdict = "home" | "next" | "sell";
-
-/** Where the card is headed counts, not only where it was let go. */
-export function decide(dx: number, vx: number): Verdict {
-  const headed = dx + vx * 0.15;
-  if (headed > 0.4) {
-    return "sell";
+/** The top card, from the deck into the slot, as `u` goes from 0 to 1. */
+export function flightAt(u: number, slot: Slot): Flight {
+  const home = restAt(0);
+  // A small pull back, like a thumb getting ready.
+  const back = { r: home.r - 9, x: home.x - 0.13, y: home.y + 0.05 };
+  if (u <= PULL) {
+    const t = ease(u, 0, PULL);
+    return {
+      r: mix(home.r, back.r, t),
+      scale: 1,
+      taken: 0,
+      x: mix(home.x, back.x, t),
+      y: mix(home.y, back.y, t),
+    };
   }
-  return headed < -0.45 && dx < 0 ? "next" : "home";
-}
-
-export interface Sample {
-  t: number;
-  x: number;
-  y: number;
-}
-
-/** Pixels per second over the last tenth of a second before `now` (ms). */
-export function speedOf(samples: Sample[], now: number) {
-  const recent = samples.filter(({ t }) => now - t <= 100);
-  const [first] = recent;
-  const last = recent.at(-1);
-  if (!(first && last) || now - first.t < 8) {
-    return { x: 0, y: 0 };
+  const height = TALL * slot.scale;
+  // Straight up against the slot, so it can slide in.
+  const y = slot.y - (TALL - height) / 2;
+  const pull = (height * (LAND - PULL)) / (GONE - LAND);
+  if (u < LAND) {
+    const t = (u - PULL) / (LAND - PULL);
+    const far = slot.x - back.x;
+    return {
+      r: glide(back.r, 70, 0, 0, t),
+      scale: glide(1, 0.2, slot.scale, 0, t),
+      taken: 0,
+      x: glide(back.x, far * 1.5, slot.x, 0, t),
+      // It arrives moving up, at the speed the slot then pulls.
+      y: glide(back.y, 0.3, y, -pull * 0.9, t),
+    };
   }
-  const seconds = (now - first.t) / 1000;
-  return { x: (last.x - first.x) / seconds, y: (last.y - first.y) / seconds };
+  const taken = Math.min(1, (u - LAND) / (GONE - LAND));
+  return {
+    r: 0,
+    scale: slot.scale,
+    taken,
+    x: slot.x,
+    y: y - taken * height,
+  };
 }
+
+/** How much of the sale is on paper. */
+export const printedAt = (u: number) => ease(u, PRINT.from, PRINT.to);
+
+/** How far the deck has closed up behind the card that left. */
+export const closedAt = (u: number) => ease(u, PULL, LAND);
+
+/** The printer lifts as it bites: 0, up to 1, and back to 0. */
+export const biteAt = (u: number) =>
+  Math.sin(Math.PI * Math.min(1, Math.max(0, (u - LAND) / (GONE - LAND))));
