@@ -11,7 +11,7 @@ export function Hero() {
     <section
       className={cn(
         styles.wall,
-        "text-shelf-foreground flex min-h-[calc(100svh-4rem)] flex-col justify-between gap-8 overflow-x-clip pt-14 lg:pt-20"
+        "text-shelf-foreground -mt-16 flex min-h-svh flex-col justify-between gap-8 overflow-x-clip pt-30 lg:pt-36"
       )}
       id="top"
     >
