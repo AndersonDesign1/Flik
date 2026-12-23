@@ -61,4 +61,22 @@ describe("the product on the shelf", () => {
     run(table, 3000);
     expect(table.angle).toBe(0);
   });
+
+  test("turns further with every key press, settled or not", () => {
+    const table = createTurntable("box");
+    table.nudge(30);
+    run(table, 3000);
+    expect(table.angle).toBe(30);
+    table.nudge(30);
+    run(table, 3000);
+    expect(table.angle).toBe(60);
+    table.nudge(30);
+    run(table, 40);
+    table.nudge(-30);
+    run(table, 3000);
+    expect(table.angle).toBe(60);
+    table.nudge(0);
+    run(table, 3000);
+    expect(table.angle).toBe(0);
+  });
 });

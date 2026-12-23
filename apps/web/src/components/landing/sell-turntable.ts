@@ -152,8 +152,16 @@ export function createTurntable(first: GoodId): Turntable {
       if (move.kind === "leave" || move.kind === "held") {
         return;
       }
-      const to = move.kind === "home" ? move.to : turnOf(angle);
-      goHome(degrees ? to + degrees : turnOf(angle));
+      if (!degrees) {
+        goHome(turnOf(angle));
+        return;
+      }
+      // Add to where the last press was going, or where it came to rest.
+      let from = angle;
+      if (move.kind !== "still") {
+        from = move.kind === "home" ? move.to : turnOf(angle);
+      }
+      goHome(from + degrees);
     },
     pick(id) {
       if (move.kind === "leave") {

@@ -5,6 +5,9 @@ import { useEffect, useEffectEvent, useRef } from "react";
 
 /** Time between two compartments that come into view together. */
 const APART = 420;
+/** How much must show: of the compartment, or of the window if that's shorter. */
+const SEEN = 0.6;
+const STEPS = Array.from({ length: 21 }, (_, step) => step / 20);
 let free = 0;
 
 type Ready = [root: HTMLElement, play: () => void];
@@ -72,9 +75,15 @@ export function useTurn(
     onBefore();
     let live = true;
     const seen = new IntersectionObserver(
-      ([{ boundingClientRect, intersectionRatio }]) => {
+      (entries) => {
+        const last = entries.at(-1);
+        if (!last) {
+          return;
+        }
+        const { boundingClientRect, intersectionRect } = last;
         const passed = boundingClientRect.bottom < 0;
-        if (!passed && intersectionRatio < 0.6) {
+        const most = Math.min(boundingClientRect.height, window.innerHeight);
+        if (!passed && intersectionRect.height < most * SEEN) {
           return;
         }
         seen.disconnect();
@@ -85,7 +94,7 @@ export function useTurn(
           line([root, run]);
         }
       },
-      { threshold: [0, 0.6] }
+      { threshold: STEPS }
     );
     seen.observe(root);
     return () => {

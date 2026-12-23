@@ -8,14 +8,16 @@ import { STORE_ADDRESS } from "@/components/landing/goods";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useSession } from "@/hooks/use-auth";
 import { rememberClaimedName } from "@/lib/claimed-name";
 import { slugify } from "@/lib/slugify";
 
-/** Type a store name and take it along to sign-up. */
+/** Type a store name and take it along to sign-up, or to the store form. */
 export function ClaimForm() {
   const id = useId();
   const router = useRouter();
   const name = useClaimName();
+  const { user } = useSession();
   const [short, setShort] = useState(false);
   const slug = slugify(name);
 
@@ -26,10 +28,12 @@ export function ClaimForm() {
       event.currentTarget.querySelector("input")?.focus();
       return;
     }
-    if (slug) {
+    // A name in another script makes no link yet. It still comes along, and the
+    // store form asks for the link.
+    if (name.trim()) {
       rememberClaimedName(name.trim());
     }
-    router.push("/signup");
+    router.push(user ? "/sell/start" : "/signup");
   };
 
   let hint = "Free to start. You confirm the link when you open your store.";
@@ -62,7 +66,7 @@ export function ClaimForm() {
             setShort(false);
             setClaimName(event.target.value);
           }}
-          placeholder="Your store name"
+          placeholder="Store name, like Studio North…"
           spellCheck={false}
           value={name}
         />

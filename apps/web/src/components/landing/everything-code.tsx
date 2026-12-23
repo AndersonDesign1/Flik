@@ -88,14 +88,22 @@ export function DiscountCode() {
         <span aria-hidden className={styles.cord} />
         <div className={styles.price}>
           <p className="text-label">{GOODS.font.name}</p>
-          <p className={cn(styles.was, "text-title-2 tabular-nums")}>
+          <p
+            aria-hidden={!on}
+            className={cn(styles.was, "text-title-2 tabular-nums")}
+          >
             <s>{usd(FULL, true)}</s>
           </p>
           <Roll
             className={cn(styles.now, "font-display")}
             value={usd(on ? LESS : FULL, true)}
           />
-          <p className={cn(styles.off, "text-code font-mono")}>25% off</p>
+          <p
+            aria-hidden={!on}
+            className={cn(styles.off, "text-code font-mono")}
+          >
+            25% off
+          </p>
         </div>
       </div>
     </Compartment>

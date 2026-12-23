@@ -21,7 +21,7 @@ export function CartButton() {
       >
         <ShoppingCart />
         {totalItems > 0 && (
-          <span className="bg-primary text-primary-foreground text-caption absolute top-0 right-0 flex h-5 w-5 items-center justify-center rounded-full tabular-nums">
+          <span className="bg-primary text-primary-foreground text-caption absolute top-0 right-0 flex size-5 items-center justify-center rounded-full tabular-nums">
             {totalItems > 9 ? "9+" : String(totalItems)}
           </span>
         )}

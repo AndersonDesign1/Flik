@@ -8,7 +8,8 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import styles from "./everything.module.css";
 
 const PLANS = {
-  paid: { days: 2, keep: usd(keepOf(GOODS.box.price, 0.05)) },
+  business: { days: 2, keep: usd(keepOf(GOODS.box.price, 0.03)) },
+  pro: { days: 2, keep: usd(keepOf(GOODS.box.price, 0.05)) },
   starter: { days: 7, keep: usd(keepOf(GOODS.box.price)) },
 } as const;
 
@@ -21,7 +22,7 @@ export function Payout() {
   const scope = useRef<HTMLElement>(null);
   const [plan, setPlan] = useState<Plan>("starter");
   const take = useTurn(scope, {
-    before: () => setPlan("paid"),
+    before: () => setPlan("pro"),
     play: () => setPlan("starter"),
   });
   const { days, keep } = PLANS[plan];
@@ -70,7 +71,8 @@ export function Payout() {
         }}
         options={[
           { label: "Starter", value: "starter" },
-          { label: "Pro or Business", value: "paid" },
+          { label: "Pro", value: "pro" },
+          { label: "Business", value: "business" },
         ]}
         value={plan}
       />
