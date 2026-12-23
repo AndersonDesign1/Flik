@@ -5,6 +5,7 @@ export function WhatYouCanSell() {
     <section
       aria-labelledby="sell-title"
       className="text-tint-foreground"
+      data-screen
       id="sell"
     >
       <SellShelf>

@@ -41,14 +41,14 @@ export function PricingTag({
         <p
           className={cn(
             styles.most,
-            "text-caption md:text-label mt-2 flex min-h-8 items-center font-semibold md:mt-3",
+            "text-caption md:text-label mt-2 flex min-h-8 items-center font-semibold md:mt-1",
             !best && "invisible"
           )}
         >
           <span className="md:hidden">Keeps most</span>
           <span className="max-md:hidden">Keeps you the most</span>
         </p>
-        <ul className="text-body-sm mt-3 mb-6 flex flex-col gap-2 max-md:hidden">
+        <ul className="text-body-sm mt-1 mb-4 flex flex-col gap-1.5 max-md:hidden">
           {plan.extras.map((extra) => (
             <li className="tabular-nums" key={extra}>
               {extra}

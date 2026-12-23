@@ -1,14 +1,17 @@
 /* Questions on shelves, and the sign on the door. The sign is an object, so
    its colours stay put in either theme. */
 .door {
+  display: flex;
+  flex-direction: column;
   width: min(100% - 32px, 1280px);
-  padding-bottom: 56px;
+  min-height: max(100svh, 34rem);
+  padding-bottom: 3svh;
   margin-inline: auto;
 }
 
 .head {
   position: relative;
-  padding-top: 56px;
+  padding-top: calc(var(--nav) + 2svh);
 }
 
 .head h2 {
@@ -18,9 +21,9 @@
 /* On a nail above the door, so it hangs into the section from its top edge. */
 .sign {
   position: absolute;
-  top: 0;
+  top: calc(var(--nav) - 1.5rem);
   right: 0;
-  width: 120px;
+  width: 96px;
   color: var(--foreground);
   transform-origin: 50% 0;
   perspective: 900px;
@@ -34,7 +37,7 @@
 
 .board {
   position: relative;
-  height: 56px;
+  height: 44px;
   margin-top: -6px;
   transform-style: preserve-3d;
 }
@@ -45,7 +48,7 @@
   display: grid;
   place-items: center;
   padding-bottom: 0.06em;
-  font-size: 1.625rem;
+  font-size: 1.25rem;
   font-weight: 700;
   line-height: 1;
   color: var(--gray-0);
@@ -64,19 +67,24 @@
 
 /* ---- The shelves ---- */
 
+/* The shelves share out what is left of the screen. */
 .shelves {
-  margin-top: 20px;
+  display: grid;
+  flex: 1;
+  margin-top: 1svh;
 }
 
 .shelves > li {
-  --w: 128px;
+  --w: min(120px, 16svh);
   position: relative;
-  padding: 24px 96px 22px 0;
+  align-content: end;
+  padding: 1.2svh 0 1.6svh;
   border-bottom: 3px solid var(--violet-400);
 }
 
 .shelves p {
-  margin-top: 6px;
+  padding-inline-end: 96px;
+  margin-top: 4px;
 }
 
 /* The product's feet are 82% of the way down its picture. */
@@ -92,42 +100,43 @@
 @media (min-width: 768px) {
   .door {
     width: min(100% - 48px, 1280px);
-    padding-bottom: 72px;
+    padding-bottom: 6svh;
   }
 
   .head {
-    padding-top: 80px;
+    padding-top: calc(var(--nav) + 4svh);
   }
 
   .sign {
     right: 4%;
-    width: clamp(240px, 24vw, 340px);
+    width: min(24vw, 34svh);
   }
 
   .board {
-    height: clamp(108px, 10.5vw, 150px);
+    height: min(10.5vw, 15svh);
   }
 
   .board span {
-    font-size: clamp(3.25rem, 5.2vw, 4.75rem);
+    font-size: min(5.2vw, 7.4svh);
     border-radius: 16px;
   }
 
   .shelves {
-    margin-top: 48px;
+    margin-top: 2svh;
   }
 
   .shelves > li {
-    --w: 204px;
+    --w: min(204px, 23svh);
     display: grid;
     grid-template-columns: 5fr 2.4fr 5fr;
+    align-content: center;
     align-items: center;
-    min-height: 118px;
-    padding: 16px 0;
+    padding: 0.5rem 0;
   }
 
   .shelves p {
     grid-column: 3;
+    padding: 0;
     margin: 0;
   }
 
@@ -157,7 +166,7 @@
 /* The questions take two lines here, so everything keeps to the middle. */
 @media (min-width: 768px) and (max-width: 1023px) {
   .shelves > :nth-child(n) {
-    --w: 150px;
+    --w: min(150px, 20svh);
     --x: 48%;
   }
 

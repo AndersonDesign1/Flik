@@ -3,11 +3,13 @@ import { PricingBoard } from "@/components/landing/pricing-board";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import styles from "./pricing.module.css";
+import screen from "./screen.module.css";
 
 export function PriceTags() {
   return (
     <section
-      className={cn(styles.section, "text-tint-foreground scroll-mt-16")}
+      className={cn(screen.screen, styles.section, "text-tint-foreground")}
+      data-screen
       id="pricing"
     >
       <noscript>
@@ -18,10 +20,10 @@ export function PriceTags() {
         </style>
       </noscript>
       <div className={styles.head}>
-        <h2 className="font-display text-display-lg md:text-display-xl xl:text-display-2xl text-balance">
+        <h2 className="font-display text-display-md md:text-display-xl text-balance">
           Pick your price tag
         </h2>
-        <p className="text-body lg:text-body-lg text-pretty">
+        <p className="text-body-sm md:text-body text-pretty">
           Set your price and sales on the receipt. The tag that keeps you the
           most lifts itself up.
         </p>

@@ -9,6 +9,7 @@ import { ease, useDrift } from "@/components/landing/scroll";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { cn } from "@/lib/utils";
 import styles from "./everything.module.css";
+import screen from "./screen.module.css";
 
 type Period = "month" | "week";
 
@@ -49,7 +50,12 @@ export function BestSellers() {
 
   return (
     <div
-      className={cn(styles.sales, "bg-tint-blue text-tint-foreground")}
+      className={cn(
+        screen.screen,
+        styles.sales,
+        "bg-tint-blue text-tint-foreground"
+      )}
+      data-screen
       ref={scope}
     >
       <div className={styles.count}>

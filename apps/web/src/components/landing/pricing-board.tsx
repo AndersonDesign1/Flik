@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usd } from "@/components/landing/goods";
+import { PricingPlan } from "@/components/landing/pricing-plan";
 import type { PlanId } from "@/components/landing/pricing-plans";
 import {
   bestPlans,
@@ -69,6 +70,7 @@ export function PricingBoard() {
           />
         ))}
       </ul>
+      <PricingPlan shown={shown} />
       <PricingReceipt
         count={count}
         dollars={dollars}

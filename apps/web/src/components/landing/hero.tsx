@@ -2,6 +2,7 @@ import { ClaimForm } from "@/components/landing/claim-form";
 import type { GoodId } from "@/components/landing/goods";
 import { ShelfSlot } from "@/components/landing/shelf-slot";
 import { cn } from "@/lib/utils";
+import screen from "./screen.module.css";
 import styles from "./shelf.module.css";
 
 const ROW: GoodId[] = ["box", "can", "font", "cass", "book"];
@@ -10,16 +11,18 @@ export function Hero() {
   return (
     <section
       className={cn(
+        screen.screen,
         styles.wall,
-        "text-shelf-foreground -mt-16 flex min-h-svh flex-col justify-between gap-8 overflow-x-clip pt-30 lg:pt-36"
+        "text-shelf-foreground -mt-16 flex flex-col justify-between overflow-x-clip"
       )}
+      data-screen
       id="top"
     >
-      <div className="flex w-full flex-col items-center gap-6 px-5 text-center">
+      <div className={cn(styles.words, "px-5")}>
         <h1 className="font-display text-display-lg md:text-display-2xl max-w-[17ch] text-balance">
           Put what you make on the shelf
         </h1>
-        <p className="text-body-lg text-shelf-muted max-w-[44ch] text-pretty">
+        <p className="text-body md:text-body-lg text-shelf-muted max-w-[44ch] text-pretty">
           Flik gives your templates, presets and courses a store and a checkout.
           Share one link and get paid.
         </p>
@@ -28,7 +31,7 @@ export function Hero() {
       <ul className={styles.row}>
         {ROW.map((id, order) => (
           <ShelfSlot
-            className="w-3/5 shrink-0 snap-center sm:w-2/5 lg:w-1/5 lg:max-w-72"
+            className={cn(styles.slot, "shrink-0 snap-center")}
             id={id}
             key={id}
             order={order}

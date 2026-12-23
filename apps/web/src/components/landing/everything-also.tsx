@@ -4,6 +4,7 @@ import type { GoodId } from "@/components/landing/goods";
 import { goodImage } from "@/components/landing/goods";
 import { cn } from "@/lib/utils";
 import styles from "./everything.module.css";
+import screen from "./screen.module.css";
 
 function Goods({ ids }: { ids: GoodId[] }) {
   return (
@@ -80,12 +81,10 @@ const ALSO: { name: string; plan?: string; show?: ReactNode }[] = [
 
 export function AlsoInTheBox() {
   return (
-    <ul className={cn(styles.also, "font-display")}>
+    <ul className={cn(screen.screen, styles.also, "font-display")} data-screen>
       {ALSO.map(({ name, plan, show }) => (
         <li key={name}>
-          <span className="text-title-1 md:text-display-md xl:text-display-lg">
-            {name}
-          </span>
+          <span className={styles.name}>{name}</span>
           {show ? (
             <span aria-hidden className={styles.show}>
               {show}

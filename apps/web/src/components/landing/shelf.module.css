@@ -1,7 +1,7 @@
 /* A shelf on the violet wall: products stand on its front edge, labels sit on
    the edge itself. Shared by the first and the last section. */
 .wall {
-  --rail: 96px;
+  --rail: 84px;
   position: relative;
   background:
     linear-gradient(transparent, var(--shelf-lit)) 0 calc(100% - var(--rail)) /
@@ -19,6 +19,47 @@
   content: "";
   background: var(--violet-800);
   border-top: 3px solid var(--violet-400);
+}
+
+/* The words take what they need and the products are as big as what's left. */
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 2.6svh, 1.5rem);
+  align-items: center;
+  width: 100%;
+  padding-top: calc(var(--nav) + clamp(0.75rem, 25svh - 10.5rem, 6rem));
+  text-align: center;
+}
+
+.slot {
+  --slot: clamp(8.5rem, 100svh - 34rem, min(60vw, 17rem));
+  width: var(--slot);
+}
+
+@media (min-width: 1024px) {
+  .wall {
+    --rail: 96px;
+  }
+
+  .words {
+    padding-top: calc(var(--nav) + clamp(1rem, 6svh, 5rem));
+  }
+
+  .slot {
+    --slot: clamp(9rem, 100svh - 34.5rem, min(20vw, 31svh, 22rem));
+  }
+}
+
+@media (min-width: 768px) and (max-height: 719px) {
+  .words h1,
+  .words h2 {
+    font-size: 3.25rem;
+  }
+
+  .slot {
+    --slot: clamp(8rem, 100svh - 30.75rem, 27svh);
+  }
 }
 
 /* The pictures have air around the product. Its feet are 82% of the way down,

@@ -1,0 +1,8 @@
+/* One screen of the home page. It fills the window exactly, runs up under the
+   floating navbar, and keeps what it says clear of it. Where a window is too
+   small for its words, it grows instead of cutting them off. */
+.screen {
+  --nav: 4.5rem;
+  position: relative;
+  min-height: max(100svh, 34rem);
+}

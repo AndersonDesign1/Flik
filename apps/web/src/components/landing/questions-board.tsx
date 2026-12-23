@@ -20,7 +20,7 @@ export function QuestionsBoard() {
   const shelves = useRef<HTMLUListElement>(null);
 
   useDrift(scope, (at) => {
-    hang(sign.current, swing(at, 0.1, 0.62, 5));
+    hang(sign.current, swing(at, 0.1, 0.5, 5));
     if (board.current) {
       board.current.style.transform = `rotateX(${ease(at, 0.3, 0.46) * 180}deg)`;
     }
@@ -54,10 +54,10 @@ export function QuestionsBoard() {
       <ul className={styles.shelves} ref={shelves}>
         {QUESTIONS.map(({ answer, good, question }) => (
           <li key={question}>
-            <h3 className="font-display text-title-1 md:text-display-md xl:text-display-lg text-balance">
+            <h3 className="font-display text-title-1 md:text-display-md md:text-balance">
               {question}
             </h3>
-            <p className="text-body lg:text-body-lg text-muted-foreground text-pretty tabular-nums">
+            <p className="text-body-sm md:text-body lg:text-body-lg text-muted-foreground text-pretty tabular-nums">
               {answer}
             </p>
             <Image

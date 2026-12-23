@@ -4,18 +4,14 @@ import type { ReactNode } from "react";
 import { useRef } from "react";
 import { Film } from "@/components/landing/film";
 import { ease, useDrift } from "@/components/landing/scroll";
-import { cn } from "@/lib/utils";
 import styles from "./how-it-works.module.css";
 
-/**
- * The film is let into the shelf's board, with the end of the title set in
- * its corner. It opens out to the full width of the window as you scroll.
- */
+/** The film opens out to its corner of the screen as you scroll to it. */
 export function HowFilm({ children }: { children: ReactNode }) {
   const scope = useRef<HTMLDivElement>(null);
 
   useDrift(scope, (at) => {
-    scope.current?.style.setProperty("--shut", `${1 - ease(at, 0.18, 0.55)}`);
+    scope.current?.style.setProperty("--shut", `${1 - ease(at, 0.15, 0.48)}`);
   });
 
   return (
@@ -29,8 +25,6 @@ export function HowFilm({ children }: { children: ReactNode }) {
             tall
           />
         </div>
-        <span aria-hidden="true" className={cn(styles.corner, styles.inner)} />
-        <span aria-hidden="true" className={cn(styles.corner, styles.outer)} />
       </div>
     </div>
   );

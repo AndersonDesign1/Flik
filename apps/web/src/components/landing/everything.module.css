@@ -5,7 +5,6 @@
   position: relative;
   overflow: clip;
   color: var(--shelf-foreground);
-  scroll-margin-top: 64px;
   background: var(--violet-800);
 }
 
@@ -27,16 +26,21 @@
 /* ---- The checkout film, and the words that lean over it ---- */
 
 .first {
-  position: relative;
   z-index: 1;
-  padding-top: 56px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: max(100svh, 36rem);
+  padding-top: calc(var(--nav) + 2svh);
 }
 
 .wall > .checkout {
   position: relative;
   grid-column: full-start / full-end;
-  aspect-ratio: 1;
-  margin-top: 28px;
+  margin-top: 2.5svh;
+}
+
+/* Whatever shape the window gives it, the card stays in the picture. */
+.checkout :is(img, video) {
+  object-position: 35% 50%;
 }
 
 .plate,
@@ -51,14 +55,16 @@
 /* Leaves the film's own button clear. */
 .plate {
   width: calc(100% - 68px);
-  margin-block: -64px -52px;
+  margin-block: -20px 16px;
 }
 
 /* ---- Best sellers: the wood itself climbs, against a blue window ---- */
 
 .sales {
-  position: relative;
-  padding-top: 84px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: max(100svh, 34rem);
+  padding-top: calc(var(--nav) + 2svh);
 }
 
 /* Light catches the front of every shelf, as on the hero's. */
@@ -81,16 +87,15 @@
 }
 
 .stairs {
-  --base: 60px;
-  --rise: 108px;
-  --w: 150px;
+  --base: 11svh;
+  --rise: 28svh;
+  --w: min(40vw, 24svh);
   position: relative;
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   align-items: end;
-  height: 316px;
-  margin-top: -28px;
+  min-height: 0;
   clip-path: inset(-400px 0 0);
 }
 
@@ -127,7 +132,7 @@
 
 .stairs > :first-child {
   --mid: 0.56;
-  --w: 128px;
+  --w: min(34vw, 21svh);
 }
 
 /* ---- Numbers ---- */
@@ -151,8 +156,9 @@
 /* ---- A discount code, and the tag it marks down ---- */
 
 .second {
-  position: relative;
   z-index: 2;
+  align-content: space-between;
+  padding-bottom: 20px;
 }
 
 .code {
@@ -162,6 +168,7 @@
 }
 
 .hang {
+  --string: calc(var(--nav) + 2.5svh);
   position: relative;
   transform-origin: 50% 0;
 }
@@ -169,11 +176,11 @@
 /* Over the shelf's edge and through the hole. */
 .cord {
   position: absolute;
-  top: -12px;
+  top: 0;
   left: calc(50% - 7px);
   z-index: 1;
   width: 14px;
-  height: 92px;
+  height: calc(var(--string) + 34px);
   border: 2px solid var(--gray-900);
   border-radius: 7px;
 }
@@ -183,9 +190,9 @@
   --cut: 34px;
   display: flex;
   flex-direction: column;
-  height: 244px;
+  height: 236px;
   padding: 56px 14px 16px;
-  margin-top: 46px;
+  margin-top: var(--string);
   color: var(--gray-900);
   background: var(--gray-0);
   clip-path: polygon(
@@ -228,13 +235,13 @@
 }
 
 .offer {
-  padding-top: 36px;
+  padding-top: calc(var(--nav) + 1svh);
 }
 
 .entry {
   display: grid;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 .entry [role="status"] {
@@ -245,7 +252,7 @@
 
 .wall > .delivery {
   grid-column: 3 / full-end;
-  margin-top: 40px;
+  margin-top: 8px;
 }
 
 .file {
@@ -274,7 +281,7 @@
 
 .slip {
   width: calc(100% - 56px);
-  margin: -12px 0 0 -36px;
+  margin: -52px 0 0 -36px;
 }
 
 /* ---- Everything else, in type ---- */
@@ -282,20 +289,29 @@
 .also {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 26px;
+  gap: 1.1svh 26px;
+  align-content: center;
   align-items: center;
   width: min(100% - var(--gutter) * 2, 1280px);
-  padding-block: 56px 60px;
+  padding-block: var(--nav) 1.5rem;
   margin-inline: auto;
 }
 
 .also li {
-  --line: 44px;
+  --line: clamp(38px, 6.2svh, 48px);
+  --type: 0.5;
   display: flex;
   flex-wrap: wrap;
   gap: 2px 10px;
   align-items: center;
   min-height: var(--line);
+}
+
+.name {
+  font-size: calc(var(--line) * var(--type));
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
 
 .show {
@@ -373,10 +389,6 @@
     --gutter: 24px;
   }
 
-  .wall > .checkout {
-    aspect-ratio: 16 / 10;
-  }
-
   .plate {
     width: 380px;
   }
@@ -388,19 +400,25 @@
   }
 
   .stairs {
-    --base: 72px;
-    --rise: 150px;
-    --w: 230px;
-    height: 400px;
+    --w: min(34vw, 30svh);
   }
 
   .stairs > :first-child {
-    --w: 196px;
+    --w: min(29vw, 26svh);
   }
 
   .code {
     grid-template-columns: 220px minmax(0, 380px);
     gap: 40px;
+  }
+
+  .price {
+    height: max(236px, 32svh);
+  }
+
+  .also li {
+    --line: min(7.4svh, 8.6vw);
+    --type: 0.56;
   }
 
   .slip {
@@ -411,22 +429,21 @@
 
 @media (min-width: 1024px) {
   .first {
-    grid-template-rows: auto 1fr;
-    column-gap: 0;
-    padding-top: 80px;
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: 0;
   }
 
   .wall > .head {
     grid-row: 1;
-    grid-column: 10 / in-end;
-    padding-left: 28px;
+    grid-column: 9 / in-end;
+    padding: calc(var(--nav) + 5svh) 0 0 clamp(28px, 3vw, 48px);
   }
 
   .wall > .checkout {
     grid-row: 1 / 3;
-    grid-column: full-start / 10;
-    height: clamp(440px, 42vw, 640px);
-    aspect-ratio: auto;
+    grid-column: full-start / 9;
+    align-self: end;
+    height: min(100%, 66vw);
     margin: 0;
   }
 
@@ -434,20 +451,19 @@
   .wall > .plate {
     grid-row: 2;
     grid-column: 9 / 13;
-    align-self: start;
+    align-self: end;
     width: auto;
     padding: 20px 24px 22px;
-    margin: 36px 0 0;
+    margin: 0 0 12svh -40px;
   }
 
   .sales {
     display: grid;
+    grid-template-rows: none;
     grid-template-columns: max(24px, calc((100vw - 1280px) / 2)) 300px minmax(
         0,
         1fr
       );
-    column-gap: 0;
-    height: 500px;
     padding: 0;
   }
 
@@ -455,7 +471,7 @@
     display: flex;
     flex-direction: column;
     grid-column: 2;
-    padding: 64px 0 40px;
+    padding: calc(var(--nav) + 5svh) 0 7svh;
   }
 
   .total {
@@ -465,20 +481,19 @@
   }
 
   .stairs {
-    --base: 92px;
-    --rise: 270px;
-    --w: 280px;
+    --base: 13svh;
+    --rise: 38svh;
+    --w: min(26vw, 42svh);
     grid-column: 3;
-    height: 100%;
     margin: 0 0 0 40px;
   }
 
   .stairs > :first-child {
-    --w: 236px;
+    --w: min(22vw, 36svh);
   }
 
   .stairs > :last-child {
-    --w: 330px;
+    --w: min(28vw, 45svh);
   }
 
   .step {
@@ -486,64 +501,69 @@
   }
 
   .second {
-    align-items: start;
+    align-content: stretch;
+    padding: 0;
   }
 
   .wall > .code {
-    grid-template-columns: 232px minmax(0, 1fr);
+    grid-template-columns: min(35svh, 19vw) minmax(0, 1fr);
     grid-column: in-start / 8;
-    gap: 28px;
-    padding-right: 28px;
+    gap: 32px;
+    padding-right: 32px;
   }
 
   .price {
     --hole: 34px;
     --cut: 56px;
-    height: 372px;
-    padding: 88px 24px 24px;
-    margin-top: 70px;
+    height: 58svh;
+    padding: 88px 10% 24px;
   }
 
   .cord {
-    top: -16px;
     left: calc(50% - 9px);
     width: 18px;
-    height: 132px;
+    height: calc(var(--string) + 50px);
     border-width: 3px;
     border-radius: 9px;
   }
 
+  .hang {
+    --string: calc(var(--nav) + 6svh);
+  }
+
   .now {
-    font-size: 108px;
+    font-size: min(16svh, 8.6vw);
   }
 
   .offer {
-    padding-top: 84px;
+    align-self: center;
+    padding-top: var(--nav);
   }
 
   .wall > .delivery {
     grid-column: 8 / full-end;
-    margin-top: 72px;
+    align-self: center;
+    padding-top: var(--nav);
+    margin: 0;
   }
 
   .file {
     --fold: 72px;
     width: 100%;
-    max-height: 470px;
   }
 
   .slip {
     padding: 20px 24px 22px;
-    margin: -56px 0 0 24px;
+    margin: -56px 0 0 -16px;
   }
 
   .also {
-    gap: 18px 44px;
-    padding-block: 56px 72px;
+    gap: 1.6svh 3vw;
   }
 
   .also li {
-    --line: 60px;
+    --line: min(9.8svh, 5.8vw, 4.75rem);
+    --type: 0.66;
     gap: 14px;
   }
 }
@@ -556,29 +576,13 @@
       );
   }
 
-  .stairs {
-    --w: 330px;
-  }
-
-  .stairs > :first-child {
-    --w: 280px;
-  }
-
   .slip {
     margin-left: -48px;
   }
 
   .wall > .code {
-    gap: 36px;
-    padding-right: 72px;
-  }
-
-  .stairs > :last-child {
-    --w: 370px;
-  }
-
-  .also li {
-    --line: 68px;
+    gap: 40px;
+    padding-right: 80px;
   }
 }
 

@@ -100,6 +100,7 @@ export function YourStore() {
   return (
     <section
       className={styles.track}
+      data-screen
       id="store"
       ref={track}
       style={{ backgroundColor: WALLS[0] }}

@@ -4,7 +4,12 @@ import styles from "./sale.module.css";
 
 export function SoldInAFlik() {
   return (
-    <section aria-labelledby="sale-title" className={styles.sale} id="sale">
+    <section
+      aria-labelledby="sale-title"
+      className={styles.sale}
+      data-screen
+      id="sale"
+    >
       <SaleCounter>
         <h2 className={cn(styles.title, "text-balance")} id="sale-title">
           Sold <span>in a Flik</span>

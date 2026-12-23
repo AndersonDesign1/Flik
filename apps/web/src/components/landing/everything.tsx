@@ -4,15 +4,16 @@ import { BestSellers } from "@/components/landing/everything-sales";
 import { Film } from "@/components/landing/film";
 import { cn } from "@/lib/utils";
 import styles from "./everything.module.css";
+import screen from "./screen.module.css";
 
 /**
- * A shop cabinet at four scales: two films in the wall, a staircase of
- * products that grows out of it, a tag on a string, and the rest in type.
+ * A shop cabinet, one screen to a shelf: the checkout film, a staircase of
+ * products, a tag on a string beside the delivery film, and the rest in type.
  */
 export function Everything() {
   return (
     <section className={styles.cabinet} id="everything">
-      <div className={cn(styles.wall, styles.first)}>
+      <div className={cn(screen.screen, styles.wall, styles.first)} data-screen>
         <header className={styles.head}>
           <h2 className="font-display text-display-lg md:text-display-xl xl:text-display-2xl text-balance">
             Everything you need to sell
@@ -40,7 +41,10 @@ export function Everything() {
         </div>
       </div>
       <BestSellers />
-      <div className={cn(styles.wall, styles.second)}>
+      <div
+        className={cn(screen.screen, styles.wall, styles.second)}
+        data-screen
+      >
         <DiscountCode />
         <div className={styles.delivery}>
           <div className={cn(styles.file, "bg-tint-violet")}>
@@ -50,7 +54,7 @@ export function Everything() {
             />
           </div>
           <div className={cn(styles.slip, "bg-card text-foreground")}>
-            <h3 className="font-display text-title-1 text-balance">
+            <h3 className="font-display text-title-2 sm:text-title-1 text-balance">
               Files arrive when they pay
             </h3>
             <p className="text-body-sm lg:text-body mt-1.5">
