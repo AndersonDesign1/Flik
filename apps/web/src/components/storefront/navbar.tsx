@@ -262,7 +262,7 @@ export function Navbar() {
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-2 pt-2 sm:px-4">
-      <div className="bg-card border-border pointer-events-auto mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 rounded-xl border pe-1.5 ps-3 shadow-sm md:grid md:grid-cols-[1fr_auto_1fr] md:pe-2.5 md:ps-4">
+      <div className="bg-card border-border pointer-events-auto mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 rounded-xl border ps-3 pe-1.5 shadow-sm md:grid md:grid-cols-[1fr_auto_1fr] md:ps-4 md:pe-2.5">
         <Link
           className="text-foreground flex min-h-11 items-center justify-self-start"
           href="/"
