@@ -125,7 +125,7 @@ const FEATURES_COMPARISON: FeatureSection[] = [
       {
         name: "Discount codes",
         description: "Percentage or fixed-amount codes.",
-        starter: true,
+        starter: false,
         pro: true,
         business: true,
       },
