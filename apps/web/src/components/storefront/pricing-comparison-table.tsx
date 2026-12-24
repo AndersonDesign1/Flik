@@ -74,7 +74,7 @@ const FEATURES_COMPARISON: FeatureSection[] = [
         name: "No Flik branding",
         description: "Remove the Flik badge from your store and emails.",
         starter: false,
-        pro: "Basic",
+        pro: false,
         business: true,
       },
     ],

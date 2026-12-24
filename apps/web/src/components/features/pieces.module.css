@@ -1,0 +1,57 @@
+.product {
+  overflow: hidden;
+  box-shadow: 0 30px 60px -24px rgb(0 0 0 / 35%);
+}
+
+.photo {
+  display: grid;
+  place-items: center;
+  height: min(26rem, 40svh);
+  overflow: hidden;
+  background: var(--tint-violet);
+}
+
+.photo img {
+  width: auto;
+  height: 118%;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  align-self: stretch;
+}
+
+.week li {
+  aspect-ratio: 1.05;
+}
+
+.when {
+  font-size: min(8.5vw, 6svh);
+}
+
+.window {
+  height: min(38rem, 64svh);
+  overflow: hidden;
+  border-radius: 1.125rem;
+}
+
+.store {
+  height: calc(100% - 2.5rem);
+}
+
+@media (max-width: 1023px) {
+  .photo {
+    height: 28svh;
+  }
+
+  .week li {
+    min-height: 4.25rem;
+    aspect-ratio: auto;
+  }
+
+  .window {
+    height: 46svh;
+  }
+}

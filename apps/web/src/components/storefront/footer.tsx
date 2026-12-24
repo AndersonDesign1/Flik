@@ -15,7 +15,8 @@ const GROUPS = [
     title: "Sell",
     links: [
       { label: "Features", href: "/features" },
-      { label: "How it works", href: "/how-it-works" },
+      { label: "Store layouts", href: "/your-store" },
+      { label: "Dashboard tour", href: "/your-dashboard" },
       { label: "Pricing", href: "/pricing" },
       { label: "Start selling", href: "/signup" },
     ],
@@ -34,6 +35,7 @@ const GROUPS = [
       { label: "Log in", href: "/login" },
       { label: "Library", href: "/buy/library" },
       { label: "Dashboard", href: "/sell" },
+      { label: "Help", href: "/help" },
     ],
   },
 ];

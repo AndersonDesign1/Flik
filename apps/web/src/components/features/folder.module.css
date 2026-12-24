@@ -1,0 +1,149 @@
+/* Folders lie on one another: each one's tab stands up over the last. */
+.folder {
+  --tab: 3.5rem;
+  display: grid;
+  gap: 2rem;
+  align-content: center;
+  padding: calc(var(--nav) + 2rem) 16px calc(var(--tab) + 1.5rem);
+}
+
+.tab {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: calc(16px + var(--place) * 12vw);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: var(--tab);
+  padding-inline: 1.5rem;
+  border-radius: 1rem 1rem 0 0;
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.title {
+  font-size: min(15vw, 11svh);
+}
+
+.inside {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .folder {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(32px, 5vw, 80px);
+    align-items: center;
+    padding-inline: max(24px, calc((100vw - 1280px) / 2));
+  }
+
+  .tab {
+    left: calc(
+      max(24px, (100vw - 1280px) / 2) +
+      var(--place) *
+      min(13.5rem, 17vw)
+    );
+  }
+
+  .title {
+    font-size: min(8.4vw, 17svh);
+  }
+
+  .words {
+    gap: 1.75rem;
+  }
+}
+
+/* The drawer: every folder, seen from the front. */
+.drawer {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: clip;
+}
+
+.opening {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  justify-content: center;
+  padding: var(--nav) 16px 1.5rem;
+}
+
+.opening h1 {
+  font-size: min(16vw, 13svh);
+}
+
+.pile {
+  display: grid;
+}
+
+.pile > li {
+  position: relative;
+  height: min(8svh, 5rem);
+}
+
+.pile > li:first-child {
+  margin-top: 3rem;
+}
+
+.pile a {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: calc(16px + var(--place) * 12vw);
+  display: flex;
+  align-items: center;
+  height: 3rem;
+  padding-inline: 1.25rem;
+  border-radius: 1rem 1rem 0 0;
+  transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pile a {
+    transform-origin: 50% 100%;
+  }
+
+  .pile a:hover {
+    transform: scaleY(1.12);
+  }
+}
+
+@media (min-width: 1024px) {
+  .opening {
+    display: grid;
+    grid-template-columns: auto minmax(0, 24rem);
+    gap: 5vw;
+    align-content: center;
+    align-items: end;
+    justify-content: space-between;
+    padding-inline: max(24px, calc((100vw - 1280px) / 2));
+  }
+
+  .opening h1 {
+    font-size: min(10vw, 18svh);
+  }
+
+  .pile > li {
+    height: min(6svh, 3.5rem);
+  }
+
+  .pile > li:first-child {
+    margin-top: 3.5rem;
+  }
+
+  .pile a {
+    left: calc(
+      max(24px, (100vw - 1280px) / 2) +
+      var(--place) *
+      min(13.5rem, 17vw)
+    );
+    height: 3.5rem;
+    padding-inline: 1.5rem;
+  }
+}

@@ -47,7 +47,8 @@ function getInitials(name: string): string {
 const LINKS = [
   { href: "/categories", label: "Browse", also: ["/search", "/products"] },
   { href: "/features", label: "Features" },
-  { href: "/how-it-works", label: "How it works" },
+  { href: "/your-store", label: "Store layouts" },
+  { href: "/your-dashboard", label: "Dashboard tour" },
   { href: "/pricing", label: "Pricing" },
 ];
 

@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["lucide-react", "motion/react"],
   },
+  async redirects() {
+    return [
+      // The home page tells it now.
+      { destination: "/#how", permanent: true, source: "/how-it-works" },
+    ];
+  },
   images: {
     remotePatterns: [
       {

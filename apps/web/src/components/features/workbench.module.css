@@ -1,0 +1,32 @@
+.bench {
+  display: grid;
+  gap: 2.5rem;
+  align-content: center;
+  padding: calc(var(--nav) + 1.5rem) 16px 2.5rem;
+}
+
+.bench li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 2.2svh;
+}
+
+.name {
+  font-size: min(9.5vw, 7.6svh);
+  line-height: 1;
+}
+
+@media (min-width: 1024px) {
+  .bench {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+    gap: clamp(32px, 5vw, 80px);
+    padding-inline: max(24px, calc((100vw - 1280px) / 2));
+  }
+
+  .name {
+    font-size: min(5.6vw, 9.5svh);
+  }
+}
