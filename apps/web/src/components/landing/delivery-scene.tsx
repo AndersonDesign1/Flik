@@ -6,6 +6,7 @@ import { fly, pose } from "@/components/landing/flight";
 import { Prop } from "@/components/landing/prop";
 import type { PropName } from "@/components/landing/prop-sizes";
 import { ease, useSteps } from "@/components/landing/scroll";
+import { Stops } from "@/components/landing/stops";
 import { cn } from "@/lib/utils";
 import styles from "./delivery-scene.module.css";
 import scene from "./scene.module.css";
@@ -27,21 +28,21 @@ const FILES: {
     arc: 26,
     name: "file-zip",
     small: { size: 0.9, turn: -14, x: -31, y: 31 },
-    when: [0.04, 0.6],
+    when: [0, 0.42],
     wide: { size: 1.1, turn: -14, x: -11, y: 25 },
   },
   {
     arc: 30,
     name: "file-pdf",
     small: { size: 0.9, turn: 10, x: 31, y: 3 },
-    when: [0.18, 0.72],
+    when: [0.21, 0.63],
     wide: { size: 1, turn: 10, x: 3, y: 17 },
   },
   {
     arc: 16,
     name: "file-wav",
     small: { size: 0.9, turn: -6, x: 3, y: 7 },
-    when: [0.32, 0.84],
+    when: [0.42, 0.84],
     wide: { size: 0.95, turn: 16, x: 42, y: -26 },
   },
 ];
@@ -66,11 +67,11 @@ export function Delivery() {
         element.style.opacity = String(1 - ease(at, when[1] - 0.05, when[1]));
       }
       if (flag.current) {
-        const up = ease(at, 0.8, 1);
+        const up = ease(at, 0.84, 1);
         flag.current.style.transform = `rotate(${((1 - up) * 90).toFixed(2)}deg)`;
       }
     },
-    { covered: true }
+    0.42
   );
 
   return (
@@ -79,6 +80,7 @@ export function Delivery() {
       data-screen
       ref={track}
     >
+      <Stops steps={1} />
       <div
         className={cn(scene.stage, scene.over, styles.stage, "bg-tint-blue")}
       >

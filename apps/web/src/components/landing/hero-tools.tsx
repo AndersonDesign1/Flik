@@ -32,7 +32,7 @@ export function HeroTools({ children }: { children: ReactNode }) {
         `translate3d(${(gone * TOOLS[index].far * 340).toFixed(2)}%, 0, 0)`;
     }
     if (phones.current) {
-      phones.current.style.transform = `rotate(${(Math.sin(gone * 9) * (1 - gone) * 9).toFixed(2)}deg)`;
+      phones.current.style.transform = `rotate(${(Math.sin(gone * 6) * (1 - gone) * 5).toFixed(2)}deg)`;
     }
   });
 

@@ -26,7 +26,7 @@ export function QuestionsBoard() {
     const goods = shelves.current?.querySelectorAll("img") ?? [];
     for (const [place, good] of [...goods].entries()) {
       const along = (at - 0.5) * (place % 2 ? -1 : 1);
-      good.style.translate = `${(along * 24).toFixed(2)}% 0`;
+      good.style.translate = `${(along * 10).toFixed(2)}% 0`;
     }
   });
 

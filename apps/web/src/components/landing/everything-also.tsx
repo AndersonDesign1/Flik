@@ -21,14 +21,14 @@ const ALSO: { name: string; plan?: string; prop?: PropName }[] = [
   { name: "Audit log", plan: "Business", prop: "magnifier" },
 ];
 
-/** The scroll tips each object one way, then the other. */
+/** The scroll tips each object a little one way, then the other. */
 export function AlsoInTheBox() {
   const list = useRef<HTMLUListElement>(null);
 
   useDrift(list, (at) => {
     const props = list.current?.querySelectorAll("img") ?? [];
     for (const [index, prop] of [...props].entries()) {
-      const lean = (at - 0.5) * (index % 2 ? -44 : 44);
+      const lean = (at - 0.5) * (index % 2 ? -14 : 14);
       prop.style.transform = `rotate(${lean.toFixed(2)}deg)`;
     }
   });

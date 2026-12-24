@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { fly, pose } from "@/components/landing/flight";
 import { Prop } from "@/components/landing/prop";
 import { ease, useSteps } from "@/components/landing/scroll";
+import { Stops } from "@/components/landing/stops";
 import { cn } from "@/lib/utils";
 import styles from "./checkout-scene.module.css";
 import scene from "./scene.module.css";
@@ -46,7 +47,7 @@ export function Checkout() {
         terminal.current.toggleAttribute("data-paid", at > 0.56);
       }
     },
-    { covered: true }
+    0.6
   );
 
   return (
@@ -55,6 +56,7 @@ export function Checkout() {
       data-screen
       ref={track}
     >
+      <Stops steps={1} />
       <div className={cn(scene.stage, styles.stage, "bg-tint-sun")}>
         <header className={styles.head}>
           <h2 className="text-title-2 lg:text-title-1">

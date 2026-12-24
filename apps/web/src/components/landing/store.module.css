@@ -1,9 +1,9 @@
 /* A tall track with one screen in it that stays put. Four whole looks lie on
    top of each other there, and the scroll pulls them up one by one. */
 .track {
-  --look: 260px;
+  --step: 80svh;
   position: relative;
-  height: calc(100svh + var(--look) * 3.45);
+  height: calc(100svh + 3 * var(--step));
 }
 
 .stage {

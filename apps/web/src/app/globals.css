@@ -1114,3 +1114,25 @@
     }
   }
 }
+
+/* The home page rests on its stops. Fingers get the browser's own snapping,
+   which feels right under them: one swipe, one stop. A wheel or a trackpad is
+   paced in `components/landing/screens.tsx`. It lets go while someone types,
+   when a keyboard comes up and the window changes. */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html:has([data-screen]):not(:has(input:focus)) {
+    scroll-snap-type: y mandatory;
+  }
+
+  [data-screen],
+  [data-stop] {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  [data-foot],
+  body:has([data-screen]) footer {
+    scroll-snap-align: end;
+    scroll-snap-stop: always;
+  }
+}

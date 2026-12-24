@@ -5,6 +5,7 @@ import { BELT_STEPS, beltAt, PLACES } from "@/components/landing/belt-motion";
 import { keepOf, STORE_ADDRESS, usd } from "@/components/landing/goods";
 import { Prop } from "@/components/landing/prop";
 import { ease, useSteps } from "@/components/landing/scroll";
+import { Stops } from "@/components/landing/stops";
 import { useNear } from "@/components/landing/use-near";
 import { cn } from "@/lib/utils";
 import styles from "./how-it-works.module.css";
@@ -64,7 +65,7 @@ export function HowBelt() {
   const stamp = useRef<HTMLDivElement>(null);
   const near = useNear(track);
 
-  useSteps(track, BELT_STEPS, (now) => {
+  const run = (now: number) => {
     const { lift, made, priced, stamp: down, tilt, x } = beltAt(now);
     put(world.current, -x);
     put(product.current, x, lift, tilt);
@@ -76,13 +77,14 @@ export function HowBelt() {
       box?.toggleAttribute("data-priced", priced);
     }
     if (strip.current) {
-      strip.current.style.transform = `translate3d(${(-now * 100) / STOPS.length}%, 0, 0)`;
+      const word = Math.floor(now) + ease(now % 1, 0, 0.8);
+      strip.current.style.transform = `translate3d(${(-word * 100) / STOPS.length}%, 0, 0)`;
     }
     for (const [index, wall] of [
       ...(walls.current?.children ?? []),
     ].entries()) {
       if (index) {
-        const open = ease(now, index - 0.72, index - 0.22);
+        const open = ease(now, index - 0.9, index - 0.2);
         (wall as HTMLElement).style.clipPath =
           `circle(${(open * 125).toFixed(2)}% at 50% 72%)`;
       }
@@ -91,11 +93,13 @@ export function HowBelt() {
       ...(notes.current?.children ?? []),
     ].entries()) {
       const { style } = note as HTMLElement;
-      const away = index - now;
-      style.transform = `translateY(${(away * 60).toFixed(2)}%)`;
-      style.opacity = String(Math.max(0, 1 - Math.abs(away) * 2.6));
+      // It goes as the belt starts, and the next one waits for it to stop.
+      const seen = ease(now, index - 0.4, index - 0.1);
+      const gone = ease(now, index, index + 0.3);
+      style.opacity = String(index ? seen * (1 - gone) : 1 - gone);
     }
-  });
+  };
+  useSteps(track, BELT_STEPS, run, 0.6);
 
   const goods = (
     <>
@@ -117,6 +121,7 @@ export function HowBelt() {
 
   return (
     <div className={styles.track} ref={track}>
+      <Stops steps={BELT_STEPS} />
       <noscript>
         <style>
           {

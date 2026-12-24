@@ -12,9 +12,10 @@
 }
 
 .track {
-  --step: 40svh;
+  --step: 80svh;
 
-  height: calc(100svh + 4.45 * var(--step));
+  position: relative;
+  height: calc(100svh + 3 * var(--step));
 }
 
 .stage {

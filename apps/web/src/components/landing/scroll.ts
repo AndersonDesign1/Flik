@@ -52,8 +52,25 @@ const FOLLOW = 16;
 const FINISH = 8;
 const IDLE = 110;
 const STILL = 0.0005;
-/** The last stop stays this long, in steps, before the page moves on. */
-const TAIL = 0.45;
+/** Steps per second, unless the scene says otherwise. */
+const PACE = 0.8;
+
+/** Keeps a spring to a top speed, so it never rushes. */
+export function held(from: Spring, next: Spring, most: number, ms: number) {
+  const far = (most * ms) / 1000;
+  const by = next.value - from.value;
+  return Math.abs(by) <= far
+    ? next
+    : { speed: Math.sign(by) * most, value: from.value + Math.sign(by) * far };
+}
+
+/** More than a step behind, the picture hurries to catch up. */
+const behind = (steps: number) => Math.max(1, Math.abs(steps) * 1.5);
+
+/** How far apart the track's stops are, in pixels. */
+const stepOf = (root: HTMLElement) =>
+  root.querySelector<HTMLElement>("[data-stop]")?.offsetTop ||
+  window.innerHeight;
 
 const calm = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -95,19 +112,19 @@ function loop(root: HTMLElement, frame: (ms: number) => boolean) {
 }
 
 /**
- * Turns a tall track with a sticky stage inside into steps. `draw` gets where
- * the reader is, from 0 to `steps`; whole numbers are places to rest. With
- * reduced motion it only ever gets whole numbers. `covered` is for a scene the
- * next one slides over: its steps end one screen earlier. Returns a function
- * that scrolls to a step.
+ * Turns a tall track with a sticky stage inside into steps, as far apart as its
+ * `Stops`. `draw` gets where the reader is, from 0 to `steps`; whole numbers
+ * are places to rest. `pace` is how many steps the picture may play in a
+ * second: a hard flick moves the page faster than the eye can follow, but not
+ * what's on the stage. With reduced motion it only ever gets whole numbers.
+ * Returns a function that scrolls to a step.
  */
 export function useSteps(
   track: RefObject<HTMLElement | null>,
   steps: number,
   draw: (at: number) => void,
-  { covered = false } = {}
+  pace = PACE
 ) {
-  const spare = covered ? 2 : 1;
   const onDraw = useEffectEvent(draw);
 
   useEffect(() => {
@@ -123,9 +140,10 @@ export function useSteps(
 
     /** Where the scroll is, in steps. Notes which way it went, and when. */
     const read = () => {
-      const { height, top } = root.getBoundingClientRect();
-      const range = Math.max(1, height - window.innerHeight * spare);
-      const now = Math.min(steps, Math.max(0, (-top / range) * (steps + TAIL)));
+      const now = Math.min(
+        steps,
+        Math.max(0, -root.getBoundingClientRect().top / stepOf(root))
+      );
       if (Math.abs(now - raw) > STILL) {
         forward = now > raw;
         raw = now;
@@ -153,10 +171,11 @@ export function useSteps(
       }
       const rest = restOf(raw, forward);
       const idle = performance.now() - moved > IDLE;
-      spring =
+      const next =
         idle || isAhead(rest)
           ? follow(spring, rest, FINISH, ms)
           : follow(spring, raw, FOLLOW, ms);
+      spring = held(spring, next, pace * behind(raw - spring.value), ms);
       if (Math.abs(spring.value - rest) < STILL && idle) {
         spring = { speed: 0, value: rest };
         put(rest);
@@ -165,22 +184,22 @@ export function useSteps(
       put(Math.min(steps, Math.max(0, spring.value)));
       return true;
     });
-  }, [track, steps, spare]);
+  }, [track, steps, pace]);
 
   return useCallback(
     (step: number) => {
       const root = track.current;
-      if (!root) {
-        return;
+      if (root) {
+        window.scrollTo({
+          behavior: calm() ? "auto" : "smooth",
+          top:
+            window.scrollY +
+            root.getBoundingClientRect().top +
+            stepOf(root) * step,
+        });
       }
-      const { height, top } = root.getBoundingClientRect();
-      const range = height - window.innerHeight * spare;
-      window.scrollTo({
-        behavior: calm() ? "auto" : "smooth",
-        top: window.scrollY + top + (range * step) / (steps + TAIL) + 1,
-      });
     },
-    [track, steps, spare]
+    [track]
   );
 }
 

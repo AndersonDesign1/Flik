@@ -9,6 +9,9 @@ const STOPS = [0, 5.7, PLACES.gantry, PLACES.phone, PLACES.crate];
 /** The number of moves from the file to the sale. */
 export const BELT_STEPS = STOPS.length - 1;
 
+/** How far into a move the belt has stopped. */
+const STOPPED = 0.7;
+
 /** Up and back down again between two points of the scroll. */
 const bump = (at: number, from: number, to: number) => {
   const u = Math.min(1, Math.max(0, (at - from) / (to - from)));
@@ -34,8 +37,9 @@ export interface Belt {
 export function beltAt(at: number): Belt {
   const step = Math.min(BELT_STEPS - 1, Math.max(0, Math.floor(at)));
   const u = Math.min(1, Math.max(0, at - step));
-  // Mostly the scroll itself, a little softer where it starts and stops.
-  const along = u + (ease(u) - u) * 0.6;
+  // It stops under the machine before the machine does anything. Only the last
+  // stretch goes all the way, over the side of the crate.
+  const along = ease(u, 0, step === BELT_STEPS - 1 ? 1 : STOPPED);
   const x = STOPS[step] + (STOPS[step + 1] - STOPS[step]) * along;
   // Up onto the phone's page, and later over the side of the crate.
   const shown = ease(at, 2.72, 3) * (1 - ease(at, 3, 3.3)) * 1.05;

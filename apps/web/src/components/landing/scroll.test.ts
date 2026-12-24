@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { ease, follow, restOf } from "@/components/landing/scroll";
+import { ease, follow, held, restOf } from "@/components/landing/scroll";
 
 describe("follow", () => {
   test("arrives without going past", () => {
@@ -38,4 +38,13 @@ test("ease holds outside its part of the step", () => {
   expect(ease(0.1, 0.2, 0.8)).toBe(0);
   expect(ease(0.5, 0.2, 0.8)).toBeCloseTo(0.5);
   expect(ease(0.9, 0.2, 0.8)).toBe(1);
+});
+
+test("held never goes faster than its pace", () => {
+  let spring = { speed: 0, value: 0 };
+  for (let frame = 0; frame < 30; frame += 1) {
+    spring = held(spring, follow(spring, 1, 16, 16), 0.5, 16);
+  }
+  expect(spring.value).toBeLessThanOrEqual(0.24 + 1e-9);
+  expect(spring.value).toBeGreaterThan(0.2);
 });

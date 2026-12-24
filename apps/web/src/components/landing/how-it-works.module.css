@@ -1,9 +1,10 @@
 /* From a file to a sale on a conveyor belt. Everything on it is measured in
    units, so the whole factory scales with the window. */
 .track {
-  --step: 72svh;
+  --step: 80svh;
 
-  height: calc(100svh + 4.45 * var(--step));
+  position: relative;
+  height: calc(100svh + 4 * var(--step));
   background: var(--violet-800);
 }
 

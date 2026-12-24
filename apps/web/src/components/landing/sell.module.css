@@ -1,9 +1,10 @@
 /* What people put on their shelf. The stage holds still while the scroll takes
    one kind of product after another past it. */
 .track {
-  --step: 42svh;
+  --step: 80svh;
 
-  height: calc(100svh + 4.45 * var(--step));
+  position: relative;
+  height: calc(100svh + 4 * var(--step));
 
   /* The shelf goes on below the stage while a phone's address bar folds away. */
   background: var(--violet-800);
@@ -142,12 +143,10 @@
 }
 
 .extras {
+  --side: 6vw;
+
   bottom: var(--board);
   z-index: 1;
-}
-
-.extras > * + * {
-  transform: translateX(160%);
 }
 
 .extras img {
@@ -156,7 +155,7 @@
   left: -3%;
   width: min(33vw, 22svh);
   height: auto;
-  rotate: var(--lean, 0deg);
+  transform: translateX(calc(var(--out) * (-104% - var(--side))));
 }
 
 .extras img + img {
@@ -165,6 +164,7 @@
   bottom: auto;
   left: auto;
   width: min(25vw, 16svh);
+  transform: translateX(calc(var(--out) * (104% + var(--side))));
 }
 
 .counter {
@@ -217,6 +217,10 @@
 
   .words {
     align-items: center;
+  }
+
+  .extras {
+    --side: max(4vw, calc((100vw - 88rem) / 2));
   }
 
   .extras img {

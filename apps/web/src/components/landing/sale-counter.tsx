@@ -17,10 +17,11 @@ import {
 } from "@/components/landing/sale-motion";
 import { Receipt, sumOf } from "@/components/landing/sale-receipt";
 import { useSteps } from "@/components/landing/scroll";
+import { Stops } from "@/components/landing/stops";
 import { cn } from "@/lib/utils";
 import styles from "./sale.module.css";
 
-const DECK: GoodId[] = ["box", "can", "font", "cass", "book"];
+const DECK: GoodId[] = ["box", "can", "font", "book"];
 /** The last card stays, so there is always one more to sell. */
 const SOLD = DECK.slice(0, -1);
 /** How much of the slot's width a card may take. */
@@ -138,7 +139,7 @@ export function SaleCounter({ children }: { children: ReactNode }) {
     drawMachine(machine.current, u);
   }, []);
 
-  useSteps(track, SOLD.length, draw);
+  useSteps(track, SOLD.length, draw, 0.55);
 
   useEffect(() => {
     const root = track.current;
@@ -158,6 +159,7 @@ export function SaleCounter({ children }: { children: ReactNode }) {
   const { kept } = sumOf(SOLD);
   return (
     <div className={styles.track} ref={track}>
+      <Stops steps={SOLD.length} />
       <div className={styles.stage}>
         <div className={styles.head}>{children}</div>
         <div aria-hidden="true" className={styles.deck} data-deck>

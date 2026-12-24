@@ -35,6 +35,7 @@ export function PriceTags() {
           <Link href="/pricing">Compare plans</Link>
         </Button>
       </div>
+      <span aria-hidden className={screen.foot} data-foot />
     </section>
   );
 }

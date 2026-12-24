@@ -6,3 +6,24 @@
   position: relative;
   min-height: max(100svh, 34rem);
 }
+
+/* A place to rest inside a tall track. */
+.stop {
+  position: absolute;
+  top: calc(var(--at) * var(--step));
+  left: 0;
+  visibility: hidden;
+  width: 1px;
+  height: 1px;
+}
+
+/* The foot of a screen that's taller than a phone: a place to rest too, so its
+   last lines are never swiped past. */
+.foot {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  visibility: hidden;
+  width: 1px;
+  height: 1px;
+}

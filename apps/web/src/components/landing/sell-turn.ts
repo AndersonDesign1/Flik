@@ -10,9 +10,6 @@ export const REST: Record<GoodId, number> = {
   font: -20,
 };
 
-/** The part of a step where things move. The rest of it is for looking. */
-const MOVES = { from: 0.14, to: 0.9 };
-
 export interface Showing {
   /** Degrees from the resting pose. */
   angle: number;
@@ -29,7 +26,7 @@ export function showAt(ids: readonly GoodId[], at: number): Showing {
   const step = Math.min(ids.length - 1, Math.max(0, Math.floor(at)));
   const now = ids[step];
   const next = ids[step + 1];
-  const turned = next ? ease(at - step, MOVES.from, MOVES.to) : 0;
+  const turned = next ? ease(at - step) : 0;
   if (!(next && turned)) {
     return { angle: 0, id: now, turned: 0 };
   }

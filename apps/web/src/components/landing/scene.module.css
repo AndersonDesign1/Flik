@@ -2,9 +2,9 @@
    slides over it like a card on a pile. */
 .track {
   --step: 90svh;
-  --steps: 1;
 
-  height: calc(200svh + (var(--steps) + 0.45) * var(--step));
+  position: relative;
+  height: calc(200svh + var(--step));
 }
 
 /* Covered by the scene after it. */

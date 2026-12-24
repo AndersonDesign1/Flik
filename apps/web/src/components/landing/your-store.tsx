@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useClaimName } from "@/components/landing/claim-name";
 import { useSteps } from "@/components/landing/scroll";
+import { Stops } from "@/components/landing/stops";
 import { StoreFront } from "@/components/landing/store-front";
 import type { StoreLookName } from "@/components/landing/store-themes";
 import { STORE_LOOKS } from "@/components/landing/store-themes";
@@ -69,7 +70,7 @@ export function YourStore() {
     setStep(Math.round(value));
   };
 
-  const goTo = useSteps(track, LAST, draw);
+  const goTo = useSteps(track, LAST, draw, 0.7);
 
   // The looks that were just added take their places.
   const settle = useEffectEvent(() => draw(at.current));
@@ -105,9 +106,7 @@ export function YourStore() {
       ref={track}
       style={{ backgroundColor: WALLS[0] }}
     >
-      <noscript>
-        <style>{"#store{height:auto!important}"}</style>
-      </noscript>
+      <Stops steps={LAST} />
       <div className={styles.stage} ref={stage}>
         {STORE_LOOKS.map((look, place) =>
           place === 0 || near ? (

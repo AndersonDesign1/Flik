@@ -8,8 +8,9 @@ import type { Product } from "@/components/landing/product-3d";
 import { Product3D } from "@/components/landing/product-3d";
 import { Prop } from "@/components/landing/prop";
 import type { PropName } from "@/components/landing/prop-sizes";
-import { useSteps } from "@/components/landing/scroll";
+import { ease, useSteps } from "@/components/landing/scroll";
 import { showAt } from "@/components/landing/sell-turn";
+import { Stops } from "@/components/landing/stops";
 import { useNear } from "@/components/landing/use-near";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -85,28 +86,30 @@ export function SellShelf({ children }: { children: ReactNode }) {
         strip.style.transform = `translateX(${(-place * 100) / IDS.length}%)`;
       }
     }
-    // Nearer than the words, so they go by faster.
+    // Each leaves by its own side and the next comes in there, so nothing ever
+    // passes in front of the product.
     for (const [index, pair] of [
       ...(extras.current?.children ?? []),
     ].entries()) {
-      const { style } = pair as HTMLElement;
-      const away = index - place;
-      style.transform = `translate3d(${(away * 160).toFixed(2)}%, 0, 0)`;
-      style.setProperty("--lean", `${(away * 50).toFixed(2)}deg`);
+      (pair as HTMLElement).style.setProperty(
+        "--out",
+        ease(Math.abs(index - place), 0, 0.55).toFixed(4)
+      );
     }
     for (const [index, label] of [
       ...(labels.current?.children ?? []),
     ].entries()) {
-      const { style } = label as HTMLElement;
-      const away = index - place;
-      style.transform = `translateY(${(away * 115).toFixed(2)}%)`;
-      style.opacity = String(Math.max(0, 1 - Math.abs(away) * 1.8));
+      // One is gone before the next one comes, so they're never read at once.
+      (label as HTMLElement).style.opacity = String(
+        1 - ease(Math.abs(index - place), 0.1, 0.5)
+      );
     }
     setActive(Math.round(place));
   });
 
   return (
     <div className={styles.track} ref={track}>
+      <Stops steps={IDS.length - 1} />
       <div className={styles.stage}>
         <div aria-hidden="true" className={styles.walls} ref={walls}>
           {IDS.map((id) => (
@@ -128,8 +131,11 @@ export function SellShelf({ children }: { children: ReactNode }) {
           </div>
         </div>
         <div aria-hidden="true" className={styles.extras} ref={extras}>
-          {IDS.map((id) => (
-            <div key={id}>
+          {IDS.map((id, index) => (
+            <div
+              key={id}
+              style={{ "--out": index ? 1 : 0 } as React.CSSProperties}
+            >
               {SET[id].extras.map((name) => (
                 <Prop
                   key={name}

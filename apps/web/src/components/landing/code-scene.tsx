@@ -6,6 +6,7 @@ import { Roll } from "@/components/landing/everything-roll";
 import { GOODS, usd } from "@/components/landing/goods";
 import { Prop } from "@/components/landing/prop";
 import { ease, useSteps } from "@/components/landing/scroll";
+import { Stops } from "@/components/landing/stops";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,7 +45,7 @@ export function DiscountCode() {
       tag.current?.style.setProperty("--fall", ease(at, 0.56, 0.96).toFixed(4));
       setCut(at > 0.57);
     },
-    { covered: true }
+    0.5
   );
 
   const use = (event: FormEvent<HTMLFormElement>) => {
@@ -64,6 +65,7 @@ export function DiscountCode() {
       data-screen
       ref={track}
     >
+      <Stops steps={1} />
       <div
         className={cn(scene.stage, scene.over, styles.stage, "bg-tint-peach")}
       >
