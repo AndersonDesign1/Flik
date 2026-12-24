@@ -120,7 +120,7 @@ export function HowBelt() {
       <noscript>
         <style>
           {
-            "#how [data-notes]{display:block}#how [data-notes]>*{opacity:1!important}"
+            "#how [data-notes]{display:block}#how [data-notes] li{opacity:1!important}#how [data-notes] p{font-size:.8125rem;line-height:1.3}"
           }
         </style>
       </noscript>
