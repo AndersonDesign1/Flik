@@ -6,6 +6,7 @@ The shared foundation for the storefront and the seller app. Read this before bu
 | ---------------------------------------- | ------------------------------------------------------------------ |
 | [README.md](./README.md)                 | Rules: voice, colour, type, space, motion, icons (this page)       |
 | [voice.md](./voice.md)                   | Voice and content: words, casing, fees, proof, microcopy, rewrites |
+| [pacing.md](./pacing.md)                 | How marketing pages move: one push of the scroll, one moment       |
 | [recommendation.md](./recommendation.md) | Why the system came first and the order of work                    |
 | [audit.md](./audit.md)                   | What was broken, what is fixed, what is left to clean up           |
 | [tokens.json](./tokens.json)             | Every token with light and dark values and a usage note            |
@@ -68,6 +69,7 @@ Flik sounds like a sharp friend who has sold online before: plain, quick, honest
 - Focus: a 2px solid `ring` with a 2px offset in `background`, on every interactive element. It is 7:1 on every surface in both themes. `shadow-focus` may sit behind it as a soft halo, never alone.
 - Hover tints use `accent` (a light gray). Pressed buttons scale to 0.98 on `easing-spring`.
 - Transitions: `duration-normal` (200ms) with `easing-default` for most UI; `duration-slow` with `easing-smooth` for sheets and dialogs; `duration-slower` only on marketing reveals.
+- Marketing pages follow [pacing.md](./pacing.md): one push of the scroll is one moment, and scenes have a top speed.
 - With `prefers-reduced-motion`, drop scale and slide; keep opacity fades at `duration-fast`.
 - Disabled is 50% opacity and no pointer events; show a spinner or "…" label while saving.
 

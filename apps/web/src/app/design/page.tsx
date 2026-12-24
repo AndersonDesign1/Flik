@@ -10,6 +10,7 @@ import { BrandSection } from "./brand-section";
 import { ChartSamples } from "./chart-samples";
 import { ComponentCatalog } from "./components-section";
 import { IconTokens } from "./icons-section";
+import { PacingSection } from "./pacing-section";
 import { StorePlayground } from "./store-playground";
 import {
   ColourTokens,
@@ -27,6 +28,7 @@ const SECTIONS = [
   { id: "type", label: "Type" },
   { id: "shape", label: "Space and shape" },
   { id: "motion", label: "Motion" },
+  { id: "pacing", label: "Pacing" },
   { id: "components", label: "Components" },
   { id: "icons", label: "Icons" },
   { id: "charts", label: "Charts" },
@@ -202,6 +204,14 @@ export default function DesignSystemPage() {
 
           <Section id="motion" title="Motion">
             <MotionTokens />
+          </Section>
+
+          <Section
+            id="pacing"
+            intro="How marketing pages move: one push of the scroll, one moment. Press fast and see that nothing is skipped."
+            title="Pacing"
+          >
+            <PacingSection />
           </Section>
 
           <Section
