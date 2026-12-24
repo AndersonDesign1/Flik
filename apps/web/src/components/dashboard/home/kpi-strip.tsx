@@ -113,9 +113,9 @@ export function KpiStrip({
   now: number;
 }) {
   return (
-    <Card className="overflow-hidden" padding="none">
+    <Card className="@container overflow-hidden" padding="none">
       {/* 1px gaps over the border colour draw the hairlines between cells. */}
-      <div className="bg-border grid grid-cols-1 gap-px sm:grid-cols-2 xl:grid-cols-4">
+      <div className="bg-border grid grid-cols-1 gap-px @md:grid-cols-2 @4xl:grid-cols-4">
         {kpis.map((kpi, index) => (
           <KpiCell index={index} key={kpi.label} kpi={kpi} now={now} />
         ))}

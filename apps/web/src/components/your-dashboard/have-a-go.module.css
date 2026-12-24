@@ -1,0 +1,41 @@
+.door {
+  display: grid;
+  gap: 2rem;
+  align-content: center;
+  justify-items: center;
+  padding: var(--nav) 16px 2rem;
+  overflow: clip;
+}
+
+.sign img {
+  width: min(82vw, 44svh);
+  height: auto;
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.title {
+  font-size: min(18vw, 14svh);
+}
+
+@media (min-width: 1024px) {
+  .door {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 80px);
+    align-items: center;
+    padding-inline: max(24px, calc((100vw - 1280px) / 2));
+  }
+
+  .sign img {
+    width: min(100%, 76svh);
+  }
+
+  .title {
+    font-size: min(9.5vw, 20svh);
+  }
+}

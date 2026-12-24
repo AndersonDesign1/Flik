@@ -1,0 +1,74 @@
+.track {
+  --step: 90svh;
+  position: relative;
+  height: calc(100svh + 3 * var(--step));
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1.5rem;
+  height: 100svh;
+  padding: calc(var(--nav) + 1.5rem) 16px 16px;
+  overflow: clip;
+}
+
+.words {
+  display: grid;
+}
+
+.words > * {
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 1;
+  gap: 0.875rem;
+}
+
+.words > * + * {
+  opacity: 0;
+}
+
+.title {
+  font-size: min(11.5vw, 7svh);
+}
+
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .stage {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+    gap: clamp(32px, 4vw, 64px);
+    padding: calc(var(--nav) + 3svh) 0 4svh
+      max(24px, calc((100vw - 1280px) / 2));
+  }
+
+  .words {
+    align-content: center;
+  }
+
+  .words > * {
+    gap: 1.5rem;
+  }
+
+  .title {
+    font-size: min(6.4vw, 13svh);
+  }
+
+  .page {
+    padding: 1.5rem;
+  }
+
+  .window {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
