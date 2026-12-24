@@ -1,106 +1,251 @@
-/* The board of the shelf above runs on down here, into the night of the
-   counter below. The title takes the top of the screen and the film the rest
-   of it, whole, off the edge of the page. */
-.how {
+/* From a file to a sale on a conveyor belt. Everything on it is measured in
+   units, so the whole factory scales with the window. */
+.track {
+  --step: 72svh;
+
+  height: calc(100svh + 4.45 * var(--step));
+  background: var(--violet-800);
+}
+
+.stage {
+  --u: min(11.6svh, 21vw);
+  --floor: calc(var(--u) * 0.7 + 7.5rem);
+
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 34rem;
   overflow: clip;
-  color: var(--shelf-foreground);
-  background: linear-gradient(var(--violet-800) 50%, var(--violet-950));
+  isolation: isolate;
 }
 
-.scene {
-  /* 1 while the film is still closed in, 0 once the screen is in place.
-     Without a script, or with reduced motion, it is simply open. */
-  --shut: 0;
-  --gutter: 1.25rem;
-  --letters: min(17.5vw, 13svh);
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
-  height: max(100svh, 34rem);
-  padding-top: calc(var(--nav) + 1.5svh);
+.walls,
+.walls > * {
+  position: absolute;
+  inset: 0;
 }
 
-.title {
-  padding-inline: var(--gutter);
-  font-size: var(--letters);
-  font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: -0.022em;
+/* Every colour after the first opens from behind the product. */
+.walls > * + * {
+  clip-path: circle(0% at 50% 72%);
 }
 
-.title span {
+/* ---- The words stand behind the machines, one to a window ---- */
+
+.strip {
+  position: absolute;
+  inset: calc(4.5rem + 1svh) 0 auto;
+}
+
+.words {
+  display: flex;
+  width: 500%;
+}
+
+.words > * {
+  width: 20%;
+  font-size: min(25vw, 39svh);
+  font-weight: 800;
+  font-feature-settings: "liga" 0;
+  line-height: 0.84;
+  text-align: center;
+  letter-spacing: -0.035em;
+}
+
+.words > h2 {
+  padding-inline: 1rem;
+  font-size: min(16.5vw, 17.5svh);
+}
+
+/* ---- The belt ---- */
+
+.floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--floor) - var(--u) * 0.3);
+  background: var(--violet-900);
+}
+
+.world {
+  position: absolute;
+  bottom: var(--floor);
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+
+.belt {
+  position: absolute;
+  top: calc(var(--u) * -0.146);
+  left: calc(var(--u) * -14);
+  width: calc(var(--u) * 52);
+  height: calc(var(--u) * 0.73);
+  background: url("/landing/props/belt.webp") 0 0 / calc(var(--u) * 2) 100%;
+}
+
+.world img {
+  max-width: none;
+}
+
+/* Stands on the belt at --x. Its pictures reach past their feet, so --fx and
+   --fy say where the feet are, in percent of the picture. */
+.thing,
+.stamp,
+.phone,
+.product img {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--u) * var(--x, 0));
+  width: calc(var(--u) * var(--w));
+  height: auto;
+  translate: calc(var(--fx, 50) * -1%) calc((100 - var(--fy)) * 1%);
+}
+
+.stamp > img,
+.phone > img {
   display: block;
+  width: 100%;
+  height: auto;
+}
+
+.press {
+  --w: 3.878;
+  --x: 3.1;
+  --fx: 45.7;
+  --fy: 87.95;
+}
+
+.gantry {
+  --w: 3.792;
+  --x: 9.4;
+  --fy: 88.9;
+}
+
+.crate {
+  --w: 3.496;
+  --x: 21.4;
+  --fy: 90.8;
+}
+
+/* Up inside the drum until it's needed. */
+.stamp {
+  --w: 1;
+  --fy: 93.8;
+
+  bottom: calc(var(--u) * 2.7);
+}
+
+.phone {
+  --w: 2.636;
+  --fy: 96.8;
+}
+
+/* Its own little stretch of belt, so it starts counting from nought. */
+.page {
+  --x: 0;
+
+  position: absolute;
+  inset: 12.02% 16.93% 10.64% 17.07%;
+  overflow: clip;
+  background: #faf8f3;
+  border-radius: 11.5% / 5.7%;
+}
+
+.page > p:first-child {
+  padding: 0.5rem 0.75rem;
+  font-size: calc(var(--u) * 0.105);
+  text-align: center;
+}
+
+.buy {
+  position: absolute;
+  inset: auto 7% 5%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0.6em 0.9em;
+  font-size: calc(var(--u) * 0.165);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--gray-0);
   white-space: nowrap;
+  background: var(--violet-600);
+  border-radius: 0.5em;
 }
 
-.facts {
+/* ---- What rides on it ---- */
+
+.product {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 calc(var(--u) * -0.9);
+}
+
+.page .product {
+  left: 50%;
+}
+
+.folder {
+  --w: 1.597;
+  --fy: 95.2;
+}
+
+.pack {
+  --w: 1.614;
+  --fy: 95.6;
+}
+
+.product .pricetag {
+  --w: 0.62;
+  --fy: 100;
+
+  bottom: calc(var(--u) * 0.62);
+  left: calc(var(--u) * 0.62);
+  rotate: -7deg;
+}
+
+.product:not([data-made]) .pack,
+.product[data-made] .folder,
+.product:not([data-priced]) .pricetag {
+  visibility: hidden;
+}
+
+/* ---- What it says, under the belt ---- */
+
+.notes {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  place-items: center;
+  height: calc(var(--floor) - var(--u) * 0.7);
+  padding-inline: 1.25rem;
+  color: var(--shelf-foreground);
+  text-align: center;
+}
+
+.notes > * {
+  grid-area: 1 / 1;
   max-width: 34rem;
-  padding: 0.75rem var(--gutter) 1.25rem;
-}
-
-/* As tall as there's room for, and never cropped. */
-.picture {
-  align-self: end;
-  justify-self: center;
-  max-width: 100%;
-  height: 100%;
-  aspect-ratio: 4 / 5;
-}
-
-.window {
-  height: 100%;
-  clip-path: inset(
-    calc(var(--shut) * 9%) calc(var(--shut) * 9%) 0 round 20px 20px 0 0
-  );
-}
-
-@media (min-width: 768px) {
-  .scene {
-    --gutter: clamp(1.5rem, 3.2vw, 4rem);
-  }
-
-  .picture {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-  }
 }
 
 @media (min-width: 1024px) {
-  .scene {
-    --letters: min(10.4vw, 18svh);
-    --top: calc(var(--nav) + 2svh);
-    grid-template-rows: auto minmax(0, 1fr);
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding-top: var(--top);
+  .stage {
+    --u: min(12.4svh, 9vw);
+    --floor: calc(var(--u) * 0.7 + 6.5rem);
   }
 
-  .title {
-    grid-column: 1 / -1;
-    line-height: 1.12;
+  .words > * {
+    font-size: min(23vw, 42svh);
   }
 
-  .title span {
-    display: inline;
+  .words > h2 {
+    padding-inline: 1vw;
+    font-size: min(9vw, 22svh);
   }
 
-  .facts {
-    align-self: end;
-    max-width: 30rem;
-    padding: 0 2rem 7svh var(--gutter);
-  }
-
-  .picture {
-    width: min(
-      100vw -
-      21rem,
-      (100svh - var(--top) - var(--letters) * 1.12) *
-      16 / 9
-    );
-  }
-
-  .window {
-    clip-path: inset(
-      calc(var(--shut) * 12%) 0 0 calc(var(--shut) * 12%) round 28px 0 0
-    );
+  .notes > * {
+    max-width: 60rem;
   }
 }

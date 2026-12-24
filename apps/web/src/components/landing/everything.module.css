@@ -1,61 +1,9 @@
-/* A shop cabinet cut into the wall. One wood throughout: what isn't on it is a
-   window in it, stands on it or hangs from it. */
+/* The scenes, the stairs and the list, one after the other. */
 .cabinet {
   --gutter: 16px;
   position: relative;
-  overflow: clip;
   color: var(--shelf-foreground);
   background: var(--violet-800);
-}
-
-/* Twelve columns, and an edge column on each side for what runs off the page. */
-.wall {
-  display: grid;
-  grid-template-columns:
-    [full-start] minmax(var(--gutter), 1fr) [in-start] repeat(
-      12,
-      minmax(0, 106.6px)
-    )
-    [in-end] minmax(var(--gutter), 1fr) [full-end];
-}
-
-.wall > * {
-  grid-column: in-start / in-end;
-}
-
-/* ---- The checkout film, and the words that lean over it ---- */
-
-.first {
-  z-index: 1;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  height: max(100svh, 36rem);
-  padding-top: calc(var(--nav) + 2svh);
-}
-
-.wall > .checkout {
-  position: relative;
-  grid-column: full-start / full-end;
-  margin-top: 2.5svh;
-}
-
-/* Whatever shape the window gives it, the card stays in the picture. */
-.checkout :is(img, video) {
-  object-position: 35% 50%;
-}
-
-.plate,
-.slip {
-  position: relative;
-  z-index: 1;
-  padding: 16px 18px 18px;
-  border-radius: 6px;
-  box-shadow: 0 18px 36px -12px rgb(30 20 56 / 0.5);
-}
-
-/* Leaves the film's own button clear. */
-.plate {
-  width: calc(100% - 68px);
-  margin-block: -20px 16px;
 }
 
 /* ---- Best sellers: the wood itself climbs, against a blue window ---- */
@@ -89,7 +37,7 @@
 .stairs {
   --base: 11svh;
   --rise: 28svh;
-  --w: min(40vw, 24svh);
+  --w: min(26vw, 20svh);
   position: relative;
   z-index: 1;
   display: grid;
@@ -118,21 +66,16 @@
   box-shadow: -1px 0 0 rgb(255 255 255 / 0.16);
 }
 
-/* The pictures have air around the product: its feet are 82% of the way down.
-   --w is the picture's width. */
 .step img {
   position: absolute;
-  bottom: calc(100% + 3px + var(--w) * -0.172);
-  left: calc(50% - var(--w) * var(--mid, 0.5));
-  width: var(--w);
-  max-width: none;
+  bottom: calc(100% - 4px);
+  left: 50%;
+  width: auto;
+  max-width: calc(var(--w) * 1.05);
   height: auto;
+  max-height: var(--w);
   pointer-events: none;
-}
-
-.stairs > :first-child {
-  --mid: 0.56;
-  --w: min(34vw, 21svh);
+  translate: -50% 0;
 }
 
 /* ---- Numbers ---- */
@@ -153,244 +96,60 @@
   transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ---- A discount code, and the tag it marks down ---- */
-
-.second {
-  z-index: 2;
-  align-content: space-between;
-  padding-bottom: 20px;
-}
-
-.code {
-  display: grid;
-  grid-template-columns: 148px minmax(0, 1fr);
-  gap: 20px;
-}
-
-.hang {
-  --string: calc(var(--nav) + 2.5svh);
-  position: relative;
-  transform-origin: 50% 0;
-}
-
-/* Over the shelf's edge and through the hole. */
-.cord {
-  position: absolute;
-  top: 0;
-  left: calc(50% - 7px);
-  z-index: 1;
-  width: 14px;
-  height: calc(var(--string) + 34px);
-  border: 2px solid var(--gray-900);
-  border-radius: 7px;
-}
-
-.price {
-  --hole: 24px;
-  --cut: 34px;
-  display: flex;
-  flex-direction: column;
-  height: 236px;
-  padding: 56px 14px 16px;
-  margin-top: var(--string);
-  color: var(--gray-900);
-  background: var(--gray-0);
-  clip-path: polygon(
-    var(--cut) 0,
-    calc(100% - var(--cut)) 0,
-    100% var(--cut),
-    100% 100%,
-    0 100%,
-    0 var(--cut)
-  );
-  mask: radial-gradient(circle at 50% var(--hole), transparent 8px, #000 9px);
-}
-
-.was {
-  margin-top: auto;
-  color: var(--gray-600);
-}
-
-.now {
-  font-size: 68px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.035em;
-  transition: color 200ms linear;
-}
-
-.was,
-.off {
-  opacity: 0;
-  transition: opacity 150ms linear;
-}
-
-.hang[data-on] .was,
-.hang[data-on] .off {
-  opacity: 1;
-}
-
-.hang[data-on] .now {
-  color: var(--violet-600);
-}
-
-.offer {
-  padding-top: calc(var(--nav) + 1svh);
-}
-
-.entry {
-  display: grid;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.entry [role="status"] {
-  min-height: 34px;
-}
-
-/* ---- The delivery film, in the shape of the file it delivers ---- */
-
-.wall > .delivery {
-  grid-column: 3 / full-end;
-  margin-top: 8px;
-}
-
-.file {
-  --fold: 44px;
-  position: relative;
-  aspect-ratio: 16 / 9;
-  clip-path: polygon(
-    0 0,
-    calc(100% - var(--fold)) 0,
-    100% var(--fold),
-    100% 100%,
-    0 100%
-  );
-}
-
-/* The corner that's turned over. */
-.file::after {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: var(--fold);
-  height: var(--fold);
-  content: "";
-  background: linear-gradient(45deg, var(--violet-300) 50%, transparent 50%);
-}
-
-.slip {
-  width: calc(100% - 56px);
-  margin: -52px 0 0 -36px;
-}
-
 /* ---- Everything else, in type ---- */
 
 .also {
+  --line: min(7.4svh, 9.8vw);
+
   display: flex;
   flex-wrap: wrap;
-  gap: 1.1svh 26px;
+  gap: 0.6svh 1.5rem;
   align-content: center;
   align-items: center;
-  width: min(100% - var(--gutter) * 2, 1280px);
+  width: min(100% - var(--gutter) * 2, 80rem);
   padding-block: var(--nav) 1.5rem;
   margin-inline: auto;
 }
 
 .also li {
-  --line: clamp(38px, 6.2svh, 48px);
-  --type: 0.5;
   display: flex;
-  flex-wrap: wrap;
-  gap: 2px 10px;
+  gap: 0.4rem;
   align-items: center;
-  min-height: var(--line);
+  height: calc(var(--line) * 1.18);
 }
 
 .name {
-  font-size: calc(var(--line) * var(--type));
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-}
-
-.show {
-  display: flex;
-  align-items: center;
-  height: var(--line);
+  font-size: calc(var(--line) * 0.72);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
 }
 
 /* Bigger than the line they stand in. */
-.goods {
-  display: flex;
-  margin: -10px -4px 0;
-}
-
-.goods img {
-  width: calc(var(--line) * 1.7);
-  max-width: none;
-  height: auto;
-}
-
-.goods img + img {
-  margin-left: calc(var(--line) * -0.7);
-}
-
-.keys {
+.also img {
   width: auto;
-  height: calc(var(--line) * 1.5);
-  margin-block: -10px -24px;
-  overflow: visible;
+  max-width: calc(var(--line) * 1.2);
+  height: auto;
+  max-height: calc(var(--line) * 1.6);
+  margin-block: calc(var(--line) * -0.3);
 }
 
-.stamp {
-  padding: 2px 12px 4px;
-  font-size: calc(var(--line) * 0.42);
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--tint-peach);
-  border: 3px solid;
-  border-radius: 6px;
-  transform: rotate(-6deg);
-}
-
-.ticket {
-  display: flex;
-  font-size: calc(var(--line) * 0.44);
-  font-weight: 700;
-  line-height: 1;
+.plan {
+  align-self: start;
+  padding: 0.2rem 0.4rem;
+  margin-top: 0.5svh;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
   color: var(--gray-900);
-}
-
-.ticket span {
-  padding: 0.5em 0.9em 0.5em 0.6em;
-  background: var(--gray-0);
-  border-radius: 6px 0 0 6px;
-}
-
-.ticket span + span {
-  padding: 0.5em 0.6em;
-  color: var(--shelf-foreground);
-  background: var(--violet-600);
-  border-radius: 0 6px 6px 0;
-  transform: translate(4px, 2px) rotate(8deg);
-  transform-origin: 0 100%;
-}
-
-/* No room for it beside its words. */
-@media (max-width: 639px) {
-  .show:has(.stamp) {
-    display: none;
-  }
+  background: var(--tint-sun);
+  border-radius: 6px;
 }
 
 @media (min-width: 640px) {
   .cabinet {
     --gutter: 24px;
-  }
-
-  .plate {
-    width: 380px;
   }
 
   /* Clear of what stands on the highest step. */
@@ -400,67 +159,27 @@
   }
 
   .stairs {
-    --w: min(34vw, 30svh);
+    --w: min(24vw, 27svh);
   }
 
-  .stairs > :first-child {
-    --w: min(29vw, 26svh);
-  }
-
-  .code {
-    grid-template-columns: 220px minmax(0, 380px);
-    gap: 40px;
-  }
-
-  .price {
-    height: max(236px, 32svh);
+  .also {
+    --line: min(9svh, 9vw);
   }
 
   .also li {
-    --line: min(7.4svh, 8.6vw);
-    --type: 0.56;
+    gap: 0.75rem;
   }
 
-  .slip {
-    width: 380px;
-    margin-top: -48px;
+  .also img {
+    max-width: calc(var(--line) * 1.9);
   }
 }
 
 @media (min-width: 1024px) {
-  .first {
-    grid-template-rows: auto minmax(0, 1fr);
-    padding: 0;
-  }
-
-  .wall > .head {
-    grid-row: 1;
-    grid-column: 9 / in-end;
-    padding: calc(var(--nav) + 5svh) 0 0 clamp(28px, 3vw, 48px);
-  }
-
-  .wall > .checkout {
-    grid-row: 1 / 3;
-    grid-column: full-start / 9;
-    align-self: end;
-    height: min(100%, 66vw);
-    margin: 0;
-  }
-
-  /* Leans over the film's far edge, clear of its button. */
-  .wall > .plate {
-    grid-row: 2;
-    grid-column: 9 / 13;
-    align-self: end;
-    width: auto;
-    padding: 20px 24px 22px;
-    margin: 0 0 12svh -40px;
-  }
-
   .sales {
     display: grid;
     grid-template-rows: none;
-    grid-template-columns: max(24px, calc((100vw - 1280px) / 2)) 300px minmax(
+    grid-template-columns: max(24px, calc((100vw - 1280px) / 2)) 320px minmax(
         0,
         1fr
       );
@@ -482,107 +201,33 @@
 
   .stairs {
     --base: 13svh;
-    --rise: 38svh;
-    --w: min(26vw, 42svh);
+    --rise: 36svh;
+    --w: min(18.5vw, 36svh);
     grid-column: 3;
     margin: 0 0 0 40px;
-  }
-
-  .stairs > :first-child {
-    --w: min(22vw, 36svh);
-  }
-
-  .stairs > :last-child {
-    --w: min(28vw, 45svh);
   }
 
   .step {
     padding-top: 18px;
   }
 
-  .second {
-    align-content: stretch;
-    padding: 0;
-  }
-
-  .wall > .code {
-    grid-template-columns: min(35svh, 19vw) minmax(0, 1fr);
-    grid-column: in-start / 8;
-    gap: 32px;
-    padding-right: 32px;
-  }
-
-  .price {
-    --hole: 34px;
-    --cut: 56px;
-    height: 58svh;
-    padding: 88px 10% 24px;
-  }
-
-  .cord {
-    left: calc(50% - 9px);
-    width: 18px;
-    height: calc(var(--string) + 50px);
-    border-width: 3px;
-    border-radius: 9px;
-  }
-
-  .hang {
-    --string: calc(var(--nav) + 6svh);
-  }
-
-  .now {
-    font-size: min(16svh, 8.6vw);
-  }
-
-  .offer {
-    align-self: center;
-    padding-top: var(--nav);
-  }
-
-  .wall > .delivery {
-    grid-column: 8 / full-end;
-    align-self: center;
-    padding-top: var(--nav);
-    margin: 0;
-  }
-
-  .file {
-    --fold: 72px;
-    width: 100%;
-  }
-
-  .slip {
-    padding: 20px 24px 22px;
-    margin: -56px 0 0 -16px;
-  }
-
   .also {
-    gap: 1.6svh 3vw;
+    --line: min(10.6svh, 7.4vw);
+
+    gap: 0.8svh 2.6vw;
   }
 
-  .also li {
-    --line: min(9.8svh, 5.8vw, 4.75rem);
-    --type: 0.66;
-    gap: 14px;
+  .plan {
+    font-size: 0.875rem;
   }
 }
 
 @media (min-width: 1280px) {
   .sales {
-    grid-template-columns: max(24px, calc((100vw - 1280px) / 2)) 340px minmax(
+    grid-template-columns: max(24px, calc((100vw - 1280px) / 2)) 380px minmax(
         0,
         1fr
       );
-  }
-
-  .slip {
-    margin-left: -48px;
-  }
-
-  .wall > .code {
-    gap: 40px;
-    padding-right: 80px;
   }
 }
 

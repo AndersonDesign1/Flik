@@ -1,0 +1,19 @@
+# Home page objects
+
+Every object on the home page is modelled and shot here, in Blender's Python
+module, so they share one light, one lens and one palette.
+
+- `studio.py`: the light, the camera, the materials and the building blocks.
+- `story.py`: the conveyor belt, the checkout, the mailbox and the scissors.
+- `life.py`: the tools, the shelf props and the smaller objects.
+- `sizes.py`: writes each picture's size to `prop-sizes.ts`. Run it last.
+
+```sh
+python3.13 -m venv blender && blender/bin/pip install bpy pillow
+ASSETS_FONT=/path/to/BricolageGrotesque-ExtraBold.ttf \
+  blender/bin/python scripts/assets/life.py camera draft
+python3 scripts/assets/sizes.py
+```
+
+Leave out `draft` for the final picture. `ASSETS_OUT` sends the pictures
+somewhere other than `public/landing/props`.

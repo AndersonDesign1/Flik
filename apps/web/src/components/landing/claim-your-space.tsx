@@ -20,7 +20,12 @@ export function ClaimYourSpace() {
       id="start"
     >
       <div className={cn(styles.words, "px-5")}>
-        <h2 className="font-display text-display-md md:text-display-xl text-balance">
+        <h2
+          className={cn(
+            styles.call,
+            "font-display text-display-md md:text-display-xl text-balance"
+          )}
+        >
           There’s a space with your name on it
         </h2>
         <p className="text-body-lg text-shelf-muted">
@@ -29,11 +34,31 @@ export function ClaimYourSpace() {
         <ClaimForm />
       </div>
       <ul className="flex justify-center">
-        <ShelfSlot className={SLOT} id="can" />
-        <ShelfSlot className={NEAR} id="cass" />
+        <ShelfSlot
+          className={SLOT}
+          label="Robot print file"
+          name="robot"
+          price={800}
+        />
+        <ShelfSlot
+          className={NEAR}
+          label="Plant guide"
+          name="plant"
+          price={1400}
+        />
         <NamedBox className="w-4/5 shrink-0 sm:w-64" />
-        <ShelfSlot className={NEAR} id="font" />
-        <ShelfSlot className={SLOT} id="book" />
+        <ShelfSlot
+          className={NEAR}
+          label="Knit patterns"
+          name="yarn"
+          price={900}
+        />
+        <ShelfSlot
+          className={SLOT}
+          label="Pocket quest"
+          name="console"
+          price={1200}
+        />
       </ul>
     </section>
   );

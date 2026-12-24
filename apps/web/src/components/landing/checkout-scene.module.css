@@ -1,0 +1,115 @@
+.stage {
+  --size: min(22.5vw, 16svh);
+}
+
+.head {
+  position: absolute;
+  inset: calc(var(--nav) + 2svh) 1.25rem auto;
+}
+
+.words {
+  position: absolute;
+  inset: calc(var(--nav) + 13svh) 0 auto 1rem;
+  font-size: var(--size);
+}
+
+.front {
+  z-index: 2;
+}
+
+/* The terminal stands between two lines: the first is behind it on phones and
+   in front of it on wide windows, where it reaches further. */
+.front > :first-child {
+  visibility: hidden;
+}
+
+.terminal {
+  --h: 58svh;
+
+  position: absolute;
+  bottom: 8svh;
+  left: 62%;
+  z-index: 1;
+  width: auto;
+  height: var(--h);
+  translate: -50% 0;
+}
+
+.terminal > img {
+  width: auto;
+  max-width: none;
+  height: 100%;
+}
+
+.terminal > :last-child {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.terminal[data-paid] > :last-child {
+  visibility: visible;
+}
+
+/* As big as the stage, so its poses are in percent of the stage. */
+.card {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.card img {
+  width: min(52vw, 30svh);
+  height: auto;
+}
+
+.note {
+  position: absolute;
+  inset: auto 1.25rem 3svh;
+  z-index: 3;
+  max-width: 20rem;
+}
+
+@media (min-width: 1024px) {
+  .stage {
+    --size: min(15.6vw, 28.5svh);
+  }
+
+  .head,
+  .note {
+    inset-inline: max(2.5rem, calc((100vw - 80rem) / 2));
+  }
+
+  .words {
+    inset: calc(var(--nav) + 11svh) 0 auto max(2rem, calc((100vw - 82rem) / 2));
+  }
+
+  .front > * {
+    visibility: hidden;
+  }
+
+  .front > :first-child {
+    visibility: visible;
+  }
+
+  .terminal {
+    --h: 76svh;
+
+    bottom: 3svh;
+    left: 71%;
+  }
+
+  .card img {
+    width: min(27vw, 46svh);
+  }
+
+  .note {
+    right: auto;
+    bottom: 5svh;
+    left: calc(max(2rem, (100vw - 82rem) / 2) + var(--size) * 1.95);
+    max-width: 13rem;
+  }
+}

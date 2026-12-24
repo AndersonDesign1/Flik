@@ -43,31 +43,44 @@
   }
 
   .words {
-    padding-top: calc(var(--nav) + clamp(1rem, 6svh, 5rem));
+    gap: clamp(0.5rem, 5svh - 1.25rem, 1.5rem);
+    padding-top: calc(var(--nav) + clamp(0.75rem, 10svh - 3.25rem, 5rem));
+  }
+
+  /* The last words are as big as the first ones: two lines, wall to wall. */
+  .words .call {
+    max-width: 10.5em;
+    font-size: min(8.6vw, 24svh - 5.6rem);
+    font-weight: 800;
+    line-height: 0.88;
+    letter-spacing: -0.04em;
   }
 
   .slot {
-    --slot: clamp(9rem, 100svh - 34.5rem, min(20vw, 31svh, 22rem));
+    --slot: clamp(8rem, 86.5svh - 27.5rem, min(20vw, 31svh, 22rem));
   }
 }
 
 @media (min-width: 768px) and (max-height: 719px) {
-  .words h1,
-  .words h2 {
-    font-size: 3.25rem;
-  }
-
   .slot {
     --slot: clamp(8rem, 100svh - 30.75rem, 27svh);
   }
 }
 
-/* The pictures have air around the product. Its feet are 82% of the way down,
-   so the rest hangs over the edge and it stands on the shelf, not above it. */
+/* Its feet are a little way onto the shelf, not on its very edge. */
 .stand {
-  width: 124%;
-  margin-inline: -12%;
-  margin-bottom: calc(-0.18 * 124% + 6px);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: end center;
+  height: calc(var(--slot) * 0.92);
+  margin-bottom: -8px;
+}
+
+.stand img {
+  width: auto;
+  max-width: 92%;
+  height: auto;
+  max-height: 100%;
 }
 
 .rail {
@@ -75,40 +88,4 @@
   display: grid;
   align-items: center;
   height: var(--rail);
-}
-
-/* Set down one after the other as the page opens. Plain CSS, so it needs no
-   script and always ends with the product in place. */
-@media (prefers-reduced-motion: no-preference) {
-  .put {
-    animation: put 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: calc(var(--n) * 70ms);
-  }
-}
-
-@keyframes put {
-  from {
-    opacity: 0;
-    transform: translateY(-28px);
-  }
-}
-
-/* The row of products. Narrow windows show two and swipe along the rest. */
-.row {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-}
-
-@supports (scrollbar-width: none) {
-  .row {
-    scrollbar-width: none;
-  }
-}
-
-@media (min-width: 1024px) {
-  .row {
-    justify-content: center;
-    overflow: visible;
-  }
 }

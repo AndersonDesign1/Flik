@@ -97,14 +97,17 @@ function loop(root: HTMLElement, frame: (ms: number) => boolean) {
 /**
  * Turns a tall track with a sticky stage inside into steps. `draw` gets where
  * the reader is, from 0 to `steps`; whole numbers are places to rest. With
- * reduced motion it only ever gets whole numbers. Returns a function that
- * scrolls to a step.
+ * reduced motion it only ever gets whole numbers. `covered` is for a scene the
+ * next one slides over: its steps end one screen earlier. Returns a function
+ * that scrolls to a step.
  */
 export function useSteps(
   track: RefObject<HTMLElement | null>,
   steps: number,
-  draw: (at: number) => void
+  draw: (at: number) => void,
+  { covered = false } = {}
 ) {
+  const spare = covered ? 2 : 1;
   const onDraw = useEffectEvent(draw);
 
   useEffect(() => {
@@ -121,7 +124,7 @@ export function useSteps(
     /** Where the scroll is, in steps. Notes which way it went, and when. */
     const read = () => {
       const { height, top } = root.getBoundingClientRect();
-      const range = Math.max(1, height - window.innerHeight);
+      const range = Math.max(1, height - window.innerHeight * spare);
       const now = Math.min(steps, Math.max(0, (-top / range) * (steps + TAIL)));
       if (Math.abs(now - raw) > STILL) {
         forward = now > raw;
@@ -162,7 +165,7 @@ export function useSteps(
       put(Math.min(steps, Math.max(0, spring.value)));
       return true;
     });
-  }, [track, steps]);
+  }, [track, steps, spare]);
 
   return useCallback(
     (step: number) => {
@@ -171,13 +174,13 @@ export function useSteps(
         return;
       }
       const { height, top } = root.getBoundingClientRect();
-      const range = height - window.innerHeight;
+      const range = height - window.innerHeight * spare;
       window.scrollTo({
         behavior: calm() ? "auto" : "smooth",
         top: window.scrollY + top + (range * step) / (steps + TAIL) + 1,
       });
     },
-    [track, steps]
+    [track, steps, spare]
   );
 }
 

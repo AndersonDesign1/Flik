@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useRef } from "react";
-import { goodImage } from "@/components/landing/goods";
+import { Prop } from "@/components/landing/prop";
 import { QUESTIONS } from "@/components/landing/questions-list";
 import { ease, useDrift } from "@/components/landing/scroll";
 import { hang, swing } from "@/components/landing/swing";
@@ -52,7 +51,7 @@ export function QuestionsBoard() {
         </div>
       </div>
       <ul className={styles.shelves} ref={shelves}>
-        {QUESTIONS.map(({ answer, good, question }) => (
+        {QUESTIONS.map(({ answer, prop, question }) => (
           <li key={question}>
             <h3 className="font-display text-title-1 md:text-display-md md:text-balance">
               {question}
@@ -60,14 +59,7 @@ export function QuestionsBoard() {
             <p className="text-body-sm md:text-body lg:text-body-lg text-muted-foreground text-pretty tabular-nums">
               {answer}
             </p>
-            <Image
-              alt=""
-              draggable={false}
-              height={400}
-              sizes="240px"
-              src={goodImage(good)}
-              width={400}
-            />
+            <Prop name={prop} sizes="240px" />
           </li>
         ))}
       </ul>

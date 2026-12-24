@@ -11,8 +11,8 @@
 
 .stage {
   --board: 190px;
-  --word: min(20.5vw, 30svh);
-  --size: min(34rem, 112vw, (100svh - var(--board) - 11rem) / 0.72);
+  --tall: 40svh;
+  --size: min(40rem, 124vw, (100svh - var(--board) - 14.5rem) / 0.72);
 
   position: sticky;
   top: 0;
@@ -53,26 +53,35 @@
   text-align: center;
 }
 
-/* One word to a window, side by side. */
+/* Behind the product, and a second time in front of it with only some of the
+   letters, so the product is threaded through the word. */
 .strip {
   position: absolute;
-  inset: 7.5rem 0 auto;
+  inset: 7rem 0 var(--board);
   z-index: -1;
   color: var(--tint-foreground);
 }
 
+.near {
+  z-index: 1;
+  pointer-events: none;
+}
+
 .words {
   display: flex;
+  align-items: start;
   width: 500%;
+  height: 100%;
 }
 
 .words > * {
   width: 20%;
-  font-size: var(--word);
-  font-weight: 700;
+  font-size: min(var(--fit), var(--tall));
+  font-weight: 800;
+  font-feature-settings: "liga" 0;
   line-height: 1;
   text-align: center;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.035em;
   white-space: nowrap;
 }
 
@@ -124,6 +133,40 @@
   }
 }
 
+/* Two things to each kind, floating nearer than everything else. */
+.extras,
+.extras > * {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.extras {
+  bottom: var(--board);
+  z-index: 1;
+}
+
+.extras > * + * {
+  transform: translateX(160%);
+}
+
+.extras img {
+  position: absolute;
+  bottom: 5%;
+  left: -3%;
+  width: min(33vw, 22svh);
+  height: auto;
+  rotate: var(--lean, 0deg);
+}
+
+.extras img + img {
+  top: 36%;
+  right: -7%;
+  bottom: auto;
+  left: auto;
+  width: min(25vw, 16svh);
+}
+
 .counter {
   position: absolute;
   inset: auto 0 0;
@@ -160,13 +203,8 @@
 @media (min-width: 1024px) {
   .stage {
     --board: clamp(136px, 18svh, 164px);
-    --word: min(21vw, 38svh);
-    --size: min(
-      42rem,
-      60vw,
-      (100svh - var(--board) - 7rem - var(--word) * 0.8) /
-      0.72
-    );
+    --tall: 74svh;
+    --size: min(56rem, 64vw, (100svh - var(--board) - 8.5rem) / 0.72);
   }
 
   .head {
@@ -174,7 +212,24 @@
   }
 
   .strip {
-    inset-block-start: 7rem;
+    inset-block-start: 6rem;
+  }
+
+  .words {
+    align-items: center;
+  }
+
+  .extras img {
+    bottom: 1%;
+    left: max(3vw, calc((100vw - 88rem) / 2));
+    width: min(17vw, 29svh);
+  }
+
+  .extras img + img {
+    top: 15%;
+    right: max(4vw, calc((100vw - 88rem) / 2));
+    left: auto;
+    width: min(16vw, 28svh);
   }
 
   .counter {

@@ -1,6 +1,6 @@
-import Image from "next/image";
-import type { GoodId } from "@/components/landing/goods";
-import { GOODS, goodImage, usd } from "@/components/landing/goods";
+import { usd } from "@/components/landing/goods";
+import { Prop } from "@/components/landing/prop";
+import type { PropName } from "@/components/landing/prop-sizes";
 import { cn } from "@/lib/utils";
 import styles from "./shelf.module.css";
 
@@ -19,34 +19,22 @@ export function ShelfLabel({ name, price }: { name: string; price?: number }) {
 /** One product standing on the shelf, over its label. */
 export function ShelfSlot({
   className,
-  id,
-  order,
-  preload,
+  label,
+  name,
+  price,
 }: {
   className?: string;
-  id: GoodId;
-  /** Its place in the row, when it is set down as the page opens. */
-  order?: number;
-  preload?: boolean;
+  label: string;
+  name: PropName;
+  price: number;
 }) {
-  const { alt, name, price } = GOODS[id];
   return (
     <li className={cn("flex flex-col justify-end", className)}>
       <div className={styles.stand}>
-        <Image
-          alt={alt}
-          className={cn("select-none", order !== undefined && styles.put)}
-          draggable={false}
-          height={640}
-          loading={preload ? "eager" : undefined}
-          sizes="(min-width: 1024px) 24vw, 70vw"
-          src={goodImage(id)}
-          style={{ "--n": order } as React.CSSProperties}
-          width={640}
-        />
+        <Prop name={name} sizes="(min-width: 1024px) 22vw, 60vw" />
       </div>
       <div className={styles.rail}>
-        <ShelfLabel name={name} price={price} />
+        <ShelfLabel name={label} price={price} />
       </div>
     </li>
   );

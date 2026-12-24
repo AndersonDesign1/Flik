@@ -75,7 +75,7 @@
 }
 
 .shelves > li {
-  --w: min(120px, 16svh);
+  --w: min(96px, 13svh);
   position: relative;
   align-content: end;
   padding: 1.2svh 0 1.6svh;
@@ -87,13 +87,14 @@
   margin-top: 4px;
 }
 
-/* The product's feet are 82% of the way down its picture. */
 .shelves img {
   position: absolute;
-  right: -14px;
-  bottom: calc(var(--w) * -0.172);
-  width: var(--w);
+  right: 0;
+  bottom: -2px;
+  width: auto;
+  max-width: var(--w);
   height: auto;
+  max-height: calc(var(--w) * 0.9);
   pointer-events: none;
 }
 
@@ -126,7 +127,7 @@
   }
 
   .shelves > li {
-    --w: min(204px, 23svh);
+    --w: min(180px, 19svh);
     display: grid;
     grid-template-columns: 5fr 2.4fr 5fr;
     align-content: center;
@@ -166,11 +167,11 @@
 /* The questions take two lines here, so everything keeps to the middle. */
 @media (min-width: 768px) and (max-width: 1023px) {
   .shelves > :nth-child(n) {
-    --w: min(150px, 20svh);
-    --x: 48%;
+    --w: min(120px, 18svh);
+    --x: 47%;
   }
 
   .shelves > :nth-child(odd) {
-    --x: 51%;
+    --x: 49%;
   }
 }

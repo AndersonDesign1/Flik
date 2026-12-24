@@ -119,6 +119,7 @@
   --tint-pink: #f9bcd9;
   --tint-blue: #bdd0ff;
   --tint-sand: #e9d2b4;
+  --tint-sun: #ffcf47;
   --tint-foreground: #191918;
   --band: var(--gray-950);
   --band-foreground: var(--gray-50);
@@ -438,6 +439,7 @@
   --color-tint-pink: var(--tint-pink);
   --color-tint-blue: var(--tint-blue);
   --color-tint-sand: var(--tint-sand);
+  --color-tint-sun: var(--tint-sun);
   --color-tint-foreground: var(--tint-foreground);
   --color-logo-front: var(--logo-front);
   --color-logo-back: var(--logo-back);

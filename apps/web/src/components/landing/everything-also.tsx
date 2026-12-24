@@ -1,97 +1,50 @@
-import Image from "next/image";
-import type { ReactNode } from "react";
-import type { GoodId } from "@/components/landing/goods";
-import { goodImage } from "@/components/landing/goods";
+"use client";
+
+import { useRef } from "react";
+import { Prop } from "@/components/landing/prop";
+import type { PropName } from "@/components/landing/prop-sizes";
+import { useDrift } from "@/components/landing/scroll";
 import { cn } from "@/lib/utils";
 import styles from "./everything.module.css";
 import screen from "./screen.module.css";
 
-function Goods({ ids }: { ids: GoodId[] }) {
-  return (
-    <span className={styles.goods}>
-      {ids.map((id) => (
-        <Image
-          alt=""
-          height={160}
-          key={id}
-          sizes="120px"
-          src={goodImage(id)}
-          width={160}
-        />
-      ))}
-    </span>
-  );
-}
-
-const KEYS = [
-  { cut: "v10h9v8h-9", fill: "var(--violet-300)" },
-  { cut: "v7h7v7h-7v7h9v6h-9", fill: "var(--tint-peach)" },
-  { cut: "v6h9v13h-9", fill: "var(--tint-pink)" },
+/** What needs no scene of its own, set large, with its object in the line. */
+const ALSO: { name: string; plan?: string; prop?: PropName }[] = [
+  { name: "Unlimited products" },
+  { name: "Once or monthly" },
+  { name: "Refunds on your terms" },
+  { name: "Bundles", plan: "Pro", prop: "gift" },
+  { name: "Affiliate links", plan: "Pro", prop: "megaphone" },
+  { name: "Customer emails", plan: "Pro", prop: "letter" },
+  { name: "Team members", plan: "Business", prop: "keyring" },
+  { name: "API and webhooks", plan: "Business", prop: "plug" },
+  { name: "Audit log", plan: "Business", prop: "magnifier" },
 ];
 
-function Keys() {
-  return (
-    <svg aria-hidden className={styles.keys} viewBox="0 0 132 112">
-      {KEYS.map(({ cut, fill }, place) => (
-        <g
-          fill={fill}
-          key={fill}
-          transform={`translate(46 0) rotate(${32 - place * 32} 20 22)`}
-        >
-          <path
-            d="M20 4a18 18 0 1 1 0 36 18 18 0 0 1 0-36Zm0 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"
-            fillRule="evenodd"
-          />
-          <path d={`M15 36h10v36${cut}v14l-5 5-5-5Z`} />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-/** What needs no showing, set large, with its picture in the line. */
-const ALSO: { name: string; plan?: string; show?: ReactNode }[] = [
-  { name: "Unlimited products", show: <Goods ids={["cass", "book"]} /> },
-  { name: "Digital and physical" },
-  { name: "Once or as a membership" },
-  {
-    name: "Refunds on your terms",
-    show: <span className={cn(styles.stamp, "font-display")}>Refunded</span>,
-  },
-  {
-    name: "Bundles",
-    plan: "Pro and Business",
-    show: <Goods ids={["box", "font"]} />,
-  },
-  {
-    name: "Affiliate links",
-    plan: "Pro and Business",
-    show: (
-      <span className={cn(styles.ticket, "font-display tabular-nums")}>
-        <span>80%</span>
-        <span>20%</span>
-      </span>
-    ),
-  },
-  { name: "Customer emails", plan: "Pro and Business" },
-  { name: "Team members", plan: "Business", show: <Keys /> },
-  { name: "API and webhooks", plan: "Business" },
-  { name: "Audit log", plan: "Business" },
-];
-
+/** The scroll tips each object one way, then the other. */
 export function AlsoInTheBox() {
+  const list = useRef<HTMLUListElement>(null);
+
+  useDrift(list, (at) => {
+    const props = list.current?.querySelectorAll("img") ?? [];
+    for (const [index, prop] of [...props].entries()) {
+      const lean = (at - 0.5) * (index % 2 ? -44 : 44);
+      prop.style.transform = `rotate(${lean.toFixed(2)}deg)`;
+    }
+  });
+
   return (
-    <ul className={cn(screen.screen, styles.also, "font-display")} data-screen>
-      {ALSO.map(({ name, plan, show }) => (
+    <ul
+      className={cn(screen.screen, styles.also, "font-display")}
+      data-screen
+      ref={list}
+    >
+      {ALSO.map(({ name, plan, prop }) => (
         <li key={name}>
           <span className={styles.name}>{name}</span>
-          {show ? (
-            <span aria-hidden className={styles.show}>
-              {show}
-            </span>
-          ) : null}
+          {prop ? <Prop name={prop} sizes="200px" /> : null}
           {plan ? (
-            <span className="bg-card text-foreground text-label rounded-sm px-2 py-0.5 font-sans whitespace-nowrap">
+            <span className={cn(styles.plan, "font-sans whitespace-nowrap")}>
               {plan}
             </span>
           ) : null}

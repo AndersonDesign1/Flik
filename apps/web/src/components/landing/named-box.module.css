@@ -123,7 +123,7 @@
 }
 
 /* A lower shelf, a smaller box. */
-@media (max-height: 719px) {
+@media (max-height: 759px) {
   .space {
     min-height: 196px;
   }
