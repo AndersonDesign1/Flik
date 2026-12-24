@@ -17,6 +17,7 @@
 .look {
   position: absolute;
   inset: 0;
+  isolation: isolate;
 }
 
 .look + .look {
@@ -65,44 +66,9 @@
   border-radius: 14px 14px 0 0;
 }
 
+/* The page under the address, as tall as what's left. */
 .page {
-  padding: 16px 16px 0;
-}
-
-.top {
-  display: grid;
-  gap: 12px;
-  justify-items: start;
-}
-
-.top > :first-child {
-  width: 100%;
-}
-
-.owner {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: calc(1.875rem * var(--fit, 1));
-  font-weight: 700;
-  line-height: 2.5rem;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-
-.products {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 12px;
-  margin-top: 18px;
-}
-
-.product p {
-  height: 40px;
-}
-
-.product img {
-  width: 100%;
-  height: auto;
+  height: calc(100% - 2.5rem);
 }
 
 .stage .picker {
@@ -110,9 +76,16 @@
   right: 0;
   bottom: 20px;
   left: 0;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
   width: fit-content;
   margin-inline: auto;
   color: var(--foreground);
+}
+
+.picker > * {
   box-shadow: 0 12px 28px -6px rgb(25 25 24 / 0.45);
 }
 
@@ -124,26 +97,9 @@
   .title {
     --size: 3.25rem;
   }
-
-  .top {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-  }
-
-  .page {
-    padding: 28px 28px 0;
-  }
-
-  .products {
-    gap: 8px 20px;
-  }
 }
 
 @media (min-width: 1024px) {
-  .track {
-    --look: 290px;
-  }
-
   .inside {
     grid-template-rows: none;
     grid-template-columns: minmax(0, 5.6fr) minmax(0, 11fr);
@@ -183,30 +139,9 @@
     border-radius: 18px 0 0;
   }
 
+  /* What runs off to the right is only paper. */
   .page {
-    padding: 36px 40px 0;
-  }
-
-  .top {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    padding-right: 140px;
-  }
-
-  .owner {
-    font-size: calc(3.5rem * var(--fit, 1));
-    line-height: 4.25rem;
-  }
-
-  .products {
-    grid-template-rows: repeat(2, auto);
-    grid-template-columns: minmax(0, 2.12fr) minmax(0, 1fr) minmax(0, 1fr);
-    gap: 8px 20px;
-    margin-top: 28px;
-  }
-
-  .big {
-    grid-row: span 2;
+    margin-right: 140px;
   }
 
   .stage .picker {

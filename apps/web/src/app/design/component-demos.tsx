@@ -15,11 +15,17 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { toast } from "sonner";
+import {
+  SAMPLE_ACTION,
+  SAMPLE_LINE,
+  SAMPLE_PRODUCTS,
+} from "@/components/landing/store-front";
 import { MetricCard } from "@/components/shared/metric-card";
 import { ProductKindTile } from "@/components/shared/product-kind-tile";
 import { StatusBadge } from "@/components/shared/status-badge";
 import type { TimeframeOption } from "@/components/shared/timeframe-selector";
 import { TimeframeSelector } from "@/components/shared/timeframe-selector";
+import { StoreLayout } from "@/components/storefront/store-layout";
 import { StoreThemeProvider } from "@/components/storefront/store-theme-provider";
 import {
   Accordion,
@@ -121,6 +127,8 @@ import {
 } from "@/components/ui/tooltip";
 import { TrendChip } from "@/components/ui/trend-chip";
 import type { ComponentSlug } from "@/lib/design-catalog";
+import type { StoreLayoutName } from "@/lib/store-theme/theme";
+import { STORE_LAYOUT_INFO, STORE_LAYOUTS } from "@/lib/store-theme/theme";
 
 // One live demo per catalog entry. The record's type makes a new catalog
 // entry fail to compile until it has a demo here.
@@ -796,6 +804,36 @@ function StoreThemeDemo() {
   );
 }
 
+function StoreLayoutDemo() {
+  const [layout, setLayout] = useState<StoreLayoutName>("shelf");
+  return (
+    <div className="flex w-full flex-col items-start gap-4">
+      <SegmentedControl<StoreLayoutName>
+        label="Layout"
+        onChange={setLayout}
+        options={STORE_LAYOUTS.map((value) => ({
+          label: STORE_LAYOUT_INFO[value].label,
+          value,
+        }))}
+        value={layout}
+      />
+      <StoreThemeProvider
+        className="bg-store-bg text-store-fg h-96 w-full overflow-hidden rounded-xl"
+        scope="design-layout"
+        theme={{ layout }}
+      >
+        <StoreLayout
+          action={SAMPLE_ACTION}
+          layout={layout}
+          line={SAMPLE_LINE}
+          name="Ada’s shelf"
+          products={SAMPLE_PRODUCTS}
+        />
+      </StoreThemeProvider>
+    </div>
+  );
+}
+
 export const COMPONENT_DEMOS: Record<ComponentSlug, () => ReactNode> = {
   button: ButtonDemo,
   "dropdown-menu": DropdownDemo,
@@ -832,4 +870,5 @@ export const COMPONENT_DEMOS: Record<ComponentSlug, () => ReactNode> = {
   "animated-icon": AnimatedIconDemo,
   "background-grid": BackgroundGridDemo,
   "store-theme-provider": StoreThemeDemo,
+  "store-layout": StoreLayoutDemo,
 };

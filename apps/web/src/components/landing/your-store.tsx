@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useClaimName } from "@/components/landing/claim-name";
 import { useSteps } from "@/components/landing/scroll";
@@ -7,9 +8,10 @@ import { Stops } from "@/components/landing/stops";
 import { StoreFront } from "@/components/landing/store-front";
 import type { StoreLookName } from "@/components/landing/store-themes";
 import { STORE_LOOKS } from "@/components/landing/store-themes";
+import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { slugify } from "@/lib/slugify";
-import { resolveStoreTheme } from "@/lib/store-theme/theme";
+import { resolveStoreTheme, STORE_LAYOUT_INFO } from "@/lib/store-theme/theme";
 import styles from "./store.module.css";
 
 const LAST = STORE_LOOKS.length - 1;
@@ -120,18 +122,22 @@ export function YourStore() {
             </div>
           ) : null
         )}
-        <SegmentedControl<StoreLookName>
-          className={styles.picker}
-          label="Look of the sample store"
-          onChange={(name) =>
-            goTo(STORE_LOOKS.findIndex((look) => look.name === name))
-          }
-          options={STORE_LOOKS.map(({ name }) => ({
-            label: name,
-            value: name,
-          }))}
-          value={STORE_LOOKS[step].name}
-        />
+        <div className={styles.picker}>
+          <SegmentedControl<StoreLookName>
+            label="Layout of the sample store"
+            onChange={(name) =>
+              goTo(STORE_LOOKS.findIndex((look) => look.name === name))
+            }
+            options={STORE_LOOKS.map(({ layout, name }) => ({
+              label: STORE_LAYOUT_INFO[layout].label,
+              value: name,
+            }))}
+            value={STORE_LOOKS[step].name}
+          />
+          <Button asChild className="h-auto" variant="quiet">
+            <Link href="/your-store">Try it</Link>
+          </Button>
+        </div>
       </div>
     </section>
   );

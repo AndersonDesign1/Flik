@@ -1,8 +1,8 @@
 import type { StoreTheme } from "@/lib/store-theme/theme";
 
 /**
- * Four looks for the sample store, all from the theme settings every creator
- * has. The first is Flik's own, so the next ones can leave it behind.
+ * Four looks for the sample store, each with a layout of its own. The first is
+ * Flik's, so the next ones can leave it behind.
  */
 export const STORE_LOOKS = [
   {
@@ -10,6 +10,7 @@ export const STORE_LOOKS = [
     base: "light",
     corners: "round",
     fonts: "flik",
+    layout: "shelf",
     name: "Violet",
   },
   {
@@ -17,6 +18,7 @@ export const STORE_LOOKS = [
     base: "warm",
     corners: "soft",
     fonts: "editorial",
+    layout: "magazine",
     name: "Sunday",
   },
   {
@@ -24,6 +26,7 @@ export const STORE_LOOKS = [
     base: "light",
     corners: "round",
     fonts: "friendly",
+    layout: "tabletop",
     name: "Garden",
   },
   {
@@ -31,6 +34,7 @@ export const STORE_LOOKS = [
     base: "dark",
     corners: "sharp",
     fonts: "technical",
+    layout: "index",
     name: "Midnight",
   },
 ] as const satisfies readonly (Partial<StoreTheme> & { name: string })[];

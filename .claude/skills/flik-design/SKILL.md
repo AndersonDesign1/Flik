@@ -40,7 +40,7 @@ Colour comes from the tokens in `globals.css`: `bg-background`, `text-muted-fore
 **Do**
 
 ```tsx
-<p className="text-muted-foreground">Updated 2 min ago</p>
+<p className="text-muted-foreground">Updated 2 min ago</p>;
 ```
 
 **Don't**
@@ -57,13 +57,13 @@ Every token has its own dark value, so a `dark:` colour override is almost alway
 **Do**
 
 ```tsx
-<div className="bg-card border-border border" />
+<div className="bg-card border-border border" />;
 ```
 
 **Don't**
 
 ```tsx
-<div className="border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900" />
+<div className="border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900" />;
 ```
 
 ### `type-scale` Use the named type steps
@@ -73,13 +73,13 @@ Sizes come from the v4 scale: `text-display-xl`, `text-title-1`, `text-body-sm`,
 **Do**
 
 ```tsx
-<h2 className="text-title-1 text-balance">Overview</h2>
+<h2 className="text-title-1 text-balance">Overview</h2>;
 ```
 
 **Don't**
 
 ```tsx
-<h2 className="text-[26px] leading-tight font-semibold">Overview</h2>
+<h2 className="text-[26px] leading-tight font-semibold">Overview</h2>;
 ```
 
 ### `display-font-scope` Bricolage only on the storefront and marketing
@@ -89,14 +89,14 @@ Sizes come from the v4 scale: `text-display-xl`, `text-title-1`, `text-body-sm`,
 **Do**
 
 ```tsx
-<h1 className="font-display text-display-xl text-balance">Ada’s presets</h1>
+<h1 className="font-display text-display-xl text-balance">Ada’s presets</h1>;
 ```
 
 **Don't**
 
 ```tsx
 // In the dashboard
-<h1 className="font-display text-title-1">Payouts</h1>
+<h1 className="font-display text-title-1">Payouts</h1>;
 ```
 
 ### `tabular-money` Money and counts use tabular figures
@@ -106,13 +106,13 @@ Every amount, count and percent gets `tabular-nums` so digits don’t jump. Mone
 **Do**
 
 ```tsx
-<span className="text-metric tabular-nums">$12,480.00</span>
+<span className="text-metric tabular-nums">$12,480.00</span>;
 ```
 
 **Don't**
 
 ```tsx
-<span className="text-2xl">12480</span>
+<span className="text-2xl">12480</span>;
 ```
 
 ## Colour
@@ -149,7 +149,7 @@ The default Button is near-black ink (`primary`) and marks the one main action i
 **Don't**
 
 ```tsx
-<h3 className="text-brand">Recent orders</h3>
+<h3 className="text-brand">Recent orders</h3>;
 ```
 
 ### `status-pairs` Status colours come in pairs, with a word
@@ -159,13 +159,13 @@ The default Button is near-black ink (`primary`) and marks the one main action i
 **Do**
 
 ```tsx
-<Badge variant="success">Paid</Badge>
+<Badge variant="success">Paid</Badge>;
 ```
 
 **Don't**
 
 ```tsx
-<span className="bg-success size-2 rounded-full" />
+<span className="bg-success size-2 rounded-full" />;
 ```
 
 ### `no-pill-dots` No dots in pills
@@ -175,7 +175,7 @@ Badges, chips and pills are text only. Colour says the state; a status dot insid
 **Do**
 
 ```tsx
-<Badge variant="warning">Pending payout</Badge>
+<Badge variant="warning">Pending payout</Badge>;
 ```
 
 **Don't**
@@ -184,7 +184,7 @@ Badges, chips and pills are text only. Colour says the state; a status dot insid
 <Badge variant="warning">
   <span className="bg-warning size-1.5 rounded-full" />
   Pending payout
-</Badge>
+</Badge>;
 ```
 
 ### `no-decorative-lines` Lines must separate something
@@ -212,13 +212,16 @@ Each block of copy is one or two short sentences. Cut the second if the first do
 **Do**
 
 ```tsx
-<p>Get paid within 24 hours on Pro.</p>
+<p>Get paid within 24 hours on Pro.</p>;
 ```
 
 **Don't**
 
 ```tsx
-<p>We know how important cash flow is. That’s why we built fast payouts. On Pro, you get paid within 24 hours, every time.</p>
+<p>
+  We know how important cash flow is. That’s why we built fast payouts. On Pro,
+  you get paid within 24 hours, every time.
+</p>;
 ```
 
 ### `copy-no-company-names` Name no other companies
@@ -228,13 +231,13 @@ Copy never compares Flik with a named company or uses their logos, quotes or sta
 **Do**
 
 ```tsx
-<p>7% per sale on Starter. No monthly fee.</p>
+<p>7% per sale on Starter. No monthly fee.</p>;
 ```
 
 **Don't**
 
 ```tsx
-<p>Cheaper than [another platform] and faster than [another one].</p>
+<p>Cheaper than [another platform] and faster than [another one].</p>;
 ```
 
 ### `button-verb-object` Buttons say what they do
@@ -244,7 +247,7 @@ A button is a verb and an object in sentence case. The confirming button in a di
 **Do**
 
 ```tsx
-<Button>Delete product</Button>
+<Button>Delete product</Button>;
 ```
 
 **Don't**
@@ -261,13 +264,13 @@ Copy uses ’ “ ” and …, never straight quotes or three dots. No exclamati
 **Do**
 
 ```tsx
-<p>We couldn’t save your product. Check your connection and try again.</p>
+<p>We couldn’t save your product. Check your connection and try again.</p>;
 ```
 
 **Don't**
 
 ```tsx
-<p>Oops! We couldn't save your product...</p>
+<p>Oops! We couldn't save your product...</p>;
 ```
 
 ## Components
@@ -285,7 +288,9 @@ import { Badge } from "@/components/ui/badge";
 **Don't**
 
 ```tsx
-function StatusPill() { return <span className="rounded-full px-2 …" /> }
+function StatusPill() {
+  return <span className="rounded-full px-2 …" />;
+}
 ```
 
 ### `use-primitives` No raw controls
@@ -295,13 +300,15 @@ Use `Button`, `Input`, `Label` and friends instead of raw `<button>`, `<input>` 
 **Do**
 
 ```tsx
-<Button onClick={save}>Save draft</Button>
+<Button onClick={save}>Save draft</Button>;
 ```
 
 **Don't**
 
 ```tsx
-<button className="rounded-lg bg-black px-4 text-white" onClick={save}>Save draft</button>
+<button className="rounded-lg bg-black px-4 text-white" onClick={save}>
+  Save draft
+</button>;
 ```
 
 ### `layout-only-classname` className places, variants style
@@ -311,13 +318,15 @@ Use `Button`, `Input`, `Label` and friends instead of raw `<button>`, `<input>` 
 **Do**
 
 ```tsx
-<Button className="w-full" variant="store">Buy now</Button>
+<Button className="w-full" variant="store">
+  Buy now
+</Button>;
 ```
 
 **Don't**
 
 ```tsx
-<Button className="bg-brand rounded-full text-white">Buy now</Button>
+<Button className="bg-brand rounded-full text-white">Buy now</Button>;
 ```
 
 ## Motion
@@ -329,13 +338,13 @@ Move things with `x`, `y`, `scale`, `rotate` and `opacity`. Never animate height
 **Do**
 
 ```tsx
-<motion.div animate={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 8 }} />
+<motion.div animate={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 8 }} />;
 ```
 
 **Don't**
 
 ```tsx
-<motion.div animate={{ height: "auto" }} initial={{ height: 0 }} />
+<motion.div animate={{ height: "auto" }} initial={{ height: 0 }} />;
 ```
 
 ### `motion-durations` Use the motion tokens
@@ -362,14 +371,87 @@ Read `useReducedMotion()` in the component that animates. With it on, nothing tr
 
 ```tsx
 const reduce = useReducedMotion();
-<motion.li animate={{ opacity: 1, y: 0 }} initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }} />
+<motion.li
+  animate={{ opacity: 1, y: 0 }}
+  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+/>;
 ```
 
 **Don't**
 
 ```tsx
-<motion.li animate={{ y: 0 }} initial={{ y: 40 }} />
+<motion.li animate={{ y: 0 }} initial={{ y: 40 }} />;
 ```
+
+## Pacing
+
+The approved way Flik's marketing pages move, and a standing rule for every new one: calm and bold. The type and objects stay big; the calm comes from the pace. The numbers and the reasons are in `docs/design-system/pacing.md`; try it on `/design`.
+
+### `pace-one-push` One push, one moment
+
+One push of the wheel, trackpad, a key or a finger moves the page to the next stop, however hard it is, and the page holds there until the next push. Give the page `<Screens />`, mark each section with `data-screen`, and put `<Stops steps={n} />` in every pinned scene. Never write a second scroll handler.
+
+**Do**
+
+```tsx
+<Screens />
+<section className={cn(screen.screen, "bg-tint-blue")} data-screen>…</section>
+```
+
+**Don't**
+
+```tsx
+<motion.div
+  style={{ x: useTransform(scrollYProgress, [0, 1], ["0%", "-400%"]) }}
+/>;
+```
+
+### `pace-scene-speed` A scene has a top speed
+
+`useSteps` plays a pinned scene with the scroll, but never faster than its `pace`: 0.4 to 0.8 steps a second, slower when there is more to read. A begun move finishes by itself, and nothing runs on a clock or waits for a click.
+
+**Do**
+
+```tsx
+useSteps(track, 3, draw, 0.6);
+```
+
+**Don't**
+
+```tsx
+useEffect(() => {
+  const id = setInterval(next, 3000);
+  return () => clearInterval(id);
+}, []);
+```
+
+### `pace-one-lead` One thing leads at a time
+
+The main thing moves, stops, and only then does the caption fade in. The old caption is gone before the new one comes. Captions only fade, nothing crosses in front of the product, and side objects leave by the side they came from.
+
+**Do**
+
+```ts
+caption.style.opacity = String(ease(at, 0.75, 1)); // the machine stopped at 0.7
+```
+
+**Don't**
+
+```ts
+caption.style.transform = `translateX(${at * 100}%)`; // flies in while the machine runs
+```
+
+### `pace-full-screen` Every section is one whole screen
+
+A section fills the window (`min-height: max(100svh, 34rem)`), keeps clear of the navbar (`--nav`), and is sized in `svh` so nothing important is cut off. Only a section with more to read than fits may be taller, and there the page scrolls freely.
+
+### `pace-small-extras` Decoration moves a little
+
+Objects lean 14° at most and drift 10% at most with `useDrift`. The section must be complete and readable at any point of it.
+
+### `pace-way-out` The reader can always leave
+
+The scrollbar, links, Home, End, Tab and find in page take over at once. Reduced motion gets plain scrolling and whole steps, and without scripts every scene is one finished screen.
 
 ## Charts
 
@@ -382,13 +464,15 @@ Use `TrendArea`, `RevenueBars`, `KpiSparkline` and `PayoutRing` from `src/compon
 ```tsx
 <ChartFrame height={180 + SUMMARY_SPACE} onRetry={refetch} state={state}>
   <TrendArea data={data} label="Sales, last 30 days" />
-</ChartFrame>
+</ChartFrame>;
 ```
 
 **Don't**
 
 ```tsx
-<LineChart data={data}><Line stroke="#8b5cf6" /></LineChart>
+<LineChart data={data}>
+  <Line stroke="#8b5cf6" />
+</LineChart>;
 ```
 
 ## Icons
@@ -401,14 +485,18 @@ Import from `@phosphor-icons/react/ssr` with an alias. Icons take `currentColor`
 
 ```tsx
 import { PlusIcon as Plus } from "@phosphor-icons/react/ssr";
-<Button aria-label="Add product" size="icon" variant="outline"><Plus /></Button>
+<Button aria-label="Add product" size="icon" variant="outline">
+  <Plus />
+</Button>;
 ```
 
 **Don't**
 
 ```tsx
 import { Plus } from "lucide-react";
-<Button size="icon"><Plus /></Button>
+<Button size="icon">
+  <Plus />
+</Button>;
 ```
 
 ### `icon-weights` One weight per job
@@ -418,13 +506,13 @@ import { Plus } from "lucide-react";
 **Do**
 
 ```tsx
-<House weight={active ? "fill" : "regular"} />
+<House weight={active ? "fill" : "regular"} />;
 ```
 
 **Don't**
 
 ```tsx
-<House weight="bold" />
+<House weight="bold" />;
 ```
 
 ### `animated-icon` Icons move with their control
@@ -434,13 +522,16 @@ Use `AnimatedIcon` with one of seven movements (turn, nudge, lift, drop, ring, s
 **Do**
 
 ```tsx
-<Button><AnimatedIcon icon={Plus} movement="turn" />New product</Button>
+<Button>
+  <AnimatedIcon icon={Plus} movement="turn" />
+  New product
+</Button>;
 ```
 
 **Don't**
 
 ```tsx
-<Plus className="animate-bounce" />
+<Plus className="animate-bounce" />;
 ```
 
 ## Store themes
@@ -454,14 +545,14 @@ A creator’s theme lives in `--store-*` variables that `StoreThemeProvider` set
 ```tsx
 <StoreThemeProvider scope={slug} theme={store.theme}>
   <Button variant="store">Buy now</Button>
-</StoreThemeProvider>
+</StoreThemeProvider>;
 ```
 
 **Don't**
 
 ```tsx
 // In the dashboard, outside any store
-<Button variant="store">Save settings</Button>
+<Button variant="store">Save settings</Button>;
 ```
 
 ### `store-never-app-tokens` A store never changes Flik’s tokens
@@ -477,7 +568,7 @@ const { vars } = resolveStoreTheme(theme); // only --store-* keys
 **Don't**
 
 ```tsx
-<div style={{ "--brand": store.accent }}>…</div>
+<div style={{ "--brand": store.accent }}>…</div>;
 ```
 
 ### `store-contrast` Let the theme function fix contrast
@@ -493,7 +584,26 @@ const { vars, adjustments } = resolveStoreTheme({ accent: pickedHex });
 **Don't**
 
 ```tsx
-<button style={{ background: pickedHex, color: "#fff" }}>Buy now</button>
+<button style={{ background: pickedHex, color: "#fff" }}>Buy now</button>;
+```
+
+### `store-layout-first` A new look changes the layout
+
+Two stores in other colours still look alike. A theme has a `layout` (`shelf`, `magazine`, `tabletop`, `index`) next to its colour, type and corners, and `StoreLayout` draws it. Show looks with different layouts, never one page recoloured, and make a new layout place its products in a way the others don’t.
+
+**Do**
+
+```tsx
+<StoreThemeProvider scope={slug} theme={theme}>
+  <StoreLayout layout={theme.layout} {...store} />
+</StoreThemeProvider>
+```
+
+**Don't**
+
+```tsx
+// The same grid three times, in three colours
+{accents.map((accent) => <Shelf accent={accent} key={accent} />)}
 ```
 
 ### Where saved themes and custom domains plug in
@@ -548,4 +658,5 @@ Generated from `apps/web/src/lib/design-catalog.ts`; `design-catalog.test.ts` fa
 | AnimatedIcon | Motion | stable | `apps/web/src/components/ui/animated-icon.tsx` | Seven movements, played once when the whole control is hovered or focused. |
 | BackgroundGrid | Motion | stable | `apps/web/src/components/ui/background-grid.tsx` | The dotted working surface behind builders, previews and empty states. |
 | StoreThemeProvider | Store | new | `apps/web/src/components/storefront/store-theme-provider.tsx` | Scopes a creator’s colours, fonts and corners to their store. Flik’s tokens stay put. |
+| StoreLayout | Store | new | `apps/web/src/components/storefront/store-layout.tsx` | A store’s front page as Shelf, Magazine, Tabletop or Index. Use it inside StoreThemeProvider; it fits the width it’s given. |
 <!-- catalog:end -->

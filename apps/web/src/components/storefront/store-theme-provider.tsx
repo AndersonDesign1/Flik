@@ -34,6 +34,7 @@ export function StoreThemeProvider({
         className ?? "contents"
       )}
       data-store-base={resolved.base}
+      data-store-fonts={resolved.fonts}
       data-store-theme={storeThemeScope(scope)}
       style={vars as CSSProperties}
     >

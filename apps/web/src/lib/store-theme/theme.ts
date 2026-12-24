@@ -21,6 +21,14 @@ export type StoreCorners = (typeof STORE_CORNERS)[number];
 export const STORE_BUTTON_STYLES = ["filled", "outline"] as const;
 export type StoreButtonStyle = (typeof STORE_BUTTON_STYLES)[number];
 
+export const STORE_LAYOUTS = [
+  "shelf",
+  "magazine",
+  "tabletop",
+  "index",
+] as const;
+export type StoreLayoutName = (typeof STORE_LAYOUTS)[number];
+
 export const STORE_FONT_PAIRINGS = [
   "flik",
   "editorial",
@@ -37,6 +45,8 @@ export interface StoreTheme {
   buttons: StoreButtonStyle;
   corners: StoreCorners;
   fonts: StoreFontPairing;
+  /** How the page is built: where things stand, not only how they look. */
+  layout: StoreLayoutName;
 }
 
 /** Flik's own look. Stores without a saved theme use this. */
@@ -46,6 +56,7 @@ export const DEFAULT_STORE_THEME: StoreTheme = {
   buttons: "filled",
   corners: "soft",
   fonts: "flik",
+  layout: "shelf",
 };
 
 /** WCAG AA for body text. Store text and links never go below it. */
@@ -103,6 +114,29 @@ export const STORE_CORNER_RADII: Record<
   sharp: { label: "Sharp", control: "0px", card: "0px" },
   soft: { label: "Soft", control: "8px", card: "12px" },
   round: { label: "Round", control: "9999px", card: "24px" },
+};
+
+/** Each layout's name and the stores it suits, in a few words. */
+export const STORE_LAYOUT_INFO: Record<
+  StoreLayoutName,
+  { label: string; suits: string }
+> = {
+  shelf: {
+    label: "Shelf",
+    suits: "Products stand side by side, like in a shop.",
+  },
+  magazine: {
+    label: "Magazine",
+    suits: "One cover story, the rest as contents.",
+  },
+  tabletop: {
+    label: "Tabletop",
+    suits: "Everything laid out at once, big and small.",
+  },
+  index: {
+    label: "Index",
+    suits: "A list you read down. Best with many products.",
+  },
 };
 
 export interface FontPairingInfo {
@@ -240,6 +274,9 @@ export function normalizeStoreTheme(
     fonts: isOneOf(STORE_FONT_PAIRINGS, theme.fonts)
       ? theme.fonts
       : DEFAULT_STORE_THEME.fonts,
+    layout: isOneOf(STORE_LAYOUTS, theme.layout)
+      ? theme.layout
+      : DEFAULT_STORE_THEME.layout,
   };
 }
 

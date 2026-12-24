@@ -1,11 +1,12 @@
 # Home page objects
 
-Every object on the home page is modelled and shot here, in Blender's Python
+Every object on the home, store layouts and dashboard pages is modelled and shot here, in Blender's Python
 module, so they share one light, one lens and one palette.
 
 - `studio.py`: the light, the camera, the materials and the building blocks.
 - `story.py`: the conveyor belt, the checkout, the mailbox and the scissors.
 - `life.py`: the tools, the shelf props and the smaller objects.
+- `shop.py`: the till, the basket and the rest of the store and dashboard pages.
 - `sizes.py`: writes each picture's size to `prop-sizes.ts`. Run it last.
 
 ```sh

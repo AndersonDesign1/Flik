@@ -1,5 +1,3 @@
-import Image from "next/image";
-import type { GoodId } from "@/components/landing/goods";
 import {
   GOODS,
   goodImage,
@@ -7,43 +5,34 @@ import {
   usd,
 } from "@/components/landing/goods";
 import type { StoreLook } from "@/components/landing/store-themes";
+import type { StoreLayoutProduct } from "@/components/storefront/store-layout";
+import { StoreLayout } from "@/components/storefront/store-layout";
 import { StoreThemeProvider } from "@/components/storefront/store-theme-provider";
-import { STORE_CORNER_RADII, STORE_FONT_INFO } from "@/lib/store-theme/theme";
+import { STORE_FONT_INFO, STORE_LAYOUT_INFO } from "@/lib/store-theme/theme";
 import { cn } from "@/lib/utils";
 import styles from "./store.module.css";
 
-const SMALL: GoodId[] = ["font", "can", "cass", "book"];
+/** The sample store's products, for any page that shows it. */
+export const SAMPLE_PRODUCTS: StoreLayoutProduct[] = (
+  ["can", "box", "cass", "font", "book"] as const
+).map((id) => {
+  const { alt, kind, name, price } = GOODS[id];
+  return {
+    id,
+    image: { alt, src: goodImage(id) },
+    kind,
+    name,
+    price: usd(price, true),
+  };
+});
 
-function Product({ big, id }: { big?: boolean; id: GoodId }) {
-  const { alt, name, price } = GOODS[id];
-  return (
-    <li className={cn(styles.product, big && styles.big)}>
-      <div className="bg-store-accent-soft rounded-store-card overflow-hidden">
-        <Image
-          alt={alt}
-          draggable={false}
-          height={900}
-          sizes={
-            big
-              ? "(min-width: 1024px) 460px, 50vw"
-              : "(min-width: 1024px) 240px, 40vw"
-          }
-          src={goodImage(id)}
-          width={900}
-        />
-      </div>
-      <p className="text-body-sm lg:text-body flex items-center justify-between gap-2 font-semibold">
-        <span className="truncate">{name}</span>
-        <span className="tabular-nums">{usd(price, true)}</span>
-      </p>
-    </li>
-  );
-}
+export const SAMPLE_LINE = "Kits, type and presets for small studios.";
+export const SAMPLE_ACTION = "Buy all five, $99";
 
 /**
  * The whole stage in one look: the wall, the heading on it and the store, all
- * from Flik's real store themes. Every line has a fixed height, so the looks
- * line up when one is pulled over another.
+ * from Flik's real store themes and layouts. The heading and the window stand
+ * in the same place in each, so they line up when one is pulled over another.
  */
 export function StoreFront({
   look,
@@ -58,9 +47,9 @@ export function StoreFront({
   slug: string;
 }) {
   const settings = [
-    ["Theme", look.name],
+    ["Layout", STORE_LAYOUT_INFO[look.layout].label],
+    ["Colours", look.name],
     ["Type", STORE_FONT_INFO[look.fonts].label],
-    ["Corners", STORE_CORNER_RADII[look.corners].label],
   ];
   return (
     <StoreThemeProvider
@@ -82,8 +71,8 @@ export function StoreFront({
             <span className="lg:block">not like us</span>
           </h2>
           <p className="text-body lg:text-body-lg mt-3 lg:mt-5 lg:max-w-80">
-            One sample store, four looks. You pick the theme, type and corners
-            on every plan.
+            Same five products, four layouts. Move everything around, then pick
+            the colours and type.
           </p>
           <dl className={styles.settings}>
             {settings.map(([name, value]) => (
@@ -104,26 +93,13 @@ export function StoreFront({
             </span>
           </p>
           <div className={styles.page}>
-            <div className={styles.top}>
-              <div className="min-w-0">
-                <h3 className={cn(styles.owner, "font-store-display")}>
-                  {owner}’s shelf
-                </h3>
-                <p className="text-body-sm lg:text-body text-store-muted truncate">
-                  Kits, type and presets for small studios.
-                </p>
-              </div>
-              {/* A picture of the button, not one to press. */}
-              <p className="bg-store-button text-store-button-foreground rounded-store text-body-sm lg:text-body flex h-11 shrink-0 items-center px-5 font-semibold whitespace-nowrap tabular-nums lg:h-12 lg:px-7">
-                Buy all five, $99
-              </p>
-            </div>
-            <ul className={styles.products}>
-              <Product big id="box" />
-              {SMALL.map((id) => (
-                <Product id={id} key={id} />
-              ))}
-            </ul>
+            <StoreLayout
+              action={SAMPLE_ACTION}
+              layout={look.layout}
+              line={SAMPLE_LINE}
+              name={`${owner}’s shelf`}
+              products={SAMPLE_PRODUCTS}
+            />
           </div>
         </div>
       </div>

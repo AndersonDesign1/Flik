@@ -1136,3 +1136,18 @@
     scroll-snap-stop: always;
   }
 }
+
+/* How far StoreLayout turns each store typeface down, so they all look as big
+   as one another. */
+[data-store-fonts="editorial"],
+[data-store-fonts="classic"] {
+  --fit: 0.97;
+}
+
+[data-store-fonts="friendly"] {
+  --fit: 0.92;
+}
+
+[data-store-fonts="technical"] {
+  --fit: 0.74;
+}

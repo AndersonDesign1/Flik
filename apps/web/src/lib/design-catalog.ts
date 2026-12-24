@@ -337,6 +337,15 @@ export const COMPONENT_CATALOG = [
     description:
       "Scopes a creator’s colours, fonts and corners to their store. Flik’s tokens stay put.",
   },
+  {
+    slug: "store-layout",
+    name: "StoreLayout",
+    group: "Store",
+    status: "new",
+    source: "src/components/storefront/store-layout.tsx",
+    description:
+      "A store’s front page as Shelf, Magazine, Tabletop or Index. Use it inside StoreThemeProvider; it fits the width it’s given.",
+  },
 ] as const satisfies readonly CatalogEntry[];
 
 export type ComponentSlug = (typeof COMPONENT_CATALOG)[number]["slug"];

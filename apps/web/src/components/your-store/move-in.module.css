@@ -1,0 +1,53 @@
+.room {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: clip;
+  isolation: isolate;
+}
+
+/* The floor. */
+.room::after {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 13svh;
+  content: "";
+  background: var(--violet-800);
+  border-top: 3px solid var(--violet-400);
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  align-items: center;
+  padding: calc(var(--nav) + 5svh) 20px 0;
+  text-align: center;
+}
+
+.title {
+  font-size: min(15vw, 15svh);
+}
+
+.title span {
+  display: block;
+}
+
+.chair {
+  display: flex;
+  justify-content: center;
+  height: min(40svh, 70vw);
+  padding-bottom: 3svh;
+}
+
+.chair img {
+  width: auto;
+  height: 100%;
+}
+
+@media (min-width: 1024px) {
+  .title {
+    font-size: min(10vw, 17svh);
+  }
+}
