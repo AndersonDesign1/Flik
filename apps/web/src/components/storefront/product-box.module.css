@@ -90,6 +90,8 @@
 .print > span {
   display: -webkit-box;
   -webkit-box-orient: vertical;
+  flex: none;
+  padding-bottom: 0.14em;
   overflow: hidden;
   -webkit-line-clamp: 4;
   font-size: var(--print);

@@ -34,11 +34,18 @@ export const KIND_PAINT: Record<ProductKind, string> = {
 
 const SPACES = /\s+/u;
 
-/** Longer words are printed smaller, so a name always fits the front. */
+/**
+ * Longer words are printed smaller, so a name always fits the front. Three
+ * words can take a line each, and still have to clear the picture below.
+ */
 export function printSize(name: string) {
   const words = name.trim().split(SPACES);
   const longest = Math.max(...words.map((word) => word.length));
-  return Math.max(7, Math.min(16, 104 / longest, 62 / Math.sqrt(name.length)));
+  const largest = words.length > 2 ? 13.5 : 16;
+  return Math.max(
+    7,
+    Math.min(largest, 104 / longest, 62 / Math.sqrt(name.length))
+  );
 }
 
 /**
