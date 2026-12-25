@@ -1,10 +1,10 @@
 "use client";
 
 import { MagnifyingGlassIcon as MagnifyingGlass } from "@phosphor-icons/react/ssr";
-import { useQuery } from "convex/react";
+import { useQueries } from "convex/react";
 import Link from "next/link";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import scene from "@/components/landing/scene.module.css";
 import { Stops } from "@/components/landing/stops";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,28 @@ const searchParsers = {
 };
 
 type Catalog = typeof api.products.listCatalog._returnType;
+
+/**
+ * What the URL asks for: undefined while it loads, null if it failed. Asked for
+ * this way, a failed search doesn't take the search field down with it.
+ */
+function useCatalog(category: string | null, query: string) {
+  const { catalog } = useQueries(
+    useMemo(
+      () => ({
+        catalog: {
+          args: {
+            ...(category ? { category } : {}),
+            ...(query ? { search: query } : {}),
+          },
+          query: api.products.listCatalog,
+        },
+      }),
+      [category, query]
+    )
+  );
+  return catalog instanceof Error ? null : (catalog as Catalog | undefined);
+}
 
 function SearchForm({
   onSearch,
@@ -78,10 +100,7 @@ export function Browse() {
     history: "push",
   });
   const query = q.trim();
-  const catalog = useQuery(api.products.listCatalog, {
-    category: category ?? undefined,
-    search: query || undefined,
-  });
+  const catalog = useCatalog(category, query);
   const track = useRef<HTMLElement>(null);
 
   const search = (next: { category?: typeof category; q?: string | null }) => {
@@ -181,13 +200,28 @@ function Found({
   onClear,
   query,
 }: {
-  catalog: Catalog | undefined;
+  catalog: Catalog | null | undefined;
   category: string | null;
   onClear: () => void;
   query: string;
 }) {
   if (catalog === undefined) {
     return null;
+  }
+  if (catalog === null) {
+    return (
+      <output className="flex flex-col items-start gap-5 py-12">
+        <span className="font-display text-display-lg text-balance">
+          We couldn’t look that up
+        </span>
+        <span className="text-body-lg text-muted-foreground text-pretty">
+          Try again in a moment, or look at everything.
+        </span>
+        <Button onClick={onClear} size="lg">
+          Show everything
+        </Button>
+      </output>
+    );
   }
   const count = catalog.products.length;
   const where = category ? ` in ${categoryName(category)}` : "";

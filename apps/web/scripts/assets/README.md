@@ -10,7 +10,8 @@ module, so they share one light, one lens and one palette.
 - `pocket.py`: the pocket tool on Features with its five arms, the locker, the
   bottle, the cake and the fortune cookie on Pricing, the record bin on Browse
   and the lift dial on Categories. It prints where
-  the pins, holes and tips are, for `tool.ts` and `measures.ts`.
+  the pins, holes and tips are, for `tool.ts` and `measures.ts`,
+  and the people counter on the home page.
 - `street.py`: the doormats, the shop front, the bag, the six departments and
   the odd sock.
 - `sizes.py`: writes each picture's size to `prop-sizes.ts`. Run it last.
