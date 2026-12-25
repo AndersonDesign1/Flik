@@ -142,17 +142,19 @@ export function CakeCut() {
                 key={id}
                 style={index ? { opacity: 0, visibility: "hidden" } : undefined}
               >
-                <h2 className="font-display text-title-1 lg:text-display-md">
-                  {name}
-                </h2>
-                <p className="text-body-sm lg:text-body-lg text-pretty tabular-nums">
-                  {PRICE[id]}. Flik takes {percent}% of each sale, so a $29 one
-                  leaves you {usd(keep + PLANS[id].monthly)}.
-                </p>
-                <p className="text-body-sm text-pretty max-sm:sr-only">
-                  {payouts}
-                </p>
-                <Button asChild className="mt-1" size="lg">
+                <div className="flex flex-col gap-1 lg:gap-3">
+                  <h2 className="font-display text-title-1 lg:text-display-md">
+                    {name}
+                  </h2>
+                  <p className="text-body-sm lg:text-body-lg text-pretty tabular-nums">
+                    {PRICE[id]}. Flik takes {percent}% of each sale, so a $29
+                    one leaves you {usd(keep + PLANS[id].monthly)}.
+                  </p>
+                  <p className="text-body-sm text-pretty max-sm:sr-only">
+                    {payouts}
+                  </p>
+                </div>
+                <Button asChild size="lg">
                   <Link href="/signup">{action}</Link>
                 </Button>
               </li>

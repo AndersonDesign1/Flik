@@ -50,7 +50,7 @@ export function FindIt() {
         defaultValue={`${GROUPS[0].label} ${GROUPS[0].items[0].label}`}
         label="Go to a page"
       >
-        <div className="border-border flex items-center gap-3 border-b px-5">
+        <div className="border-border has-focus-visible:ring-ring flex items-center gap-3 rounded-t-[inherit] border-b px-5 has-focus-visible:ring-2 has-focus-visible:ring-inset">
           <Search aria-hidden className="text-muted-foreground size-5" />
           <Command.Input
             className="placeholder:text-muted-foreground text-body-lg h-16 w-full bg-transparent outline-none"

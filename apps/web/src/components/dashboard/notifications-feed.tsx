@@ -2,6 +2,11 @@
 
 import { useQuery } from "convex/react";
 import Link from "next/link";
+import {
+  parseAsNumberLiteral,
+  parseAsStringLiteral,
+  useQueryStates,
+} from "nuqs";
 import { useEffect, useState } from "react";
 import { notificationText } from "@/components/dashboard/notification-row";
 import { Prop } from "@/components/landing/prop";
@@ -18,7 +23,8 @@ import { byDay } from "@/lib/notification-days";
 import { formatMoney } from "@/lib/seller-stats";
 import { api } from "../../../convex/_generated/api";
 
-type Filter = "all" | "purchase" | "sale";
+const KINDS = ["all", "purchase", "sale"] as const;
+type Filter = (typeof KINDS)[number];
 
 const FILTERS: { label: string; value: Filter }[] = [
   { label: "All", value: "all" },
@@ -27,6 +33,12 @@ const FILTERS: { label: string; value: Filter }[] = [
 ];
 const OLDER = 60;
 const MOST = 200;
+
+/** In the address, so a reload, a shared link and going back keep the view. */
+const VIEW = {
+  last: parseAsNumberLiteral([OLDER, MOST]),
+  show: parseAsStringLiteral(KINDS).withDefault("all"),
+};
 
 const time = new Intl.DateTimeFormat("en-US", {
   hour: "numeric",
@@ -104,11 +116,12 @@ export function NotificationsFeed() {
   const { markAllAsRead, more, notifications, seenAt, unreadCount } =
     useNotifications();
   const now = useNow();
-  const [filter, setFilter] = useState<Filter>("all");
-  const [limit, setLimit] = useState(0);
+  const [{ last, show: filter }, setView] = useQueryStates(VIEW, {
+    history: "push",
+  });
   const older = useQuery(
     api.notifications.listMine,
-    limit > 0 ? { limit } : "skip"
+    last ? { limit: last } : "skip"
   );
   const [newSince, setNewSince] = useState<number>();
   if (seenAt !== undefined && newSince === undefined) {
@@ -143,7 +156,7 @@ export function NotificationsFeed() {
       <BandAside>
         <SegmentedControl
           label="Show"
-          onChange={setFilter}
+          onChange={(show) => setView({ show })}
           options={FILTERS}
           value={filter}
         />
@@ -177,8 +190,8 @@ export function NotificationsFeed() {
       {hasMore && shown.length > 0 ? (
         <Button
           className="self-start"
-          disabled={limit > 0 && !older}
-          onClick={() => setLimit(limit === 0 ? OLDER : MOST)}
+          disabled={last !== null && !older}
+          onClick={() => setView({ last: last === null ? OLDER : MOST })}
           variant="outline"
         >
           Show older ones

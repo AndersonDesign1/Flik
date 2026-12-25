@@ -25,14 +25,9 @@ export function PublicFeedback() {
             Any Flik account works. You don’t need a store.
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
-          <Button asChild>
-            <Link href="/login?redirect=/feedback">Log in</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/signup">Sign up</Link>
-          </Button>
-        </div>
+        <Button asChild>
+          <Link href="/login?redirect=/feedback">Log in</Link>
+        </Button>
       </div>
     </Card>
   );

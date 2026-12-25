@@ -31,31 +31,33 @@ export function PricingTag({
         <p className={cn(styles.price, "font-display tabular-nums")}>
           {usd(plan.monthly, true)}
         </p>
-        <p className="text-caption md:text-body font-semibold text-pretty tabular-nums md:font-semibold">
-          <span className="md:block">
-            {plan.monthly ? "a month and " : ""}
-            {plan.percent}% per sale.
-          </span>{" "}
-          <span className="max-md:sr-only md:block">{plan.payouts}</span>
-        </p>
-        <p
-          className={cn(
-            styles.most,
-            "text-caption md:text-label mt-2 flex min-h-8 items-center font-semibold md:mt-1",
-            !best && "invisible"
-          )}
-        >
-          <span className="md:hidden">Keeps most</span>
-          <span className="max-md:hidden">Keeps you the most</span>
-        </p>
-        <ul className="text-body-sm mt-1 mb-4 flex flex-col gap-1.5 max-md:hidden">
-          {plan.extras.map((extra) => (
-            <li className="tabular-nums" key={extra}>
-              {extra}
-            </li>
-          ))}
-        </ul>
-        <div className="mt-auto flex flex-col gap-2 max-md:static">
+        <div className="flex flex-1 flex-col gap-2 md:gap-1 md:pb-4">
+          <p className="text-caption md:text-body font-semibold text-pretty tabular-nums md:font-semibold">
+            <span className="md:block">
+              {plan.monthly ? "a month and " : ""}
+              {plan.percent}% per sale.
+            </span>{" "}
+            <span className="max-md:sr-only md:block">{plan.payouts}</span>
+          </p>
+          <p
+            className={cn(
+              styles.most,
+              "text-caption md:text-label flex min-h-8 items-center font-semibold",
+              !best && "invisible"
+            )}
+          >
+            <span className="md:hidden">Keeps most</span>
+            <span className="max-md:hidden">Keeps you the most</span>
+          </p>
+          <ul className="text-body-sm flex flex-col gap-1.5 max-md:hidden">
+            {plan.extras.map((extra) => (
+              <li className="tabular-nums" key={extra}>
+                {extra}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="flex flex-col gap-2 max-md:static">
           <Button
             aria-pressed={shown}
             className="max-md:absolute max-md:inset-0 max-md:h-full max-md:items-start max-md:justify-end md:h-11"
