@@ -8,6 +8,8 @@ import { continueVisit, placeFor, sourceFor, VISIT_KEY } from "@/lib/visit";
 import { api } from "../../../convex/_generated/api";
 
 const BEAT_MS = 30_000;
+/** Failures in a row before it stops asking. */
+const GIVE_UP = 3;
 
 /** The visit saved in this browser, brought up to date. */
 function touchVisit(inStore: boolean) {
@@ -39,7 +41,7 @@ export function VisitBeat() {
   // Wait for the session, so sellers never count in their own store.
   const { isLoading } = useConvexAuth();
   const beat = useMutation(api.live.beat);
-  const off = useRef(false);
+  const failed = useRef(0);
   const cart = items.map((item) => item.id).join(",");
 
   useEffect(() => {
@@ -49,16 +51,25 @@ export function VisitBeat() {
     const place = placeFor(pathname);
     const send = () => {
       const visit = touchVisit(place !== null);
-      if (place && !off.current && document.visibilityState === "visible") {
+      if (
+        place &&
+        failed.current < GIVE_UP &&
+        document.visibilityState === "visible"
+      ) {
         beat({
           cart: cart ? cart.split(",") : [],
           place,
           source: visit.source,
           visitId: visit.id,
-        }).catch(() => {
-          // Counting visits must never get in a buyer's way, so stop asking.
-          off.current = true;
-        });
+        }).then(
+          () => {
+            failed.current = 0;
+          },
+          () => {
+            // Counting visits must never get in a buyer's way.
+            failed.current += 1;
+          }
+        );
       }
     };
     send();

@@ -82,7 +82,7 @@ export function LivePayouts() {
   if (error && !summary) {
     return (
       <Card className="flex flex-col items-start gap-3" role="alert">
-        <p className="text-foreground font-medium">
+        <p className="text-foreground font-medium text-pretty">
           We couldn’t reach Bachs for your balance.
         </p>
         <Button onClick={load} variant="outline">
@@ -124,7 +124,7 @@ export function LivePayouts() {
             <p className="text-metric-xl tabular-nums">
               {formatMoney(usd.availableMinor, "USD")}
             </p>
-            <p className="text-caption text-muted-foreground">
+            <p className="text-caption text-muted-foreground text-pretty">
               Settled and ready to pay out
             </p>
           </div>
@@ -177,7 +177,7 @@ export function LivePayouts() {
 
       {error ? (
         <p
-          className="bg-danger-subtle text-danger rounded-lg px-4 py-3 text-sm"
+          className="bg-danger-subtle text-danger rounded-lg px-4 py-3 text-sm text-pretty"
           role="alert"
         >
           We couldn’t refresh from Bachs, so these numbers may be out of date.
@@ -186,7 +186,7 @@ export function LivePayouts() {
       ) : null}
 
       {otherBalances.length > 0 ? (
-        <p className="text-muted-foreground text-sm">
+        <p className="text-muted-foreground text-sm text-pretty">
           Also in your balance:{" "}
           {otherBalances
             .map(
@@ -210,7 +210,7 @@ export function LivePayouts() {
                 <span className="text-foreground flex items-center gap-2">
                   <Landmark
                     aria-hidden
-                    className="text-muted-foreground size-4"
+                    className="text-muted-foreground size-4 shrink-0"
                   />
                   {bank.label}
                   {bank.currency ? (
@@ -239,13 +239,13 @@ export function LivePayouts() {
             Payout history
           </h3>
           {summary.payouts.length >= 50 ? (
-            <p className="text-muted-foreground text-xs">
+            <p className="text-muted-foreground text-xs text-pretty">
               Your 50 most recent payouts.
             </p>
           ) : null}
         </div>
         {summary.payouts.length === 0 ? (
-          <p className="text-muted-foreground px-5 py-10 text-center text-sm">
+          <p className="text-muted-foreground px-5 py-10 text-center text-sm text-pretty">
             No payouts yet. Your earnings stay in your Bachs balance until a
             payout sends them to your bank.
           </p>

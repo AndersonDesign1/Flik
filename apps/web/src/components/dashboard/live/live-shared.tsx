@@ -26,8 +26,10 @@ export function DashboardSkeleton() {
 export function NoStoreYet() {
   return (
     <Card className="flex flex-col items-center gap-3 p-10 text-center">
-      <p className="text-foreground font-medium">Open your store first</p>
-      <p className="text-muted-foreground max-w-sm text-sm">
+      <p className="text-foreground font-medium text-pretty">
+        Open your store first
+      </p>
+      <p className="text-muted-foreground max-w-sm text-sm text-pretty">
         Once your store is open and someone buys from it, your sales, customers
         and earnings show up here.
       </p>
@@ -40,7 +42,7 @@ export function NoStoreYet() {
 
 export function TruncatedNote() {
   return (
-    <p className="text-muted-foreground text-xs">
+    <p className="text-muted-foreground text-xs text-pretty">
       Showing your 1,000 most recent sales. Older sales are still in your Bachs
       balance and payouts.
     </p>

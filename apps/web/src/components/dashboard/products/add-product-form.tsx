@@ -221,7 +221,7 @@ export function AddProductForm() {
       setCoverPreviewUrl(previewUrl);
       toast.success("Cover image uploaded");
     } catch {
-      toast.error("We couldn't upload the cover image. Try again.");
+      toast.error("We couldn’t upload the cover image. Try again.");
     }
   };
 
@@ -321,7 +321,7 @@ export function AddProductForm() {
       setFiles((prev) => prev.filter((_, i) => i !== index));
       toast.success("File removed");
     } catch {
-      toast.error("We couldn't remove that file. Try again.");
+      toast.error("We couldn’t remove that file. Try again.");
     }
   };
 
@@ -338,7 +338,7 @@ export function AddProductForm() {
       setGalleryImages((prev) => prev.filter((_, i) => i !== index));
       toast.success("Gallery image removed");
     } catch {
-      toast.error("We couldn't remove that image. Try again.");
+      toast.error("We couldn’t remove that image. Try again.");
     }
   };
 
@@ -358,7 +358,7 @@ export function AddProductForm() {
       setCoverPreviewUrl(null);
       toast.success("Cover removed");
     } catch {
-      toast.error("We couldn't remove the cover image. Try again.");
+      toast.error("We couldn’t remove the cover image. Try again.");
     }
   };
 
@@ -432,7 +432,7 @@ export function AddProductForm() {
       toast.error(
         error instanceof Error
           ? error.message
-          : "We couldn't publish your product. Check the required fields and try again."
+          : "We couldn’t publish your product. Check the required fields and try again."
       );
     } finally {
       setIsSubmitting(false);
@@ -456,7 +456,7 @@ export function AddProductForm() {
       toast.error(
         error instanceof Error
           ? error.message
-          : "We couldn't save your draft. Try again."
+          : "We couldn’t save your draft. Try again."
       );
     } finally {
       setIsSavingDraft(false);

@@ -105,7 +105,7 @@ export function Orders() {
     ["Your earnings", formatMoney(sale.amountMinor - sale.platformFeeMinor)],
   ];
   return (
-    <div className="grid gap-4 sm:grid-cols-[1.2fr_1fr]">
+    <div className="grid gap-4 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <Card className="flex flex-col gap-1" padding="none">
         <p className="text-title-3 px-5 pt-4 pb-1">Latest orders</p>
         <ul className="px-2 pb-2">

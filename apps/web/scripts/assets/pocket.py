@@ -1,6 +1,6 @@
 """The pocket tool and its five arms, a cake on a stand and its fork, a soda
 bottle and cap, a parcel locker and its door, the front of a record bin, a lift's
-floor dial and its hand, and a fortune cookie.
+floor dial and its hand, a fortune cookie and a people counter.
 `python pocket.py <name> [draft]`; see studio.py."""
 
 from shop import *  # First: it loads bpy.
@@ -730,6 +730,52 @@ def cookie():
             bpy.context.view_layer.objects.active = o
     bpy.ops.object.convert(target="MESH")
     shoot("cookie", turn=155, tilt=-14, size=1000, quality=84, draft=DRAFT, samples=48)
+
+
+# 7. The people counter from a shop door. Its digits are drawn on the page.
+
+CLICK = 300
+
+
+def clicker():
+    o, st, dark = gloss("orange"), steel("#e6e4ec", .2), mat("violet_ink", .4)
+    F = -.62
+    # The finger loop hangs behind the body
+    ring(.5, .085, (0, .1, -1.72), steel("#dcdae2", .24), FRONT)
+    box((.5, .34, .3), (0, .1, -1.3), st, .08)
+    # Case: a steel tyre round an enamel drum
+    lathe([(0, -.42), (1.3, -.42), (1.42, -.3), (1.42, .2), (1.3, .34), (0, .34)], st, (0, 0, 0), FRONT, r=.09)
+    lathe([(0, .3), (1.27, .3), (1.25, .5), (1.12, .62), (0, .62)], o, (0, 0, 0), FRONT, r=.1)
+    # The window: a steel frame with three paper drums behind it
+    slab(2.2, 1.24, .22, .16, .045, st, (0, F - .02, .2))
+    slab(2.03, 1.07, .14, .06, .012, dark, (0, F - .09, .2))
+    for i in (-1, 0, 1):
+        slab(.62, .98, .05, .05, .02, paper("paper"), (i * .655, F - .115, .2))
+    # Two rivets, and the mark inlaid under the window
+    for x in (-1, 1):
+        lathe([(0, 0), (.075, 0), (.07, .035), (0, .05)], st, (x * .78, F + .02, -.72), FRONT, r=.015)
+
+    def leaf(w, h, x, lean, m, y, r):
+        plate(rot2(rounded(w, h, r), lean, (x, -.78)), .034, .012, m, y)
+    leaf(.3, .42, -.13, .0, gloss("violet_pale"), F - .004, .07)
+    leaf(.36, .48, .1, -math.radians(12), o, F - .016, .09)
+    leaf(.29, .41, .1, -math.radians(12), gloss("paper"), F - .03, .07)
+    # The knob that sets it back to nought
+    turned([(1.36, .14), (1.5, .14), (1.5, .27), (1.78, .27), (1.78, 0)], gloss("violet"), z=0, y=-.05, r=.03)
+    for i in range(7):
+        turned([(1.545 + i * .032, .27), (1.553 + i * .032, .282), (1.561 + i * .032, .27)], gloss("violet"), z=0, y=-.05, r=0)
+    flat("clicker", CLICK, marks=[("window", (0, F, .2)), ("rim", (0, F, 1.42))],
+         spans=[("drums wide", 1.93), ("drums high", .98), ("case", 2.84)], fill=80)
+
+
+def clicker_thumb():
+    """The lever you press. It goes down behind the case."""
+    st, v = steel("#dcdae2", .24), gloss("violet")
+    slab(.46, .9, .06, .3, .05, st, (0, 0, .45))
+    box((1.3, .62, .3), (0, 0, 1.0), v, .13)
+    for i in range(5):
+        box((.05, .5, .05), ((i - 2) * .2, -.02, 1.15), gloss("violet_light"), .02)
+    flat("clicker-thumb", CLICK, spans=[("pad", 1.3)])
 
 
 if __name__ == "__main__":

@@ -160,7 +160,7 @@ function MobileMenu({
       <SheetTrigger asChild>
         <Button
           aria-label="Open menu"
-          className="size-11 md:hidden"
+          className="size-11 lg:hidden"
           size="icon"
           variant="ghost"
         >
@@ -263,7 +263,7 @@ export function Navbar() {
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-2 pt-2 sm:px-4">
-      <div className="bg-card border-border pointer-events-auto mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 rounded-xl border ps-3 pe-1.5 shadow-sm md:grid md:grid-cols-[1fr_auto_1fr] md:ps-4 md:pe-2.5">
+      <div className="bg-card border-border pointer-events-auto mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 rounded-xl border ps-3 pe-1.5 shadow-sm md:ps-4 md:pe-2.5 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <Link
           className="text-foreground flex min-h-11 items-center justify-self-start"
           href="/"
@@ -271,7 +271,7 @@ export function Navbar() {
           <FlikLogo height={24} />
         </Link>
 
-        <nav aria-label="Main" className="hidden md:block">
+        <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-1">
             {LINKS.map((link) => {
               const current = isCurrent(pathname, link);

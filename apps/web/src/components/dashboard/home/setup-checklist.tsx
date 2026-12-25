@@ -69,7 +69,7 @@ export function SetupChecklist({ steps }: { steps: SetupStep[] }) {
               <span className="text-body-sm text-muted-foreground flex min-h-11 items-center gap-3 rounded-lg px-3">
                 <CheckCircle
                   aria-hidden
-                  className="text-success size-5"
+                  className="text-success size-5 shrink-0"
                   weight="fill"
                 />
                 <span className="line-through decoration-1">{step.label}</span>

@@ -4,14 +4,6 @@ import { MagnifyingGlassIcon as MagnifyingGlass } from "@phosphor-icons/react/ss
 import Link from "next/link";
 import type { inferParserType } from "nuqs";
 import { useQueryStates } from "nuqs";
-import type {
-  StoreSortOption,
-  StoreViewOption,
-} from "@/app/(storefront)/store/search-params";
-import {
-  STORE_SORT_OPTIONS,
-  storeSearchParamParsers,
-} from "@/app/(storefront)/store/search-params";
 import { Price, Shelves } from "@/components/browse/shelves";
 import { ProductBox } from "@/components/storefront/product-box";
 import { Button } from "@/components/ui/button";
@@ -26,6 +18,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { kindLabel } from "@/lib/product-kind";
+import type {
+  StoreSortOption,
+  StoreViewOption,
+} from "@/lib/store-search-params";
+import {
+  STORE_SORT_OPTIONS,
+  storeSearchParamParsers,
+} from "@/lib/store-search-params";
 import { cn } from "@/lib/utils";
 import styles from "./store-page.module.css";
 

@@ -64,7 +64,7 @@ export function NotificationDropdown({ href }: { href: string }) {
         </div>
         <DropdownMenuSeparator />
         {notifications && notifications.length > 0 ? (
-          <div className="max-h-96 overflow-y-auto">
+          <div className="max-h-96 overflow-y-auto overscroll-contain">
             {notifications.slice(0, SHOWN).map((item) => (
               <DropdownMenuItem asChild key={item.id}>
                 <Link href={item.href}>

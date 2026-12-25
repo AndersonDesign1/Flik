@@ -16,7 +16,13 @@ describe("placeFor", () => {
   });
 
   test("leaves Flik’s own pages out", () => {
-    for (const path of ["/", "/pricing", "/categories/templates", "/store"]) {
+    for (const path of [
+      "/",
+      "/pricing",
+      "/categories/templates",
+      "/store",
+      "/store/%",
+    ]) {
       expect(placeFor(path)).toBeNull();
     }
   });

@@ -212,6 +212,27 @@ describe("who can see and send", () => {
   });
 });
 
+test("one store only takes so many new visitors at once", async () => {
+  const many = 400;
+  for (let n = 0; n < many; n += 1) {
+    // biome-ignore lint/performance/noAwaitInLoops: they come one by one
+    await visit(`flood-visitor-${String(n).padStart(6, "0")}`, {
+      kind: "store",
+      slug: "sam",
+    });
+  }
+  // The bucket holds 300, and refills by two a second while this runs.
+  const flooded = (await look(seller)).today?.visits ?? 0;
+  expect(flooded).toBeGreaterThanOrEqual(300);
+  expect(flooded).toBeLessThan(many);
+
+  // Someone already inside still counts, and so do other stores.
+  await visit("flood-visitor-000000", { kind: "cart" }, [planner]);
+  expect((await look(seller)).today?.carts).toBe(1);
+  await visit(BO, { kind: "store", slug: "olu" });
+  expect((await look(other)).today?.visits).toBe(1);
+});
+
 test("the daily clean-up forgets old visits and keeps today's", async () => {
   await visit(ADA, { kind: "store", slug: "sam" });
   await visit(BO, { kind: "store", slug: "sam" });

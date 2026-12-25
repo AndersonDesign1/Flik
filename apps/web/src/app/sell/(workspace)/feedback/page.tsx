@@ -84,7 +84,9 @@ export default function FeedbackPage() {
           <span className="bg-success-subtle text-success flex size-12 items-center justify-center rounded-full">
             <MessageSquare aria-hidden className="size-6" />
           </span>
-          <h2 className="text-foreground font-medium">Thanks, we got it</h2>
+          <h2 className="text-foreground font-medium text-balance">
+            Thanks, we got it
+          </h2>
           <p className="text-muted-foreground text-body-sm text-pretty">
             The team reads every note and uses them to decide what to fix next.
           </p>

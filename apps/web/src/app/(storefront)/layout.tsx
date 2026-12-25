@@ -12,7 +12,7 @@ export default function StorefrontLayout({
   return (
     <CartProvider>
       <VisitBeat />
-      <div className="selection:bg-brand/10 selection:text-brand flex min-h-screen flex-col">
+      <div className="selection:bg-brand/10 selection:text-brand flex min-h-dvh flex-col">
         <BackgroundGrid />
         <Navbar />
         <main className="flex-1 overflow-x-clip pt-16">{children}</main>

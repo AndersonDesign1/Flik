@@ -2,8 +2,8 @@ import { notFound } from "next/navigation";
 import { StorePageClient } from "@/components/storefront/store-page-client";
 import { StoreThemeProvider } from "@/components/storefront/store-theme-provider";
 import { fetchPublicQuery } from "@/lib/auth-server";
+import { storeSearchParamsCache } from "@/lib/store-search-params";
 import { api } from "../../../../../convex/_generated/api";
-import { storeSearchParamsCache } from "../search-params";
 
 interface StorePageProps {
   params: Promise<{ slug: string }>;

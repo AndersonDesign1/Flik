@@ -7,6 +7,7 @@ import { Questions } from "@/components/landing/questions";
 import { Screens } from "@/components/landing/screens";
 import { SoldInAFlik } from "@/components/landing/sold-in-a-flik";
 import { WhatYouCanSell } from "@/components/landing/what-you-can-sell";
+import { WhoIsIn } from "@/components/landing/who-is-in";
 import { YourStore } from "@/components/landing/your-store";
 
 export default function StorefrontPage() {
@@ -19,6 +20,7 @@ export default function StorefrontPage() {
       <SoldInAFlik />
       <Everything />
       <YourStore />
+      <WhoIsIn />
       <PriceTags />
       <Questions />
       <ClaimYourSpace />

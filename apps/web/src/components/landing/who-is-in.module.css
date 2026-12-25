@@ -1,0 +1,147 @@
+.track {
+  --step: 90svh;
+
+  position: relative;
+  height: calc(100svh + 2 * var(--step));
+}
+
+.track > .stage {
+  --size: min(20vw, 11svh);
+
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.words {
+  position: absolute;
+  inset: calc(var(--nav) + 2.5svh) auto auto 1rem;
+  font-size: var(--size);
+}
+
+.told {
+  position: absolute;
+  inset: calc(var(--nav) + 4svh + 2.52 * var(--size)) 1rem auto;
+  z-index: 2;
+  display: grid;
+  gap: 0.875rem;
+  justify-items: start;
+}
+
+.captions {
+  display: grid;
+}
+
+.captions > * {
+  display: grid;
+  grid-area: 1 / 1;
+  gap: 0.25rem;
+  align-content: start;
+  max-width: 26rem;
+}
+
+.captions > * + * {
+  opacity: 0;
+}
+
+/* The drums sit where scripts/assets/pocket.py says the window is. */
+.counter {
+  /* What the words leave, with the finger loop mostly off the screen. */
+  --c: min(88vw, (96svh - var(--nav) - 2.52 * var(--size) - 9.25rem) / 1.06);
+
+  position: absolute;
+  bottom: calc(var(--c) * -0.27);
+  left: calc(50% - var(--c) * 0.4447);
+  width: var(--c);
+}
+
+.counter > img {
+  position: relative;
+  width: 100%;
+  height: auto;
+}
+
+/* Behind the case, so pressing it slides it in. */
+.lever {
+  position: absolute;
+  bottom: 97.5%;
+  left: 24.2%;
+  width: 40.6%;
+  margin-bottom: -20%;
+}
+
+.lever img {
+  width: 100%;
+  height: auto;
+}
+
+.drums {
+  position: absolute;
+  top: 19.99%;
+  left: 14.8%;
+  display: flex;
+  justify-content: space-between;
+  width: 59.33%;
+  height: 25.95%;
+  color: var(--tint-foreground);
+}
+
+.drum {
+  position: relative;
+  width: 32.1%;
+  height: 100%;
+  overflow: clip;
+  border-radius: calc(var(--c) * 0.015);
+}
+
+/* A drum is round: it falls into shade at the top and the bottom. */
+.drum::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(
+    color-mix(in srgb, var(--tint-foreground) 34%, transparent),
+    transparent 26% 74%,
+    color-mix(in srgb, var(--tint-foreground) 34%, transparent)
+  );
+}
+
+.reel {
+  height: 1000%;
+}
+
+.reel > span {
+  display: grid;
+  place-items: center;
+  height: 10%;
+  font-size: calc(var(--c) * 0.27);
+  font-weight: 800;
+  line-height: 1;
+}
+
+@media (min-width: 1024px) {
+  .track > .stage {
+    --edge: max(2rem, calc((100vw - 82rem) / 2));
+    --size: min(12vw, 22svh, (100svh - 19.5rem) / 2.52);
+  }
+
+  .words {
+    inset: calc(var(--nav) + 5svh) auto auto var(--edge);
+    font-size: var(--size);
+  }
+
+  .told {
+    inset: auto auto 6svh max(2.5rem, calc((100vw - 80rem) / 2));
+    width: 26rem;
+  }
+
+  .counter {
+    --c: min(45vw, (100svh - var(--nav) - 1.75rem) / 1.06);
+
+    right: max(2rem, calc((100vw - 82rem) / 2 - 2rem));
+    bottom: calc(var(--c) * -0.27);
+    left: auto;
+  }
+}

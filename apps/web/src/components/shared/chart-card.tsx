@@ -62,7 +62,7 @@ export function ChartTooltip({
         {payload.map((item) => (
           <div className="flex items-center gap-2" key={String(item.name)}>
             <div
-              className="size-2 rounded-full"
+              className="size-2 shrink-0 rounded-full"
               style={{ backgroundColor: item.color }}
             />
             <span className="text-foreground text-xs font-medium capitalize">

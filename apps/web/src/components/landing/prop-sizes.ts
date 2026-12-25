@@ -22,6 +22,8 @@ export const PROP_SIZES = {
   candle: [470, 671],
   cap: [631, 381],
   card: [758, 638],
+  "clicker-thumb": [396, 358],
+  clicker: [976, 1133],
   console: [470, 722],
   cookie: [688, 726],
   "crate-back": [1049, 690],

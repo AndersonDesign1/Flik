@@ -55,7 +55,7 @@ export function ResetPassword({ url, userName }: ResetPasswordProps) {
           </Link>
 
           <Text style={smallText}>
-            This link expires in 1 hour. If you didn't ask to reset your
+            This link expires in 1 hour. If you didn’t ask to reset your
             password, you can ignore this email.
           </Text>
 

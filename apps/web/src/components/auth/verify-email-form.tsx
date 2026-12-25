@@ -129,13 +129,12 @@ export function VerifyEmailForm() {
           <Button asChild className="w-full" size="lg">
             <Link href="/workspace">Continue to Flik</Link>
           </Button>
-          <Button
-            className="w-full"
-            onClick={() => router.push(`/verify-email?email=${user.email}`)}
-            size="lg"
-            variant="outline"
-          >
-            Confirm {user.email}
+          <Button asChild className="w-full" size="lg" variant="outline">
+            <Link
+              href={`/verify-email?email=${encodeURIComponent(user.email)}`}
+            >
+              Confirm {user.email}
+            </Link>
           </Button>
         </div>
       </div>

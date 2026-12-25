@@ -230,7 +230,16 @@ export default defineSchema({
     .index("by_visit_id_store_id", ["visitId", "storeId"])
     .index("by_started_at", ["startedAt"]),
 
-  /** Bachs delivers webhooks at least once, so each event id is handled once. */
+  /** How often something may happen, for convex-helpers' rate limiter. */
+  rateLimits: defineTable({
+    /** Demo rows carry "demo"; live rows leave it out. See convex/lib/realm.ts. */
+    realm: v.optional(v.literal("demo")),
+    name: v.string(),
+    key: v.optional(v.string()),
+    value: v.number(),
+    ts: v.number(),
+  }).index("name", ["name", "key"]),
+
   /**
    * The made-up buyers and sellers behind demo orders. They are not accounts,
    * so nobody can sign in as them, and live lookups never see them.
@@ -252,6 +261,7 @@ export default defineSchema({
     storageId: v.id("_storage"),
   }).index("by_index", ["index"]),
 
+  /** Bachs delivers webhooks at least once, so each event id is handled once. */
   bachs_events: defineTable({
     /** Demo rows carry "demo"; live rows leave it out. See convex/lib/realm.ts. */
     realm: v.optional(v.literal("demo")),

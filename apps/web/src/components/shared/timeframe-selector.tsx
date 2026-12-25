@@ -38,7 +38,7 @@ export function TimeframeSelector({
       {options.map((option) => (
         <Button
           className={cn(
-            "h-6 rounded-md px-2 text-xs font-medium transition-all",
+            "h-6 rounded-md px-2 text-xs font-medium transition-[background-color,color,box-shadow]",
             value === option
               ? "bg-background text-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground bg-transparent"

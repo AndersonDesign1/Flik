@@ -45,7 +45,7 @@ export function ProductBuyActions({ product }: ProductBuyActionsProps) {
 
   if (access === "seller") {
     return (
-      <p className="text-body-sm text-muted-foreground">
+      <p className="text-body-sm text-muted-foreground text-pretty">
         This is your product, so it can’t go in your cart.
       </p>
     );

@@ -8,6 +8,7 @@
  */
 import type { Infer } from "convex/values";
 import { v } from "convex/values";
+import { rateLimit } from "convex-helpers/server/rateLimit";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { demoPeople, demoToday } from "./lib/demo/live";
@@ -16,6 +17,15 @@ import { internalMutation, mutation, query } from "./lib/functions";
 
 /** Someone counts as here until they've been quiet for two and a half beats. */
 export const HERE_MS = 75_000;
+/** The same news twice this quickly isn't written down again. */
+const SAME_MS = 10_000;
+/** New visitors one store can count. `beat` is open to anyone. */
+const NEW_VISITS = {
+  capacity: 300,
+  kind: "token bucket",
+  period: 60_000,
+  rate: 120,
+} as const;
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Rows older than this are deleted; the dashboard only shows today. */
 const KEEP_MS = 2 * DAY_MS;
@@ -81,8 +91,24 @@ async function markSpot(
     stage: spot.stage,
   };
   if (here) {
+    const isSame =
+      now - here.seenAt < SAME_MS &&
+      here.stage === at.stage &&
+      here.productId === at.productId &&
+      here.cart.join() === at.cart.join();
+    if (isSame) {
+      return;
+    }
     await ctx.db.patch(here._id, at);
   } else {
+    const { ok } = await rateLimit(ctx, {
+      config: NEW_VISITS,
+      key: storeId,
+      name: "newVisit",
+    });
+    if (!ok) {
+      return;
+    }
     await ctx.db.insert("store_presence", {
       ...at,
       startedAt: now,

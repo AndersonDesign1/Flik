@@ -39,7 +39,7 @@ function CartButton() {
       <Link aria-label="Cart" href="/cart">
         <ShoppingCart aria-hidden className="size-5" />
         {totalItems > 0 && (
-          <span className="bg-primary text-primary-foreground absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full text-xs font-medium">
+          <span className="bg-primary text-primary-foreground absolute -inset-e-1 -top-1 flex size-5 items-center justify-center rounded-full text-xs font-medium">
             {totalItems > 9 ? "9+" : String(totalItems)}
           </span>
         )}

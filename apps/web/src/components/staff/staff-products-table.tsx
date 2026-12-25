@@ -138,7 +138,7 @@ export function StaffProductsTable({
           title="All products"
         />
         {shown.length === 0 ? (
-          <p className="text-body-sm text-muted-foreground px-5 py-10 text-center">
+          <p className="text-body-sm text-muted-foreground px-5 py-10 text-center text-pretty">
             {products.length === 0
               ? "No products yet. They show up here once sellers add them."
               : "No products match that search or filter."}

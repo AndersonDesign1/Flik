@@ -53,7 +53,7 @@ export function VerifyEmail({ url, userName }: VerifyEmailProps) {
           </Link>
 
           <Text style={smallText}>
-            This link expires in 24 hours. If you didn't sign up for Flik, you
+            This link expires in 24 hours. If you didn’t sign up for Flik, you
             can ignore this email.
           </Text>
 

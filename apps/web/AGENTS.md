@@ -8,7 +8,7 @@ The home page's scroll pacing is approved and stays: one push of the scroll is o
 
 ## UI lint
 
-Biome (through Ultracite) formats and lints everything. Outtrue runs on Oxlint beside it and checks UI code only: accessibility, design tokens, motion and Tailwind classes. Run `bun run lint:ui` in `apps/web`. Findings that were already in the code are listed in `lint/outtrue-baseline.json`, so only new ones fail. A file that ends up with fewer findings than its baseline count also fails: after fixing old findings, run `bun run lint:ui:baseline` and commit the smaller baseline.
+Biome (through Ultracite) formats and lints everything. Outtrue runs on Oxlint beside it and checks UI code only, on its strict rule set: accessibility, design tokens, motion and Tailwind classes. Run `bun run lint:ui` in `apps/web`. Findings that were already in the code are listed in `lint/outtrue-baseline.json`, so only new ones fail. A file that ends up with fewer findings than its baseline count also fails: after fixing old findings, run `bun run lint:ui:baseline` and commit the smaller baseline.
 
 ## Tests
 

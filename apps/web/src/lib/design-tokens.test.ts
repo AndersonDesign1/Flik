@@ -162,6 +162,8 @@ function sourceFiles(dir: string): string[] {
   return out;
 }
 
+const TRANSITION_RE = /transition-\[[^\]]*\]/gu;
+
 describe("design tokens", () => {
   test("every colour class points at a defined colour", () => {
     const known = knownColors();
@@ -169,7 +171,8 @@ describe("design tokens", () => {
     const undefinedClasses: string[] = [];
 
     for (const file of sourceFiles(SRC)) {
-      const text = readFileSync(file, "utf8");
+      // What a transition lists are CSS properties, not colours.
+      const text = readFileSync(file, "utf8").replaceAll(TRANSITION_RE, "");
       for (const match of text.matchAll(CLASS_RE)) {
         const prefix = match.groups?.prefix ?? "";
         const name = match.groups?.name ?? "";

@@ -19,6 +19,15 @@ export const VISIT_KEY = "flik:visit";
 const AWAY_MS = 30 * 60_000;
 const WWW = /^www\./u;
 
+/** Null for an address someone mistyped, like one ending in "%". */
+function decoded(name: string) {
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return null;
+  }
+}
+
 /** The part of a store a page belongs to, or null for Flik's own pages. */
 export function placeFor(pathname: string): Place | null {
   if (pathname === "/cart" || pathname === "/checkout") {
@@ -28,7 +37,10 @@ export function placeFor(pathname: string): Place | null {
   if (!name || rest || (area !== "store" && area !== "products")) {
     return null;
   }
-  const value = decodeURIComponent(name);
+  const value = decoded(name);
+  if (value === null) {
+    return null;
+  }
   return area === "store"
     ? { kind: "store", slug: value }
     : { kind: "product", slugOrId: value };

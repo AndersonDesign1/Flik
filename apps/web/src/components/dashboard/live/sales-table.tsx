@@ -114,7 +114,7 @@ export function SalesTable({
       />
 
       {shown.length === 0 ? (
-        <p className="text-muted-foreground px-5 py-10 text-center text-sm">
+        <p className="text-muted-foreground px-5 py-10 text-center text-sm text-pretty">
           {sales.length === 0
             ? "No sales yet. When someone buys from your store, it shows up here."
             : "No sales match that search."}

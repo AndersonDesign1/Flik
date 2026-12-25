@@ -47,7 +47,7 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
           table.getIsAllPageRowsSelected() ||
           (table.getIsSomePageRowsSelected() && "indeterminate")
         }
-        className="translate-y-[2px]"
+        className="translate-y-0.5"
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
       />
     ),
@@ -55,7 +55,7 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
       <Checkbox
         aria-label="Select row"
         checked={row.getIsSelected()}
-        className="translate-y-[2px]"
+        className="translate-y-0.5"
         onCheckedChange={(value) => row.toggleSelected(!!value)}
       />
     ),
@@ -114,7 +114,7 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
   },
   {
     accessorKey: "price",
-    header: () => <div className="text-right">Price</div>,
+    header: () => <div className="text-end">Price</div>,
     cell: ({ row }) => {
       const amount = Number.parseFloat(row.getValue("price"));
       const formatted = new Intl.NumberFormat("en-US", {
@@ -122,7 +122,7 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
         currency: "USD",
       }).format(amount);
       return (
-        <div className="text-foreground text-right font-semibold tabular-nums">
+        <div className="text-foreground text-end font-semibold tabular-nums">
           {formatted}
         </div>
       );
@@ -130,9 +130,9 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
   },
   {
     accessorKey: "inventory",
-    header: () => <div className="text-right">Inventory</div>,
+    header: () => <div className="text-end">Inventory</div>,
     cell: ({ row }) => (
-      <div className="text-muted-foreground text-right tabular-nums">
+      <div className="text-muted-foreground text-end tabular-nums">
         {row.getValue("inventory")}
       </div>
     ),
@@ -152,7 +152,7 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
       </div>
     ),
     cell: ({ row }) => (
-      <div className="text-muted-foreground text-right tabular-nums">
+      <div className="text-muted-foreground text-end tabular-nums">
         {row.getValue("sales")}
       </div>
     ),
