@@ -1,5 +1,7 @@
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { FlikLogo } from "@/components/brand/flik-logo";
+import type { Ground } from "@/components/shared/page-ground";
+import { GROUNDS } from "@/components/shared/page-ground";
 import type { WorkspaceNavGroup } from "@/components/shared/workspace-nav";
 import { IconTile } from "@/components/ui/icon-tile";
 import type { TileTone } from "@/lib/product-kind";
@@ -7,6 +9,8 @@ import { cn } from "@/lib/utils";
 import styles from "./shell.module.css";
 
 export interface Workspace {
+  /** The colour at the top of its pages. */
+  ground: Ground;
   icon: PhosphorIcon;
   label: string;
   nav: WorkspaceNavGroup[];
@@ -19,13 +23,14 @@ export function Shell({
   className,
   open,
   title,
-  workspace: { icon, label, nav, tone },
+  workspace: { ground, icon, label, nav, tone },
 }: {
   children: React.ReactNode;
   className?: string;
   /** The page that's open, by its link. */
   open: string;
-  title: string;
+  /** Left out when the page opens with a scene of its own. */
+  title?: string;
   workspace: Workspace;
 }) {
   return (
@@ -38,21 +43,18 @@ export function Shell({
     >
       <div aria-hidden className={cn(styles.side, "text-sidebar-foreground")}>
         <FlikLogo height={20} />
-        <div className="text-foreground text-body-sm flex items-center gap-2 font-medium">
+        <div className="bg-card/50 text-body-sm flex items-center gap-3 rounded-lg p-2 font-medium">
           <IconTile icon={icon} tone={tone} />
           {label}
         </div>
         {nav.map((group) => (
           <div className="flex flex-col gap-1" key={group.label}>
-            <p className="text-overline text-muted-foreground px-2 pb-1 font-mono tracking-[0.08em] uppercase">
-              {group.label}
-            </p>
             {group.items.map(({ href, icon: Icon, label: page }) => (
               <span
                 className={cn(
-                  "text-body-sm flex h-8 items-center gap-2 rounded-md px-2",
+                  "text-body-sm flex h-9 items-center gap-3 rounded-md px-3",
                   href === open &&
-                    "bg-sidebar-accent text-sidebar-accent-foreground font-medium shadow-xs"
+                    "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
                 )}
                 key={href}
               >
@@ -66,13 +68,22 @@ export function Shell({
           </div>
         ))}
       </div>
-      <div className={cn(styles.main, "bg-background border-border border")}>
-        <div className="border-border flex h-12 items-center gap-2 border-b px-4 lg:px-6">
-          <span className={styles.small}>
-            <IconTile icon={icon} tone={tone} />
-          </span>
-          <p className="text-title-3">{title}</p>
-        </div>
+      <div className={cn(styles.main, "bg-background")}>
+        {title ? (
+          <div
+            className={cn(
+              "flex h-16 items-center gap-3 px-4 lg:px-6",
+              GROUNDS[ground]
+            )}
+          >
+            <span className={styles.small}>
+              <IconTile icon={icon} tone={tone} />
+            </span>
+            <p className="font-display text-title-1">{title}</p>
+          </div>
+        ) : (
+          <div className={GROUNDS[ground]} />
+        )}
         <div className={styles.page}>{children}</div>
       </div>
     </div>

@@ -82,9 +82,9 @@ Sizes come from the v4 scale: `text-display-xl`, `text-title-1`, `text-body-sm`,
 <h2 className="text-[26px] leading-tight font-semibold">Overview</h2>;
 ```
 
-### `display-font-scope` Bricolage only on the storefront and marketing
+### `display-font-scope` Bricolage for headlines, and three jobs in the dashboard
 
-`font-display` is for marketing and storefront headlines. The dashboard, cart and checkout use Geist.
+`font-display` is for marketing and storefront headlines. In the dashboard it’s only for the page title, the one number a page is about, and a sale coming in. The cart and checkout use Geist.
 
 **Do**
 
@@ -95,8 +95,8 @@ Sizes come from the v4 scale: `text-display-xl`, `text-title-1`, `text-body-sm`,
 **Don't**
 
 ```tsx
-// In the dashboard
-<h1 className="font-display text-title-1">Payouts</h1>;
+// In the dashboard: a card's heading isn't the page's title
+<h3 className="font-display text-title-3">Payout history</h3>;
 ```
 
 ### `tabular-money` Money and counts use tabular figures
@@ -654,7 +654,7 @@ Generated from `apps/web/src/lib/design-catalog.ts`; `design-catalog.test.ts` fa
 | Table | Data | stable | `apps/web/src/components/ui/table.tsx` | Mono column heads, right-aligned tabular money, quiet row hover. |
 | MetricCard | Dashboard | review | `apps/web/src/components/shared/metric-card.tsx` | One KPI with its change. Still on older violet names; move to v4 tokens. |
 | TimeframeSelector | Dashboard | stable | `apps/web/src/components/shared/timeframe-selector.tsx` | The segmented range control above charts. |
-| Sidebar | Dashboard | stable | `apps/web/src/components/ui/sidebar.tsx` | The dashboard shell’s navigation on the canvas. The active item fills its icon. |
+| Sidebar | Dashboard | stable | `apps/web/src/components/ui/sidebar.tsx` | The dashboard shell’s navigation on its violet frame. The active item is filled with the violet of the shelf. |
 | SplitView | Dashboard | review | `apps/web/src/components/ui/split-view.tsx` | A list with a detail panel. Animates width today; move it to transforms. |
 | AnimatedIcon | Motion | stable | `apps/web/src/components/ui/animated-icon.tsx` | Seven movements, played once when the whole control is hovered or focused. |
 | BackgroundGrid | Motion | stable | `apps/web/src/components/ui/background-grid.tsx` | The dotted working surface behind builders, previews and empty states. |

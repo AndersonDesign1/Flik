@@ -4,7 +4,7 @@
   height: calc(100svh + 3 * var(--step));
 }
 
-.stage {
+.track > .stage {
   position: sticky;
   top: 0;
   display: grid;
@@ -43,7 +43,7 @@
 }
 
 @media (min-width: 1024px) {
-  .stage {
+  .track > .stage {
     grid-template-rows: none;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
     gap: clamp(32px, 4vw, 64px);

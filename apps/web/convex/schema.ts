@@ -188,6 +188,48 @@ export default defineSchema({
     .index("by_created_at", ["createdAt"])
     .index("by_user_id_created_at", ["userId", "createdAt"]),
 
+  /**
+   * Someone in a store right now: one row per visit and store, touched on
+   * every beat. Kept apart from `store_visits` so beats don't recount the day.
+   */
+  store_presence: defineTable({
+    /** Demo rows carry "demo"; live rows leave it out. See convex/lib/realm.ts. */
+    realm: v.optional(v.literal("demo")),
+    storeId: v.id("stores"),
+    /** Random, made in the browser and forgotten after half an hour away. */
+    visitId: v.string(),
+    stage: v.union(
+      v.literal("looking"),
+      v.literal("cart"),
+      v.literal("checkout")
+    ),
+    /** The product on their screen, if they're on a product page. */
+    productId: v.optional(v.id("products")),
+    /** This store's products in their cart. */
+    cart: v.array(v.id("products")),
+    startedAt: v.float64(),
+    seenAt: v.float64(),
+  })
+    .index("by_store_id_seen_at", ["storeId", "seenAt"])
+    .index("by_visit_id_store_id", ["visitId", "storeId"])
+    .index("by_seen_at", ["seenAt"]),
+
+  /** One visit to one store, and how far it got. Kept for two days. */
+  store_visits: defineTable({
+    /** Demo rows carry "demo"; live rows leave it out. See convex/lib/realm.ts. */
+    realm: v.optional(v.literal("demo")),
+    storeId: v.id("stores"),
+    visitId: v.string(),
+    /** The site they came from, "flik" or "direct". */
+    source: v.string(),
+    startedAt: v.float64(),
+    cartAt: v.optional(v.float64()),
+    checkoutAt: v.optional(v.float64()),
+  })
+    .index("by_store_id_started_at", ["storeId", "startedAt"])
+    .index("by_visit_id_store_id", ["visitId", "storeId"])
+    .index("by_started_at", ["startedAt"]),
+
   /** Bachs delivers webhooks at least once, so each event id is handled once. */
   /**
    * The made-up buyers and sellers behind demo orders. They are not accounts,

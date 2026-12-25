@@ -17,7 +17,14 @@ export interface SalesPeriod {
 }
 
 /** The home page's sales line, with a 30 day and a 12 month view. */
-export function SalesCard({ periods }: { periods: SalesPeriod[] }) {
+export function SalesCard({
+  open = false,
+  periods,
+}: {
+  /** Straight on the page, without a card around it. */
+  open?: boolean;
+  periods: SalesPeriod[];
+}) {
   // In the URL, so a reload or a shared link keeps the 12 month view.
   const [id, setId] = useQueryState(
     "period",
@@ -30,11 +37,12 @@ export function SalesCard({ periods }: { periods: SalesPeriod[] }) {
     return null;
   }
 
+  const Frame = open ? "section" : Card;
   return (
-    <Card className="flex flex-col gap-4">
+    <Frame className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h3 className="text-title-3">Sales</h3>
+          <h2 className="text-title-2">Sales</h2>
           <p className="text-metric tabular-nums">
             {formatMoney(period.totalMinor)}
           </p>
@@ -55,6 +63,6 @@ export function SalesCard({ periods }: { periods: SalesPeriod[] }) {
         partialNote={period.partialNote}
         previous={period.previous}
       />
-    </Card>
+    </Frame>
   );
 }

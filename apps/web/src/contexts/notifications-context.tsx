@@ -11,8 +11,12 @@ export type Notification = FunctionReturnType<
 
 interface NotificationsContextType {
   markAllAsRead: () => void;
+  /** There are older ones than these. */
+  more: boolean;
   /** Undefined while the feed loads. */
   notifications: Notification[] | undefined;
+  /** Anything after this is new. Undefined while the feed loads. */
+  seenAt: number | undefined;
   unreadCount: number;
 }
 
@@ -26,7 +30,7 @@ export function NotificationsProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const feed = useQuery(api.notifications.listMine);
+  const feed = useQuery(api.notifications.listMine, {});
   const markAllSeen = useMutation(api.notifications.markAllSeen);
 
   const notifications = useMemo(
@@ -43,8 +47,14 @@ export function NotificationsProvider({
   }, [markAllSeen]);
 
   const value = useMemo(
-    () => ({ markAllAsRead, notifications, unreadCount }),
-    [markAllAsRead, notifications, unreadCount]
+    () => ({
+      markAllAsRead,
+      more: feed?.more ?? false,
+      notifications,
+      seenAt: feed?.seenAt,
+      unreadCount,
+    }),
+    [feed, markAllAsRead, notifications, unreadCount]
   );
 
   return (

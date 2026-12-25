@@ -308,7 +308,7 @@ export const COMPONENT_CATALOG = [
     status: "stable",
     source: "src/components/ui/sidebar.tsx",
     description:
-      "The dashboard shell’s navigation on the canvas. The active item fills its icon.",
+      "The dashboard shell’s navigation on its violet frame. The active item is filled with the violet of the shelf.",
   },
   {
     slug: "split-view",

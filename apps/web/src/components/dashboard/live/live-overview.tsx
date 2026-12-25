@@ -1,41 +1,45 @@
 "use client";
 
 import { useQuery } from "convex/react";
-import { HomeHeader } from "@/components/dashboard/home/home-header";
+import { HeroShelf } from "@/components/dashboard/home/hero-shelf";
 import { KpiStrip } from "@/components/dashboard/home/kpi-strip";
-import {
-  homeKpis,
-  KPI_PERIOD_OPTIONS,
-  salesPeriods,
-} from "@/components/dashboard/home/metrics";
+import { LatestSales } from "@/components/dashboard/home/latest-sales";
+import { homeKpis, salesPeriods } from "@/components/dashboard/home/metrics";
 import { PayoutNudge } from "@/components/dashboard/home/payout-nudge";
 import { SalesCard } from "@/components/dashboard/home/sales-card";
 import { SetupChecklist } from "@/components/dashboard/home/setup-checklist";
-import { TopProducts } from "@/components/dashboard/home/top-products";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { LivePeek } from "@/components/live/live-peek";
+import { DemoBanner } from "@/components/shared/demo-banner";
+import { GROUNDS } from "@/components/shared/page-ground";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSession } from "@/hooks/use-auth";
 import { useKpiPeriod } from "@/hooks/use-kpi-period";
+import { useProductLooks } from "@/hooks/use-product-looks";
 import { setupSteps } from "@/lib/seller-home";
-import { formatMoney, topProducts, totalsBetween } from "@/lib/seller-stats";
+import {
+  formatMoney,
+  startOfLastDays,
+  topProducts,
+  totalsBetween,
+} from "@/lib/seller-stats";
+import { cn } from "@/lib/utils";
 import { api } from "../../../../convex/_generated/api";
 import { NoStoreYet, TruncatedNote } from "./live-shared";
-import { SalesTable } from "./sales-table";
 import { useSellerSales } from "./use-seller-sales";
 
 function HomeSkeleton() {
   return (
-    <div aria-busy className="flex flex-col gap-6">
+    <div aria-busy>
       <span className="sr-only" role="status">
         Loading your store…
       </span>
-      <Skeleton className="h-14 w-72" />
-      <Skeleton className="h-32" />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Skeleton className="h-96 lg:col-span-2" />
-        <Skeleton className="h-96" />
+      <div className={cn("h-72", GROUNDS.pink)} />
+      <div className="bg-shelf h-19" />
+      <div className="flex max-w-400 flex-col gap-10 px-4 py-6 sm:p-8">
+        <Skeleton className="h-60" />
+        <Skeleton className="h-24" />
+        <Skeleton className="h-80" />
       </div>
-      <Skeleton className="h-96" />
     </div>
   );
 }
@@ -45,6 +49,7 @@ export function LiveOverview() {
   const { isLoading, hasStore, sales, now, truncated } = useSellerSales();
   const { user } = useSession();
   const [days, setDays] = useKpiPeriod();
+  const looks = useProductLooks();
   const payout = useQuery(api.payments.getMyPayoutStatus);
   const products = useQuery(api.products.listMyProducts, {
     paginationOpts: { numItems: 1, cursor: null },
@@ -54,11 +59,18 @@ export function LiveOverview() {
     return <HomeSkeleton />;
   }
   if (!hasStore && sales.length === 0) {
-    return <NoStoreYet />;
+    return (
+      <div className="p-4 sm:p-8">
+        <NoStoreYet />
+      </div>
+    );
   }
 
   const hasSale = sales.length > 0;
   const allTime = totalsBetween(sales, 0, now + 1);
+  const recent = sales.filter(
+    (sale) => sale.paidAt >= startOfLastDays(now, days)
+  );
   const bankAdded = payout?.bankAdded ?? false;
   const steps = setupSteps({
     hasStore,
@@ -66,41 +78,44 @@ export function LiveOverview() {
     bankAdded,
     hasSale,
   });
+  const [cameIn, ...others] = homeKpis(sales, now, days);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <HomeHeader days={days} name={user?.name} />
-        <SegmentedControl
-          label="Numbers for the last"
-          onChange={setDays}
-          options={KPI_PERIOD_OPTIONS}
-          value={String(days)}
-        />
-      </div>
-
-      {hasSale || products === undefined ? null : (
-        <SetupChecklist steps={steps} />
-      )}
-      <KpiStrip
-        alert={
-          hasSale && payout && !bankAdded ? (
-            <PayoutNudge earned={formatMoney(allTime.netMinor)} />
-          ) : undefined
-        }
-        kpis={homeKpis(sales, now, days)}
-        now={now}
+    <>
+      <HeroShelf
+        best={topProducts(recent)}
+        change={cameIn?.change}
+        days={days}
+        hrefFor={(id) => `/sell/products/${id}/edit`}
+        looks={looks}
+        name={user?.name}
+        onDays={setDays}
+        total={cameIn?.value ?? formatMoney(0)}
       />
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <SalesCard periods={salesPeriods(sales, now)} />
+      <div className="flex w-full max-w-400 flex-col gap-10 px-4 py-6 sm:p-8">
+        <DemoBanner />
+        {hasSale || products === undefined ? null : (
+          <SetupChecklist steps={steps} />
+        )}
+        <LivePeek />
+        <KpiStrip
+          alert={
+            hasSale && payout && !bankAdded ? (
+              <PayoutNudge earned={formatMoney(allTime.netMinor)} />
+            ) : undefined
+          }
+          kpis={others}
+          now={now}
+          open
+        />
+        <div className="grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-3">
+          <div className="min-w-0 lg:col-span-2">
+            <SalesCard open periods={salesPeriods(sales, now)} />
+          </div>
+          <LatestSales sales={sales} />
         </div>
-        <TopProducts products={topProducts(sales)} />
+        {truncated ? <TruncatedNote /> : null}
       </div>
-
-      <SalesTable limit={10} sales={sales} />
-      {truncated ? <TruncatedNote /> : null}
-    </div>
+    </>
   );
 }

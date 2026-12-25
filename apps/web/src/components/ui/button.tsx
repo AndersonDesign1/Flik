@@ -29,6 +29,8 @@ const buttonVariants = cva(
         // Toolbar actions like Export or Copy link: card fill, hairline.
         quiet:
           "bg-card text-foreground border-border hover:bg-accent border shadow-xs",
+        // The search field on a coloured ground, lighter than what it's on.
+        field: "bg-card/50 text-foreground hover:bg-card/75",
         link: "text-link underline-offset-4 hover:underline",
         glass: "glass text-foreground hover:bg-accent",
         // Store theme only: use inside StoreThemeProvider.

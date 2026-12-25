@@ -4,10 +4,15 @@ import { ShoppingCartIcon as ShoppingCart } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { useState } from "react";
 import { NotificationDropdown } from "@/components/dashboard/notification-dropdown";
+import { SaleMoment } from "@/components/dashboard/sale-moment";
+import { BandAsideContext } from "@/components/shared/band-aside";
 import type { SearchRole } from "@/components/shared/command-palette";
 import { CommandPalette } from "@/components/shared/command-palette";
 import { DemoBanner } from "@/components/shared/demo-banner";
+import type { Ground } from "@/components/shared/page-ground";
+import { GROUNDS, matchRoute } from "@/components/shared/page-ground";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +24,7 @@ import { CartProvider, useCart } from "@/contexts/cart-context";
 import { NotificationsProvider } from "@/contexts/notifications-context";
 import { useCurrentRole } from "@/hooks/use-auth";
 import { getRolePresentation } from "@/lib/roles";
+import { cn } from "@/lib/utils";
 
 function CartButton() {
   const { totalItems } = useCart();
@@ -43,17 +49,19 @@ function CartButton() {
 }
 
 interface DashboardShellProps {
-  /** The area's own actions, right of search: one primary at most. */
+  /** The area's own actions, right of the bell: one primary at most. */
   actions?: ReactNode;
   children: ReactNode;
-  /** What the breadcrumb starts from, like the store's name. */
-  crumb?: string;
+  /** The colour at the top of each page, by route, longest match first. */
+  grounds?: Record<string, Ground>;
   /**
-   * Header titles by route, longest match first, so each page names
-   * itself ("Payouts") instead of the whole area ("Dashboard").
+   * Titles by route, longest match first, so each page names itself
+   * ("Payouts") instead of the whole area ("Dashboard").
    */
   pageTitles?: Record<string, string>;
   searchRole?: SearchRole;
+  /** Pages that open with a scene of their own, edge to edge, title included. */
+  selfOpening?: string[];
   sidebar: ReactNode;
   title: string;
 }
@@ -64,74 +72,63 @@ export function titleFor(
   fallback: string,
   titles?: Record<string, string>
 ) {
-  if (!titles) {
-    return fallback;
+  return (titles && matchRoute(pathname, titles)) ?? fallback;
+}
+
+const NO_GROUNDS: Record<string, Ground> = {};
+const NO_PAGES: string[] = [];
+
+/** Staff and admins see their role; a seller's "User" badge said nothing. */
+function RoleBadge() {
+  const { role, isLoading } = useCurrentRole();
+  if (isLoading || role === "user") {
+    return null;
   }
-  const [match] = Object.keys(titles)
-    .filter((route) => pathname === route || pathname.startsWith(`${route}/`))
-    .sort((a, b) => b.length - a.length);
-  return match ? (titles[match] ?? fallback) : fallback;
+  const { badgeVariant, label } = getRolePresentation(role);
+  return (
+    <Badge className="hidden shrink-0 md:inline-flex" variant={badgeVariant}>
+      {label}
+    </Badge>
+  );
 }
 
 function DashboardContent({
   actions,
   children,
-  crumb,
+  grounds = NO_GROUNDS,
   pageTitles,
+  selfOpening = NO_PAGES,
   sidebar,
   title,
   searchRole = "seller",
 }: DashboardShellProps) {
   const isUser = searchRole === "user";
   const pathname = usePathname();
-  const { role, isLoading: isRoleLoading } = useCurrentRole();
-  const rolePresentation = getRolePresentation(role);
-  // Staff and admins see their role; a seller's "User" badge said nothing.
-  const showRoleBadge = searchRole !== "user" && role !== "user";
+  const [aside, setAside] = useState<HTMLElement | null>(null);
+  const opensItself = selfOpening.includes(pathname);
+  const ground = GROUNDS[matchRoute(pathname, grounds) ?? "sand"];
 
   return (
     <NotificationsProvider>
       <SidebarProvider>
         {sidebar}
         <SidebarInset>
-          <header className="border-border/30 bg-surface-1 flex h-14 items-center justify-between gap-2 border-b ps-2 pe-3 sm:gap-3 sm:px-4">
-            <div className="flex min-w-0 items-center gap-2">
-              <SidebarTrigger className="size-11 sm:-ml-1 sm:size-7" />
-              <div className="flex min-w-0 items-center gap-2">
-                <nav aria-label="Breadcrumb" className="min-w-0">
-                  <ol className="flex min-w-0 items-center gap-1.5 text-sm">
-                    <li className="text-muted-foreground hidden truncate sm:block">
-                      {crumb ?? title}
-                    </li>
-                    <li
-                      aria-hidden
-                      className="text-muted-foreground hidden sm:block"
-                    >
-                      /
-                    </li>
-                    <li className="min-w-0">
-                      <h1 className="text-foreground truncate text-sm font-medium">
-                        {titleFor(pathname, title, pageTitles)}
-                      </h1>
-                    </li>
-                  </ol>
-                </nav>
-                {showRoleBadge && !isRoleLoading && (
-                  <Badge
-                    className="hidden shrink-0 rounded-full px-2 py-0 text-[10px] tracking-[0.14em] uppercase md:inline-flex"
-                    variant={rolePresentation.badgeVariant}
-                  >
-                    {rolePresentation.label}
-                  </Badge>
-                )}
-              </div>
+          <header
+            className={cn(
+              "flex h-16 shrink-0 items-center justify-between gap-2 px-2 sm:gap-3 sm:px-6",
+              ground
+            )}
+          >
+            <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+              <SidebarTrigger className="size-11 sm:-ms-2 sm:size-9" />
+              <CommandPalette searchRole={searchRole} />
+              {isUser ? null : <RoleBadge />}
             </div>
             <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-              <CommandPalette searchRole={searchRole} />
               {isUser && (
                 <>
                   <Link
-                    className="text-muted-foreground hover:text-foreground hidden text-sm font-medium sm:inline"
+                    className="hidden px-2 text-sm font-medium underline-offset-4 hover:underline sm:inline"
                     href="/categories"
                   >
                     Explore
@@ -139,17 +136,42 @@ function DashboardContent({
                   <CartButton />
                 </>
               )}
-              <NotificationDropdown />
+              <NotificationDropdown
+                href={
+                  searchRole === "seller"
+                    ? "/sell/notifications"
+                    : "/settings/notifications"
+                }
+              />
               {actions}
             </div>
           </header>
 
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-            <div className="mx-auto flex w-full max-w-350 flex-col gap-4">
-              <DemoBanner />
-              <div>{children}</div>
+          {opensItself ? null : (
+            <div
+              className={cn(
+                "flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-4 pt-4 pb-7 sm:px-8",
+                ground
+              )}
+            >
+              <h1 className="font-display text-display-md min-w-0 text-balance">
+                {titleFor(pathname, title, pageTitles)}
+              </h1>
+              <div ref={setAside} />
             </div>
-          </div>
+          )}
+
+          <BandAsideContext value={aside}>
+            {opensItself ? (
+              children
+            ) : (
+              <div className="flex w-full max-w-400 flex-1 flex-col gap-6 px-4 py-6 sm:p-8">
+                <DemoBanner />
+                <div>{children}</div>
+              </div>
+            )}
+          </BandAsideContext>
+          {searchRole === "seller" ? <SaleMoment /> : null}
         </SidebarInset>
       </SidebarProvider>
     </NotificationsProvider>

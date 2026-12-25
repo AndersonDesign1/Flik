@@ -45,6 +45,7 @@ const appModules = {
   "../dashboard.ts": () => import("../dashboard"),
   "../demo.ts": () => import("../demo"),
   "../feedback.ts": () => import("../feedback"),
+  "../live.ts": () => import("../live"),
   "../notifications.ts": () => import("../notifications"),
   "../payments.ts": () => import("../payments"),
   "../platform.ts": () => import("../platform"),

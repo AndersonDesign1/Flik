@@ -41,6 +41,8 @@ interface OrderInput {
 }
 
 const DEMO_TABLES = [
+  "store_presence",
+  "store_visits",
   "purchases",
   "orders",
   "products",
@@ -53,6 +55,9 @@ const DEMO_TABLES = [
 ] as const satisfies readonly (typeof REALM_TABLES)[number][];
 
 const demoTable = v.union(...DEMO_TABLES.map((table) => v.literal(table)));
+
+/** One demo product in this many has a cover of its own. */
+const COVER_EVERY = 7;
 
 /** The covers saved by an earlier seed, by index. */
 export const savedCovers = demoInternalQuery({
@@ -396,7 +401,12 @@ export const reset = demoInternalAction({
           ...store,
           products: store.products.map(({ coverIndex, ...product }) => ({
             ...product,
-            coverStorageId: covers.get(coverIndex),
+            // Most stand on the shelf in Flik's own box, printed with their
+            // name. A few have a cover, as in any real store.
+            coverStorageId:
+              coverIndex % COVER_EVERY === 0
+                ? covers.get(coverIndex)
+                : undefined,
           })),
         })),
         viewerId,

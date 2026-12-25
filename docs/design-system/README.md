@@ -51,7 +51,7 @@ Flik sounds like a sharp friend who has sold online before: plain, quick, honest
 ## Type
 
 - **Geist** (`sans`) is the interface face for everything in the app: `heading-1` to `heading-4`, `body`, `body-sm`, `label`, `caption`, `metric`.
-- **Bricolage Grotesque** (`display`, class `font-display`) for storefront and marketing page titles only: `display-xl` for the landing hero, `display-lg` and `display-md` for page and section openers. It never appears in the dashboard, cart or checkout.
+- **Bricolage Grotesque** (`display`, class `font-display`) for storefront and marketing page titles: `display-xl` for the landing hero, `display-lg` and `display-md` for page and section openers. In the dashboard it has three jobs: the page title, the one number a page is about, and a sale coming in. Everything else there, and all of the cart and checkout, is Geist.
 - **Geist Mono** (`mono`, style `code`) for slugs, order IDs, license and API keys.
 - The dashboard's default text is `body-sm` (14px). Marketing body is `body-lg` (18px). Nothing goes below `caption` (12px).
 - Numbers in tables and stat cards use tabular figures.
@@ -63,6 +63,15 @@ Flik sounds like a sharp friend who has sold online before: plain, quick, honest
 - Radii: `radius` (8px) for controls, `radius-xl` (12px) for cards and tables, `radius-2xl` (16px) for dialogs and image frames, `radius-full` for badges and avatars.
 - Depth is quiet: `shadow-sm` on controls, `shadow-md` on menus, `shadow-lg` on dialogs. Cards use a 1px `border`, not a shadow; hover may lift to `shadow-lg`.
 - Edges: `border` for decorative hairlines, `border-strong` for anything a person must find (inputs, checkboxes, outline buttons).
+
+## The dashboard
+
+- The frame is violet (`sidebar`), and the open item is the violet of the shelf. Pages sit on a white panel inside it.
+- Every page opens with a band of colour, one per area, set by route in its layout (`Ground` in `page-ground.ts`). Text on it is `ground-foreground`, and a page's own filter goes beside the title with `BandAside`.
+- Colour stays in the band. Below it, tables, charts and forms are plain white, so the numbers do the talking.
+- Products are always `ProductBox`es standing on something: the violet shelf on Overview, light violet shelves on Products, small ones in lists.
+- People in a store are `Pawn`s on the `ShopFloor`. Each figure is one real visitor, never decoration.
+- A sale rings once (`SaleMoment`): the first ever fills the page, later ones take a corner. Both leave by themselves, and wait while someone reaches for them.
 
 ## Interaction and motion
 

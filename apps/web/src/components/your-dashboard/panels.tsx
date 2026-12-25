@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { HeroShelf } from "@/components/dashboard/home/hero-shelf";
 import { KpiStrip } from "@/components/dashboard/home/kpi-strip";
+import type { KpiPeriod } from "@/components/dashboard/home/metrics";
 import { homeKpis, salesPeriods } from "@/components/dashboard/home/metrics";
 import type { SalesPeriod } from "@/components/dashboard/home/sales-card";
 import { OverviewChart } from "@/components/dashboard/overview-chart";
@@ -10,7 +12,12 @@ import { ProductKindTile } from "@/components/shared/product-kind-tile";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { formatMoney, orderNumber, topProducts } from "@/lib/seller-stats";
+import {
+  formatMoney,
+  orderNumber,
+  startOfLastDays,
+  topProducts,
+} from "@/lib/seller-stats";
 import { CATEGORY, NOW, SALES } from "./sample-sales";
 
 const KPIS = homeKpis(SALES, NOW);
@@ -19,6 +26,36 @@ const BEST = topProducts(SALES);
 const LATEST = SALES.slice(-5).reverse();
 
 const categoryOf = (id: string) => CATEGORY[id as GoodId];
+
+const LOOKS = new Map(
+  Object.entries(CATEGORY).map(([id, category]) => [id, { category }])
+);
+
+/** Overview as a seller finds it: the money and what made it, on a shelf. */
+export function Overview() {
+  const [days, setDays] = useState<KpiPeriod>(30);
+  const [cameIn, ...others] = homeKpis(SALES, NOW, days);
+  const recent = SALES.filter(
+    (sale) => sale.paidAt >= startOfLastDays(NOW, days)
+  );
+  return (
+    <>
+      <HeroShelf
+        best={topProducts(recent)}
+        change={cameIn.change}
+        days={days}
+        heading="p"
+        looks={LOOKS}
+        name="Maya"
+        onDays={(value) => setDays(Number(value) as KpiPeriod)}
+        total={cameIn.value}
+      />
+      <div className="p-4 lg:p-8">
+        <KpiStrip kpis={others} now={NOW} open />
+      </div>
+    </>
+  );
+}
 
 /** Sales, earnings, orders and customers, each with a line to run along. */
 export function Numbers() {

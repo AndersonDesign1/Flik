@@ -3,13 +3,14 @@ import { Screens } from "@/components/landing/screens";
 import { Counter } from "@/components/your-dashboard/counter";
 import { FindIt } from "@/components/your-dashboard/find-it";
 import { HaveAGo } from "@/components/your-dashboard/have-a-go";
+import { LiveStore } from "@/components/your-dashboard/live-store";
 import { Roles } from "@/components/your-dashboard/roles";
 import { Tour } from "@/components/your-dashboard/tour";
 
 export const metadata: Metadata = {
   title: "Your dashboard · Flik",
   description:
-    "See what came in, open an order and find out who can do what. Look around Flik’s dashboard, then open the demo.",
+    "See who’s in your store right now, what came in and who can do what. Look around Flik’s dashboard, then open the demo.",
 };
 
 export default function YourDashboardPage() {
@@ -17,6 +18,7 @@ export default function YourDashboardPage() {
     <>
       <Screens />
       <Counter />
+      <LiveStore />
       <Tour />
       <Roles />
       <FindIt />

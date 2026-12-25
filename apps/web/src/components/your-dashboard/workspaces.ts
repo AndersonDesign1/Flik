@@ -15,20 +15,29 @@ import type { Workspace } from "./shell";
 
 /** The four areas of the dashboard, named and coloured as in its switcher. */
 export const WORKSPACES = {
-  buy: { icon: ShoppingBag, label: "Buying", nav: BUY_NAV, tone: "blue" },
+  buy: {
+    ground: "blue",
+    icon: ShoppingBag,
+    label: "Buying",
+    nav: BUY_NAV,
+    tone: "blue",
+  },
   sell: {
+    ground: "pink",
     icon: Storefront,
     label: "Selling",
     nav: [...SELL_NAV, { items: SELL_FOOTER, label: "Help and settings" }],
     tone: "violet",
   },
   staff: {
+    ground: "sand",
     icon: ShieldCheck,
     label: "Staff",
     nav: [STAFF_NAV],
     tone: "green",
   },
   admin: {
+    ground: "sand",
     icon: Crown,
     label: "Super admin",
     nav: [ADMIN_NAV],

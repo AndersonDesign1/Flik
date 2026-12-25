@@ -5,7 +5,7 @@ import screen from "@/components/landing/screen.module.css";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import styles from "./counter.module.css";
-import { Numbers, SalesChart } from "./panels";
+import { Overview } from "./panels";
 import { Shell } from "./shell";
 import { WORKSPACES } from "./workspaces";
 
@@ -38,13 +38,9 @@ export function Counter() {
         <Shell
           className={styles.window}
           open="/sell"
-          title="Overview"
           workspace={WORKSPACES.sell}
         >
-          <div className="flex flex-col gap-4 p-4 lg:p-6">
-            <Numbers />
-            <SalesChart />
-          </div>
+          <Overview />
         </Shell>
         <div aria-hidden className={styles.bell}>
           <Prop name="bell" preload sizes="(min-width: 1024px) 320px, 40vw" />

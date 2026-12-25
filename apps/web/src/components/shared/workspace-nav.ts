@@ -9,6 +9,7 @@ import {
   FlagIcon as Flag,
   QuestionIcon as HelpCircle,
   SquaresFourIcon as LayoutGrid,
+  BroadcastIcon as Live,
   ChatTextIcon as MessageSquare,
   ShieldCheckIcon as ShieldCheck,
   ShoppingBagIcon as ShoppingBag,
@@ -41,21 +42,18 @@ export const BUY_NAV: WorkspaceNavGroup[] = [
   },
 ];
 
-/** Grouped by job: running the store, then the money it makes. */
+/** Running the store, then the money it makes. */
 export const SELL_NAV: WorkspaceNavGroup[] = [
   {
-    label: "Store",
+    label: "Selling",
     items: [
       { href: "/sell", label: "Overview", icon: LayoutGrid },
+      { href: "/sell/live", label: "Live", icon: Live },
       { href: "/sell/products", label: "Products", icon: Box },
       { href: "/sell/customers", label: "Customers", icon: Users },
-    ],
-  },
-  {
-    label: "Money",
-    items: [
       { href: "/sell/payouts", label: "Payouts", icon: CreditCard },
       { href: "/sell/analytics", label: "Analytics", icon: BarChart3 },
+      { href: "/sell/notifications", label: "Notifications", icon: Bell },
     ],
   },
 ];
