@@ -1,5 +1,6 @@
 """The pocket tool and its five arms, a cake on a stand and its fork, a soda
-bottle and cap, a parcel locker and its door, and the front of a record bin.
+bottle and cap, a parcel locker and its door, the front of a record bin, a lift's
+floor dial and its hand, and a fortune cookie.
 `python pocket.py <name> [draft]`; see studio.py."""
 
 from shop import *  # First: it loads bpy.
@@ -630,6 +631,105 @@ def binfront():
     for s in (-1, 1):
         lathe([(0, 0), (.038, 0), (.034, .022), (0, .03)], st, (s * .755, -.25, .75), FRONT, r=.008)
     flat("binfront", 194.4, tilt=8, marks=[("label centre", (0, -.28, .75))], spans=[("label width", 1.37), ("label height", .35)], fill=40)
+
+
+def wedge(a0, a1, r0, r1, n=24):
+    """A slice of a half ring, in degrees from the left."""
+    at = lambda r, a: (-r * math.cos(math.radians(a)), r * math.sin(math.radians(a)))
+    steps = [a0 + (a1 - a0) * i / n for i in range(n + 1)]
+    return [at(r1, a) for a in steps][::-1] + [at(r0, a) for a in steps]
+
+
+def dial():
+    """The floor dial over a lift: one colour a floor, in the order of the wall behind it."""
+    o, st = gloss("orange"), steel("#e0dee8", .22)
+    R = 2.0
+    half = [(-R - .2, -.34)] + [(-(R + .2) * math.cos(PI * i / 72), (R + .2) * math.sin(PI * i / 72)) for i in range(73)] + [(R + .2, -.34)]
+    plate(soft(half[::-1], .12, 6, True), .34, .1, o, y=.1)
+    plate(wedge(0, 180, .5, R + .04, 72), .06, .02, satin("violet_deep"), y=-.09)
+    for i, c in enumerate(("violet_pale", "sun", "blue", "pink", "peach", "sand")):
+        a = i * 30
+        plate(wedge(a + 1.1, a + 28.9, .56, R - .02), .09, .03, satin(c), y=-.13)
+        m = math.radians(a + 15)
+        words(str(i + 1), .56, (-1.52 * math.cos(m), -.185, 1.52 * math.sin(m)), mat("ink", .5), rot=(PI / 2, m - PI / 2, 0), depth=.012)
+    lathe([(0, 0), (.44, 0), (.44, .1), (.36, .16), (0, .16)], st, (0, -.06, 0), FRONT, r=.03)
+    for s in (-1, 1):
+        lathe([(0, 0), (.07, 0), (.064, .035), (0, .05)], st, (s * 2.02, -.06, -.16), FRONT, r=.012)
+    flat("dial", 230, marks=[("pin", (0, 0, 0))], fill=60)
+
+
+def needle():
+    """The dial's hand, straight up, at the same scale."""
+    v = gloss("violet")
+    hand = [(-.1, 0), (.1, 0), (.055, 1.5), (0, 1.74), (-.055, 1.5)]
+    plate(soft(hand[::-1], .04, 5, True), .1, .035, v, y=-.3)
+    lathe([(0, 0), (.24, 0), (.24, .1), (.17, .17), (0, .17)], v, (0, -.24, 0), FRONT, r=.03)
+    ball(.075, (0, -.42, 0), gloss("sun"), (1, .5, 1))
+    flat("needle", 230, marks=[("pin", (0, 0, 0))], fill=60)
+
+
+def cookie():
+    """A fortune cookie: a disc folded in half, then bent round until its corners nearly meet."""
+    R, P, nu, nv = .5, .27, 128, 64
+    m = mat("#e8b061", .62, coat=.08, bump=.45)
+    t = m.node_tree
+    col = t.nodes.new("ShaderNodeVertexColor")
+    col.layer_name = "bake"
+    t.links.new(col.outputs[0], t.nodes["Principled BSDF"].inputs["Base Color"])
+    light, dark = rgb("#ffcb78"), rgb("#c0701f")
+    v, f, c = [], [], []
+    for s in (-1, 1):
+        base = len(v)
+        for j in range(nv + 1):
+            r = j / nv
+            for i in range(nu + 1):
+                th = PI * i / nu
+                u, w = r * math.cos(th), r * math.sin(th)
+                puff = P * min(1, w / .34) ** .5 * (1 - .5 * w * w) * (.6 + .55 * math.sin(min(1, abs(u) * 1.7) * PI / 2)) * max(0, 1 - u * u) ** .4
+                a, q = u / R, R + s * puff
+                deep = .3 * math.exp(-(u / .22) ** 2) * (1 - w) ** 2
+                wave = .012 * math.sin(th * 9 + s) * r ** 6
+                v.append((q * math.sin(a), -q * math.cos(a), w + deep + wave))
+                spots = max(0, math.sin(u * 9 + w * 4 + s) * math.sin(w * 11 - u * 5)) ** 2
+                k = min(1, max(0, (r - .8) / .2)) ** 1.5 * .9 + .35 * spots 
+                k = min(1, k)
+                c.append([light[n] + (dark[n] - light[n]) * k for n in range(3)] + [1])
+        for j in range(nv):
+            for i in range(nu):
+                k = base + j * (nu + 1) + i
+                f.append((k, k + 1, k + nu + 2, k + nu + 1))
+    me = bpy.data.meshes.new("cookie")
+    me.from_pydata(v, [], f)
+    me.materials.append(m)
+    ca = me.color_attributes.new("bake", "FLOAT_COLOR", "POINT")
+    for i, x in enumerate(c):
+        ca.data[i].color = x
+    me.polygons.foreach_set("use_smooth", [True] * len(f))
+    o = bpy.data.objects.new("cookie", me)
+    bpy.context.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o
+    o.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.remove_doubles(threshold=.0005)
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    x = o.modifiers.new("thick", "SOLIDIFY")
+    x.thickness, x.offset = .045, 0
+    x = o.modifiers.new("round", "BEVEL")
+    x.width, x.segments, x.limit_method = .015, 3, "ANGLE"
+    # The slip, tucked in one side and turned a little our way
+    b = -.62 / R
+    slip = [shape(rounded(.42, 1.3, .02), .006, (0, 0, 0), mat("paper", .8), .003)]
+    slip += [words("?", .42, (0, s * .012, .4), mat("ink", .6), rot=(PI / 2, 0, r)) for s, r in ((-1, 0), (1, PI))]
+    pose(slip, (.1, -.1, b + .36), (R * math.sin(b), -R * math.cos(b), .98))
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in list(bpy.context.scene.objects):
+        if o.type in {"CURVE", "FONT"}:  # As curves they'd report boxes far too big.
+            o.select_set(True)
+            bpy.context.view_layer.objects.active = o
+    bpy.ops.object.convert(target="MESH")
+    shoot("cookie", turn=155, tilt=-14, size=1000, quality=84, draft=DRAFT, samples=48)
 
 
 if __name__ == "__main__":

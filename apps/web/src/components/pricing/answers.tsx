@@ -1,9 +1,11 @@
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+"use client";
+
+import { useRef } from "react";
+import { Prop } from "@/components/landing/prop";
+import scene from "@/components/landing/scene.module.css";
+import { ease, useDrift } from "@/components/landing/scroll";
+import { cn } from "@/lib/utils";
+import styles from "./answers.module.css";
 
 const ANSWERS = [
   {
@@ -33,34 +35,51 @@ const ANSWERS = [
   },
 ];
 
+/** A fortune cookie, and the slips that were in it. All of them are open. */
 export function Answers() {
+  const scope = useRef<HTMLElement>(null);
+  const slips = useRef<HTMLUListElement>(null);
+
+  // They slide out of the cookie as it comes up, and lie still once it's there.
+  useDrift(scope, (at) => {
+    for (const [index, slip] of [
+      ...(slips.current?.children ?? []),
+    ].entries()) {
+      const out = ease(at, 0.12 + index * 0.025, 0.32 + index * 0.025);
+      (slip as HTMLElement).style.translate = `${(out - 1) * 45}% 0`;
+    }
+  });
+
   return (
     <section
       aria-labelledby="answers-title"
-      className="bg-background relative grid min-h-svh content-center gap-8 px-4 py-24 lg:grid-cols-[1fr_1.4fr] lg:gap-20 lg:px-[max(24px,calc((100vw-1080px)/2))]"
+      className={cn(styles.answers, "bg-tint-violet text-tint-foreground")}
       data-screen
       id="answers"
+      ref={scope}
     >
       <h2
-        className="font-display text-display-lg lg:text-display-2xl text-balance"
+        className={cn(scene.giant, styles.title, "font-display")}
         id="answers-title"
       >
-        Fair questions
+        <span>Fair</span>
+        <span>questions</span>
       </h2>
-      <Accordion defaultValue="0">
-        {ANSWERS.map(({ answer, question }, index) => (
-          <AccordionItem key={question} value={String(index)}>
-            <AccordionTrigger>
-              <span className="text-title-2">{question}</span>
-            </AccordionTrigger>
-            <AccordionContent>
-              <p className="text-body text-muted-foreground text-pretty">
-                {answer}
-              </p>
-            </AccordionContent>
-          </AccordionItem>
+      <div aria-hidden className={styles.cookie}>
+        <Prop name="cookie" sizes="(min-width: 1024px) 34vw, 45vw" />
+      </div>
+      <ul className={styles.slips} ref={slips}>
+        {ANSWERS.map(({ answer, question }) => (
+          <li className={styles.slip} key={question}>
+            <h3 className="font-display text-title-2 lg:text-title-1 text-balance">
+              {question}
+            </h3>
+            <p className="text-body-sm lg:text-body text-pretty tabular-nums">
+              {answer}
+            </p>
+          </li>
         ))}
-      </Accordion>
+      </ul>
     </section>
   );
 }

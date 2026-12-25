@@ -64,7 +64,7 @@ export function Doorstep({ children }: { children: ReactNode }) {
       </div>
       <main className={cn(styles.door, "bg-background text-foreground")}>
         <div className={styles.form}>{children}</div>
-        <p className="text-caption text-muted-foreground">
+        <p className={cn(styles.foot, "text-caption text-muted-foreground")}>
           © {new Date().getFullYear()} Flik
         </p>
       </main>

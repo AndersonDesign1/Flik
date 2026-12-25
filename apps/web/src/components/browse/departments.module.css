@@ -1,78 +1,3 @@
-/* Six departments fill the window, two rows of three. */
-.wall {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
-  min-height: calc(100svh - 4rem);
-}
-
-.wall > li {
-  display: grid;
-}
-
-.door {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 15rem;
-  padding: 1rem;
-  overflow: clip;
-  outline-offset: -6px;
-}
-
-.name {
-  font-size: min(8.4vw, 2.75rem);
-  line-height: 0.92;
-}
-
-.thing {
-  position: absolute;
-  right: 4%;
-  bottom: -4%;
-  width: min(72%, 24svh);
-  transform-origin: 50% 100%;
-  transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.thing img {
-  width: 100%;
-  height: auto;
-  max-height: 26svh;
-  object-fit: contain;
-  object-position: 50% 100%;
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .door:hover .thing {
-    transform: translateY(-5%) rotate(-5deg) scale(1.05);
-  }
-}
-
-@media (min-width: 1024px) {
-  .wall {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .door {
-    padding: 1.75rem 2rem;
-  }
-
-  .name {
-    max-width: 5em;
-    font-size: min(5vw, 9svh);
-  }
-
-  .thing {
-    right: 5%;
-    bottom: -5%;
-    width: min(19vw, 36svh);
-  }
-
-  .thing img {
-    max-height: 36svh;
-  }
-}
-
 /* The top of one department. */
 .band {
   display: grid;
@@ -81,11 +6,18 @@
   overflow: clip;
 }
 
-.band .thing {
-  position: static;
+.thing {
   width: min(60vw, 26svh);
   margin-inline-start: auto;
   margin-bottom: -3.5rem;
+}
+
+.thing img {
+  width: 100%;
+  height: auto;
+  max-height: 26svh;
+  object-fit: contain;
+  object-position: 50% 100%;
 }
 
 .title {
@@ -100,7 +32,7 @@
     padding: 7rem max(24px, calc((100vw - 1280px) / 2)) 3rem;
   }
 
-  .band .thing {
+  .thing {
     position: absolute;
     right: max(24px, calc((100vw - 1280px) / 2));
     bottom: -4%;
@@ -108,7 +40,7 @@
     margin: 0;
   }
 
-  .band .thing img {
+  .thing img {
     max-height: 50svh;
   }
 

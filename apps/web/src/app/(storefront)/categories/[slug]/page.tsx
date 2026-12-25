@@ -60,7 +60,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
             </>
           ) : null}
           <Button asChild variant="outline">
-            <Link href="/categories">See every category</Link>
+            <Link href="/categories#departments">See every category</Link>
           </Button>
         </div>
       </section>

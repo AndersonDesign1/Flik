@@ -1,0 +1,111 @@
+/* A cookie on the left, and its five slips laid out on the right. */
+.answers {
+  --nav: 4.5rem;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.5rem 0;
+  align-content: center;
+  align-items: end;
+  min-height: 100svh;
+  padding: calc(var(--nav) + 1rem) 16px 2rem;
+  overflow: clip;
+}
+
+.title {
+  font-size: min(13.6vw, 11svh);
+}
+
+.cookie {
+  z-index: 1;
+  width: min(32vw, 20svh);
+  margin-inline-start: -6vw;
+}
+
+.cookie img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0.75rem 1rem rgb(30 20 56 / 0.22));
+}
+
+.slips {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 0.5rem;
+}
+
+/* Paper, so it stays white in either theme. */
+.slip {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  background: var(--gray-0);
+  border-radius: 0.25rem;
+  box-shadow: 0 0.375rem 1rem rgb(30 20 56 / 0.1);
+}
+
+.slip:nth-child(odd) {
+  rotate: -0.5deg;
+}
+
+.slip:nth-child(even) {
+  rotate: 0.4deg;
+}
+
+@media (min-width: 1024px) {
+  .answers {
+    grid-template-rows: auto auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    gap: 0 3rem;
+    align-items: start;
+    padding: calc(var(--nav) + 2svh) max(24px, calc((100vw - 1280px) / 2)) 4svh;
+  }
+
+  .title {
+    font-size: min(9.4vw, 19svh);
+  }
+
+  /* Over the foot of the letters, with its slip pointing into them. */
+  .cookie {
+    grid-row: 2;
+    width: min(29vw, 46svh);
+    margin: -2svh auto 0;
+  }
+
+  .slips {
+    grid-row: 1 / -1;
+    grid-column: 2;
+    gap: min(0.75rem, 1.4svh);
+    align-self: center;
+  }
+
+  .slip {
+    padding: min(1.25rem, 2svh) 1.5rem;
+  }
+
+  .slip:nth-child(odd) {
+    margin-inline-end: 1.25rem;
+  }
+
+  .slip:nth-child(even) {
+    margin-inline-start: 1.25rem;
+  }
+}
+
+/* A short laptop window still gets all five at once. */
+@media (min-width: 1024px) and (max-height: 760px) {
+  .answers {
+    padding-block: calc(var(--nav) + 0.5rem) 0.75rem;
+  }
+
+  .slips {
+    gap: 0.375rem;
+  }
+
+  .slip {
+    gap: 0;
+    padding-block: 0.4375rem;
+  }
+}

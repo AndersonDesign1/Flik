@@ -155,7 +155,7 @@ export function ForgotPasswordForm() {
           </SubmitButton>
         </form>
 
-        <Button asChild className="self-start" variant="ghost">
+        <Button asChild className="-ms-4 self-start" variant="ghost">
           <Link href="/login">
             <ArrowLeft />
             Back to log in

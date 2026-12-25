@@ -72,10 +72,12 @@
   border-radius: 1.75rem 1.75rem 0 0;
 }
 
-.form {
+/* Everything on the way in keeps to one column. */
+.form,
+.foot {
   width: 100%;
   max-width: 25rem;
-  margin: 0 auto;
+  margin-inline: auto;
 }
 
 @media (min-width: 1024px) {
@@ -113,7 +115,7 @@
   }
 
   .form {
-    margin: auto;
+    margin-block: auto;
   }
 }
 

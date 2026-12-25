@@ -8,7 +8,8 @@ module, so they share one light, one lens and one palette.
 - `life.py`: the tools, the shelf props and the smaller objects.
 - `shop.py`: the till, the basket and the rest of the store and dashboard pages.
 - `pocket.py`: the pocket tool on Features with its five arms, the locker, the
-  bottle, the cake on Pricing and the record bin on Browse. It prints where
+  bottle, the cake and the fortune cookie on Pricing, the record bin on Browse
+  and the lift dial on Categories. It prints where
   the pins, holes and tips are, for `tool.ts` and `measures.ts`.
 - `street.py`: the doormats, the shop front, the bag, the six departments and
   the odd sock.
