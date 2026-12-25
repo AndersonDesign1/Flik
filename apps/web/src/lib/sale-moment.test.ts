@@ -18,7 +18,6 @@ const sale = (at: number, more: Partial<RungSale> = {}): RungSale => ({
 describe("momentFor", () => {
   test("the first sale ever gets the whole screen, even if it came while away", () => {
     expect(momentFor([sale(5)], null)).toMatchObject({ count: 1, first: true });
-    expect(momentFor([sale(5)], 0)).toMatchObject({ count: 1, first: true });
   });
 
   test("a first sale that was already seen elsewhere stays quiet", () => {

@@ -28,7 +28,7 @@ const SWEEP_S = 0.7;
 function readRang(key: string) {
   try {
     const saved = localStorage.getItem(key);
-    return saved === null ? null : Number(saved);
+    return Number(saved) || null;
   } catch {
     return null;
   }
@@ -54,9 +54,14 @@ function useRing() {
     if (!(notifications && key)) {
       return;
     }
+    const newest = notifications.find((item) => item.kind === "sale");
+    if (!newest) {
+      // The feed is empty for a moment while signing in, so remembering that
+      // would ring for every old sale once it fills.
+      return;
+    }
     const next = momentFor(notifications, readRang(key));
-    const newest = notifications.find((item) => item.kind === "sale")?.at ?? 0;
-    saveRang(key, newest);
+    saveRang(key, newest.at);
     if (next) {
       setRing(next);
     }
