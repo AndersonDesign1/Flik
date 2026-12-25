@@ -1,0 +1,49 @@
+/* A scene holds still while the scroll plays it, then waits as the next one
+   slides over it like a card on a pile. */
+.track {
+  --step: 90svh;
+
+  position: relative;
+  height: calc(200svh + var(--step));
+}
+
+/* Covered by the scene after it. */
+.track + * {
+  margin-top: -100svh;
+}
+
+.stage {
+  --nav: 4.5rem;
+
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.over {
+  border-start-start-radius: 1.75rem;
+  border-start-end-radius: 1.75rem;
+}
+
+/* Words as big as the wall. */
+.giant {
+  font-weight: 800;
+  font-feature-settings: "liga" 0;
+  line-height: 0.84;
+  letter-spacing: -0.035em;
+}
+
+.giant > span {
+  display: block;
+  white-space: nowrap;
+}
+
+/* Narrow windows take one more line. */
+@media (max-width: 1023px) {
+  .giant > span > span {
+    display: block;
+  }
+}

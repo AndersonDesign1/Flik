@@ -1,0 +1,255 @@
+/* A cake with a slice taken out: the slice is Flik's share of a sale. */
+.track {
+  --step: 90svh;
+
+  position: relative;
+  height: calc(200svh + 2 * var(--step));
+}
+
+.track + * {
+  margin-top: -100svh;
+}
+
+.stage {
+  --nav: 4.5rem;
+
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.words {
+  position: relative;
+  padding: calc(var(--nav) + 1.25rem) 16px 0;
+}
+
+.title {
+  font-size: min(17vw, 12svh);
+}
+
+/* The share, painted on the wall behind the cake. */
+.share {
+  position: absolute;
+  inset: 30svh 0 auto;
+  z-index: -1;
+  font-size: 32svh;
+  text-align: center;
+}
+
+.share span {
+  position: absolute;
+  inset: 0;
+}
+
+.plans {
+  position: absolute;
+  inset: auto 16px 1.25rem;
+  display: grid;
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 1;
+  gap: 0.5rem;
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+
+.cake {
+  position: absolute;
+  inset: 43svh 0 auto;
+  width: min(80vw, 39svh);
+  margin-inline: auto;
+}
+
+.cake img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.layer:first-child {
+  position: relative;
+}
+
+@media (min-width: 1024px) {
+  .words {
+    padding: calc(var(--nav) + 3svh) max(24px, calc((100vw - 1280px) / 2)) 0;
+  }
+
+  .title {
+    font-size: min(11.5vw, 21svh);
+  }
+
+  .share {
+    inset: 13svh max(24px, calc((100vw - 1280px) / 2)) auto auto;
+    width: min(50vw, 86svh);
+    font-size: min(35vw, 58svh);
+  }
+
+  .cake {
+    inset: auto max(24px, calc((100vw - 1280px) / 2)) 3svh auto;
+    width: min(42vw, 72svh);
+    margin: 0 min(4vw, 7svh) 0 0;
+  }
+
+  .plans {
+    inset: auto auto 8svh max(24px, calc((100vw - 1280px) / 2));
+    width: 22rem;
+  }
+
+  .plan {
+    gap: 1rem;
+  }
+}
+
+/* Three stacks of cake: the taller, the more a month costs you. */
+.table {
+  display: grid;
+  gap: 1.5rem;
+  align-content: space-between;
+  padding: calc(var(--nav) + 1.25rem) 16px 0;
+  overflow: clip;
+}
+
+.stacks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 6%;
+  align-items: end;
+  height: 40svh;
+  border-bottom: 0.75rem solid var(--shelf);
+}
+
+.stack {
+  position: relative;
+  display: grid;
+  align-items: end;
+  height: 100%;
+}
+
+/* Sponge, cream, sponge, jam: one layer of each in every 3rem. */
+.slab {
+  --sponge: #f3c98b;
+  --cream: #fffaf0;
+  --jam: #d6336c;
+
+  height: 100%;
+  background: repeating-linear-gradient(
+    0deg,
+    var(--sponge) 0 1.1rem,
+    var(--cream) 1.1rem 1.4rem,
+    var(--sponge) 1.4rem 2.5rem,
+    var(--jam) 2.5rem 2.75rem
+  );
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.column {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.slider {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* The icing rides on top of the stack. */
+.icing {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1.5rem;
+  background: var(--tint-pink);
+  border-radius: 0.75rem 0.75rem 0.375rem 0.375rem;
+  box-shadow: inset 0 -0.25rem 0 rgb(30 20 56 / 0.08);
+}
+
+.sum {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  text-align: center;
+  transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.names {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 6%;
+  padding-block: 0.75rem 1.25rem;
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
+  .table {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+    gap: 0 7vw;
+    padding: calc(var(--nav) + 4svh) max(24px, calc((100vw - 1280px) / 2)) 0;
+  }
+
+  .shelf {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    align-self: end;
+  }
+
+  .stacks {
+    height: 66svh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slider,
+  .sum {
+    transition: none;
+  }
+}
+
+/* The end of the page. */
+.end {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  align-items: flex-start;
+  padding: calc(var(--nav) + 1.5rem) 16px 1.5rem;
+  overflow: clip;
+}
+
+.fork {
+  align-self: center;
+  width: min(86vw, 48svh);
+  margin-top: auto;
+}
+
+.fork img {
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 1024px) {
+  .end {
+    justify-content: center;
+    padding: var(--nav) max(24px, calc((100vw - 1280px) / 2)) 0;
+  }
+
+  .fork {
+    position: absolute;
+    right: 3vw;
+    bottom: 4svh;
+    width: min(52vw, 86svh);
+    margin: 0;
+  }
+}

@@ -140,6 +140,17 @@ function normalizeFlikRole(role?: string | string[] | null): FlikRole {
   return isFlikRole(value) ? value : "user";
 }
 
+/** Read out when the list has loaded, or a search finds nobody. */
+function accountsStatus(count: number, loading: boolean) {
+  if (loading) {
+    return "Loading accounts…";
+  }
+  if (count === 0) {
+    return "No accounts match that search.";
+  }
+  return count === 1 ? "1 account" : `${count} accounts`;
+}
+
 function formatDate(value: Date | string) {
   return new Intl.DateTimeFormat("en", {
     dateStyle: "medium",
@@ -567,14 +578,17 @@ export function AuthAdminConsole() {
             </Button>
           </div>
         </div>
-        {users.length === 0 ? (
-          <p
-            className="text-body-sm text-muted-foreground px-5 py-10 text-center text-pretty"
-            role="status"
-          >
-            {loading ? "Loading accounts…" : "No accounts match that search."}
-          </p>
-        ) : (
+        <p
+          className={
+            users.length === 0
+              ? "text-body-sm text-muted-foreground px-5 py-10 text-center text-pretty"
+              : "sr-only"
+          }
+          role="status"
+        >
+          {accountsStatus(users.length, loading)}
+        </p>
+        {users.length === 0 ? null : (
           <ul className="divide-border/30 divide-y">
             {users.map((user) => {
               const role = getRolePresentation(normalizeFlikRole(user.role));

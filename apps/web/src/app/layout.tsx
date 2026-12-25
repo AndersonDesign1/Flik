@@ -4,8 +4,10 @@ import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { ImpersonationBanner } from "@/components/auth/impersonation-banner";
 import { DevTools } from "@/components/dev/dev-tools";
 import { ConvexClientProvider } from "@/components/providers/convex-provider";
+import { MotionProvider } from "@/components/providers/motion-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -39,19 +41,26 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} antialiased`}
+        className={cn(
+          geistSans.variable,
+          geistMono.variable,
+          bricolage.variable,
+          "antialiased"
+        )}
         suppressHydrationWarning
       >
-        <ConvexClientProvider>
-          <ImpersonationBanner />
-          <NuqsAdapter>
-            <TooltipProvider>
-              {children}
-              <DevTools />
-            </TooltipProvider>
-          </NuqsAdapter>
-        </ConvexClientProvider>
-        <Toaster />
+        <MotionProvider>
+          <ConvexClientProvider>
+            <ImpersonationBanner />
+            <NuqsAdapter>
+              <TooltipProvider>
+                {children}
+                <DevTools />
+              </TooltipProvider>
+            </NuqsAdapter>
+          </ConvexClientProvider>
+          <Toaster />
+        </MotionProvider>
       </body>
     </html>
   );

@@ -102,7 +102,7 @@ export function StaffSellersTable({
           title="All stores"
         />
         {sorted.length === 0 ? (
-          <p className="text-body-sm text-muted-foreground px-5 py-10 text-center">
+          <p className="text-body-sm text-muted-foreground px-5 py-10 text-center text-pretty">
             {sellers.length === 0
               ? "No stores yet. They show up here once sellers open one."
               : "No stores match that search."}

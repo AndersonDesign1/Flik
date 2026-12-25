@@ -3,18 +3,27 @@
  * purchases for a buyer. Nothing is stored per item; one timestamp on the
  * profile says what has been seen.
  */
+import type { Infer } from "convex/values";
 import { v } from "convex/values";
+import type { Doc } from "./_generated/dataModel";
 import { authComponent } from "./auth";
+import type { QueryCtx } from "./lib/functions";
 import { mutation, query } from "./lib/functions";
 import { getPerson } from "./lib/people";
 
-/** How far back the bell looks, per side. */
+/** How far back the bell looks, per side, and the most the page can ask for. */
 const FEED_LIMIT = 20;
+const MAX_FEED = 200;
 
 const itemValidator = v.object({
   amountMinor: v.number(),
   at: v.number(),
+  /** The first item's category, for its box. */
+  category: v.optional(v.string()),
+  coverUrl: v.optional(v.string()),
   currency: v.string(),
+  /** What Flik keeps of a sale. */
+  feeMinor: v.optional(v.number()),
   href: v.string(),
   id: v.string(),
   kind: v.union(v.literal("sale"), v.literal("purchase")),
@@ -34,18 +43,44 @@ function productLine(items: { name: string }[]) {
     : first.name;
 }
 
+/** What each order's first product looks like on a shelf. */
+async function boxesFor(ctx: QueryCtx, orders: Doc<"orders">[]) {
+  const ids = new Set(
+    orders.flatMap((order) => order.items[0]?.productId ?? [])
+  );
+  const boxes = await Promise.all(
+    [...ids].map(async (id) => {
+      const product = await ctx.db.get(id);
+      const cover = product?.coverStorageId
+        ? await ctx.storage.getUrl(product.coverStorageId)
+        : null;
+      return [
+        id as string,
+        { category: product?.category, coverUrl: cover ?? undefined },
+      ] as const;
+    })
+  );
+  return new Map(boxes);
+}
+
 /** The signed-in person's notifications, newest first. */
 export const listMine = query({
-  args: {},
+  args: { limit: v.optional(v.number()) },
   returns: v.object({
     items: v.array(itemValidator),
+    /** There may be older ones than these. */
+    more: v.optional(v.boolean()),
     seenAt: v.number(),
   }),
-  handler: async (ctx) => {
+  handler: async (ctx, args) => {
     const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       return { items: [], seenAt: 0 };
     }
+    const limit = Math.min(
+      MAX_FEED,
+      Math.max(1, Math.floor(args.limit ?? FEED_LIMIT))
+    );
     const profile = await ctx.db
       .query("profiles")
       .withIndex("by_user_id", (q) => q.eq("userId", user._id))
@@ -57,14 +92,14 @@ export const listMine = query({
         q.eq("sellerId", user._id).eq("status", "paid")
       )
       .order("desc")
-      .take(FEED_LIMIT);
+      .take(limit);
     const purchases = await ctx.db
       .query("orders")
       .withIndex("by_buyer_id_status_paid_at", (q) =>
         q.eq("buyerId", user._id).eq("status", "paid")
       )
       .order("desc")
-      .take(FEED_LIMIT);
+      .take(limit);
 
     const buyerNames = new Map<string, string>();
     for (const order of sales) {
@@ -83,11 +118,15 @@ export const listMine = query({
       }
     }
 
-    const items = [
+    const boxes = await boxesFor(ctx, [...sales, ...purchases]);
+
+    const items: Infer<typeof itemValidator>[] = [
       ...sales.map((order) => ({
+        ...boxes.get(order.items[0]?.productId ?? ""),
         amountMinor: order.amountMinor,
         at: order.paidAt ?? order.createdAt,
         currency: order.currency,
+        feeMinor: order.platformFeeMinor,
         href: `/sell/customers?customer=${order.buyerId}`,
         id: `sale-${order._id}`,
         kind: "sale" as const,
@@ -95,6 +134,7 @@ export const listMine = query({
         product: productLine(order.items),
       })),
       ...purchases.map((order) => ({
+        ...boxes.get(order.items[0]?.productId ?? ""),
         amountMinor: order.amountMinor,
         at: order.paidAt ?? order.createdAt,
         currency: order.currency,
@@ -106,7 +146,13 @@ export const listMine = query({
       })),
     ].sort((a, b) => b.at - a.at);
 
-    return { items, seenAt: profile?.notificationsSeenAt ?? 0 };
+    return {
+      items,
+      more:
+        limit < MAX_FEED &&
+        (sales.length === limit || purchases.length === limit),
+      seenAt: profile?.notificationsSeenAt ?? 0,
+    };
   },
 });
 

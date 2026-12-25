@@ -33,7 +33,7 @@ function BaseInput({
       className={cn(
         "bg-surface-2 text-foreground flex h-11 w-full rounded-lg px-3 py-2 text-sm sm:h-10",
         "border-border-strong border shadow-sm",
-        "transition-all duration-200",
+        "transition-[background-color,border-color,color,box-shadow,opacity] duration-200",
         "placeholder:text-muted-foreground",
         "hover:border-foreground/40",
         "focus-visible:border-ring focus-visible:bg-surface-1 focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",

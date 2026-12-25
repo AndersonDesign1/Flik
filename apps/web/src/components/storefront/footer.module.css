@@ -1,0 +1,23 @@
+/* The shelf's front edge, the same colours as the shelf on the home page. */
+.shelf {
+  background: var(--violet-800);
+}
+
+.edge {
+  border-top: 3px solid var(--violet-400);
+}
+
+/* The pictures have air around the product and its feet are 82% of the way
+   down, so the rest hangs over the edge and it stands on the shelf. */
+.goods {
+  position: relative;
+  z-index: 1;
+  margin-bottom: calc(-0.18 * var(--good) + 2px);
+  pointer-events: none;
+}
+
+.goods img {
+  width: var(--good);
+  max-width: none;
+  height: var(--good);
+}

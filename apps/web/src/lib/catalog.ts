@@ -1,4 +1,5 @@
-import type { ProductKind } from "@/lib/product-kind";
+export type ProductKind =
+  "templates" | "courses" | "ebooks" | "software" | "design" | "other";
 
 /** The categories buyers browse, matching what sellers pick for a product. */
 export const CATALOG_CATEGORIES: Array<{

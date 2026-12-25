@@ -50,9 +50,6 @@ export function activeHrefFor(pathname: string, hrefs: string[]) {
 
 const EMPTY_ITEMS: WorkspaceNavItem[] = [];
 
-const GROUP_LABEL =
-  "text-overline text-muted-foreground font-mono tracking-[0.08em] uppercase";
-
 /** One sidebar for every workspace: logo, switcher, the area's nav, footer. */
 export function WorkspaceSidebar({
   back,
@@ -91,7 +88,7 @@ export function WorkspaceSidebar({
 
   return (
     <Sidebar variant="inset">
-      <SidebarHeader className="border-border gap-3 border-b px-2 py-3">
+      <SidebarHeader className="gap-4 px-2 py-3">
         <Link
           className="text-foreground flex min-h-8 items-center px-2 transition-opacity duration-200 hover:opacity-80"
           href="/"
@@ -99,7 +96,7 @@ export function WorkspaceSidebar({
         >
           <FlikLogo
             className="group-data-[collapsible=icon]:hidden"
-            height={20}
+            height={24}
           />
           <FlikMark
             className="hidden group-data-[collapsible=icon]:block"
@@ -129,9 +126,9 @@ export function WorkspaceSidebar({
       <SidebarContent>
         {groups.map((group) => (
           <SidebarGroup key={group.label}>
-            <SidebarGroupLabel className={GROUP_LABEL}>
-              {group.label}
-            </SidebarGroupLabel>
+            {groups.length > 1 ? (
+              <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+            ) : null}
             <SidebarGroupContent>
               <SidebarMenu>{renderItems(group.items)}</SidebarMenu>
             </SidebarGroupContent>
@@ -139,7 +136,7 @@ export function WorkspaceSidebar({
         ))}
       </SidebarContent>
 
-      <SidebarFooter className="border-border gap-2 border-t">
+      <SidebarFooter className="gap-2">
         {footerItems.length > 0 ? (
           <SidebarGroup className="p-0">
             <SidebarGroupContent>

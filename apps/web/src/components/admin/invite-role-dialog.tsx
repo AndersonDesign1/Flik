@@ -81,7 +81,7 @@ export function InviteRoleDialog() {
       await revokeInvite({ email: inviteEmail });
       toast.success("Invite cancelled");
     } catch {
-      toast.error("We couldn't cancel the invite. Try again.");
+      toast.error("We couldn’t cancel the invite. Try again.");
     }
   };
 

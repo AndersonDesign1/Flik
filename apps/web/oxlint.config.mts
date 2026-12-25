@@ -1,7 +1,5 @@
 import { withBaseline } from "outtrue";
-import recommended from "outtrue/configs/recommended.json" with {
-  type: "json",
-};
+import strict from "outtrue/configs/strict.json" with { type: "json" };
 import type { OxlintConfig } from "oxlint";
 import { defineConfig } from "oxlint";
 import baseline from "./lint/outtrue-baseline.json" with { type: "json" };
@@ -10,7 +8,7 @@ export default defineConfig(
   withBaseline(
     {
       categories: { correctness: "off" },
-      extends: [recommended as OxlintConfig],
+      extends: [strict as OxlintConfig],
       ignorePatterns: [
         ".next/**",
         ".open-next/**",

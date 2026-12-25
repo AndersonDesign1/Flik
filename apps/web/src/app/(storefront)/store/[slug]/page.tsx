@@ -2,8 +2,8 @@ import { notFound } from "next/navigation";
 import { StorePageClient } from "@/components/storefront/store-page-client";
 import { StoreThemeProvider } from "@/components/storefront/store-theme-provider";
 import { fetchPublicQuery } from "@/lib/auth-server";
+import { storeSearchParamsCache } from "@/lib/store-search-params";
 import { api } from "../../../../../convex/_generated/api";
-import { storeSearchParamsCache } from "../search-params";
 
 interface StorePageProps {
   params: Promise<{ slug: string }>;
@@ -40,7 +40,6 @@ export default async function StorePage({
         availableCategories={store.availableCategories}
         availableTags={store.availableTags}
         description={store.description}
-        initialQueryState={parsedSearchParams}
         ownerName={store.ownerName}
         page={store.page}
         pageCount={store.pageCount}

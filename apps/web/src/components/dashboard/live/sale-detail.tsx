@@ -87,7 +87,7 @@ export function SaleDetail({ sale }: { sale: Sale }) {
               className="text-body-sm text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-2 sm:min-h-8"
               href={`mailto:${sale.buyerEmail}`}
             >
-              <Mail aria-hidden className="size-4" />
+              <Mail aria-hidden className="size-4 shrink-0" />
               {sale.buyerEmail}
             </a>
           ) : null}

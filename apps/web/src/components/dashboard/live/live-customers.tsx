@@ -142,7 +142,7 @@ export function LiveCustomers() {
           title="All customers"
         />
         {shown.length === 0 ? (
-          <p className="text-muted-foreground px-5 py-10 text-center text-sm">
+          <p className="text-muted-foreground px-5 py-10 text-center text-sm text-pretty">
             {customers.length === 0
               ? "No customers yet. Your buyers show up here after their first order."
               : "No customers match that search."}

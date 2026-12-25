@@ -5,6 +5,12 @@ import {
   ShoppingBagIcon as ShoppingBag,
 } from "@phosphor-icons/react/ssr";
 import { useId, useMemo, useState } from "react";
+import {
+  SAMPLE_ACTION,
+  SAMPLE_LINE,
+  SAMPLE_PRODUCTS,
+} from "@/components/landing/store-front";
+import { StoreLayout } from "@/components/storefront/store-layout";
 import { StoreThemeProvider } from "@/components/storefront/store-theme-provider";
 import {
   Accordion,
@@ -29,6 +35,7 @@ import type {
   StoreButtonStyle,
   StoreCorners,
   StoreFontPairing,
+  StoreLayoutName,
   StoreTheme,
 } from "@/lib/store-theme/theme";
 import {
@@ -42,6 +49,8 @@ import {
   STORE_CORNERS,
   STORE_FONT_INFO,
   STORE_FONT_PAIRINGS,
+  STORE_LAYOUT_INFO,
+  STORE_LAYOUTS,
   storeThemeCss,
 } from "@/lib/store-theme/theme";
 
@@ -205,13 +214,27 @@ export function StorePlayground() {
   return (
     <div className="flex flex-col gap-8">
       <p className="text-body-sm text-muted-foreground max-w-2xl text-pretty">
-        Creators will restyle their own store with these five choices. The
-        preview uses the real StoreThemeProvider, and Flik’s app around it never
-        changes.
+        Creators will restyle their own store with these six choices. The layout
+        moves everything around, and Flik’s app around it never changes.
       </p>
 
       <div className="flex flex-col gap-8 lg:flex-row">
         <div className="flex flex-col gap-6 lg:w-80 lg:shrink-0">
+          <div className="flex flex-col gap-2">
+            <Segmented
+              label="Layout"
+              onChange={(value: StoreLayoutName) => set("layout", value)}
+              options={STORE_LAYOUTS.map((value) => ({
+                value,
+                label: STORE_LAYOUT_INFO[value].label,
+              }))}
+              value={theme.layout}
+            />
+            <p className="text-caption text-muted-foreground text-pretty">
+              {STORE_LAYOUT_INFO[theme.layout].suits}
+            </p>
+          </div>
+
           <fieldset className="flex flex-col gap-3">
             <legend className="text-label">Accent</legend>
             <div className="grid w-fit grid-cols-8 gap-1">
@@ -354,6 +377,15 @@ export function StorePlayground() {
             scope="design-playground"
             theme={theme}
           >
+            <div className="h-160 overflow-hidden">
+              <StoreLayout
+                action={SAMPLE_ACTION}
+                layout={theme.layout}
+                line={SAMPLE_LINE}
+                name="Ada’s shelf"
+                products={SAMPLE_PRODUCTS}
+              />
+            </div>
             <MockStore />
           </StoreThemeProvider>
           <Accordion collapsible type="single">

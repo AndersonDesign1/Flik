@@ -1,14 +1,10 @@
 "use client";
 
-import {
-  CheckCircleIcon as CheckCircle,
-  ClockIcon as Clock,
-  XCircleIcon as XCircle,
-} from "@phosphor-icons/react/ssr";
 import { useAction, useQuery } from "convex/react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef } from "react";
+import { BagPage, BagTitle, BagTotal } from "@/components/bag/bag-page";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/cart-context";
 import { api } from "../../../../../convex/_generated/api";
@@ -22,6 +18,25 @@ function formatPrice(amount: number, currency: string) {
     amount
   );
 }
+
+/** What each state of the order says, and the colour of the floor. */
+const STATES = {
+  failed: {
+    body: "Nothing was charged. Go back to your bag to try again.",
+    ground: "bg-tint-pink",
+    heading: "Payment didn’t go through",
+  },
+  paid: {
+    body: "Your downloads are in your library, ready whenever you are.",
+    ground: "bg-tint-violet",
+    heading: "All yours",
+  },
+  pending: {
+    body: "This usually takes a few seconds, or longer by bank transfer. You can leave this page: your library updates on its own.",
+    ground: "bg-tint-violet",
+    heading: "Confirming your payment",
+  },
+};
 
 function OrderStatus() {
   const orderId = useSearchParams().get("order") ?? "";
@@ -62,112 +77,92 @@ function OrderStatus() {
   }, [paidProductIds, removeItem]);
 
   if (order === undefined) {
-    return <p className="text-muted-foreground">Loading your order…</p>;
+    return <Waiting />;
   }
 
   if (order === null) {
     return (
-      <>
-        <h1 className="font-display text-foreground text-3xl font-bold">
-          We couldn't find that order
-        </h1>
-        <p className="text-muted-foreground max-w-md">
-          Log in with the account you bought with, then check your library.
-        </p>
-        <Button asChild>
+      <BagPage ground="bg-tint-sand" items={[]} mood="empty">
+        <div className="flex flex-col gap-3">
+          <BagTitle>We couldn’t find that order</BagTitle>
+          <p className="text-body-lg text-muted-foreground text-pretty">
+            Log in with the account you bought with, then check your library.
+          </p>
+        </div>
+        <Button asChild className="self-start" size="lg">
           <Link href="/buy/library">Go to your library</Link>
         </Button>
-      </>
+      </BagPage>
     );
   }
 
   const paid = order.status === "paid";
   const pending = order.status === "pending";
-  let Icon = XCircle;
-  let iconClass = "bg-danger-subtle text-danger";
-  if (paid) {
-    Icon = CheckCircle;
-    iconClass = "bg-success-subtle text-success";
-  } else if (pending) {
-    Icon = Clock;
-    iconClass = "bg-warning-subtle text-warning";
-  }
-
-  let heading = "Payment didn't go through";
-  let body = "Nothing was charged. Go back to your cart to try again.";
-  if (paid) {
-    heading = "You're all set";
-    body = "Your downloads are in your library, ready whenever you are.";
-  } else if (pending) {
-    heading = "Confirming your payment";
-    body =
-      "This usually takes a few seconds. Bank transfers and stablecoin payments can take a little longer. You can leave this page; your library updates on its own.";
-  }
+  const { body, ground, heading } =
+    STATES[order.status as keyof typeof STATES] ?? STATES.failed;
 
   return (
-    <>
-      <div
-        className={`flex size-20 items-center justify-center rounded-full ${iconClass}`}
-      >
-        <Icon className="size-10" />
-      </div>
+    <BagPage
+      ground={ground}
+      items={order.items.map(({ name, productId }) => ({
+        id: productId,
+        name,
+      }))}
+      mood={paid ? "paid" : undefined}
+    >
       {/* Announced when the payment is confirmed or fails. */}
-      <div
-        aria-live="polite"
-        className="flex flex-col items-center gap-6"
-        role="status"
-      >
-        <h1 className="font-display text-foreground text-3xl font-bold">
-          {heading}
-        </h1>
-        <p className="text-muted-foreground max-w-md">{body}</p>
+      <div aria-live="polite" className="flex flex-col gap-3" role="status">
+        <BagTitle>{heading}</BagTitle>
+        <p className="text-body-lg text-muted-foreground text-pretty">{body}</p>
       </div>
 
-      <div className="border-border bg-surface-1 flex w-full max-w-sm flex-col gap-4 rounded-xl border p-6 text-left">
-        <div className="flex flex-col gap-3">
-          <p className="text-muted-foreground text-xs">
-            {order.storeName ? `From ${order.storeName}` : "Your order"}
-          </p>
-          <ul className="flex flex-col gap-2">
-            {order.items.map((item) => (
-              <li className="text-foreground text-sm" key={item.productId}>
-                {item.name}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="border-border flex justify-between border-t pt-3 text-sm font-semibold">
-          <span>Total</span>
-          <span>{formatPrice(order.amount, order.currency)}</span>
-        </div>
+      <div className="flex flex-col gap-4">
+        <p className="text-body-sm text-muted-foreground">
+          {order.storeName ? `From ${order.storeName}` : "Your order"}
+        </p>
+        <ul>
+          {order.items.map((item) => (
+            <li
+              className="text-title-3 border-border border-b py-3 text-pretty"
+              key={item.productId}
+            >
+              {item.name}
+            </li>
+          ))}
+        </ul>
+        <BagTotal>{formatPrice(order.amount, order.currency)}</BagTotal>
       </div>
 
-      <div className="flex gap-4">
+      <div className="flex flex-wrap gap-3">
         {paid ? (
-          <Button asChild>
+          <Button asChild size="lg">
             <Link href="/buy/library">Go to your library</Link>
           </Button>
         ) : (
-          <Button asChild variant={pending ? "outline" : "default"}>
-            <Link href="/cart">Back to cart</Link>
+          <Button asChild size="lg" variant={pending ? "outline" : "default"}>
+            <Link href="/cart">Back to your bag</Link>
           </Button>
         )}
-        <Button asChild variant="outline">
+        <Button asChild size="lg" variant="outline">
           <Link href="/search">Keep browsing</Link>
         </Button>
       </div>
-    </>
+    </BagPage>
+  );
+}
+
+function Waiting() {
+  return (
+    <BagPage ground="bg-tint-violet" items={[]}>
+      <p className="text-body-lg text-muted-foreground">Loading your order…</p>
+    </BagPage>
   );
 }
 
 export default function OrderSuccessPage() {
   return (
-    <div className="mx-auto flex min-h-[70vh] max-w-2xl flex-col items-center justify-center gap-6 px-6 py-12 text-center">
-      <Suspense
-        fallback={<p className="text-muted-foreground">Loading your order…</p>}
-      >
-        <OrderStatus />
-      </Suspense>
-    </div>
+    <Suspense fallback={<Waiting />}>
+      <OrderStatus />
+    </Suspense>
   );
 }

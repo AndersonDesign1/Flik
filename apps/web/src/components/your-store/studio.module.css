@@ -1,0 +1,80 @@
+.studio {
+  display: grid;
+  gap: 2rem;
+  padding: calc(var(--nav) + 1.25rem) 16px 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.875rem, 2.2svh, 1.25rem);
+  min-width: 0;
+}
+
+.stage {
+  position: relative;
+  min-width: 0;
+}
+
+.window {
+  height: 34rem;
+  overflow: hidden;
+  border-radius: 14px 14px 0 0;
+}
+
+.page {
+  height: calc(100% - 2.5rem);
+}
+
+.head {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.head img {
+  width: auto;
+  height: 5rem;
+  margin-block: -0.5rem;
+  rotate: 24deg;
+}
+
+/* On a phone the store comes first, so every change is seen. */
+@media (max-width: 1023px) {
+  .stage {
+    order: -1;
+  }
+
+  .window {
+    height: 46svh;
+    border-radius: 14px;
+  }
+
+  .studio {
+    padding-bottom: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .studio {
+    grid-template-columns: 23.5rem minmax(0, 1fr);
+    gap: clamp(32px, 4vw, 64px);
+    height: max(100svh, 34rem);
+    padding: 0 0 0 max(24px, calc((100vw - 1280px) / 2));
+    overflow: clip;
+  }
+
+  .panel {
+    justify-content: center;
+    padding-top: var(--nav);
+  }
+
+  .stage {
+    padding-top: calc(var(--nav) + 2.5rem);
+  }
+
+  .window {
+    height: 100%;
+    border-radius: 18px 0 0;
+  }
+}

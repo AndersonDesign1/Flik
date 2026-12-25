@@ -6,6 +6,7 @@ The shared foundation for the storefront and the seller app. Read this before bu
 | ---------------------------------------- | ------------------------------------------------------------------ |
 | [README.md](./README.md)                 | Rules: voice, colour, type, space, motion, icons (this page)       |
 | [voice.md](./voice.md)                   | Voice and content: words, casing, fees, proof, microcopy, rewrites |
+| [pacing.md](./pacing.md)                 | How marketing pages move: one push of the scroll, one moment       |
 | [recommendation.md](./recommendation.md) | Why the system came first and the order of work                    |
 | [audit.md](./audit.md)                   | What was broken, what is fixed, what is left to clean up           |
 | [tokens.json](./tokens.json)             | Every token with light and dark values and a usage note            |
@@ -50,7 +51,7 @@ Flik sounds like a sharp friend who has sold online before: plain, quick, honest
 ## Type
 
 - **Geist** (`sans`) is the interface face for everything in the app: `heading-1` to `heading-4`, `body`, `body-sm`, `label`, `caption`, `metric`.
-- **Bricolage Grotesque** (`display`, class `font-display`) for storefront and marketing page titles only: `display-xl` for the landing hero, `display-lg` and `display-md` for page and section openers. It never appears in the dashboard, cart or checkout.
+- **Bricolage Grotesque** (`display`, class `font-display`) for storefront and marketing page titles: `display-xl` for the landing hero, `display-lg` and `display-md` for page and section openers. In the dashboard it has three jobs: the page title, the one number a page is about, and a sale coming in. Everything else there, and all of the cart and checkout, is Geist.
 - **Geist Mono** (`mono`, style `code`) for slugs, order IDs, license and API keys.
 - The dashboard's default text is `body-sm` (14px). Marketing body is `body-lg` (18px). Nothing goes below `caption` (12px).
 - Numbers in tables and stat cards use tabular figures.
@@ -63,11 +64,21 @@ Flik sounds like a sharp friend who has sold online before: plain, quick, honest
 - Depth is quiet: `shadow-sm` on controls, `shadow-md` on menus, `shadow-lg` on dialogs. Cards use a 1px `border`, not a shadow; hover may lift to `shadow-lg`.
 - Edges: `border` for decorative hairlines, `border-strong` for anything a person must find (inputs, checkboxes, outline buttons).
 
+## The dashboard
+
+- The frame is violet (`sidebar`), and the open item is the violet of the shelf. Pages sit on a white panel inside it.
+- Every page opens with a band of colour, one per area, set by route in its layout (`Ground` in `page-ground.ts`). Text on it is `ground-foreground`, and a page's own filter goes beside the title with `BandAside`.
+- Colour stays in the band. Below it, tables, charts and forms are plain white, so the numbers do the talking.
+- Products are always `ProductBox`es standing on something: the violet shelf on Overview, light violet shelves on Products, small ones in lists.
+- People in a store are `Pawn`s on the `ShopFloor`. Each figure is one real visitor, never decoration.
+- A sale rings once (`SaleMoment`): the first ever fills the page, later ones take a corner. Both leave by themselves, and wait while someone reaches for them.
+
 ## Interaction and motion
 
 - Focus: a 2px solid `ring` with a 2px offset in `background`, on every interactive element. It is 7:1 on every surface in both themes. `shadow-focus` may sit behind it as a soft halo, never alone.
 - Hover tints use `accent` (a light gray). Pressed buttons scale to 0.98 on `easing-spring`.
 - Transitions: `duration-normal` (200ms) with `easing-default` for most UI; `duration-slow` with `easing-smooth` for sheets and dialogs; `duration-slower` only on marketing reveals.
+- Marketing pages follow [pacing.md](./pacing.md): one push of the scroll is one moment, and scenes have a top speed.
 - With `prefers-reduced-motion`, drop scale and slide; keep opacity fades at `duration-fast`.
 - Disabled is 50% opacity and no pointer events; show a spinner or "…" label while saving.
 

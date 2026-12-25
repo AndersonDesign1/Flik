@@ -183,6 +183,15 @@ export const COMPONENT_CATALOG = [
       "One choice from a short list. Shows the label, not the value.",
   },
   {
+    slug: "slider",
+    name: "Slider",
+    group: "Forms",
+    status: "stable",
+    source: "src/components/ui/slider.tsx",
+    description:
+      "A number by feel, with its value written above. For trying things out, not for exact amounts.",
+  },
+  {
     slug: "checkbox",
     name: "Checkbox",
     group: "Forms",
@@ -299,7 +308,7 @@ export const COMPONENT_CATALOG = [
     status: "stable",
     source: "src/components/ui/sidebar.tsx",
     description:
-      "The dashboard shell’s navigation on the canvas. The active item fills its icon.",
+      "The dashboard shell’s navigation on its violet frame. The active item is filled with the violet of the shelf.",
   },
   {
     slug: "split-view",
@@ -336,6 +345,24 @@ export const COMPONENT_CATALOG = [
     source: "src/components/storefront/store-theme-provider.tsx",
     description:
       "Scopes a creator’s colours, fonts and corners to their store. Flik’s tokens stay put.",
+  },
+  {
+    slug: "product-box",
+    name: "ProductBox",
+    group: "Store",
+    status: "new",
+    source: "src/components/storefront/product-box.tsx",
+    description:
+      "A product as a box on a shelf, with its cover or its name on the front. It fills the width it’s given; write the name next to it too.",
+  },
+  {
+    slug: "store-layout",
+    name: "StoreLayout",
+    group: "Store",
+    status: "new",
+    source: "src/components/storefront/store-layout.tsx",
+    description:
+      "A store’s front page as Shelf, Magazine, Tabletop or Index. Use it inside StoreThemeProvider; it fits the width it’s given.",
   },
 ] as const satisfies readonly CatalogEntry[];
 

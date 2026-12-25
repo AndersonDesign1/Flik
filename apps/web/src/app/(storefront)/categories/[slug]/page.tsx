@@ -1,17 +1,18 @@
 "use client";
 
-import {
-  ArrowLeftIcon as ArrowLeft,
-  PackageIcon as Package,
-} from "@phosphor-icons/react/ssr";
 import { useQuery } from "convex/react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { use } from "react";
-import { CatalogCard } from "@/components/storefront/catalog-card";
+import { DEPARTMENTS } from "@/components/browse/departments";
+import styles from "@/components/browse/departments.module.css";
+import { Shelves, ShelvesSkeleton } from "@/components/browse/shelves";
+import { Prop } from "@/components/landing/prop";
+import scene from "@/components/landing/scene.module.css";
+import { KIND_PAINT } from "@/components/storefront/product-box";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Skeleton } from "@/components/ui/skeleton";
-import { categoryName } from "@/lib/catalog";
+import { CATALOG_CATEGORIES } from "@/lib/catalog";
+import { cn } from "@/lib/utils";
 import { api } from "../../../../../convex/_generated/api";
 
 interface CategoryPageProps {
@@ -22,56 +23,47 @@ interface CategoryPageProps {
 export default function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = use(params);
   const catalog = useQuery(api.products.listCatalog, { category: slug });
-  const name = categoryName(slug);
-  const count = catalog?.counts[slug] ?? 0;
+  const category = CATALOG_CATEGORIES.find((item) => item.slug === slug);
+  if (!category) {
+    notFound();
+  }
+  const { ground, prop } = DEPARTMENTS[category.slug];
+  const rail = { paint: KIND_PAINT[category.slug] };
 
   return (
-    <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-3">
-        <Button asChild size="sm" variant="ghost">
-          <Link href="/categories">
-            <ArrowLeft aria-hidden className="size-4" />
-            All categories
-          </Link>
-        </Button>
-        <h1 className="text-title-1 text-balance">{name}</h1>
-        <p className="text-body-sm text-muted-foreground tabular-nums">
-          {catalog === undefined
-            ? "Loading…"
-            : `${count.toLocaleString()} ${count === 1 ? "product" : "products"}`}
-        </p>
-      </div>
-
-      {catalog === undefined ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {["one", "two", "three"].map((key) => (
-            <Skeleton className="aspect-[4/3]" key={key} />
-          ))}
+    <>
+      <section
+        className={cn(styles.band, ground, "text-tint-foreground -mt-16")}
+      >
+        <h1 className={cn(scene.giant, styles.title, "font-display")}>
+          {category.name}
+        </h1>
+        <p className="text-body-lg text-pretty">{category.description}</p>
+        <span aria-hidden className={styles.thing}>
+          <Prop name={prop} preload sizes="(min-width: 1024px) 30vw, 60vw" />
+        </span>
+      </section>
+      <section aria-label="Products" className="bg-background relative">
+        {catalog === undefined ? <ShelvesSkeleton rail={rail} /> : null}
+        {catalog && catalog.products.length > 0 ? (
+          <Shelves free products={catalog.products} rail={rail} />
+        ) : null}
+        <div className="flex flex-col items-start gap-5 px-4 py-14 lg:px-[max(24px,calc((100vw-1280px)/2))]">
+          {catalog?.products.length === 0 ? (
+            <>
+              <h2 className="font-display text-display-md text-balance">
+                This shelf is still empty
+              </h2>
+              <Button asChild size="lg">
+                <Link href="/signup">Start selling</Link>
+              </Button>
+            </>
+          ) : null}
+          <Button asChild variant="outline">
+            <Link href="/categories#departments">See every category</Link>
+          </Button>
         </div>
-      ) : null}
-
-      {catalog?.products.length === 0 ? (
-        <EmptyState
-          action={
-            <Button asChild variant="outline">
-              <Link href="/categories">See other categories</Link>
-            </Button>
-          }
-          description="Nobody has published anything here yet."
-          icon={Package}
-          title={`No ${name.toLowerCase()} yet`}
-        />
-      ) : null}
-
-      {catalog && catalog.products.length > 0 ? (
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {catalog.products.map((product) => (
-            <li key={product._id}>
-              <CatalogCard product={product} />
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </section>
+      </section>
+    </>
   );
 }

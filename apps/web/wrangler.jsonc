@@ -12,6 +12,13 @@
     "binding": "IMAGES"
   },
   "observability": { "enabled": true },
+  // Pull request previews. They don't inherit bindings, so repeat them here.
+  "previews": {
+    "images": {
+      "binding": "IMAGES"
+    },
+    "observability": { "enabled": true }
+  },
   // Production domains. The apex redirects to www with a zone Redirect Rule.
   "workers_dev": true,
   "routes": [

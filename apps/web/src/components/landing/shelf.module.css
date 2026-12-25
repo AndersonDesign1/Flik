@@ -1,0 +1,91 @@
+/* A shelf on the violet wall: products stand on its front edge, labels sit on
+   the edge itself. Shared by the first and the last section. */
+.wall {
+  --rail: 84px;
+  position: relative;
+  background:
+    linear-gradient(transparent, var(--shelf-lit)) 0 calc(100% - var(--rail)) /
+    100% 92px no-repeat,
+    radial-gradient(60% 70% at 32% 26%, var(--shelf-lit), transparent 75%),
+    var(--shelf);
+  isolation: isolate;
+}
+
+.wall::after {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: var(--rail);
+  content: "";
+  background: var(--violet-800);
+  border-top: 3px solid var(--violet-400);
+}
+
+/* The words take what they need and the products are as big as what's left. */
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 2.6svh, 1.5rem);
+  align-items: center;
+  width: 100%;
+  padding-top: calc(var(--nav) + clamp(0.75rem, 25svh - 10.5rem, 6rem));
+  text-align: center;
+}
+
+.slot {
+  --slot: clamp(8.5rem, 100svh - 34rem, min(60vw, 17rem));
+  width: var(--slot);
+}
+
+@media (min-width: 1024px) {
+  .wall {
+    --rail: 96px;
+  }
+
+  .words {
+    gap: clamp(0.5rem, 5svh - 1.25rem, 1.5rem);
+    padding-top: calc(var(--nav) + clamp(0.75rem, 10svh - 3.25rem, 5rem));
+  }
+
+  /* The last words are as big as the first ones: two lines, wall to wall. */
+  .words .call {
+    max-width: 10.5em;
+    font-size: min(8.6vw, 24svh - 5.6rem);
+    font-weight: 800;
+    line-height: 0.88;
+    letter-spacing: -0.04em;
+  }
+
+  .slot {
+    --slot: clamp(8rem, 86.5svh - 27.5rem, min(20vw, 31svh, 22rem));
+  }
+}
+
+@media (min-width: 768px) and (max-height: 719px) {
+  .slot {
+    --slot: clamp(8rem, 100svh - 30.75rem, 27svh);
+  }
+}
+
+/* Its feet are a little way onto the shelf, not on its very edge. */
+.stand {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: end center;
+  height: calc(var(--slot) * 0.92);
+  margin-bottom: -8px;
+}
+
+.stand img {
+  width: auto;
+  max-width: 92%;
+  height: auto;
+  max-height: 100%;
+}
+
+.rail {
+  position: relative;
+  display: grid;
+  align-items: center;
+  height: var(--rail);
+}

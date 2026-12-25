@@ -1,0 +1,197 @@
+/* A lift. Its doors fill the window and slide apart to the departments. */
+.track {
+  --step: 90svh;
+
+  position: relative;
+  height: calc(100svh + var(--step));
+  min-height: calc(34rem + var(--step));
+}
+
+.floor {
+  position: absolute;
+  top: var(--step);
+}
+
+.stage {
+  --nav: 4.5rem;
+
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: clip;
+  isolation: isolate;
+}
+
+/* ---- The doors ---- */
+
+.doors {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: clip;
+}
+
+/* The doors are an object, so their colours stay put in either theme. */
+.door {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 50%;
+  overflow: clip;
+  color: var(--gray-0);
+  background: var(--violet-600);
+  box-shadow: inset -0.375rem 0 0 var(--violet-800);
+}
+
+.door + .door {
+  right: 0;
+  left: auto;
+  box-shadow: inset 0.375rem 0 0 var(--violet-800);
+}
+
+/* As wide as both doors, so each one shows its own half. */
+.sign {
+  position: absolute;
+  bottom: 9svh;
+  left: 0;
+  width: 200%;
+  font-size: min(29vw, 17svh);
+  text-align: center;
+}
+
+.door + .door .sign {
+  left: -100%;
+}
+
+.dial {
+  position: absolute;
+  top: calc(var(--nav) + 9svh);
+  left: 50%;
+  width: min(92vw, 74svh);
+  transform: translate(-50%, 0);
+}
+
+.dial img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0.75rem 1rem rgb(30 20 56 / 0.3));
+}
+
+/* Its pin sits on the dial's. */
+.hand {
+  position: absolute;
+  top: 19.4%;
+  left: 44.5%;
+  width: 11%;
+  transform: rotate(-75deg);
+  transform-origin: 49.6% 87.5%;
+}
+
+/* Nothing opens them without scripts. */
+@media (scripting: none) {
+  .doors {
+    display: none;
+  }
+}
+
+/* ---- The departments ---- */
+
+.wall {
+  display: grid;
+  grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  height: 100%;
+}
+
+.wall > li {
+  display: grid;
+  min-height: 0;
+}
+
+.department {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  overflow: clip;
+  outline-offset: -6px;
+}
+
+/* The first row runs up behind the navbar. */
+.wall > :nth-child(-n + 2) .department {
+  padding-top: calc(var(--nav) + 0.75rem);
+}
+
+.name {
+  font-size: min(8.4vw, 2.75rem);
+  line-height: 0.92;
+}
+
+.thing {
+  position: absolute;
+  right: 4%;
+  bottom: -4%;
+  width: min(66%, 19svh);
+  transform-origin: 50% 100%;
+  transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.thing img {
+  width: 100%;
+  height: auto;
+  max-height: 20svh;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .department:hover .thing {
+    transform: translateY(-5%) rotate(-5deg) scale(1.05);
+  }
+}
+
+@media (min-width: 1024px) {
+  .sign {
+    bottom: 7svh;
+    font-size: min(15.4vw, 27svh);
+  }
+
+  .sign > span {
+    display: inline;
+  }
+
+  .dial {
+    top: calc(var(--nav) + 3svh);
+    width: min(58vw, 88svh);
+  }
+
+  .wall {
+    grid-template-rows: minmax(0, 1.12fr) minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .department {
+    padding: 1.75rem 2rem;
+  }
+
+  .wall > :nth-child(-n + 3) .department {
+    padding-top: calc(var(--nav) + 1.5rem);
+  }
+
+  .name {
+    max-width: 5em;
+    font-size: min(5vw, 9svh);
+  }
+
+  .thing {
+    right: 5%;
+    bottom: -5%;
+    width: min(18vw, 33svh);
+  }
+
+  .thing img {
+    max-height: 33svh;
+  }
+}

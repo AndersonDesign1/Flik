@@ -38,7 +38,7 @@ export function MetricCard({
   return (
     <div
       className={cn(
-        "border-border bg-card hover:bg-primary-violet-50 min-w-0 rounded-xl border p-5 transition-all",
+        "border-border bg-card hover:bg-primary-violet-50 min-w-0 rounded-xl border p-5 transition-colors",
         primary && "border-primary-violet/20 bg-primary-violet-50",
         className
       )}

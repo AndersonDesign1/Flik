@@ -1,0 +1,86 @@
+.words {
+  position: absolute;
+  inset: calc(var(--nav) + 4svh) 0 auto;
+  font-size: min(18vw, 14svh);
+  text-align: center;
+}
+
+/* Each as big as the stage, so poses are in percent of the stage. */
+.files,
+.files > * {
+  position: absolute;
+  inset: 0;
+}
+
+.files > * {
+  display: grid;
+  place-items: center;
+}
+
+.files img {
+  width: min(34vw, 20svh);
+  height: auto;
+}
+
+.mailbox {
+  --w: 96vw;
+
+  position: absolute;
+  right: -11vw;
+  bottom: -3svh;
+  width: var(--w);
+  max-width: 62svh;
+}
+
+.mailbox > img {
+  width: 100%;
+  height: auto;
+}
+
+/* On its bolt, leaning with the side of the box. */
+.side {
+  position: absolute;
+  top: 36.6%;
+  left: 73.3%;
+  width: 40%;
+  transform: translate(-50%, -90.2%) skewY(-10deg) scaleX(0.77);
+  transform-origin: 50% 90.2%;
+}
+
+.flag {
+  transform-origin: 50% 90.2%;
+}
+
+.flag img {
+  width: 100%;
+  height: auto;
+}
+
+.note {
+  position: absolute;
+  inset: calc(var(--nav) + 42svh) auto auto 1.25rem;
+  max-width: 11rem;
+}
+
+@media (min-width: 1024px) {
+  .words {
+    font-size: min(15.4vw, 27.5svh);
+  }
+
+  .files img {
+    width: min(17vw, 28svh);
+  }
+
+  .mailbox {
+    --w: 58vw;
+
+    right: max(1vw, calc((100vw - 88rem) / 2));
+    bottom: -12svh;
+    max-width: 64svh;
+  }
+
+  .note {
+    inset: auto auto 7svh max(2.5rem, calc((100vw - 80rem) / 2));
+    max-width: 16rem;
+  }
+}

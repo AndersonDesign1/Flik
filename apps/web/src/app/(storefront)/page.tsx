@@ -1,27 +1,29 @@
-import dynamic from "next/dynamic";
-import { Hero } from "@/components/storefront/hero";
-
-const FeatureGrid = dynamic(() =>
-  import("@/components/marketing/feature-grid").then((mod) => mod.FeatureGrid)
-);
-const FAQ = dynamic(() =>
-  import("@/components/storefront/faq").then((mod) => mod.FAQ)
-);
-const FinalCTA = dynamic(() =>
-  import("@/components/storefront/final-cta").then((mod) => mod.FinalCTA)
-);
-const UseCases = dynamic(() =>
-  import("@/components/storefront/use-cases").then((mod) => mod.UseCases)
-);
+import { ClaimYourSpace } from "@/components/landing/claim-your-space";
+import { Everything } from "@/components/landing/everything";
+import { Hero } from "@/components/landing/hero";
+import { HowItWorks } from "@/components/landing/how-it-works";
+import { PriceTags } from "@/components/landing/price-tags";
+import { Questions } from "@/components/landing/questions";
+import { Screens } from "@/components/landing/screens";
+import { SoldInAFlik } from "@/components/landing/sold-in-a-flik";
+import { WhatYouCanSell } from "@/components/landing/what-you-can-sell";
+import { WhoIsIn } from "@/components/landing/who-is-in";
+import { YourStore } from "@/components/landing/your-store";
 
 export default function StorefrontPage() {
   return (
-    <div className="overflow-hidden">
+    <>
+      <Screens />
       <Hero />
-      <FeatureGrid />
-      <UseCases />
-      <FAQ />
-      <FinalCTA />
-    </div>
+      <WhatYouCanSell />
+      <HowItWorks />
+      <SoldInAFlik />
+      <Everything />
+      <YourStore />
+      <WhoIsIn />
+      <PriceTags />
+      <Questions />
+      <ClaimYourSpace />
+    </>
   );
 }

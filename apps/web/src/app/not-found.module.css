@@ -1,0 +1,49 @@
+.title {
+  font-size: min(23vw, 30svh);
+}
+
+.sock {
+  position: absolute;
+  top: 0;
+  right: 4vw;
+  z-index: -1;
+  width: min(46vw, 38svh);
+  transform-origin: 50% 0;
+}
+
+.sock img {
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 1024px) {
+  .title {
+    font-size: min(17vw, 36svh);
+  }
+
+  .sock {
+    right: 9vw;
+    width: min(30vw, 62svh);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sock {
+    animation: hang 1.6s ease-out;
+  }
+}
+
+/* It has just been let go of. */
+@keyframes hang {
+  0% {
+    transform: rotate(7deg);
+  }
+
+  35% {
+    transform: rotate(-4deg);
+  }
+
+  70% {
+    transform: rotate(2deg);
+  }
+}

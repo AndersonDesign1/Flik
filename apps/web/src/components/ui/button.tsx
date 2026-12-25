@@ -10,7 +10,7 @@ import { SPRING_PHYSICS } from "@/lib/design-system";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "focus-visible:ring-ring focus-visible:ring-offset-background inline-flex shrink-0 items-center justify-center gap-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-200 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "focus-visible:ring-ring focus-visible:ring-offset-background inline-flex shrink-0 items-center justify-center gap-2 rounded-lg text-sm font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,opacity] duration-200 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -29,6 +29,8 @@ const buttonVariants = cva(
         // Toolbar actions like Export or Copy link: card fill, hairline.
         quiet:
           "bg-card text-foreground border-border hover:bg-accent border shadow-xs",
+        // The search field on a coloured ground, lighter than what it's on.
+        field: "bg-card/50 text-foreground hover:bg-card/75",
         link: "text-link underline-offset-4 hover:underline",
         glass: "glass text-foreground hover:bg-accent",
         // Store theme only: use inside StoreThemeProvider.
@@ -41,7 +43,7 @@ const buttonVariants = cva(
         default: "h-9 px-4 py-2",
         sm: "h-8 rounded-md px-3 text-xs",
         lg: "h-11 rounded-lg px-6 text-base",
-        icon: "h-9 w-9",
+        icon: "size-9",
         // Icon only on phones at a 44px target, a small labelled button from
         // sm. Wrap the label in "sr-only sm:not-sr-only".
         compact: "size-11 rounded-md p-0 text-xs sm:h-8 sm:w-auto sm:px-3",

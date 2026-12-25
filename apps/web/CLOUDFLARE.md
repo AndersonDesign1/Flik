@@ -47,6 +47,17 @@ Cloudflare):** `BETTER_AUTH_URL`, `BETTER_AUTH_ADMIN_USER_IDS`,
 `https://flikapp.xyz`. Auth will reject requests from a `*.workers.dev` URL
 unless that origin is trusted, so test sign-in on the real domain.
 
+## Pull request previews
+
+With Worker Previews on, the Preview command is `bunx wrangler preview`. It
+needs the `previews` block in `wrangler.jsonc`, and it stops without one.
+
+Previews don't use the production settings. Add the build variables above
+(`BUN_VERSION`, `NODE_VERSION` and both `NEXT_PUBLIC_CONVEX_*` values) to the
+preview settings too, or `next build` fails on `/api/auth/[...all]`. Previews
+share whichever Convex deployment those values point to, and their URLs are
+public unless Cloudflare Access protects them.
+
 ## Custom domain
 
 Worker > Settings > Domains & Routes > Add > Custom domain: `flikapp.xyz`

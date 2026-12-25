@@ -1,0 +1,147 @@
+/* Both cover the page from outside it, and let clicks through where they're
+   empty. */
+.page,
+.corner {
+  position: fixed;
+  z-index: 30;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.page > *,
+.corner > * {
+  pointer-events: auto;
+}
+
+.page {
+  inset: 0;
+}
+
+.corner {
+  inset-block-start: 4rem;
+  inset-inline-end: 0;
+  width: min(26rem, 100vw);
+  padding: 0.75rem 0.75rem 1.5rem;
+}
+
+.first {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.ding {
+  position: absolute;
+  top: 12svh;
+  left: 50%;
+  font-size: min(46vw, 52svh);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  translate: -50% 0;
+}
+
+.bell {
+  position: absolute;
+  bottom: 19rem;
+  left: 50%;
+  width: min(60vw, 36svh);
+  translate: -50% 0;
+}
+
+.swing {
+  transform-origin: 50% 90%;
+  animation: ring 0.9s 0.55s ease-out;
+}
+
+.swing img {
+  width: 100%;
+  height: auto;
+}
+
+.words {
+  position: absolute;
+  inset: auto 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.next {
+  position: relative;
+  border-radius: 1rem;
+  box-shadow: var(--shadow-lg);
+}
+
+.link {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 3rem 1rem 1rem;
+  outline: none;
+  border-radius: inherit;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -4px;
+}
+
+.link .swing {
+  flex: none;
+  width: 5rem;
+}
+
+@keyframes ring {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+
+  20% {
+    rotate: -9deg;
+  }
+
+  45% {
+    rotate: 7deg;
+  }
+
+  70% {
+    rotate: -4deg;
+  }
+}
+
+@media (min-width: 768px) {
+  .page {
+    left: var(--sidebar-width);
+  }
+
+  .page[data-sidebar-state="collapsed"] {
+    left: calc(var(--sidebar-width-icon) + 1rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .ding {
+    font-size: min(30vw, 58svh);
+  }
+
+  .bell {
+    right: 5%;
+    bottom: 6%;
+    left: auto;
+    width: min(34vw, 58svh);
+    translate: none;
+  }
+
+  .words {
+    inset: auto auto 2.5rem 2.5rem;
+    width: 27rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swing {
+    animation: none;
+  }
+}

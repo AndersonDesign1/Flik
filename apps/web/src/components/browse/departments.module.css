@@ -1,0 +1,50 @@
+/* The top of one department. */
+.band {
+  display: grid;
+  gap: 1rem;
+  padding: 7rem 16px 1.5rem;
+  overflow: clip;
+}
+
+.thing {
+  width: min(60vw, 26svh);
+  margin-inline-start: auto;
+  margin-bottom: -3.5rem;
+}
+
+.thing img {
+  width: 100%;
+  height: auto;
+  max-height: 26svh;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+
+.title {
+  font-size: min(15vw, 12svh);
+}
+
+@media (min-width: 1024px) {
+  .band {
+    position: relative;
+    align-content: end;
+    min-height: 56svh;
+    padding: 7rem max(24px, calc((100vw - 1280px) / 2)) 3rem;
+  }
+
+  .thing {
+    position: absolute;
+    right: max(24px, calc((100vw - 1280px) / 2));
+    bottom: -4%;
+    width: min(30vw, 46svh);
+    margin: 0;
+  }
+
+  .thing img {
+    max-height: 50svh;
+  }
+
+  .title {
+    font-size: min(11vw, 24svh);
+  }
+}

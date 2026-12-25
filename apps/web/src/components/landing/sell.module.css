@@ -1,0 +1,256 @@
+/* What people put on their shelf. The stage holds still while the scroll takes
+   one kind of product after another past it. */
+.track {
+  --step: 80svh;
+
+  position: relative;
+  height: calc(100svh + 4 * var(--step));
+
+  /* The shelf goes on below the stage while a phone's address bar folds away. */
+  background: var(--violet-800);
+}
+
+.stage {
+  --board: 190px;
+  --tall: 40svh;
+  --size: min(40rem, 124vw, (100svh - var(--board) - 14.5rem) / 0.72);
+
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.walls,
+.walls > * {
+  position: absolute;
+  inset: 0;
+}
+
+.walls {
+  z-index: -3;
+}
+
+/* Everything after the first waits on the right, out of sight. */
+.walls > * + * {
+  transform: translateX(100%);
+}
+
+.board {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -2;
+  height: var(--board);
+  background: var(--violet-800);
+  border-top: 3px solid var(--violet-400);
+}
+
+.head {
+  position: absolute;
+  inset: 5.5rem 0 auto;
+  padding-inline: 1.25rem;
+  text-align: center;
+}
+
+/* Behind the product, and a second time in front of it with only some of the
+   letters, so the product is threaded through the word. */
+.strip {
+  position: absolute;
+  inset: 7rem 0 var(--board);
+  z-index: -1;
+  color: var(--tint-foreground);
+}
+
+.near {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.words {
+  display: flex;
+  align-items: start;
+  width: 500%;
+  height: 100%;
+}
+
+.words > * {
+  width: 20%;
+  font-size: min(var(--fit), var(--tall));
+  font-weight: 800;
+  font-feature-settings: "liga" 0;
+  line-height: 1;
+  text-align: center;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+/* The pictures have air around the product. Its feet are 82.8% of the way
+   down, so the rest hangs over the board and it stands on the shelf. */
+.product {
+  position: absolute;
+  bottom: calc(var(--board) - var(--size) * 0.172 + 8px);
+  left: calc(50% - var(--size) / 2);
+  width: var(--size);
+  aspect-ratio: 1;
+  touch-action: pan-y;
+}
+
+.product[data-live] {
+  cursor: grab;
+}
+
+.product[data-live]:active {
+  cursor: grabbing;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The live picture comes up over the still, which only then lets go, so
+   nothing dips or jumps in between. */
+.product[data-live] .photo {
+  visibility: hidden;
+  transition: visibility 0s 260ms;
+}
+
+.canvas {
+  position: absolute;
+  inset: -18%;
+  width: 136%;
+  height: 136%;
+  pointer-events: none;
+  animation: develop 240ms linear;
+}
+
+@keyframes develop {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Two things to each kind, floating nearer than everything else. */
+.extras,
+.extras > * {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.extras {
+  --side: 6vw;
+
+  bottom: var(--board);
+  z-index: 1;
+}
+
+.extras img {
+  position: absolute;
+  bottom: 5%;
+  left: -3%;
+  width: min(33vw, 22svh);
+  height: auto;
+  transform: translateX(calc(var(--out) * (-104% - var(--side))));
+}
+
+.extras img + img {
+  top: 36%;
+  right: -7%;
+  bottom: auto;
+  left: auto;
+  width: min(25vw, 16svh);
+  transform: translateX(calc(var(--out) * (104% + var(--side))));
+}
+
+.counter {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  height: var(--board);
+  padding-inline: 1.25rem;
+}
+
+/* All five labels are here to be read; the scroll slides them by. */
+.labels {
+  display: grid;
+  width: 100%;
+  max-width: 28rem;
+  overflow: clip;
+}
+
+.label {
+  grid-area: 1 / 1;
+}
+
+.kinds {
+  display: flex;
+  justify-content: center;
+}
+
+.kinds button {
+  padding-inline: 0.625rem;
+}
+
+@media (min-width: 1024px) {
+  .stage {
+    --board: clamp(136px, 18svh, 164px);
+    --tall: 74svh;
+    --size: min(56rem, 64vw, (100svh - var(--board) - 8.5rem) / 0.72);
+  }
+
+  .head {
+    inset-block-start: 5.75rem;
+  }
+
+  .strip {
+    inset-block-start: 6rem;
+  }
+
+  .words {
+    align-items: center;
+  }
+
+  .extras {
+    --side: max(4vw, calc((100vw - 88rem) / 2));
+  }
+
+  .extras img {
+    bottom: 1%;
+    left: max(3vw, calc((100vw - 88rem) / 2));
+    width: min(17vw, 29svh);
+  }
+
+  .extras img + img {
+    top: 15%;
+    right: max(4vw, calc((100vw - 88rem) / 2));
+    left: auto;
+    width: min(16vw, 28svh);
+  }
+
+  .counter {
+    flex-direction: row;
+    justify-content: space-between;
+    max-width: 80rem;
+    padding-inline: 2.5rem;
+    margin-inline: auto;
+  }
+
+  .kinds button {
+    padding-inline: 0.875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas {
+    animation: none;
+  }
+}

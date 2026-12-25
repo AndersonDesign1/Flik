@@ -1,0 +1,190 @@
+/* The headline is part of the display: letters as tall as the window allows,
+   standing on the shelf with the tools around them. */
+.hero {
+  --type: min(21vw, 14.5svh);
+
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  background:
+    radial-gradient(60% 70% at 32% 26%, var(--shelf-lit), transparent 75%),
+    var(--shelf);
+  isolation: isolate;
+}
+
+.set {
+  position: relative;
+  flex: 1;
+  align-content: end;
+  padding: calc(var(--nav) + 1svh) 1rem 0;
+}
+
+/* The last line's feet are on the shelf, so its box hangs below it. */
+.words {
+  max-width: 4.6em;
+  margin-bottom: -0.045em;
+  font-size: var(--type);
+  font-weight: 800;
+  font-feature-settings: "liga" 0;
+  line-height: 0.83;
+  letter-spacing: -0.035em;
+}
+
+.tools {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0;
+}
+
+.tool {
+  position: absolute;
+  bottom: 0;
+}
+
+.tool img,
+.phones img {
+  width: 100%;
+  height: auto;
+}
+
+.spray,
+.pencil {
+  display: none;
+}
+
+.camera {
+  right: 1vw;
+  bottom: -10px;
+  width: min(40vw, 22svh);
+}
+
+.zines {
+  right: 30vw;
+  display: none;
+}
+
+.phones {
+  position: absolute;
+  top: calc(var(--nav) - 1svh);
+  right: -7vw;
+  z-index: -1;
+  width: min(38vw, 24svh);
+  transform-origin: 50% 0;
+}
+
+/* ---- The front of the shelf ---- */
+
+.front {
+  position: relative;
+  z-index: -1;
+  background: var(--violet-800);
+  border-top: 3px solid var(--violet-400);
+}
+
+.board {
+  display: grid;
+  gap: 0.875rem;
+  padding: 1.25rem 1.25rem 0.75rem;
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .hero {
+    --type: min(21vw, 15svh);
+  }
+
+  .board {
+    padding: 2rem 2rem 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    --type: min(16.4vw, 29.5svh, 40.4svh - 5.1rem);
+    /* Room for the headline's three lines, however wide the window is. */
+    --edge: max(2rem, calc((100vw - max(84rem, var(--type) * 6.4)) / 2));
+  }
+
+  .set {
+    padding: calc(var(--nav) + 1svh) var(--edge) 0;
+  }
+
+  .words {
+    max-width: 6.35em;
+  }
+
+  .tool {
+    display: block;
+  }
+
+  .spray {
+    bottom: -14px;
+    left: calc(var(--edge) + var(--type) * 2.5);
+    width: min(13vw, 22svh);
+  }
+
+  .zines {
+    right: auto;
+    bottom: -18px;
+    left: calc(var(--edge) + var(--type) * 3.1);
+    width: min(20vw, 34svh);
+  }
+
+  .camera {
+    right: calc(var(--edge) + 5vw);
+    bottom: -20px;
+    width: min(23vw, 40svh);
+  }
+
+  .pencil {
+    right: calc(var(--edge) - 2vw);
+    bottom: -8px;
+    width: min(9vw, 15svh);
+  }
+
+  .phones {
+    top: calc(var(--nav) + 1svh);
+    right: calc(var(--edge) - 3.5vw);
+    z-index: auto;
+    width: min(16vw, 28svh);
+  }
+
+  .board {
+    grid-template-columns: minmax(0, 1fr) 28rem;
+    gap: 3rem;
+    align-items: center;
+    width: calc(100% - var(--edge) * 2);
+    padding: 1.375rem 0 1rem;
+    margin-inline: auto;
+  }
+
+  .board > p {
+    max-width: 32rem;
+  }
+}
+
+/* Set down one after the other as the page opens. Plain CSS, so it needs no
+   script and always ends with everything in place. */
+@media (prefers-reduced-motion: no-preference) {
+  .put {
+    animation: put 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .tool:nth-child(2) .put {
+    animation-delay: 80ms;
+  }
+
+  .tool:nth-child(3) .put {
+    animation-delay: 160ms;
+  }
+
+  .tool:nth-child(4) .put {
+    animation-delay: 240ms;
+  }
+}
+
+@keyframes put {
+  from {
+    opacity: 0;
+    transform: translateY(-40px) rotate(-6deg);
+  }
+}

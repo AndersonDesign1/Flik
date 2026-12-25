@@ -1,0 +1,414 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: each layout only styles its own parts */
+/* Four ways to build a store's front page. Sizes follow the box it's in (cqw),
+   not the window, so the same page works as a page and as a preview. */
+.store {
+  height: 100%;
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.store > div {
+  min-height: 100%;
+}
+
+.store img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.name {
+  font-size: calc(clamp(1.625rem, 6cqw, 3.75rem) * var(--fit, 1));
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.line {
+  margin-top: 0.4em;
+  font-size: clamp(0.875rem, 1.9cqw, 1.0625rem);
+  line-height: 1.4;
+}
+
+.action {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  width: fit-content;
+  height: clamp(2.5rem, 5.4cqw, 3rem);
+  padding-inline: clamp(1rem, 2.8cqw, 1.75rem);
+  font-size: clamp(0.875rem, 1.8cqw, 1rem);
+}
+
+/* ---- Shelf ---- */
+
+.shelf {
+  display: flex;
+  flex-direction: column;
+}
+
+.shelf header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  align-items: end;
+  justify-content: space-between;
+  padding: clamp(1rem, 4cqw, 2.25rem) clamp(1rem, 4.4cqw, 2.5rem) 0;
+}
+
+.shelf ul {
+  display: flex;
+  justify-content: center;
+  padding-top: clamp(0.5rem, 2cqw, 1.25rem);
+}
+
+.shelf li {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Their feet stand a little onto the board. */
+.shelf img {
+  position: relative;
+  z-index: 1;
+  width: min(86%, 19rem);
+  margin: auto auto -1.4%;
+}
+
+.shelf ul + ul img {
+  width: min(66%, 19rem);
+}
+
+.shelf li p {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(3.75rem, 7cqw, 4rem);
+  padding: 0.375rem 0.5rem;
+  font-size: clamp(0.8125rem, 1.9cqw, 1.0625rem);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+@container (min-width: 40rem) {
+  .shelf li p {
+    flex-direction: row;
+    gap: 0.75rem;
+  }
+}
+
+/* ---- Magazine ---- */
+
+.magazine {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(0.75rem, 2.4cqw, 1.5rem) clamp(1rem, 4.4cqw, 2.5rem) 0;
+}
+
+/* As wide as the page, whatever the name. */
+.masthead {
+  --one-line: calc(168cqw / var(--letters));
+
+  font-size: calc(min(var(--one-line), 21cqw) * var(--fit, 1));
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+
+.spread {
+  display: grid;
+  flex: 1;
+  gap: 1rem 3cqw;
+  margin-top: clamp(0.75rem, 2.4cqw, 1.5rem);
+}
+
+.cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 74cqw;
+  padding: 1.25rem 1.25rem 1rem;
+  overflow: hidden;
+}
+
+.cover p {
+  position: relative;
+  z-index: 1;
+  font-size: 1rem;
+}
+
+.cover img + p {
+  max-width: 6em;
+  margin-top: auto;
+  font-size: calc(clamp(1.75rem, 6.6cqw, 4rem) * var(--fit, 1));
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.cover p:last-child {
+  margin-top: 0.75rem;
+}
+
+/* Too big for its page, as cover stars are. */
+.cover img {
+  position: absolute;
+  top: -10%;
+  right: -10%;
+  width: 78%;
+}
+
+.contents {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.contents .line {
+  margin-top: 0;
+}
+
+.contents li {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+  gap: 0.875rem;
+  align-items: center;
+  padding-block: 0.5rem;
+  border-top-style: solid;
+  border-top-width: 1px;
+}
+
+.contents li span {
+  font-size: calc(clamp(1.0625rem, 2.7cqw, 1.5rem) * var(--fit, 1));
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+@container (min-width: 40rem) {
+  .spread {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+
+  .cover img {
+    top: -6%;
+    right: -14%;
+    width: 96%;
+  }
+
+  .cover {
+    min-height: 54cqw;
+    padding: 2.25rem 2.25rem 2rem;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .contents li {
+    grid-template-columns: 4.25rem minmax(0, 1fr) auto;
+    padding-block: 0.75rem;
+  }
+}
+
+/* ---- Tabletop ---- */
+
+.tabletop {
+  position: relative;
+  padding: 1rem;
+}
+
+.sign {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 1.25rem 1.5rem 1.5rem;
+  margin-inline: auto;
+  text-align: center;
+  border-radius: 2rem;
+  rotate: -2deg;
+}
+
+.sign .action {
+  margin-top: 1rem;
+}
+
+.tabletop ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.tabletop li {
+  position: relative;
+}
+
+.tabletop li p {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.35rem 0.8rem;
+  font-size: clamp(0.75rem, 1.7cqw, 1rem);
+  font-weight: 700;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+.tabletop li:nth-child(odd) img {
+  rotate: -9deg;
+}
+
+.tabletop li:nth-child(even) img {
+  rotate: 8deg;
+}
+
+@container (min-width: 40rem) {
+  .tabletop {
+    min-height: 76cqw;
+  }
+
+  .sign {
+    position: absolute;
+    top: 25cqw;
+    left: 50%;
+    padding: 1.75rem 2.25rem 2rem;
+    translate: -50% 0;
+  }
+
+  .tabletop ul {
+    display: block;
+    margin: 0;
+  }
+
+  .tabletop li {
+    position: absolute;
+  }
+
+  .tabletop li:nth-child(1) {
+    top: 0;
+    left: 1%;
+    width: 37%;
+  }
+
+  .tabletop li:nth-child(2) {
+    top: -1cqw;
+    left: 39%;
+    width: 25%;
+  }
+
+  .tabletop li:nth-child(3) {
+    top: 2cqw;
+    right: 2%;
+    width: 31%;
+  }
+
+  .tabletop li:nth-child(4) {
+    top: 40cqw;
+    left: 5%;
+    width: 28%;
+  }
+
+  .tabletop li:nth-child(5) {
+    top: 37cqw;
+    right: 3%;
+    width: 35%;
+  }
+}
+
+/* ---- Index ---- */
+
+.index {
+  display: flex;
+  flex-direction: column;
+  padding: 0 clamp(1rem, 4.4cqw, 2.5rem);
+}
+
+.index header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  padding-block: clamp(0.875rem, 2.6cqw, 1.5rem);
+  border-bottom-style: solid;
+  border-bottom-width: 1px;
+}
+
+.index h3 {
+  font-size: clamp(1rem, 2.2cqw, 1.25rem);
+  font-weight: 700;
+}
+
+.index header p {
+  font-size: clamp(0.8125rem, 1.7cqw, 0.9375rem);
+}
+
+.index header .action {
+  margin-inline-start: auto;
+}
+
+.index ul {
+  position: relative;
+}
+
+.index li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 1rem;
+  align-items: baseline;
+  padding-block: clamp(0.75rem, 1.9cqw, 1.25rem);
+  border-bottom-style: solid;
+  border-bottom-width: 1px;
+}
+
+.entry {
+  font-size: calc(clamp(1.375rem, 6cqw, 3.5rem) * var(--fit, 1));
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.kind {
+  grid-row: 2;
+  font-size: 0.875rem;
+}
+
+.index img {
+  display: none;
+}
+
+@container (min-width: 40rem) {
+  .index li {
+    padding-inline-end: 31cqw;
+  }
+
+  .kind {
+    font-size: 1rem;
+  }
+
+  .index img {
+    position: absolute;
+    top: 2.4cqw;
+    right: 0;
+    display: block;
+    width: 27cqw;
+    opacity: 0;
+    transition: opacity 150ms ease-out;
+  }
+
+  .index li:hover img,
+  .index ul:not(:has(li:hover)) li:first-child img {
+    opacity: 1;
+  }
+}

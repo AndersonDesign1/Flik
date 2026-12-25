@@ -79,7 +79,8 @@ Status as of December 2026. Flik is a showcase project: accounts, roles, stores 
 
 ### 9. Themes and branding [on site]
 
-- **On the site:** "Your logo, colours and themes" (Pro) and "No Flik branding" (Business).
+- **On the site:** "Your logo, colours and themes" (every plan) and "No Flik branding" (Business).
+- **Layouts:** `/your-store` lets anyone try four layouts (`StoreLayout`), and says every plan has them. No real store saves a theme or a layout yet, so this comes first. The page marks the AI layout helper as planned.
 - **Build:** store-level logo, accent colour and layout choice saved in `stores`, applied with CSS variables from the design system. A "Made with Flik" badge that Business can hide.
 
 ### 10. Physical products [on site]

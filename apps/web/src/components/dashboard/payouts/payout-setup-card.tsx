@@ -91,8 +91,10 @@ export function PayoutSetupCard() {
     return (
       <Card className="flex flex-col gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
-          <p className="text-foreground font-medium">Open a store first</p>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-foreground font-medium text-pretty">
+            Open a store first
+          </p>
+          <p className="text-muted-foreground text-sm text-pretty">
             Payouts need a store to pay into.
           </p>
         </div>
@@ -121,7 +123,7 @@ export function PayoutSetupCard() {
           className="text-body-sm flex items-center gap-2"
           role="status"
         >
-          <CheckCircle aria-hidden className="text-success size-5" />
+          <CheckCircle aria-hidden className="text-success size-5 shrink-0" />
           {copy.title}
         </p>
         <Button
@@ -158,7 +160,7 @@ export function PayoutSetupCard() {
           <p className="text-foreground font-medium">{copy.title}</p>
           <p className="text-muted-foreground text-sm">{copy.body}</p>
           {justAddedBank ? (
-            <p className="text-muted-foreground text-sm">
+            <p className="text-muted-foreground text-sm text-pretty">
               Back from Bachs? We’re checking your bank details. This page
               updates on its own.
             </p>

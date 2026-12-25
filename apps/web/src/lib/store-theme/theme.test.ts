@@ -12,6 +12,7 @@ import {
   STORE_BUTTON_STYLES,
   STORE_CORNERS,
   STORE_FONT_PAIRINGS,
+  STORE_LAYOUTS,
   storeThemeCss,
   storeThemeScope,
 } from "./theme";
@@ -197,9 +198,19 @@ describe("resolveStoreTheme", () => {
         base: "neon" as never,
         corners: undefined,
         fonts: "comic" as never,
+        layout: "spiral" as never,
       })
     ).toEqual(DEFAULT_STORE_THEME);
     expect(normalizeStoreTheme(null)).toEqual(DEFAULT_STORE_THEME);
+  });
+
+  test("keeps a layout, and it never changes a colour", () => {
+    for (const layout of STORE_LAYOUTS) {
+      expect(normalizeStoreTheme({ layout }).layout).toBe(layout);
+      expect(resolveStoreTheme({ layout }).vars).toEqual(
+        resolveStoreTheme(DEFAULT_STORE_THEME).vars
+      );
+    }
   });
 
   test("is pure", () => {

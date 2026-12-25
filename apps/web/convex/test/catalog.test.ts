@@ -125,3 +125,79 @@ describe("listCatalog", () => {
     expect(other.products[0]?.category).toBe("other");
   });
 });
+
+describe("listCatalog search", () => {
+  const names = async (search: string, category?: string) => {
+    const catalog = await t.query(api.products.listCatalog, {
+      category,
+      search,
+    });
+    return catalog.products.map((product) => product.name);
+  };
+
+  test("matches product names, whatever their case", async () => {
+    expect(await names("  FIGMA ")).toEqual(["Figma course"]);
+  });
+
+  test("needs every word, across name and category", async () => {
+    expect(await names("course figma")).toEqual(["Figma course"]);
+    expect(await names("figma templates")).toEqual([]);
+  });
+
+  test("matches store names and tags", async () => {
+    await addStore("active", [
+      { category: "design", name: "Brush set", sales: 1 },
+    ]);
+    await t.run(async (ctx) => {
+      const product = await ctx.db
+        .query("products")
+        .withIndex("by_slug", (q) => q.eq("slug", "brush-set"))
+        .unique();
+      if (product) {
+        await ctx.db.patch(product._id, { tags: ["watercolour"] });
+      }
+    });
+    expect(await names("watercolour")).toEqual(["Brush set"]);
+    // The department's name as buyers read it, not only how it's stored.
+    expect(await names("Design assets")).toEqual(["Brush set"]);
+    expect(await names("store")).toHaveLength(4);
+  });
+
+  test("narrows by category and keeps the counts whole", async () => {
+    expect(await names("store", "courses")).toEqual(["Figma course"]);
+    const catalog = await t.query(api.products.listCatalog, {
+      search: "nothing like this",
+    });
+    expect(catalog.products).toEqual([]);
+    expect(catalog.counts).toEqual({ courses: 1, templates: 2 });
+  });
+
+  test("treats blank text as no search", async () => {
+    expect(await names("   ")).toHaveLength(3);
+  });
+
+  test("never finds drafts, closed stores or demo rows", async () => {
+    await t.run(async (ctx) => {
+      const planner = await ctx.db
+        .query("products")
+        .withIndex("by_slug", (q) => q.eq("slug", "planner"))
+        .unique();
+      if (!planner) {
+        throw new Error("Missing product");
+      }
+      const { _creationTime, _id, ...copy } = planner;
+      await ctx.db.insert("products", {
+        ...copy,
+        name: "Draft planner",
+        status: "draft",
+      });
+      await ctx.db.insert("products", {
+        ...copy,
+        name: "Demo planner",
+        realm: "demo",
+      });
+    });
+    expect(await names("planner")).toEqual(["Planner"]);
+    expect(await names("hidden")).toEqual([]);
+  });
+});

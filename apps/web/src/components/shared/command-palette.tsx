@@ -11,6 +11,7 @@ import { Command } from "cmdk";
 import { useQuery } from "convex/react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { PaletteGroup, PaletteItem } from "@/components/shared/palette-items";
 import type { WorkspaceNavGroup } from "@/components/shared/workspace-nav";
 import {
   ADMIN_NAV,
@@ -93,13 +94,11 @@ export function CommandPalette({ searchRole }: CommandPaletteProps) {
         aria-keyshortcuts="Meta+K Control+K"
         onClick={() => setOpen(true)}
         size="compact"
-        variant="outline"
+        variant="field"
       >
         <Search aria-hidden className="size-4" />
         <span className="sr-only sm:not-sr-only">Search</span>
-        <kbd className="text-muted-foreground hidden font-sans md:inline">
-          ⌘K
-        </kbd>
+        <kbd className="hidden ps-16 font-sans lg:inline">⌘K</kbd>
       </Button>
 
       <Dialog onOpenChange={setOpen} open={open}>
@@ -153,45 +152,5 @@ export function CommandPalette({ searchRole }: CommandPaletteProps) {
         </DialogContent>
       </Dialog>
     </>
-  );
-}
-
-function PaletteGroup({
-  children,
-  heading,
-}: {
-  children: React.ReactNode;
-  heading: string;
-}) {
-  return (
-    <Command.Group
-      className="text-muted-foreground [&_[cmdk-group-heading]]:text-caption [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5"
-      heading={heading}
-    >
-      {children}
-    </Command.Group>
-  );
-}
-
-function PaletteItem({
-  icon: Icon,
-  label,
-  onSelect,
-  value,
-}: {
-  icon: PhosphorIcon;
-  label: string;
-  onSelect: () => void;
-  value: string;
-}) {
-  return (
-    <Command.Item
-      className="text-foreground data-[selected=true]:bg-muted flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-2 text-sm outline-none select-none"
-      onSelect={onSelect}
-      value={value}
-    >
-      <Icon aria-hidden className="text-muted-foreground size-4" />
-      {label}
-    </Command.Item>
   );
 }

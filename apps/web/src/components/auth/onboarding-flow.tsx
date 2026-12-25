@@ -20,6 +20,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { FlikLoader } from "@/components/brand/flik-loader";
+import { ShopStreet } from "@/components/sell/shop-street";
 import { FocusedLayout } from "@/components/shared/focused-layout";
 import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Button } from "@/components/ui/button";
@@ -219,100 +220,102 @@ export function OnboardingFlow() {
       exitLabel="Leave setup"
       step={{ current: currentStep + 1, total: totalSteps }}
     >
-      <form
-        className="bg-card border-border flex flex-col gap-6 rounded-xl border p-6 shadow-xs sm:p-8"
-        onSubmit={(event) => {
-          event.preventDefault();
-          handleContinue();
-        }}
-      >
-        <AnimatePresence initial={false} mode="wait">
-          <motion.div
-            animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col gap-6"
-            exit={{ opacity: 0, y: -shift }}
-            initial={{ opacity: 0, y: shift }}
-            key={currentStep}
-            transition={{ duration: DURATION.normal, ease: EASING.outQuart }}
-          >
-            <div className="flex flex-col gap-1">
-              <h1
-                className="text-title-1 text-foreground text-balance"
-                id={`step-${currentStep}-title`}
+      <ShopStreet open={currentStep * 0.05}>
+        <form
+          className="flex flex-col gap-8"
+          onSubmit={(event) => {
+            event.preventDefault();
+            handleContinue();
+          }}
+        >
+          <AnimatePresence initial={false} mode="wait">
+            <motion.div
+              animate={{ opacity: 1, y: 0 }}
+              className="flex flex-col gap-6"
+              exit={{ opacity: 0, y: -shift }}
+              initial={{ opacity: 0, y: shift }}
+              key={currentStep}
+              transition={{ duration: DURATION.normal, ease: EASING.outQuart }}
+            >
+              <div className="flex flex-col gap-2">
+                <h1
+                  className="font-display text-display-md lg:text-display-lg text-balance"
+                  id={`step-${currentStep}-title`}
+                >
+                  {currentStepData.title}
+                </h1>
+                <p className="text-body text-muted-foreground text-pretty">
+                  {currentStepData.subtitle}
+                </p>
+              </div>
+
+              <OptionGroup
+                labelledBy={`step-${currentStep}-title`}
+                multiSelect={isMultiSelect}
               >
-                {currentStepData.title}
-              </h1>
-              <p className="text-muted-foreground text-body-sm text-pretty">
-                {currentStepData.subtitle}
-              </p>
-            </div>
+                {currentStepData.options.map((option) => (
+                  <OptionCard
+                    key={option.id}
+                    multiSelect={isMultiSelect}
+                    name={`step-${currentStep}`}
+                    onSelect={() => handleSelect(option.id)}
+                    option={option}
+                    selected={isSelected(option.id)}
+                  />
+                ))}
+              </OptionGroup>
+            </motion.div>
+          </AnimatePresence>
 
-            <OptionGroup
-              labelledBy={`step-${currentStep}-title`}
-              multiSelect={isMultiSelect}
-            >
-              {currentStepData.options.map((option) => (
-                <OptionCard
-                  key={option.id}
-                  multiSelect={isMultiSelect}
-                  name={`step-${currentStep}`}
-                  onSelect={() => handleSelect(option.id)}
-                  option={option}
-                  selected={isSelected(option.id)}
-                />
-              ))}
-            </OptionGroup>
-          </motion.div>
-        </AnimatePresence>
-
-        <div className="flex items-center justify-between gap-3">
-          {currentStep > 0 ? (
-            <Button
-              className="h-11 sm:h-9"
-              disabled={isSaving}
-              onClick={handleBack}
-              type="button"
-              variant="ghost"
-            >
-              Back
-            </Button>
-          ) : (
-            <Button
-              className="h-11 sm:h-9"
-              disabled={isSaving}
-              onClick={handleSkip}
-              type="button"
-              variant="ghost"
-            >
-              Skip for now
-            </Button>
-          )}
-          <Button
-            aria-busy={isSaving}
-            className="h-11 sm:h-9"
-            disabled={!canContinue}
-            type="submit"
-          >
-            Continue
-            {isSaving ? (
-              <Spinner
-                aria-hidden
-                className="size-4 animate-spin motion-reduce:animate-none"
-              />
+          <div className="flex items-center justify-between gap-3">
+            {currentStep > 0 ? (
+              <Button
+                disabled={isSaving}
+                onClick={handleBack}
+                size="lg"
+                type="button"
+                variant="ghost"
+              >
+                Back
+              </Button>
             ) : (
-              <AnimatedIcon
-                aria-hidden
-                className="size-4"
-                icon={ArrowRight}
-                movement="nudge"
-              />
+              <Button
+                disabled={isSaving}
+                onClick={handleSkip}
+                size="lg"
+                type="button"
+                variant="ghost"
+              >
+                Skip for now
+              </Button>
             )}
-          </Button>
-          <span aria-live="polite" className="sr-only">
-            {isSaving ? "Saving your answers" : ""}
-          </span>
-        </div>
-      </form>
+            <Button
+              aria-busy={isSaving}
+              disabled={!canContinue}
+              size="lg"
+              type="submit"
+            >
+              Continue
+              {isSaving ? (
+                <Spinner
+                  aria-hidden
+                  className="size-4 animate-spin motion-reduce:animate-none"
+                />
+              ) : (
+                <AnimatedIcon
+                  aria-hidden
+                  className="size-4"
+                  icon={ArrowRight}
+                  movement="nudge"
+                />
+              )}
+            </Button>
+            <span aria-live="polite" className="sr-only">
+              {isSaving ? "Saving your answers" : ""}
+            </span>
+          </div>
+        </form>
+      </ShopStreet>
     </FocusedLayout>
   );
 }

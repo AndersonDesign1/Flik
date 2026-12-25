@@ -66,7 +66,7 @@ function AccordionTrigger({
     <AccordionPrimitive.Header className="flex">
       <AccordionPrimitive.Trigger
         className={cn(
-          "focus-visible:border-ring focus-visible:ring-ring/50 group/accordion-trigger flex flex-1 items-start justify-between gap-4 rounded-md py-4 text-left text-sm font-medium transition-all outline-none hover:underline focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50",
+          "focus-visible:border-ring focus-visible:ring-ring/50 group/accordion-trigger flex flex-1 items-start justify-between gap-4 rounded-md py-4 text-start text-sm font-medium transition-[color,border-color,box-shadow] outline-none hover:underline focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50",
           className
         )}
         data-slot="accordion-trigger"
@@ -85,12 +85,16 @@ function AccordionContent({
   ...props
 }: AccordionPrimitive.Panel.Props) {
   return (
+    // One row that opens and closes, so what's below glides instead of jumping,
+    // and one answer closes just as the next one opens.
     <AccordionPrimitive.Panel
-      className="text-sm transition-[opacity,translate] duration-200 ease-out data-ending-style:-translate-y-1 data-ending-style:opacity-0 data-starting-style:-translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none"
+      className="grid grid-rows-[1fr] text-sm transition-[grid-template-rows,opacity] duration-300 ease-out data-ending-style:grid-rows-[0fr] data-ending-style:opacity-0 data-starting-style:grid-rows-[0fr] data-starting-style:opacity-0 motion-reduce:transition-none"
       data-slot="accordion-content"
       {...props}
     >
-      <div className={cn("pt-0 pb-4", className)}>{children}</div>
+      <div className="min-h-0 overflow-hidden">
+        <div className={cn("pt-0 pb-4", className)}>{children}</div>
+      </div>
     </AccordionPrimitive.Panel>
   );
 }

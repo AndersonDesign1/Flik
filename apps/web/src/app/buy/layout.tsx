@@ -4,6 +4,8 @@ import { DashboardShell } from "@/components/shared/dashboard-shell";
 import { fetchAuthQuery, isAuthenticated } from "@/lib/auth-server";
 import { api } from "../../../convex/_generated/api";
 
+const BUY_GROUNDS = { "/buy": "blue" } as const;
+
 const BUY_TITLES = {
   "/buy": "Overview",
   "/buy/purchases": "Purchases",
@@ -31,6 +33,7 @@ export default async function AccountLayout({
 
   return (
     <DashboardShell
+      grounds={BUY_GROUNDS}
       pageTitles={BUY_TITLES}
       searchRole="user"
       sidebar={<AccountSidebar />}

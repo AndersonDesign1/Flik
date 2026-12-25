@@ -27,7 +27,7 @@ export function ImpersonationBanner() {
 
       if (result.error) {
         toast.error(
-          result.error.message || "We couldn't stop impersonating. Try again."
+          result.error.message || "We couldn’t stop impersonating. Try again."
         );
         return;
       }

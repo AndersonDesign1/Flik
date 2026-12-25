@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { slugify, validateStore } from "./start-store-form";
+import { slugify } from "@/lib/slugify";
+import { validateStore } from "./start-store-form";
 
 describe("slugify", () => {
   test("turns a name into a web address", () => {

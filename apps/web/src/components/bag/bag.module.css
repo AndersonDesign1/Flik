@@ -1,0 +1,191 @@
+/* The bag on one side, what's in it on the other. */
+.page {
+  --nav: 4.5rem;
+
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: max(100svh, 34rem);
+  margin-top: -4rem;
+}
+
+.place {
+  position: relative;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  height: 21rem;
+  padding-top: var(--nav);
+  overflow: clip;
+}
+
+.side {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  justify-content: center;
+  padding: 2rem 1rem 3rem;
+  border-radius: 1.75rem 1.75rem 0 0;
+}
+
+.bag {
+  position: relative;
+  width: 9rem;
+  margin-bottom: 1.25rem;
+}
+
+.bag img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The front covers whatever stands in the bag. */
+.front {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.goods {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.goods li {
+  position: absolute;
+  bottom: 60%;
+  width: 46%;
+  transition: transform 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* They lean on each other, the last one at the back. */
+.goods li:nth-child(1) {
+  left: 10%;
+  z-index: 3;
+  transform: rotate(-7deg);
+}
+
+.goods li:nth-child(2) {
+  bottom: 64%;
+  left: 44%;
+  z-index: 2;
+  transform: rotate(8deg);
+}
+
+.goods li:nth-child(3) {
+  bottom: 71%;
+  left: 27%;
+  z-index: 1;
+  transform: rotate(2deg);
+}
+
+/* The moth lives in empty bags. */
+.moth {
+  position: absolute;
+  bottom: 80%;
+  left: 72%;
+  width: 30%;
+}
+
+/* A smaller bag, so the balloon has room above it. */
+.bag.lifted {
+  width: 6rem;
+}
+
+.balloon {
+  position: absolute;
+  bottom: 58%;
+  left: 34%;
+  z-index: 0;
+  width: 58%;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  padding-block: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .page {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1.1fr) minmax(28rem, 1fr);
+  }
+
+  .place {
+    height: auto;
+  }
+
+  .bag {
+    position: sticky;
+    bottom: 5svh;
+    width: min(27vw, 50svh);
+    margin: 0 0 5svh;
+  }
+
+  .bag.lifted {
+    width: min(18vw, 31svh);
+  }
+
+  .side {
+    padding: calc(var(--nav) + 2rem) clamp(2.5rem, 5vw, 5rem) 3rem;
+    border-radius: 1.75rem 0 0 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .goods li {
+    animation: drop 0.55s cubic-bezier(0.25, 1, 0.5, 1) backwards;
+  }
+
+  .goods li:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  .goods li:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+
+  .moth {
+    animation: flutter 1.4s cubic-bezier(0.25, 1, 0.5, 1) backwards;
+  }
+
+  .lifted {
+    animation: lift 1.6s cubic-bezier(0.25, 1, 0.5, 1) both;
+  }
+}
+
+.lifted {
+  transform: translateY(-9%) rotate(-3deg);
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-70%) rotate(0deg);
+  }
+}
+
+@keyframes flutter {
+  from {
+    opacity: 0;
+    transform: translate(-90%, 150%) rotate(-30deg);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translate(30%, -25%) rotate(12deg);
+  }
+}
+
+@keyframes lift {
+  from {
+    transform: none;
+  }
+}

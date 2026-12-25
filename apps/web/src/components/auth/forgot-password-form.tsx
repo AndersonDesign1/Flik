@@ -1,18 +1,17 @@
 "use client";
 
 import { ArrowLeftIcon as ArrowLeft } from "@phosphor-icons/react/ssr";
-import { REGEXP_ONLY_DIGITS } from "input-otp";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import {
+  CodeField,
+  FormHead,
+  SubmitButton,
+} from "@/components/auth/form-parts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 
@@ -21,7 +20,7 @@ type Step = "email" | "otp" | "password";
 // Keep the pre-OTP error generic so a provider error (e.g. "user not found")
 // can't be used to probe whether an account exists.
 const GENERIC_SEND_CODE_ERROR =
-  "We couldn't send a code. Try again in a moment.";
+  "We couldn’t send a code. Try again in a moment.";
 
 export function ForgotPasswordForm() {
   const router = useRouter();
@@ -47,10 +46,10 @@ export function ForgotPasswordForm() {
         return;
       }
 
-      toast.success("If an account exists, we've sent a code");
+      toast.success("If an account exists, we’ve sent a code");
       setStep("otp");
     } catch {
-      toast.error("We couldn't send a code. Try again in a moment.");
+      toast.error("We couldn’t send a code. Try again in a moment.");
     } finally {
       setIsLoading(false);
     }
@@ -79,10 +78,10 @@ export function ForgotPasswordForm() {
         return;
       }
 
-      toast.success("If an account exists, we've sent a new code");
+      toast.success("If an account exists, we’ve sent a new code");
       setOtp("");
     } catch {
-      toast.error("We couldn't send a new code. Try again in a moment.");
+      toast.error("We couldn’t send a new code. Try again in a moment.");
     } finally {
       setIsLoading(false);
     }
@@ -92,7 +91,7 @@ export function ForgotPasswordForm() {
     e.preventDefault();
 
     if (password !== confirmPassword) {
-      toast.error("Passwords don't match");
+      toast.error("Passwords don’t match");
       return;
     }
 
@@ -113,7 +112,7 @@ export function ForgotPasswordForm() {
       if (result.error) {
         toast.error(
           result.error.message ??
-            "We couldn't reset your password. Try again in a moment."
+            "We couldn’t reset your password. Try again in a moment."
         );
         return;
       }
@@ -121,7 +120,7 @@ export function ForgotPasswordForm() {
       toast.success("Password reset");
       router.push("/login");
     } catch {
-      toast.error("We couldn't reset your password. Try again in a moment.");
+      toast.error("We couldn’t reset your password. Try again in a moment.");
     } finally {
       setIsLoading(false);
     }
@@ -131,21 +130,15 @@ export function ForgotPasswordForm() {
   if (step === "email") {
     return (
       <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-1 text-center">
-          <h1 className="text-foreground text-title-1 text-balance">
-            Forgot password?
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            We'll email you a 6-digit code.
-          </p>
-        </div>
+        <FormHead title="Forgot password?">
+          We’ll email you a 6-digit code.
+        </FormHead>
 
         <form className="flex flex-col gap-4" onSubmit={handleSendOTP}>
           <div className="flex flex-col gap-2">
             <Label htmlFor="email">Email</Label>
             <Input
               autoComplete="email"
-              className="h-11"
               id="email"
               name="email"
               onChange={(e) => setEmail(e.target.value)}
@@ -157,29 +150,17 @@ export function ForgotPasswordForm() {
             />
           </div>
 
-          <Button
-            className="bg-primary hover:bg-primary-hover text-primary-foreground h-11 w-full shadow-sm"
-            disabled={isLoading}
-            type="submit"
-          >
-            {isLoading ? (
-              <div className="flex items-center gap-2">
-                <span className="size-4 animate-spin rounded-full border-2 border-current/20 border-t-current" />
-                Sending…
-              </div>
-            ) : (
-              "Send code"
-            )}
-          </Button>
+          <SubmitButton busy="Sending…" isBusy={isLoading}>
+            Send code
+          </SubmitButton>
         </form>
 
-        <Link
-          className="text-muted-foreground hover:text-foreground flex items-center justify-center gap-2 text-sm font-medium"
-          href="/login"
-        >
-          <ArrowLeft className="size-4" />
-          Back to log in
-        </Link>
+        <Button asChild className="-ms-4 self-start" variant="ghost">
+          <Link href="/login">
+            <ArrowLeft />
+            Back to log in
+          </Link>
+        </Button>
       </div>
     );
   }
@@ -187,94 +168,60 @@ export function ForgotPasswordForm() {
   // Step 2: OTP input
   if (step === "otp") {
     return (
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-1 text-center">
-          <h1 className="text-foreground text-title-1 text-balance">
-            Enter your code
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            We've sent a 6-digit code to
-            <br />
-            <span className="text-foreground font-medium">{email}</span>
-          </p>
-        </div>
+      <div className="flex flex-col gap-6" data-found>
+        <FormHead title="Enter your code">
+          We’ve sent a 6-digit code to{" "}
+          <span className="text-foreground font-medium">{email}</span>
+        </FormHead>
 
         <form className="flex flex-col gap-6" onSubmit={handleVerifyOTP}>
-          <div className="flex justify-center">
-            <InputOTP
-              disabled={isLoading}
-              maxLength={6}
-              onChange={(val) => setOtp(val)}
-              pattern={REGEXP_ONLY_DIGITS}
-              value={otp}
-            >
-              <InputOTPGroup>
-                <InputOTPSlot className="size-12 text-lg" index={0} />
-                <InputOTPSlot className="size-12 text-lg" index={1} />
-                <InputOTPSlot className="size-12 text-lg" index={2} />
-                <InputOTPSlot className="size-12 text-lg" index={3} />
-                <InputOTPSlot className="size-12 text-lg" index={4} />
-                <InputOTPSlot className="size-12 text-lg" index={5} />
-              </InputOTPGroup>
-            </InputOTP>
-          </div>
+          <CodeField disabled={isLoading} onChange={setOtp} value={otp} />
 
-          <Button
-            className="bg-primary hover:bg-primary-hover text-primary-foreground h-11 w-full shadow-sm"
-            disabled={otp.length !== 6 || isLoading}
-            type="submit"
+          <SubmitButton
+            busy="Verifying…"
+            disabled={otp.length !== 6}
+            isBusy={isLoading}
           >
-            {isLoading ? (
-              <div className="flex items-center gap-2">
-                <span className="size-4 animate-spin rounded-full border-2 border-current/20 border-t-current" />
-                Verifying…
-              </div>
-            ) : (
-              "Continue"
-            )}
-          </Button>
+            Continue
+          </SubmitButton>
         </form>
 
         <Button
-          className="h-11 w-full"
+          className="w-full"
           disabled={isLoading}
           onClick={handleResendOTP}
+          size="lg"
           type="button"
           variant="outline"
         >
           Resend code
         </Button>
 
-        <button
-          className="text-muted-foreground hover:text-foreground text-center text-sm font-medium"
+        <Button
+          className="self-start"
           onClick={() => setStep("email")}
           type="button"
+          variant="ghost"
         >
-          <ArrowLeft className="mr-1 inline size-4" />
+          <ArrowLeft />
           Back
-        </button>
+        </Button>
       </div>
     );
   }
 
   // Step 3: New password
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1 text-center">
-        <h1 className="text-foreground text-title-1 text-balance">
-          Set new password
-        </h1>
-        <p className="text-muted-foreground text-sm">
-          Your new password must be at least 8 characters.
-        </p>
-      </div>
+    <div className="flex flex-col gap-6" data-found>
+      <FormHead title="Set new password">
+        Your new password must be at least 8 characters.
+      </FormHead>
 
       <form className="flex flex-col gap-4" onSubmit={handleResetPassword}>
         <div className="flex flex-col gap-2">
           <Label htmlFor="password">New password</Label>
           <Input
             autoComplete="new-password"
-            className="h-11"
             id="password"
             name="password"
             onChange={(e) => setPassword(e.target.value)}
@@ -289,7 +236,6 @@ export function ForgotPasswordForm() {
           <Label htmlFor="confirmPassword">Confirm password</Label>
           <Input
             autoComplete="new-password"
-            className="h-11"
             id="confirmPassword"
             name="confirmPassword"
             onChange={(e) => setConfirmPassword(e.target.value)}
@@ -300,30 +246,20 @@ export function ForgotPasswordForm() {
           />
         </div>
 
-        <Button
-          className="bg-primary hover:bg-primary-hover text-primary-foreground h-11 w-full shadow-sm"
-          disabled={isLoading}
-          type="submit"
-        >
-          {isLoading ? (
-            <div className="flex items-center gap-2">
-              <span className="size-4 animate-spin rounded-full border-2 border-current/20 border-t-current" />
-              Resetting…
-            </div>
-          ) : (
-            "Reset password"
-          )}
-        </Button>
+        <SubmitButton busy="Resetting…" isBusy={isLoading}>
+          Reset password
+        </SubmitButton>
       </form>
 
-      <button
-        className="text-muted-foreground hover:text-foreground text-center text-sm font-medium"
+      <Button
+        className="self-start"
         onClick={() => setStep("otp")}
         type="button"
+        variant="ghost"
       >
-        <ArrowLeft className="mr-1 inline size-4" />
+        <ArrowLeft />
         Back
-      </button>
+      </Button>
     </div>
   );
 }

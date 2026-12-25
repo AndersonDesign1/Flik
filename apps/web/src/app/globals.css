@@ -98,16 +98,36 @@
   --chart-3: #0e8a7d;
   --chart-4: #c27c0e;
   --chart-5: var(--violet-300);
-  --sidebar: var(--gray-50);
-  --sidebar-foreground: var(--gray-700);
+  /* The coloured top of each dashboard page. Deep in dark, so it doesn't glare. */
+  --ground-pink: var(--tint-pink);
+  --ground-peach: var(--tint-peach);
+  --ground-blue: var(--tint-blue);
+  --ground-sun: var(--tint-sun);
+  --ground-sand: var(--tint-sand);
+  --ground-foreground: var(--gray-900);
+  --sidebar: var(--tint-violet);
+  --sidebar-foreground: var(--gray-900);
   --sidebar-primary: var(--violet-600);
   --sidebar-primary-foreground: var(--gray-0);
-  --sidebar-accent: var(--gray-0);
-  --sidebar-accent-foreground: var(--gray-900);
-  --sidebar-border: var(--gray-150);
+  --sidebar-accent: var(--violet-600);
+  --sidebar-accent-foreground: var(--gray-0);
+  --sidebar-border: var(--violet-300);
   --sidebar-ring: var(--violet-600);
   --glow-1: var(--violet-300);
   --glow-2: var(--violet-100);
+  /* The shop shelf on the home page. Fixed, so products sit on the same colours in both themes. */
+  --shelf: #6d28d9;
+  --shelf-lit: #8150ea;
+  --shelf-edge: #5b21b6;
+  --shelf-foreground: #ffffff;
+  --shelf-muted: #ebe4ff;
+  --tint-violet: #d8cbff;
+  --tint-peach: #ffd2b0;
+  --tint-pink: #f9bcd9;
+  --tint-blue: #bdd0ff;
+  --tint-sand: #e9d2b4;
+  --tint-sun: #ffcf47;
+  --tint-foreground: #191918;
   --band: var(--gray-950);
   --band-foreground: var(--gray-50);
   --band-muted: var(--gray-400);
@@ -277,13 +297,19 @@
   --chart-3: #3cc7b4;
   --chart-4: #f0b54a;
   --chart-5: var(--violet-600);
-  --sidebar: var(--gray-950);
-  --sidebar-foreground: var(--gray-400);
+  --ground-pink: #4a1a35;
+  --ground-peach: #4d2a12;
+  --ground-blue: #1c2c5c;
+  --ground-sun: #4a3700;
+  --ground-sand: #3d301d;
+  --ground-foreground: var(--gray-50);
+  --sidebar: var(--violet-950);
+  --sidebar-foreground: var(--violet-100);
   --sidebar-primary: var(--violet-300);
   --sidebar-primary-foreground: var(--violet-900);
-  --sidebar-accent: var(--gray-850);
-  --sidebar-accent-foreground: var(--gray-50);
-  --sidebar-border: var(--gray-800);
+  --sidebar-accent: var(--violet-600);
+  --sidebar-accent-foreground: var(--gray-0);
+  --sidebar-border: var(--violet-800);
   --sidebar-ring: var(--violet-300);
   --glow-1: var(--violet-600);
   --glow-2: var(--violet-900);
@@ -416,6 +442,24 @@
 }
 
 @theme inline {
+  --color-shelf: var(--shelf);
+  --color-shelf-lit: var(--shelf-lit);
+  --color-shelf-edge: var(--shelf-edge);
+  --color-shelf-foreground: var(--shelf-foreground);
+  --color-shelf-muted: var(--shelf-muted);
+  --color-tint-violet: var(--tint-violet);
+  --color-tint-peach: var(--tint-peach);
+  --color-tint-pink: var(--tint-pink);
+  --color-tint-blue: var(--tint-blue);
+  --color-tint-sand: var(--tint-sand);
+  --color-tint-sun: var(--tint-sun);
+  --color-tint-foreground: var(--tint-foreground);
+  --color-ground-pink: var(--ground-pink);
+  --color-ground-peach: var(--ground-peach);
+  --color-ground-blue: var(--ground-blue);
+  --color-ground-sun: var(--ground-sun);
+  --color-ground-sand: var(--ground-sand);
+  --color-ground-foreground: var(--ground-foreground);
   --color-logo-front: var(--logo-front);
   --color-logo-back: var(--logo-back);
   --color-logo-back-on-brand: var(--logo-back-on-brand);
@@ -1088,4 +1132,41 @@
       animation-iteration-count: 1 !important;
     }
   }
+}
+
+/* The home page rests on its stops. Fingers get the browser's own snapping,
+   which feels right under them: one swipe, one stop. A wheel or a trackpad is
+   paced in `components/landing/screens.tsx`. It lets go while someone types,
+   when a keyboard comes up and the window changes. */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html:has([data-screen]):not(:has(input:focus)) {
+    scroll-snap-type: y mandatory;
+  }
+
+  [data-screen],
+  [data-stop] {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  [data-foot],
+  body:has([data-screen]) footer {
+    scroll-snap-align: end;
+    scroll-snap-stop: always;
+  }
+}
+
+/* How far StoreLayout turns each store typeface down, so they all look as big
+   as one another. */
+[data-store-fonts="editorial"],
+[data-store-fonts="classic"] {
+  --fit: 0.97;
+}
+
+[data-store-fonts="friendly"] {
+  --fit: 0.92;
+}
+
+[data-store-fonts="technical"] {
+  --fit: 0.74;
 }

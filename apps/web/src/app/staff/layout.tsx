@@ -44,7 +44,6 @@ export default async function StaffLayout({
 
   return (
     <DashboardShell
-      crumb="Flik staff"
       pageTitles={STAFF_TITLES}
       searchRole={role === "super_admin" ? "super_admin" : "staff"}
       sidebar={<StaffSidebar />}

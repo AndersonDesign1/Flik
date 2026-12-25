@@ -1,0 +1,177 @@
+/* Questions on shelves, and the sign on the door. The sign is an object, so
+   its colours stay put in either theme. */
+.door {
+  display: flex;
+  flex-direction: column;
+  width: min(100% - 32px, 1280px);
+  min-height: max(100svh, 34rem);
+  padding-bottom: 3svh;
+  margin-inline: auto;
+}
+
+.head {
+  position: relative;
+  padding-top: calc(var(--nav) + 2svh);
+}
+
+.head h2 {
+  max-width: 12ch;
+}
+
+/* On a nail above the door, so it hangs into the section from its top edge. */
+.sign {
+  position: absolute;
+  top: calc(var(--nav) - 1.5rem);
+  right: 0;
+  width: 96px;
+  color: var(--foreground);
+  transform-origin: 50% 0;
+  perspective: 900px;
+}
+
+.sign svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.board {
+  position: relative;
+  height: 44px;
+  margin-top: -6px;
+  transform-style: preserve-3d;
+}
+
+.board span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 0.06em;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--gray-0);
+  letter-spacing: -0.04em;
+  background: var(--gray-900);
+  border-radius: 10px;
+  /* Keeps its edge on a dark page. */
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2);
+  backface-visibility: hidden;
+}
+
+.board span + span {
+  background: var(--violet-600);
+  transform: rotateX(180deg);
+}
+
+/* ---- The shelves ---- */
+
+/* The shelves share out what is left of the screen. */
+.shelves {
+  display: grid;
+  flex: 1;
+  margin-top: 1svh;
+}
+
+.shelves > li {
+  --w: min(96px, 13svh);
+  position: relative;
+  align-content: end;
+  padding: 1.2svh 0 1.6svh;
+  border-bottom: 3px solid var(--violet-400);
+}
+
+.shelves p {
+  padding-inline-end: 96px;
+  margin-top: 4px;
+}
+
+.shelves img {
+  position: absolute;
+  right: 0;
+  bottom: -2px;
+  width: auto;
+  max-width: var(--w);
+  height: auto;
+  max-height: calc(var(--w) * 0.9);
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .door {
+    width: min(100% - 48px, 1280px);
+    padding-bottom: 6svh;
+  }
+
+  .head {
+    padding-top: calc(var(--nav) + 4svh);
+  }
+
+  .sign {
+    right: 4%;
+    width: min(24vw, 34svh);
+  }
+
+  .board {
+    height: min(10.5vw, 15svh);
+  }
+
+  .board span {
+    font-size: min(5.2vw, 7.4svh);
+    border-radius: 16px;
+  }
+
+  .shelves {
+    margin-top: 2svh;
+  }
+
+  .shelves > li {
+    --w: min(180px, 19svh);
+    display: grid;
+    grid-template-columns: 5fr 2.4fr 5fr;
+    align-content: center;
+    align-items: center;
+    padding: 0.5rem 0;
+  }
+
+  .shelves p {
+    grid-column: 3;
+    padding: 0;
+    margin: 0;
+  }
+
+  .shelves img {
+    right: auto;
+    left: calc(var(--x) - var(--w) / 2);
+  }
+
+  /* Wherever the question leaves room for it. */
+  .shelves > :nth-child(1) {
+    --x: 46%;
+  }
+
+  .shelves > :nth-child(2) {
+    --x: 38%;
+  }
+
+  .shelves > :nth-child(3) {
+    --x: 51%;
+  }
+
+  .shelves > :nth-child(4) {
+    --x: 43%;
+  }
+}
+
+/* The questions take two lines here, so everything keeps to the middle. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .shelves > :nth-child(n) {
+    --w: min(120px, 18svh);
+    --x: 47%;
+  }
+
+  .shelves > :nth-child(odd) {
+    --x: 49%;
+  }
+}

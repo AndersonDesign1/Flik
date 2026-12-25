@@ -247,7 +247,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       setCoverPreviewUrl(previewUrl);
       toast.success("Cover image uploaded");
     } catch {
-      toast.error("We couldn't upload the cover image. Try again.");
+      toast.error("We couldn’t upload the cover image. Try again.");
     }
   };
 
@@ -342,7 +342,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       }
       setFiles((prev) => prev.filter((_, i) => i !== index));
     } catch {
-      toast.error("We couldn't remove that file. Try again.");
+      toast.error("We couldn’t remove that file. Try again.");
     }
   };
 
@@ -363,7 +363,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       setGalleryImages((prev) => prev.filter((_, i) => i !== index));
       toast.success("Gallery image removed");
     } catch {
-      toast.error("We couldn't remove that image. Try again.");
+      toast.error("We couldn’t remove that image. Try again.");
     }
   };
 
@@ -381,7 +381,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       setCoverStorageId(null);
       setCoverPreviewUrl(null);
     } catch {
-      toast.error("We couldn't remove the cover image. Try again.");
+      toast.error("We couldn’t remove the cover image. Try again.");
     }
   };
 
@@ -440,7 +440,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "We couldn't save your changes. Try again."
+          : "We couldn’t save your changes. Try again."
       );
     } finally {
       setIsSubmitting(false);
@@ -469,7 +469,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "We couldn't delete this product. Try again."
+          : "We couldn’t delete this product. Try again."
       );
     } finally {
       setIsDeleting(false);

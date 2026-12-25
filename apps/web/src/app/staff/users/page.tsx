@@ -192,7 +192,7 @@ export default function StaffUsersPage() {
           title="Everyone"
         />
         {shown.length === 0 ? (
-          <p className="text-body-sm text-muted-foreground px-5 py-10 text-center">
+          <p className="text-body-sm text-muted-foreground px-5 py-10 text-center text-pretty">
             {users.length === 0
               ? "No accounts yet."
               : "No one matches that search."}

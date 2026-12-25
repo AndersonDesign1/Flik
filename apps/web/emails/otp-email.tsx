@@ -46,7 +46,7 @@ export function OTPEmail({ otp, userName }: OTPEmailProps) {
           </Section>
 
           <Text style={paragraph}>
-            If you didn't ask for this code, you can ignore this email.
+            If you didn’t ask for this code, you can ignore this email.
           </Text>
 
           <Text style={paragraph}>— The Flik team</Text>

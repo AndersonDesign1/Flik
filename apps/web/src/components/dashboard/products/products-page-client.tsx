@@ -59,12 +59,12 @@ export function ProductsPageClient() {
 
   return (
     <ProductsContent
-      pagination={{
-        hasPrevious,
+      isLoading={productsResult === undefined}
+      pager={{
         hasNext,
-        onPrevious: handlePrevious,
+        hasPrevious,
         onNext: handleNext,
-        isLoading: productsResult === undefined,
+        onPrevious: handlePrevious,
       }}
       products={products}
     />

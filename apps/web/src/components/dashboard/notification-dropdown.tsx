@@ -18,7 +18,7 @@ import { useNotifications } from "@/contexts/notifications-context";
 const SHOWN = 5;
 
 /** The bell in the top bar: a count of new items and the latest few. */
-export function NotificationDropdown() {
+export function NotificationDropdown({ href }: { href: string }) {
   const { markAllAsRead, notifications, unreadCount } = useNotifications();
   // Read once per open, so "5 min ago" doesn't tick while you read.
   const [now, setNow] = useState(() => Date.now());
@@ -64,7 +64,7 @@ export function NotificationDropdown() {
         </div>
         <DropdownMenuSeparator />
         {notifications && notifications.length > 0 ? (
-          <div className="max-h-96 overflow-y-auto">
+          <div className="max-h-96 overflow-y-auto overscroll-contain">
             {notifications.slice(0, SHOWN).map((item) => (
               <DropdownMenuItem asChild key={item.id}>
                 <Link href={item.href}>
@@ -82,7 +82,7 @@ export function NotificationDropdown() {
         )}
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link className="justify-center" href="/settings/notifications">
+          <Link className="justify-center" href={href}>
             See all notifications
           </Link>
         </DropdownMenuItem>

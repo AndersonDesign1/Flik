@@ -79,6 +79,21 @@ describe("notifications", () => {
     expect(feed.seenAt).toBe(0);
   });
 
+  test("the page can ask for older ones, and says when there are more", async () => {
+    for (let at = 1; at <= 25; at += 1) {
+      // biome-ignore lint/performance/noAwaitInLoops: orders keep their order
+      await addOrder("paid", at * 1000);
+    }
+    signInAs(seller);
+    const bell = await t.query(api.notifications.listMine, {});
+    expect(bell.items).toHaveLength(20);
+    expect(bell.more).toBe(true);
+    expect(bell.items[0]?.category).toBe("Templates");
+    const page = await t.query(api.notifications.listMine, { limit: 60 });
+    expect(page.items).toHaveLength(25);
+    expect(page.more).toBe(false);
+  });
+
   test("a buyer sees their purchase with the store's name", async () => {
     await addOrder("paid", 1000);
     signInAs(buyer);

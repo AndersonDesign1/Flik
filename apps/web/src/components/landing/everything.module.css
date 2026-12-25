@@ -1,0 +1,246 @@
+/* The scenes, the stairs and the list, one after the other. */
+.cabinet {
+  --gutter: 16px;
+  position: relative;
+  color: var(--shelf-foreground);
+  background: var(--violet-800);
+}
+
+/* ---- Best sellers: the wood itself climbs, against a blue window ---- */
+
+.sales {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: max(100svh, 34rem);
+  padding-top: calc(var(--nav) + 2svh);
+}
+
+/* Light catches the front of every shelf, as on the hero's. */
+.sales::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  content: "";
+  background: var(--violet-400);
+}
+
+.count {
+  padding-inline: var(--gutter);
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+.stairs {
+  --base: 11svh;
+  --rise: 28svh;
+  --w: min(26vw, 20svh);
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: end;
+  min-height: 0;
+  clip-path: inset(-400px 0 0);
+}
+
+.step {
+  position: relative;
+  height: calc(var(--base) + var(--rise));
+  padding-top: 10px;
+  color: var(--shelf-foreground);
+  text-align: center;
+  background: var(--violet-800);
+  border-top: 3px solid var(--violet-400);
+  transform: translateY(calc((1 - var(--share)) * var(--rise)));
+}
+
+.step[data-best] {
+  background: var(--shelf);
+}
+
+.stairs li + li .step {
+  box-shadow: -1px 0 0 rgb(255 255 255 / 0.16);
+}
+
+.step img {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  left: 50%;
+  width: auto;
+  max-width: calc(var(--w) * 1.05);
+  height: auto;
+  max-height: var(--w);
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+/* ---- Numbers ---- */
+
+.roll {
+  display: inline-flex;
+  line-height: 1.2;
+}
+
+.digit {
+  height: 1.2em;
+  overflow: visible clip;
+}
+
+.reel {
+  display: grid;
+  text-align: center;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---- Everything else, in type ---- */
+
+.also {
+  --line: min(7.4svh, 9.8vw);
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6svh 1.5rem;
+  align-content: center;
+  align-items: center;
+  width: min(100% - var(--gutter) * 2, 80rem);
+  padding-block: var(--nav) 1.5rem;
+  margin-inline: auto;
+}
+
+.also li {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  height: calc(var(--line) * 1.18);
+}
+
+.name {
+  font-size: calc(var(--line) * 0.72);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+
+/* Bigger than the line they stand in. */
+.also img {
+  width: auto;
+  max-width: calc(var(--line) * 1.2);
+  height: auto;
+  max-height: calc(var(--line) * 1.6);
+  margin-block: calc(var(--line) * -0.3);
+}
+
+.plan {
+  align-self: start;
+  padding: 0.2rem 0.4rem;
+  margin-top: 0.5svh;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--gray-900);
+  background: var(--tint-sun);
+  border-radius: 6px;
+}
+
+@media (min-width: 640px) {
+  .cabinet {
+    --gutter: 24px;
+  }
+
+  /* Clear of what stands on the highest step. */
+  .total {
+    gap: 40px;
+    justify-content: flex-start;
+  }
+
+  .stairs {
+    --w: min(24vw, 27svh);
+  }
+
+  .also {
+    --line: min(9svh, 9vw);
+  }
+
+  .also li {
+    gap: 0.75rem;
+  }
+
+  .also img {
+    max-width: calc(var(--line) * 1.9);
+  }
+}
+
+@media (min-width: 1024px) {
+  .sales {
+    display: grid;
+    grid-template-rows: none;
+    grid-template-columns: max(24px, calc((100vw - 1280px) / 2)) 320px minmax(
+        0,
+        1fr
+      );
+    padding: 0;
+  }
+
+  .count {
+    display: flex;
+    flex-direction: column;
+    grid-column: 2;
+    padding: calc(var(--nav) + 5svh) 0 7svh;
+  }
+
+  .total {
+    flex-direction: column;
+    gap: 16px;
+    margin-top: auto;
+  }
+
+  .stairs {
+    --base: 13svh;
+    --rise: 36svh;
+    --w: min(18.5vw, 36svh);
+    grid-column: 3;
+    margin: 0 0 0 40px;
+  }
+
+  .step {
+    padding-top: 18px;
+  }
+
+  .also {
+    --line: min(10.6svh, 7.4vw);
+
+    gap: 0.8svh 2.6vw;
+  }
+
+  .plan {
+    font-size: 0.875rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .sales {
+    grid-template-columns: max(24px, calc((100vw - 1280px) / 2)) 380px minmax(
+        0,
+        1fr
+      );
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .step {
+    transition:
+      transform 620ms cubic-bezier(0.65, 0, 0.35, 1),
+      background-color 300ms linear;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel {
+    transition: none;
+  }
+}

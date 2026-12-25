@@ -1,0 +1,55 @@
+.find {
+  display: grid;
+  gap: 2rem;
+  align-content: center;
+  padding: calc(var(--nav) + 1.5rem) 16px 2rem;
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.title {
+  font-size: min(15.5vw, 11svh);
+}
+
+.title span {
+  display: block;
+}
+
+.palette {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 1.125rem;
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 30%);
+}
+
+.list {
+  height: min(22rem, 42svh);
+  padding: 0.625rem;
+  overflow-y: auto;
+}
+
+@media (min-width: 1024px) {
+  .find {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 80px);
+    align-items: center;
+    padding-inline: max(24px, calc((100vw - 1280px) / 2));
+  }
+
+  .title {
+    font-size: min(9vw, 18svh);
+  }
+
+  .words {
+    gap: 1.75rem;
+    max-width: 38rem;
+  }
+
+  .list {
+    height: min(28rem, 58svh);
+  }
+}

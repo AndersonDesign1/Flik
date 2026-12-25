@@ -7,6 +7,7 @@ import { KpiSparkline } from "@/components/charts/kpi-sparkline";
 import { Card } from "@/components/ui/card";
 import type { Trend } from "@/components/ui/trend-chip";
 import { TrendChip } from "@/components/ui/trend-chip";
+import { cn } from "@/lib/utils";
 
 export interface Kpi {
   /** How it moved against the same number of days before, if there's a base. */
@@ -57,17 +58,19 @@ function KpiCell({
   index,
   kpi,
   now,
+  padded = true,
 }: {
   index: number;
   kpi: Kpi;
   now: number;
+  padded?: boolean;
 }) {
   const [scrub, setScrub] = useState<number | null>(null);
   const shown = scrub === null ? kpi.value : kpi.format(kpi.series[scrub] ?? 0);
   const hasLine = kpi.series.some((value) => value > 0);
 
   return (
-    <div className="bg-card flex min-w-0 flex-col gap-2 p-5">
+    <div className={cn("flex min-w-0 flex-col gap-2", padded && "bg-card p-5")}>
       <p className="text-body-sm text-muted-foreground truncate">{kpi.label}</p>
       <div className="flex items-end justify-between gap-3">
         <Metric value={shown} />
@@ -99,23 +102,48 @@ function KpiCell({
 }
 
 /**
- * Up to four numbers in one card, split by hairlines, each with how it
- * moved and its days drawn beside it. Scrubbing a line shows that day's
- * number. `alert` is the one thing that needs action, on a muted row.
+ * Up to four numbers, each with how it moved and its days drawn beside it.
+ * Scrubbing a line shows that day's number. They share one card split by
+ * hairlines, or stand straight on the page when `open`. `alert` is the one
+ * thing that needs action, on a muted row.
  */
 export function KpiStrip({
   alert,
   kpis,
   now,
+  open = false,
 }: {
   alert?: ReactNode;
   kpis: Kpi[];
   now: number;
+  open?: boolean;
 }) {
+  if (open) {
+    return (
+      <div className="flex flex-col gap-6">
+        <div className="grid gap-x-12 gap-y-8 md:grid-cols-3">
+          {kpis.map((kpi, index) => (
+            <KpiCell
+              index={index}
+              key={kpi.label}
+              kpi={kpi}
+              now={now}
+              padded={false}
+            />
+          ))}
+        </div>
+        {alert ? (
+          <div className="bg-muted flex flex-wrap items-center gap-3 rounded-xl px-5 py-3">
+            {alert}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
   return (
-    <Card className="overflow-hidden" padding="none">
+    <Card className="@container overflow-hidden" padding="none">
       {/* 1px gaps over the border colour draw the hairlines between cells. */}
-      <div className="bg-border grid grid-cols-1 gap-px sm:grid-cols-2 xl:grid-cols-4">
+      <div className="bg-border grid grid-cols-1 gap-px @md:grid-cols-2 @4xl:grid-cols-4">
         {kpis.map((kpi, index) => (
           <KpiCell index={index} key={kpi.label} kpi={kpi} now={now} />
         ))}

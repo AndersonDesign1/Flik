@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { FormHead, OrEmail, SubmitButton } from "@/components/auth/form-parts";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,7 +47,7 @@ export function SignupForm() {
       if (result.error) {
         toast.error(
           result.error.message ??
-            "We couldn't create your account. Try again in a moment."
+            "We couldn’t create your account. Try again in a moment."
         );
         return;
       }
@@ -60,7 +60,7 @@ export function SignupForm() {
 
       if (otpResult.error) {
         toast.error(
-          "Your account is ready, but we couldn't send your code. Log in to try again."
+          "Your account is ready, but we couldn’t send your code. Log in to try again."
         );
         router.push("/login");
         return;
@@ -77,25 +77,11 @@ export function SignupForm() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1 text-center">
-        <h1 className="text-foreground text-title-1 text-balance">
-          Create your account
-        </h1>
-        <p className="text-muted-foreground text-sm">
-          Start selling in minutes.
-        </p>
-      </div>
+      <FormHead title="Create your account">Start selling in minutes.</FormHead>
 
       <OAuthButtons isLoading={isLoading} />
 
-      <div className="relative flex items-center justify-center">
-        <div className="absolute inset-0 flex items-center">
-          <div className="border-border w-full border-t" />
-        </div>
-        <span className="bg-card text-muted-foreground relative px-4 text-sm">
-          or continue with email
-        </span>
-      </div>
+      <OrEmail />
 
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -103,11 +89,10 @@ export function SignupForm() {
             <Label htmlFor="firstName">First name</Label>
             <Input
               autoComplete="given-name"
-              className="h-11"
               id="firstName"
               name="firstName"
               onChange={(e) => setFirstName(e.target.value)}
-              placeholder="John…"
+              placeholder="Ada…"
               required
               value={firstName}
             />
@@ -116,11 +101,10 @@ export function SignupForm() {
             <Label htmlFor="lastName">Last name</Label>
             <Input
               autoComplete="family-name"
-              className="h-11"
               id="lastName"
               name="lastName"
               onChange={(e) => setLastName(e.target.value)}
-              placeholder="Doe…"
+              placeholder="Obi…"
               required
               value={lastName}
             />
@@ -131,11 +115,10 @@ export function SignupForm() {
           <Label htmlFor="email">Email</Label>
           <Input
             autoComplete="email"
-            className="h-11"
             id="email"
             name="email"
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
+            placeholder="you@example.com…"
             required
             spellCheck={false}
             type="email"
@@ -147,7 +130,6 @@ export function SignupForm() {
           <Label htmlFor="password">Password</Label>
           <PasswordInput
             autoComplete="new-password"
-            className="h-11"
             id="password"
             name="password"
             onChange={(e) => setPassword(e.target.value)}
@@ -155,7 +137,7 @@ export function SignupForm() {
             required
             value={password}
           />
-          <p className="text-muted-foreground text-xs">
+          <p className="text-caption text-muted-foreground text-pretty">
             Must be at least 8 characters
           </p>
         </div>
@@ -168,7 +150,7 @@ export function SignupForm() {
             onCheckedChange={(checked) => setTermsAccepted(checked === true)}
           />
           <Label
-            className="text-muted-foreground text-sm leading-tight font-normal"
+            className="text-body-sm text-muted-foreground block font-normal"
             htmlFor="terms"
           >
             I agree to the{" "}
@@ -182,23 +164,12 @@ export function SignupForm() {
           </Label>
         </div>
 
-        <Button
-          className="bg-primary hover:bg-primary-hover text-primary-foreground h-11 w-full shadow-sm"
-          disabled={isLoading}
-          type="submit"
-        >
-          {isLoading ? (
-            <div className="flex items-center gap-2">
-              <span className="size-4 animate-spin rounded-full border-2 border-current/20 border-t-current" />
-              Creating account…
-            </div>
-          ) : (
-            "Sign up"
-          )}
-        </Button>
+        <SubmitButton busy="Creating account…" isBusy={isLoading}>
+          Sign up
+        </SubmitButton>
       </form>
 
-      <p className="text-muted-foreground text-center text-sm">
+      <p className="text-body-sm text-muted-foreground text-pretty">
         Already have an account?{" "}
         <Link className="text-link font-medium hover:underline" href="/login">
           Log in

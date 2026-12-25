@@ -1,0 +1,124 @@
+.track {
+  --step: 90svh;
+  position: relative;
+  height: calc(100svh + 3 * var(--step));
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1.75rem;
+  height: 100svh;
+  padding: calc(var(--nav) + 1.25rem) 16px 0;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.grounds,
+.grounds > * {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.words,
+.homes,
+.things {
+  display: grid;
+  min-height: 0;
+}
+
+.words > *,
+.homes > *,
+.things > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.words > * {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.words > * + *,
+.grounds > * + * {
+  opacity: 0;
+}
+
+.homes > * + *,
+.things > * + * {
+  visibility: hidden;
+}
+
+.name {
+  font-size: min(15vw, 9svh);
+}
+
+.things {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  pointer-events: none;
+}
+
+.things > * {
+  display: grid;
+  place-items: end;
+}
+
+.things img {
+  width: auto;
+  max-width: 40vw;
+  height: 20svh;
+  object-fit: contain;
+}
+
+/* A phone shows five rows, so the object stands clear of them. */
+@media (max-width: 1023px) {
+  .homes li:nth-child(n + 6) {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .stage {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    gap: clamp(32px, 4vw, 64px);
+    padding: calc(var(--nav) + 4svh) max(24px, calc((100vw - 1280px) / 2)) 0;
+  }
+
+  .words > * {
+    gap: 1.25rem;
+  }
+
+  .name {
+    font-size: min(7.6vw, 15svh);
+    line-height: 0.88;
+  }
+
+  .things {
+    right: auto;
+    bottom: 3svh;
+    left: max(24px, calc((100vw - 1280px) / 2));
+  }
+
+  .things > * {
+    place-items: end start;
+  }
+
+  .things img {
+    max-width: 24vw;
+    height: 38svh;
+  }
+}

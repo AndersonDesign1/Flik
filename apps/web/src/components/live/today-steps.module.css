@@ -1,0 +1,46 @@
+/* Bars lying down on a phone, blocks standing side by side on anything wider. */
+.steps {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.steps > li {
+  min-width: 0;
+}
+
+.room {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.block {
+  width: calc(0.375rem + (100% - 0.375rem) * var(--share));
+  height: 1.25rem;
+  background: var(--tint-violet);
+}
+
+.sold {
+  background: var(--brand);
+}
+
+.steps > li > p {
+  padding-inline-end: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .room {
+    height: 14rem;
+  }
+
+  .block {
+    width: auto;
+    height: calc(0.375rem + 10rem * var(--share));
+  }
+}
