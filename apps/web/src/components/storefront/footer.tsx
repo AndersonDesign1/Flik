@@ -41,7 +41,7 @@ const GROUPS = [
 ];
 
 /** Pages about someone’s store or an order. Flik stays small on these. */
-const SHOPPING = ["/store", "/p", "/products", "/cart", "/checkout", "/order"];
+const SHOPPING = ["/store", "/products", "/cart", "/checkout", "/order"];
 
 const GOODS_ROW: GoodId[] = ["can", "cass", "box", "font", "book"];
 

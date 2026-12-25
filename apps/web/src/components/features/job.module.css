@@ -1,0 +1,81 @@
+/* One job to a scene: the words on the wall, and an arena for the tool. */
+.track {
+  --step: 90svh;
+
+  position: relative;
+  height: calc(200svh + var(--step));
+}
+
+.track + * {
+  margin-top: -100svh;
+}
+
+.stage {
+  --nav: 4.5rem;
+  --u: min(20vw, 11svh);
+
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.over {
+  border-start-start-radius: 1.75rem;
+  border-start-end-radius: 1.75rem;
+}
+
+.words {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  align-items: flex-start;
+  padding: calc(var(--nav) + 1.25rem) 16px 0;
+}
+
+.title {
+  font-size: min(16.5vw, 11svh);
+}
+
+/* Up close, the tool is as big as the job. */
+.near {
+  --u: min(40vw, 20svh);
+}
+
+.arena {
+  position: absolute;
+  inset: 45% 16px 4%;
+}
+
+@media (min-width: 1024px) {
+  .stage {
+    --u: min(9.6vw, 17svh);
+  }
+
+  .near {
+    --u: min(19vw, 32svh);
+  }
+
+  .words {
+    gap: 3svh;
+    justify-content: center;
+    height: 100%;
+    padding: var(--nav) max(24px, calc((100vw - 1280px) / 2)) 0;
+  }
+
+  .title {
+    font-size: min(10.4vw, 22svh);
+  }
+
+  .line {
+    max-width: 23rem;
+  }
+
+  .arena {
+    inset: calc(var(--nav) + 3svh) max(24px, calc((100vw - 1280px) / 2)) 5svh
+      50%;
+  }
+}

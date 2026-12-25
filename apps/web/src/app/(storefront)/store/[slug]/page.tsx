@@ -40,7 +40,6 @@ export default async function StorePage({
         availableCategories={store.availableCategories}
         availableTags={store.availableTags}
         description={store.description}
-        initialQueryState={parsedSearchParams}
         ownerName={store.ownerName}
         page={store.page}
         pageCount={store.pageCount}

@@ -2,6 +2,7 @@
 
 import { CircleNotchIcon as Loader } from "@phosphor-icons/react/ssr";
 import { useState } from "react";
+import { FormHead } from "@/components/auth/form-parts";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
@@ -35,18 +36,10 @@ export function DemoEntry() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <p className="text-overline text-muted-foreground font-mono tracking-[0.08em] uppercase">
-          Demo
-        </p>
-        <h1 className="text-title-2 text-balance">
-          Try Flik as a busy creator
-        </h1>
-        <p className="text-body-sm text-muted-foreground text-pretty">
-          You’ll sign in as Maya, who runs Northwind Studio. Everything is made
-          up and kept apart from real accounts.
-        </p>
-      </div>
+      <FormHead title="Try Flik as a busy creator">
+        You’ll sign in as Maya, who runs Northwind Studio. Everything is made up
+        and kept apart from real accounts.
+      </FormHead>
       <ul className="text-body-sm flex list-disc flex-col gap-1 ps-5">
         {WHAT_YOU_GET.map((line) => (
           <li key={line}>{line}</li>

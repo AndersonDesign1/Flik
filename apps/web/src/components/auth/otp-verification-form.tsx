@@ -1,16 +1,16 @@
 "use client";
 
-import { REGEXP_ONLY_DIGITS } from "input-otp";
+import { CircleNotchIcon as Loader } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@/components/ui/input-otp";
+  CodeField,
+  FormHead,
+  SubmitButton,
+} from "@/components/auth/form-parts";
+import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
 function ResendButtonText({
@@ -23,7 +23,7 @@ function ResendButtonText({
   if (isResending) {
     return (
       <span className="inline-flex items-center gap-2">
-        <span className="size-3 animate-spin rounded-full border-2 border-current/20 border-t-current motion-reduce:animate-none" />
+        <Loader aria-hidden className="animate-spin motion-reduce:hidden" />
         Resending…
       </span>
     );
@@ -64,7 +64,7 @@ export function OTPVerificationForm() {
       if (result.error) {
         toast.error(
           result.error.message ??
-            "That code isn't right. Check it and try again."
+            "That code isn’t right. Check it and try again."
         );
         return;
       }
@@ -72,7 +72,7 @@ export function OTPVerificationForm() {
       toast.success("Code confirmed");
       router.push("/workspace");
     } catch {
-      toast.error("We couldn't check your code. Try again in a moment.");
+      toast.error("We couldn’t check your code. Try again in a moment.");
     } finally {
       setIsLoading(false);
     }
@@ -90,7 +90,7 @@ export function OTPVerificationForm() {
       if (result.error) {
         toast.error(
           result.error.message ??
-            "We couldn't send a new code. Try again in a moment."
+            "We couldn’t send a new code. Try again in a moment."
         );
         return;
       }
@@ -98,7 +98,7 @@ export function OTPVerificationForm() {
       toast.success("Code sent");
       setResendCooldown(60);
     } catch {
-      toast.error("We couldn't send a new code. Try again in a moment.");
+      toast.error("We couldn’t send a new code. Try again in a moment.");
     } finally {
       setIsResending(false);
     }
@@ -106,71 +106,39 @@ export function OTPVerificationForm() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1 text-center">
-        <h1 className="text-foreground text-title-1 text-balance">
-          Check your email
-        </h1>
-        <p className="text-muted-foreground text-sm">
-          We've sent a 6-digit code to your email.
-          <br />
-          Enter it below to continue.
-        </p>
-      </div>
+      <FormHead title="Check your email">
+        We’ve sent a 6-digit code to your email. Enter it below to continue.
+      </FormHead>
 
       <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
-        <div className="flex justify-center">
-          <InputOTP
-            disabled={isLoading}
-            maxLength={6}
-            onChange={(val) => setValue(val)}
-            pattern={REGEXP_ONLY_DIGITS}
-            value={value}
-          >
-            <InputOTPGroup>
-              <InputOTPSlot className="size-12 text-lg" index={0} />
-              <InputOTPSlot className="size-12 text-lg" index={1} />
-              <InputOTPSlot className="size-12 text-lg" index={2} />
-              <InputOTPSlot className="size-12 text-lg" index={3} />
-              <InputOTPSlot className="size-12 text-lg" index={4} />
-              <InputOTPSlot className="size-12 text-lg" index={5} />
-            </InputOTPGroup>
-          </InputOTP>
-        </div>
+        <CodeField disabled={isLoading} onChange={setValue} value={value} />
 
-        <Button
-          className="bg-primary hover:bg-primary-hover text-primary-foreground h-11 w-full shadow-sm"
-          disabled={isLoading || value.length !== 6}
-          type="submit"
+        <SubmitButton
+          busy="Verifying…"
+          disabled={value.length !== 6}
+          isBusy={isLoading}
         >
-          {isLoading ? (
-            <div className="flex items-center gap-2">
-              <span className="size-4 animate-spin rounded-full border-2 border-current/20 border-t-current" />
-              Verifying…
-            </div>
-          ) : (
-            "Verify"
-          )}
-        </Button>
+          Verify
+        </SubmitButton>
       </form>
 
-      <div className="text-center">
-        <p className="text-muted-foreground text-sm">
-          Didn't receive the code?{" "}
-          <button
-            className="text-link font-medium hover:underline disabled:opacity-50"
-            disabled={isResending || resendCooldown > 0}
-            onClick={handleResend}
-            type="button"
-          >
-            <ResendButtonText
-              isResending={isResending}
-              resendCooldown={resendCooldown}
-            />
-          </button>
-        </p>
-      </div>
+      <p className="text-body-sm text-muted-foreground text-pretty">
+        Didn’t receive the code?{" "}
+        <Button
+          disabled={isResending || resendCooldown > 0}
+          onClick={handleResend}
+          size="sm"
+          type="button"
+          variant="link"
+        >
+          <ResendButtonText
+            isResending={isResending}
+            resendCooldown={resendCooldown}
+          />
+        </Button>
+      </p>
 
-      <p className="text-muted-foreground text-center text-sm">
+      <p className="text-body-sm text-muted-foreground text-pretty">
         <Link className="text-link font-medium hover:underline" href="/login">
           Back to log in
         </Link>

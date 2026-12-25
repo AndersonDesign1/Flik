@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import type { PublicProductDetailData } from "@/components/storefront/public-product-detail";
 import { PublicProductDetail } from "@/components/storefront/public-product-detail";
 import { fetchPublicQuery } from "@/lib/auth-server";
@@ -8,11 +10,20 @@ interface ProductPageProps {
   params: Promise<{ id: string }>;
 }
 
+/** Asked for by the page and its title, fetched once. */
+const readProduct = cache((slugOrId: string) =>
+  fetchPublicQuery(api.products.getPublicProductBySlug, { slugOrId })
+);
+
+export async function generateMetadata({
+  params,
+}: ProductPageProps): Promise<Metadata> {
+  const product = await readProduct((await params).id);
+  return product ? { title: `${product.name} · Flik` } : {};
+}
+
 export default async function ProductPage({ params }: ProductPageProps) {
-  const { id: slugOrId } = await params;
-  const product = await fetchPublicQuery(api.products.getPublicProductBySlug, {
-    slugOrId,
-  });
+  const product = await readProduct((await params).id);
 
   if (!product) {
     notFound();

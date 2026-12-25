@@ -1,16 +1,13 @@
-"use client";
-
-import {
-  ArrowLeftIcon as ArrowLeft,
-  DownloadSimpleIcon as Download,
-  ArrowSquareOutIcon as ExternalLink,
-  StorefrontIcon as Store,
-  TagIcon as Tag,
-} from "@phosphor-icons/react/ssr";
-import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { DEPARTMENTS } from "@/components/browse/departments";
+import { Price } from "@/components/browse/shelves";
+import { ProductBox } from "@/components/storefront/product-box";
 import { ProductBuyActions } from "@/components/storefront/product-buy-actions";
+import { Button } from "@/components/ui/button";
+import { categoryName } from "@/lib/catalog";
+import { productKind } from "@/lib/product-kind";
+import { cn } from "@/lib/utils";
+import styles from "./product-page.module.css";
 
 export interface PublicProductDetailData {
   _id: string;
@@ -41,333 +38,142 @@ export interface PublicProductDetailData {
   tags: string[];
 }
 
-interface PublicProductDetailProps {
+const MB = 1024 * 1024;
+
+function sizeOf(bytes: number) {
+  return bytes >= MB
+    ? `${(bytes / MB).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+/** One product: the box on its shelf, and what's in it. */
+export function PublicProductDetail({
+  product,
+}: {
   product: PublicProductDetailData;
-}
-
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(value);
-}
-
-const WHITESPACE = /\s+/u;
-
-function getInitials(name: string) {
-  const initials = name
-    .split(WHITESPACE)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
-
-  return initials || "ST";
-}
-
-function formatFileSize(fileSize: number) {
-  const sizeInMb = fileSize / (1024 * 1024);
-  if (sizeInMb >= 1) {
-    return `${sizeInMb.toFixed(2)} MB`;
-  }
-
-  const sizeInKb = fileSize / 1024;
-  return `${sizeInKb.toFixed(0)} KB`;
-}
-
-function getCategoryLabel(category: string) {
-  const labels: Record<string, string> = {
-    templates: "Templates",
-    courses: "Courses",
-    ebooks: "eBooks",
-    software: "Software",
-    design: "Design Assets",
-    other: "Other",
-  };
-
-  return labels[category] ?? category;
-}
-
-export function PublicProductDetail({ product }: PublicProductDetailProps) {
-  const { compareAtPrice } = product;
-  const discountPercentage =
-    compareAtPrice !== undefined && compareAtPrice > product.price
-      ? Math.round(((compareAtPrice - product.price) / compareAtPrice) * 100)
-      : null;
-  const hasDiscount = discountPercentage !== null;
-  const categoryLabel = getCategoryLabel(product.category);
-  const mediaItems = useMemo(
-    () => [
-      ...(product.coverUrl
-        ? [
-            {
-              url: product.coverUrl,
-              label: `${product.name} cover image`,
-            },
-          ]
-        : []),
-      ...product.galleryImages
-        .filter((image) => image.url)
-        .map((image) => ({
-          url: image.url as string,
-          label: image.fileName,
-        })),
-    ],
-    [product.coverUrl, product.galleryImages, product.name]
-  );
-  const [selectedImage, setSelectedImage] = useState<string | null>(
-    mediaItems[0]?.url ?? null
-  );
-
-  useEffect(() => {
-    setSelectedImage(mediaItems[0]?.url ?? null);
-  }, [mediaItems]);
-
-  const details = [
-    product.category ? `Category: ${categoryLabel}` : null,
-    product.inventoryCount > 0
-      ? `${product.inventoryCount} file${product.inventoryCount === 1 ? "" : "s"} included`
-      : "No downloadable files attached",
-    product.allowCustomPrice
-      ? "Custom pricing available"
-      : "Fixed price purchase",
-  ].filter((item): item is string => Boolean(item));
+}) {
+  const kind = productKind(product.category);
+  const pictures = product.galleryImages.filter(({ url }) => url);
+  const store = product.storeName ?? product.sellerName;
 
   return (
-    <section className="relative w-full overflow-hidden px-4 py-12 sm:px-6 lg:px-8">
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top,rgba(139,92,246,0.14),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(6,182,212,0.10),transparent_26%)]" />
-
-      <div className="mx-auto max-w-6xl">
-        <Link
-          className="text-muted-foreground hover:text-foreground mb-8 inline-flex items-center gap-2 text-sm transition-colors"
-          href="/"
+    <>
+      <section className={styles.page}>
+        <div
+          className={cn(
+            styles.place,
+            DEPARTMENTS[kind].ground,
+            "text-tint-foreground"
+          )}
         >
-          <ArrowLeft className="size-4" />
-          Back to products
-        </Link>
+          <div className={styles.stand}>
+            <ProductBox
+              category={product.category}
+              coverUrl={product.coverUrl}
+              name={product.name}
+            />
+          </div>
+          <div aria-hidden className={styles.board} />
+        </div>
 
-        <div className="grid gap-12 lg:grid-cols-2">
-          <div>
-            <div className="border-border bg-card shadow-primary-violet/5 relative aspect-video overflow-hidden rounded-2xl border shadow-lg">
-              {selectedImage ? (
-                <Image
-                  alt={product.name}
-                  className="object-cover"
-                  fill
-                  sizes="(min-width: 1024px) 50vw, 100vw"
-                  src={selectedImage}
-                  unoptimized
-                />
-              ) : (
-                <div className="from-primary-violet-100 via-background to-accent-teal/10 text-muted-foreground flex h-full items-center justify-center bg-gradient-to-br">
-                  <span className="text-6xl">{getInitials(product.name)}</span>
-                </div>
-              )}
-            </div>
-
-            {mediaItems.length > 1 ? (
-              <div className="mt-4 grid grid-cols-4 gap-3">
-                {mediaItems.map((image) => {
-                  const isSelected = image.url === selectedImage;
-                  return (
-                    <button
-                      className={`relative aspect-square overflow-hidden rounded-2xl border transition ${
-                        isSelected
-                          ? "border-primary-violet shadow-primary-violet/15 shadow-md"
-                          : "border-border hover:border-primary-violet/40"
-                      }`}
-                      key={`${image.url}-${image.label}`}
-                      onClick={() => setSelectedImage(image.url)}
-                      type="button"
-                    >
-                      <Image
-                        alt={image.label}
-                        className="object-cover"
-                        fill
-                        sizes="25vw"
-                        src={image.url}
-                        unoptimized
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-            ) : null}
+        <div className={cn(styles.side, "bg-background relative")}>
+          <div className="flex flex-col gap-4">
+            <p className="text-body-sm text-muted-foreground">
+              <Link
+                className="hover:text-foreground underline-offset-4 hover:underline"
+                href={`/categories/${kind}`}
+              >
+                {categoryName(kind)}
+              </Link>
+              {product.sales > 0
+                ? `, ${product.sales.toLocaleString()} sold`
+                : null}
+            </p>
+            <h1 className="font-display text-display-lg xl:text-display-xl text-balance break-words">
+              {product.name}
+            </h1>
+            <p className="text-body-lg text-muted-foreground max-w-prose text-pretty break-words whitespace-pre-line">
+              {product.description}
+            </p>
           </div>
 
-          <div className="space-y-6">
-            <div className="space-y-3">
-              <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
-                {product.category ? (
-                  <span className="border-primary-violet/20 bg-primary-violet-100 text-primary-violet-700 rounded-full border px-2.5 py-1 font-medium">
-                    {categoryLabel}
-                  </span>
-                ) : null}
-                <span className="bg-primary-violet-100 text-primary-violet-700 rounded-full px-2.5 py-1 font-medium">
-                  Active
-                </span>
-                <span>{product.sales.toLocaleString()} sales</span>
-                <span>Instant access</span>
-              </div>
-
-              <h1 className="text-foreground text-3xl font-bold tracking-tight">
-                {product.name}
-              </h1>
-
-              <p className="text-muted-foreground text-lg leading-relaxed">
-                {product.description}
-              </p>
-            </div>
-
-            <div>
-              {product.storeSlug ? (
-                <Link
-                  className="group border-border bg-card hover:border-primary-violet/30 hover:shadow-primary-violet/10 block overflow-hidden rounded-2xl border transition-all hover:-translate-y-0.5 hover:shadow-lg"
-                  href={`/store/${product.storeSlug}`}
-                >
-                  <div className="bg-[linear-gradient(135deg,rgba(139,92,246,0.14),rgba(6,182,212,0.08))] p-4">
-                    <div className="mb-3 flex items-center justify-between">
-                      <span className="text-muted-foreground inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/80 px-3 py-1 text-[11px] tracking-[0.18em] uppercase">
-                        <Store className="size-3.5" />
-                        Storefront
-                      </span>
-                      <ExternalLink className="text-muted-foreground size-4 transition-transform group-hover:translate-x-0.5" />
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <div className="bg-brand text-brand-foreground flex size-12 items-center justify-center rounded-2xl text-sm font-semibold shadow-sm">
-                        {getInitials(product.sellerName)}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-foreground truncate text-base font-semibold">
-                          {product.storeName ?? product.sellerName}
-                        </p>
-                        <p className="text-muted-foreground truncate text-sm">
-                          by {product.sellerName}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between px-4 py-3 text-sm">
-                    <span className="text-muted-foreground">
-                      Explore the full seller page
-                    </span>
-                    <span className="text-primary-violet font-medium">
-                      Visit store
-                    </span>
-                  </div>
-                </Link>
-              ) : (
-                <div className="border-border bg-card flex items-center gap-3 rounded-xl border p-3">
-                  <div className="bg-brand text-brand-foreground flex size-10 items-center justify-center rounded-full text-sm font-semibold">
-                    {getInitials(product.sellerName)}
-                  </div>
-                  <div>
-                    <p className="text-foreground text-sm font-medium">
-                      {product.sellerName}
-                    </p>
-                    <p className="text-muted-foreground text-xs">
-                      Store link unavailable
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="flex items-baseline gap-3">
-              <span className="text-foreground text-4xl font-bold">
-                {formatCurrency(product.price)}
-              </span>
-              {hasDiscount && compareAtPrice !== undefined ? (
-                <>
-                  <span className="text-muted-foreground text-xl line-through">
-                    {formatCurrency(compareAtPrice)}
-                  </span>
-                  <span className="bg-accent-teal/10 text-accent-teal rounded-full px-2 py-0.5 text-sm font-medium">
-                    {discountPercentage}% off
-                  </span>
-                </>
-              ) : null}
-            </div>
-
+          <div className="flex flex-col items-start gap-4">
+            <p className="text-display-md">
+              <Price
+                compareAtPrice={product.compareAtPrice}
+                price={product.price}
+              />
+            </p>
             <ProductBuyActions
               product={{
+                category: product.category,
                 id: product._id,
+                image: product.coverUrl,
                 name: product.name,
                 price: product.price,
                 seller: product.sellerName,
-                image: product.coverUrl,
               }}
             />
+          </div>
 
-            <div className="border-border bg-card rounded-2xl border p-6">
-              <h2 className="text-foreground mb-4 font-semibold">
-                Product details
-              </h2>
-              <ul className="space-y-3">
-                {details.map((detail) => (
+          {product.files.length > 0 ? (
+            <div className="flex max-w-prose flex-col gap-2">
+              <h2 className="text-title-2">In the box</h2>
+              <ul className={styles.files}>
+                {product.files.map(({ fileName, fileSize }) => (
                   <li
-                    className="text-muted-foreground flex items-center gap-3"
-                    key={detail}
+                    className="border-border text-body-sm border-b"
+                    key={`${fileName}-${fileSize}`}
                   >
-                    <Store className="text-primary-violet size-4" />
-                    {detail}
+                    <span className="truncate">{fileName}</span>
+                    <span className="text-muted-foreground tabular-nums">
+                      {sizeOf(fileSize)}
+                    </span>
                   </li>
                 ))}
               </ul>
             </div>
+          ) : null}
 
-            {product.files.length > 0 ? (
-              <div className="border-border bg-card rounded-2xl border p-6">
-                <h2 className="text-foreground mb-4 font-semibold">
-                  Included files
-                </h2>
-                <ul className="space-y-3">
-                  {product.files.map((file) => (
-                    <li
-                      className="border-border/60 bg-muted/20 flex items-center justify-between gap-3 rounded-xl border px-4 py-3"
-                      key={`${file.fileName}-${file.fileSize}`}
-                    >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <div className="bg-primary-violet-100 text-primary-violet-700 flex size-9 items-center justify-center rounded-full">
-                          <Download className="size-4" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-foreground truncate text-sm font-medium">
-                            {file.fileName}
-                          </p>
-                          <p className="text-muted-foreground text-xs">
-                            {file.mimeType ?? "File"}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="text-muted-foreground shrink-0 text-xs">
-                        {formatFileSize(file.fileSize)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-
-            {product.tags.length > 0 ? (
-              <div className="border-border bg-card rounded-2xl border p-6">
-                <h2 className="text-foreground mb-4 font-semibold">Tags</h2>
-                <div className="flex flex-wrap gap-2">
-                  {product.tags.map((tag) => (
-                    <span
-                      className="border-border bg-muted/40 text-muted-foreground inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm"
-                      key={tag}
-                    >
-                      <Tag className="size-3.5" />
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
+          <div className="flex max-w-prose items-center justify-between gap-4">
+            <p className="text-body-sm min-w-0">
+              <span className="text-muted-foreground">Made by </span>
+              <span className="font-medium break-words">{store}</span>
+            </p>
+            {product.storeSlug ? (
+              <Button asChild variant="outline">
+                <Link href={`/store/${product.storeSlug}`}>
+                  Visit the store
+                </Link>
+              </Button>
             ) : null}
           </div>
+
+          {product.tags.length > 0 ? (
+            <p className="text-body-sm text-muted-foreground max-w-prose text-pretty">
+              Tagged {product.tags.join(", ")}
+            </p>
+          ) : null}
         </div>
-      </div>
-    </section>
+      </section>
+
+      {pictures.length > 0 ? (
+        <section
+          aria-label="More pictures"
+          className={cn(styles.pictures, "bg-background relative")}
+        >
+          {pictures.map(({ fileName, url }, index) => (
+            // biome-ignore lint/performance/noImgElement: pictures come from file storage on another host.
+            // biome-ignore lint/correctness/useImageSize: they keep their own shape.
+            <img
+              alt={`${product.name}, ${index + 1} of ${pictures.length}`}
+              key={`${url}-${fileName}`}
+              loading="lazy"
+              src={url}
+            />
+          ))}
+        </section>
+      ) : null}
+    </>
   );
 }

@@ -1,0 +1,41 @@
+/* The whole tool: arms behind, handle in front. One unit is --u. */
+.tool {
+  position: relative;
+}
+
+.tool img,
+.held img {
+  position: absolute;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+
+.body,
+.arm {
+  position: absolute;
+}
+
+.tool .body {
+  inset: 0;
+}
+
+.arm {
+  transform-origin: 0 0;
+}
+
+/* The tool in use: everything hangs off the point that does the work, which is
+   the top left corner of the arena until `hold` moves it. */
+.hand {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.held {
+  position: absolute;
+  top: 0;
+  left: 0;
+}

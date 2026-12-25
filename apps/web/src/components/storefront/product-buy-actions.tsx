@@ -13,6 +13,7 @@ import { api } from "../../../convex/_generated/api";
 
 interface ProductBuyActionsProps {
   product: {
+    category?: string;
     id: string;
     image?: string | null;
     name: string;
@@ -23,7 +24,7 @@ interface ProductBuyActionsProps {
 
 /**
  * Add to cart, or a link to the library for buyers who already own it. The
- * seller can't buy their own product, so they get a note instead.
+ * seller can’t buy their own product, so they get a note instead.
  */
 export function ProductBuyActions({ product }: ProductBuyActionsProps) {
   const { addItem, isInCart } = useCart();
@@ -33,9 +34,9 @@ export function ProductBuyActions({ product }: ProductBuyActionsProps) {
 
   if (access === "owned") {
     return (
-      <Button asChild className="h-12 gap-2 rounded-full" variant="outline">
+      <Button asChild size="lg" variant="outline">
         <Link href="/buy/library">
-          <Download aria-hidden className="size-4" />
+          <Download aria-hidden />
           In your library
         </Link>
       </Button>
@@ -44,21 +45,18 @@ export function ProductBuyActions({ product }: ProductBuyActionsProps) {
 
   if (access === "seller") {
     return (
-      <p className="text-muted-foreground text-sm">
-        This is your product, so it can't go in your cart.
+      <p className="text-body-sm text-muted-foreground">
+        This is your product, so it can’t go in your cart.
       </p>
     );
   }
 
   if (isInCart(product.id)) {
     return (
-      <Button
-        asChild
-        className="bg-success-subtle text-success hover:bg-success-subtle/80 h-12 gap-2 rounded-full"
-      >
+      <Button asChild size="lg" variant="secondary">
         <Link href="/cart">
-          <Check aria-hidden className="size-4" />
-          In Cart - View Cart
+          <Check aria-hidden />
+          In your bag. See it
         </Link>
       </Button>
     );
@@ -66,9 +64,9 @@ export function ProductBuyActions({ product }: ProductBuyActionsProps) {
 
   return (
     <Button
-      className="h-12 gap-2 rounded-full"
       onClick={() =>
         addItem({
+          category: product.category,
           id: product.id,
           name: product.name,
           price: product.price,
@@ -76,9 +74,11 @@ export function ProductBuyActions({ product }: ProductBuyActionsProps) {
           image: product.image ?? undefined,
         })
       }
+      size="lg"
+      variant="brand"
     >
-      <ShoppingCart aria-hidden className="size-4" />
-      Add to Cart
+      <ShoppingCart aria-hidden />
+      Add to bag
     </Button>
   );
 }

@@ -1,9 +1,5 @@
 "use client";
 
-import {
-  ArrowRightIcon as ArrowRight,
-  SealCheckIcon as SealCheck,
-} from "@phosphor-icons/react/ssr";
 import { useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import Link from "next/link";
@@ -11,7 +7,7 @@ import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { AnimatedIcon } from "@/components/ui/animated-icon";
+import { ShopStreet } from "@/components/sell/shop-street";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -73,37 +69,42 @@ export function StartStoreForm() {
   };
 
   if (myStore === undefined) {
-    return <Skeleton className="h-96 w-full" />;
+    return (
+      <ShopStreet open={0}>
+        <Skeleton className="h-96 w-full" />
+      </ShopStreet>
+    );
   }
 
   if (myStore) {
     return (
-      <section className="bg-card border-border flex flex-col gap-6 rounded-xl border p-6 shadow-xs sm:p-8">
-        <div className="flex items-start gap-3">
-          <span className="bg-success-subtle text-success flex size-9 shrink-0 items-center justify-center rounded-md">
-            <SealCheck aria-hidden className="size-5" />
-          </span>
-          <div className="flex flex-col gap-1">
-            <h1 className="text-title-1 text-foreground text-balance">
-              Your store is open
+      <ShopStreet name={myStore.name} open={1}>
+        <section className="flex flex-col gap-8">
+          <div className="flex flex-col gap-3" role="status">
+            <h1 className="font-display text-display-md lg:text-display-xl text-balance">
+              You’re open
             </h1>
-            <p className="text-muted-foreground text-body-sm text-pretty">
-              {myStore.name} lives at flikapp.xyz/store/{myStore.slug}.
+            <p className="text-body-lg text-muted-foreground text-pretty">
+              {myStore.name} lives at{" "}
+              <Link
+                className="text-link break-words underline-offset-4 hover:underline"
+                href={`/store/${myStore.slug}`}
+              >
+                flikapp.xyz/store/{myStore.slug}
+              </Link>
+              . Now put something on the shelves.
             </p>
           </div>
-        </div>
-        <Button asChild>
-          <Link href="/sell">
-            Go to selling
-            <AnimatedIcon
-              aria-hidden
-              className="size-4"
-              icon={ArrowRight}
-              movement="nudge"
-            />
-          </Link>
-        </Button>
-      </section>
+          <div className="flex flex-wrap gap-3">
+            <Button asChild size="lg">
+              <Link href="/sell/products/new">Add a product</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link href="/sell">Go to your dashboard</Link>
+            </Button>
+          </div>
+        </section>
+      </ShopStreet>
     );
   }
 
@@ -132,9 +133,8 @@ export function StartStoreForm() {
         name: draft.name.trim(),
         slug: slug || undefined,
       });
+      // The query above picks the new store up, and the shutter goes up.
       forgetClaimedName();
-      toast.success("Your store is open");
-      router.push("/sell");
       router.refresh();
     } catch (error) {
       toast.error(
@@ -152,87 +152,90 @@ export function StartStoreForm() {
     undefined;
 
   return (
-    <form
-      className="bg-card border-border flex flex-col gap-6 rounded-xl border p-6 shadow-xs sm:p-8"
-      noValidate
-      onSubmit={handleSubmit}
-    >
-      <div className="flex flex-col gap-1">
-        <h1 className="text-title-1 text-foreground text-balance">
-          Open your store
-        </h1>
-        <p className="text-muted-foreground text-body-sm text-pretty">
-          Name it now. You can change the name and description later.
-        </p>
-      </div>
+    <ShopStreet name={draft.name} open={draft.name.trim() ? 0.24 : 0.1}>
+      <form className="flex flex-col gap-6" noValidate onSubmit={handleSubmit}>
+        <div className="flex flex-col gap-2">
+          <h1 className="font-display text-display-md lg:text-display-lg text-balance">
+            Open your store
+          </h1>
+          <p className="text-body text-muted-foreground text-pretty">
+            Put a name on the board. You can change it later.
+          </p>
+        </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="name">Store name</Label>
-        <Input
-          aria-describedby={describedBy("name")}
-          aria-invalid={errors.name ? true : undefined}
-          autoComplete="organization"
-          id="name"
-          onChange={(event) => set("name", event.target.value)}
-          placeholder="Studio North"
-          ref={fields.name}
-          value={draft.name}
-        />
-        {errors.name ? (
-          <FieldError id="name-error">{errors.name}</FieldError>
-        ) : null}
-      </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="name">Store name</Label>
+          <Input
+            aria-describedby={describedBy("name")}
+            aria-invalid={errors.name ? true : undefined}
+            autoComplete="organization"
+            id="name"
+            onChange={(event) => set("name", event.target.value)}
+            placeholder="Studio North"
+            ref={fields.name}
+            value={draft.name}
+          />
+          {errors.name ? (
+            <FieldError id="name-error">{errors.name}</FieldError>
+          ) : null}
+        </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="slug">Store link</Label>
-        <Input
-          aria-describedby={describedBy("slug", "slug-hint")}
-          aria-invalid={errors.slug ? true : undefined}
-          autoCapitalize="none"
-          autoComplete="off"
-          id="slug"
-          onChange={(event) => set("slug", event.target.value)}
-          placeholder={slugify(draft.name) || "studio-north"}
-          ref={fields.slug}
-          spellCheck={false}
-          value={draft.slug}
-        />
-        {errors.slug ? (
-          <FieldError id="slug-error">{errors.slug}</FieldError>
-        ) : null}
-        <p className="text-muted-foreground text-caption" id="slug-hint">
-          flikapp.xyz/store/
-          <span className="text-foreground">{slug || "your-store"}</span>
-        </p>
-      </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="slug">Store link</Label>
+          <Input
+            aria-describedby={describedBy("slug", "slug-hint")}
+            aria-invalid={errors.slug ? true : undefined}
+            autoCapitalize="none"
+            autoComplete="off"
+            id="slug"
+            onChange={(event) => set("slug", event.target.value)}
+            placeholder={slugify(draft.name) || "studio-north"}
+            ref={fields.slug}
+            spellCheck={false}
+            value={draft.slug}
+          />
+          {errors.slug ? (
+            <FieldError id="slug-error">{errors.slug}</FieldError>
+          ) : null}
+          <p className="text-muted-foreground text-caption" id="slug-hint">
+            flikapp.xyz/store/
+            <span className="text-foreground">{slug || "your-store"}</span>
+          </p>
+        </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="description">Short description</Label>
-        <Textarea
-          aria-describedby={describedBy("description", "description-count")}
-          aria-invalid={errors.description ? true : undefined}
-          id="description"
-          onChange={(event) => set("description", event.target.value)}
-          placeholder="What you make, in a sentence or two."
-          ref={fields.description}
-          rows={3}
-          value={draft.description}
-        />
-        {errors.description ? (
-          <FieldError id="description-error">{errors.description}</FieldError>
-        ) : null}
-        <p
-          className="text-muted-foreground text-caption tabular-nums"
-          id="description-count"
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="description">Short description</Label>
+          <Textarea
+            aria-describedby={describedBy("description", "description-count")}
+            aria-invalid={errors.description ? true : undefined}
+            id="description"
+            onChange={(event) => set("description", event.target.value)}
+            placeholder="What you make, in a sentence or two."
+            ref={fields.description}
+            rows={3}
+            value={draft.description}
+          />
+          {errors.description ? (
+            <FieldError id="description-error">{errors.description}</FieldError>
+          ) : null}
+          <p
+            className="text-muted-foreground text-caption tabular-nums"
+            id="description-count"
+          >
+            {draft.description.length} of {DESCRIPTION_MAX}
+          </p>
+        </div>
+
+        <Button
+          aria-busy={isSubmitting}
+          disabled={isSubmitting}
+          size="lg"
+          type="submit"
         >
-          {draft.description.length} of {DESCRIPTION_MAX}
-        </p>
-      </div>
-
-      <Button disabled={isSubmitting} type="submit">
-        {isSubmitting ? "Opening your store…" : "Open store"}
-      </Button>
-    </form>
+          {isSubmitting ? "Opening your store…" : "Open store"}
+        </Button>
+      </form>
+    </ShopStreet>
   );
 }
 

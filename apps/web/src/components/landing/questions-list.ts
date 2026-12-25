@@ -1,6 +1,6 @@
 import type { PropName } from "@/components/landing/prop-sizes";
 
-/** Kept in step with the answers on the pricing page (storefront/faq.tsx). */
+/** Kept in step with the answers on the pricing page (pricing/answers.tsx). */
 export const QUESTIONS: {
   answer: string;
   prop: PropName;

@@ -1,53 +1,9 @@
-import { useId } from "react";
 import { usd } from "@/components/landing/goods";
 import type { PlanId } from "@/components/landing/pricing-plans";
 import { bestPlans, monthOn, PLANS } from "@/components/landing/pricing-plans";
-import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 import styles from "./pricing.module.css";
-
-function Slider({
-  label,
-  max,
-  min,
-  onChange,
-  text,
-  value,
-}: {
-  label: string;
-  max: number;
-  min: number;
-  onChange: (value: number) => void;
-  text: string;
-  value: number;
-}) {
-  const id = useId();
-  return (
-    <div>
-      <div className="flex items-baseline justify-between gap-3">
-        <Label htmlFor={id}>{label}</Label>
-        <span aria-hidden className="font-semibold tabular-nums">
-          {text}
-        </span>
-      </div>
-      <input
-        aria-valuetext={text}
-        className={styles.range}
-        id={id}
-        max={max}
-        min={min}
-        onChange={(event) => onChange(event.target.valueAsNumber)}
-        style={
-          {
-            "--fill": `${((value - min) / (max - min)) * 100}%`,
-          } as React.CSSProperties
-        }
-        type="range"
-        value={value}
-      />
-    </div>
-  );
-}
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -100,6 +56,7 @@ export function PricingReceipt({
         <div className={styles.columns}>
           <div className="text-body-sm flex flex-col gap-2">
             <Slider
+              className={styles.range}
               label="Your price"
               max={200}
               min={5}
@@ -108,6 +65,7 @@ export function PricingReceipt({
               value={dollars}
             />
             <Slider
+              className={styles.range}
               label="Sales a month"
               max={300}
               min={1}

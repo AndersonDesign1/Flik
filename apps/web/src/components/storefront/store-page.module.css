@@ -1,0 +1,60 @@
+/* The store's own name, as big as it goes, over its shelves. */
+.head {
+  display: grid;
+  gap: 1.25rem;
+  align-content: end;
+  min-height: 52svh;
+  padding: 7rem 1rem 1.75rem;
+  margin-top: -4rem;
+  overflow: clip;
+}
+
+.name {
+  font-size: clamp(2.75rem, calc(150vw / var(--letters)), 9rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+}
+
+.tools {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem 1rem 0;
+}
+
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.rows > li > a {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .head {
+    min-height: 62svh;
+    padding: 8rem max(24px, calc((100vw - 1280px) / 2)) 2.5rem;
+  }
+
+  .name {
+    font-size: clamp(4rem, calc(150vw / var(--letters)), min(15rem, 34svh));
+  }
+
+  .tools {
+    grid-template-columns: minmax(0, 24rem) auto;
+    justify-content: space-between;
+    padding: 1.5rem max(24px, calc((100vw - 1280px) / 2)) 0;
+  }
+
+  .rows > li > a {
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
+    padding: 1.25rem max(24px, calc((100vw - 1280px) / 2));
+  }
+}

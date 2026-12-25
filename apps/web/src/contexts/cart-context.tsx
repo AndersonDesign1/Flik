@@ -22,6 +22,7 @@ function readStoredCart(): CartItem[] {
 }
 
 export interface CartItem {
+  category?: string;
   id: string;
   image?: string;
   name: string;
@@ -33,6 +34,8 @@ interface CartContextType {
   addItem: (item: CartItem) => void;
   clearCart: () => void;
   isInCart: (id: string) => boolean;
+  /** False until the saved cart has been read, so nobody sees it empty first. */
+  isLoaded: boolean;
   items: CartItem[];
   removeItem: (id: string) => void;
   totalItems: number;
@@ -91,10 +94,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       removeItem,
       clearCart,
       isInCart,
+      isLoaded: loaded,
       totalItems,
       totalPrice,
     }),
-    [items, addItem, removeItem, clearCart, isInCart, totalItems, totalPrice]
+    [
+      items,
+      addItem,
+      removeItem,
+      clearCart,
+      isInCart,
+      loaded,
+      totalItems,
+      totalPrice,
+    ]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

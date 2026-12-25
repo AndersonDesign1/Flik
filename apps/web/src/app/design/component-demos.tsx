@@ -15,6 +15,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { goodImage } from "@/components/landing/goods";
 import {
   SAMPLE_ACTION,
   SAMPLE_LINE,
@@ -25,6 +26,7 @@ import { ProductKindTile } from "@/components/shared/product-kind-tile";
 import { StatusBadge } from "@/components/shared/status-badge";
 import type { TimeframeOption } from "@/components/shared/timeframe-selector";
 import { TimeframeSelector } from "@/components/shared/timeframe-selector";
+import { ProductBox } from "@/components/storefront/product-box";
 import { StoreLayout } from "@/components/storefront/store-layout";
 import { StoreThemeProvider } from "@/components/storefront/store-theme-provider";
 import {
@@ -111,6 +113,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Slider } from "@/components/ui/slider";
 import {
   Table,
   TableBody,
@@ -804,6 +807,36 @@ function StoreThemeDemo() {
   );
 }
 
+function ProductBoxDemo() {
+  return (
+    <div className="grid w-full max-w-lg grid-cols-3 gap-4 pb-4">
+      <ProductBox
+        category="design"
+        coverUrl={goodImage("can")}
+        name="Golden hour"
+      />
+      <ProductBox category="templates" name="Brand starter kit" />
+      <ProductBox category="courses" name="Pricing your work" />
+    </div>
+  );
+}
+
+function SliderDemo() {
+  const [dollars, setDollars] = useState(29);
+  return (
+    <div className="w-full max-w-xs">
+      <Slider
+        label="Your price"
+        max={200}
+        min={5}
+        onChange={setDollars}
+        text={`$${dollars}`}
+        value={dollars}
+      />
+    </div>
+  );
+}
+
 function StoreLayoutDemo() {
   const [layout, setLayout] = useState<StoreLayoutName>("shelf");
   return (
@@ -870,5 +903,7 @@ export const COMPONENT_DEMOS: Record<ComponentSlug, () => ReactNode> = {
   "animated-icon": AnimatedIconDemo,
   "background-grid": BackgroundGridDemo,
   "store-theme-provider": StoreThemeDemo,
+  "product-box": ProductBoxDemo,
+  slider: SliderDemo,
   "store-layout": StoreLayoutDemo,
 };

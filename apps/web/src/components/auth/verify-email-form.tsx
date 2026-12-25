@@ -1,18 +1,16 @@
 "use client";
 
-import { WarningIcon as AlertTriangle } from "@phosphor-icons/react/ssr";
-import { REGEXP_ONLY_DIGITS } from "input-otp";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import {
+  CodeField,
+  FormHead,
+  SubmitButton,
+} from "@/components/auth/form-parts";
 import { FlikLoader } from "@/components/brand/flik-loader";
 import { Button } from "@/components/ui/button";
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@/components/ui/input-otp";
 import { useSession } from "@/hooks/use-auth";
 import { authClient } from "@/lib/auth-client";
 
@@ -63,7 +61,7 @@ export function VerifyEmailForm() {
       if (result.error) {
         toast.error(
           result.error.message ??
-            "We couldn't send your code. Try again in a moment."
+            "We couldn’t send your code. Try again in a moment."
         );
         return;
       }
@@ -71,7 +69,7 @@ export function VerifyEmailForm() {
       toast.success("Code sent");
       setResendCooldown(60);
     } catch {
-      toast.error("We couldn't send your code. Try again in a moment.");
+      toast.error("We couldn’t send your code. Try again in a moment.");
     } finally {
       setIsResending(false);
     }
@@ -94,7 +92,7 @@ export function VerifyEmailForm() {
       if (result.error) {
         toast.error(
           result.error.message ??
-            "That code isn't right. Check it and try again."
+            "That code isn’t right. Check it and try again."
         );
         return;
       }
@@ -102,7 +100,7 @@ export function VerifyEmailForm() {
       toast.success("Email confirmed");
       router.push("/onboarding");
     } catch {
-      toast.error("We couldn't check your code. Try again in a moment.");
+      toast.error("We couldn’t check your code. Try again in a moment.");
     } finally {
       setIsLoading(false);
     }
@@ -120,28 +118,21 @@ export function VerifyEmailForm() {
   // Security: Show error if authenticated user tries to verify different email
   if (isEmailMismatch) {
     return (
-      <div className="flex flex-col gap-6 text-center">
-        <div className="flex justify-center">
-          <div className="bg-error-red/10 flex size-16 items-center justify-center rounded-full">
-            <AlertTriangle className="text-error-red size-8" />
-          </div>
-        </div>
-        <h1 className="text-foreground text-title-1 text-balance">
-          Wrong email
-        </h1>
-        <p className="text-muted-foreground text-sm">
-          You're logged in as{" "}
+      <div className="flex flex-col gap-6">
+        <FormHead title="Wrong email">
+          You’re logged in as{" "}
           <span className="text-foreground font-medium">{user.email}</span> but
           trying to confirm{" "}
           <span className="text-foreground font-medium">{email}</span>.
-        </p>
+        </FormHead>
         <div className="flex flex-col gap-3">
-          <Button asChild className="h-11 w-full">
+          <Button asChild className="w-full" size="lg">
             <Link href="/workspace">Continue to Flik</Link>
           </Button>
           <Button
-            className="h-11 w-full"
+            className="w-full"
             onClick={() => router.push(`/verify-email?email=${user.email}`)}
+            size="lg"
             variant="outline"
           >
             Confirm {user.email}
@@ -153,14 +144,11 @@ export function VerifyEmailForm() {
 
   if (!email) {
     return (
-      <div className="flex flex-col gap-6 text-center">
-        <h1 className="text-foreground text-title-1 text-balance">
-          Sign up first
-        </h1>
-        <p className="text-muted-foreground text-sm">
+      <div className="flex flex-col gap-6">
+        <FormHead title="Sign up first">
           Sign up first, then confirm your email.
-        </p>
-        <Button asChild className="h-11 w-full">
+        </FormHead>
+        <Button asChild className="w-full" size="lg">
           <Link href="/signup">Sign up</Link>
         </Button>
       </div>
@@ -169,68 +157,37 @@ export function VerifyEmailForm() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1 text-center">
-        <h1 className="text-foreground text-title-1 text-balance">
-          Confirm your email
-        </h1>
-        <p className="text-muted-foreground text-sm">
-          We've sent a 6-digit code to
-          <br />
-          <span className="text-foreground font-medium">{email}</span>
-        </p>
-      </div>
+      <FormHead title="Confirm your email">
+        We’ve sent a 6-digit code to{" "}
+        <span className="text-foreground font-medium">{email}</span>
+      </FormHead>
 
       <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
-        <div className="flex justify-center">
-          <InputOTP
-            disabled={isLoading}
-            maxLength={6}
-            onChange={(val) => setValue(val)}
-            pattern={REGEXP_ONLY_DIGITS}
-            value={value}
-          >
-            <InputOTPGroup>
-              <InputOTPSlot className="size-12 text-lg" index={0} />
-              <InputOTPSlot className="size-12 text-lg" index={1} />
-              <InputOTPSlot className="size-12 text-lg" index={2} />
-              <InputOTPSlot className="size-12 text-lg" index={3} />
-              <InputOTPSlot className="size-12 text-lg" index={4} />
-              <InputOTPSlot className="size-12 text-lg" index={5} />
-            </InputOTPGroup>
-          </InputOTP>
-        </div>
+        <CodeField disabled={isLoading} onChange={setValue} value={value} />
 
-        <Button
-          className="bg-primary hover:bg-primary-hover text-primary-foreground h-11 w-full shadow-sm"
-          disabled={isLoading || value.length !== 6}
-          type="submit"
+        <SubmitButton
+          busy="Confirming…"
+          disabled={value.length !== 6}
+          isBusy={isLoading}
         >
-          {isLoading ? (
-            <div className="flex items-center gap-2">
-              <span className="size-4 animate-spin rounded-full border-2 border-current/20 border-t-current" />
-              Confirming…
-            </div>
-          ) : (
-            "Confirm email"
-          )}
-        </Button>
+          Confirm email
+        </SubmitButton>
       </form>
 
-      <div className="text-center">
-        <p className="text-muted-foreground text-sm">
-          Didn't receive the code?{" "}
-          <button
-            className="text-link font-medium hover:underline disabled:opacity-50"
-            disabled={isResending || resendCooldown > 0}
-            onClick={handleSendOTP}
-            type="button"
-          >
-            {getResendButtonText(isResending, resendCooldown)}
-          </button>
-        </p>
-      </div>
+      <p className="text-body-sm text-muted-foreground text-pretty">
+        Didn’t receive the code?{" "}
+        <Button
+          disabled={isResending || resendCooldown > 0}
+          onClick={handleSendOTP}
+          size="sm"
+          type="button"
+          variant="link"
+        >
+          {getResendButtonText(isResending, resendCooldown)}
+        </Button>
+      </p>
 
-      <p className="text-muted-foreground text-center text-sm">
+      <p className="text-body-sm text-muted-foreground text-pretty">
         Wrong email?{" "}
         <Link className="text-link font-medium hover:underline" href="/signup">
           Sign up again

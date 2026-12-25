@@ -1,0 +1,109 @@
+/* A shop front on one side of the street, and what to fill in on the other. */
+.street {
+  display: grid;
+  flex: 1;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.shop {
+  position: relative;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  height: 17rem;
+  overflow: clip;
+}
+
+.front {
+  position: relative;
+  width: 12.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.pavement {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1.5rem;
+  background: var(--shelf);
+}
+
+.front img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The name on the board, in shares of the board's own width. */
+.board {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+  overflow: hidden;
+  color: var(--tint-foreground);
+}
+
+.board span {
+  font-size: min(17cqw, calc(168cqw / var(--letters)));
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.opening {
+  position: absolute;
+  overflow: hidden;
+}
+
+.shutter {
+  transition: transform 1.4s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+.form {
+  z-index: 1;
+  padding: 2rem 1rem 3rem;
+  border-radius: 1.75rem 1.75rem 0 0;
+}
+
+.fit {
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 auto;
+}
+
+@media (min-width: 1024px) {
+  .street {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1.15fr) minmax(30rem, 1fr);
+  }
+
+  .shop {
+    height: auto;
+  }
+
+  .front {
+    width: min(42vw, 78svh);
+    margin-bottom: 7svh;
+  }
+
+  .pavement {
+    height: 9svh;
+  }
+
+  .form {
+    display: grid;
+    padding: 5rem 2.5rem 3rem;
+    border-radius: 1.75rem 0 0 1.75rem;
+  }
+
+  .fit {
+    align-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shutter {
+    transition: none;
+  }
+}

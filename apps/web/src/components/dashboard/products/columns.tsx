@@ -80,7 +80,14 @@ export const columns: ColumnDef<DataTableFeatures, DashboardProduct>[] = [
         <div className="flex min-w-0 items-center gap-3">
           {product.image ? (
             <div className="border-border bg-muted relative size-8 shrink-0 overflow-hidden rounded-md border">
-              <Image alt="" className="object-cover" fill src={product.image} />
+              {/* Covers can be SVG, which the image optimizer refuses. */}
+              <Image
+                alt=""
+                className="object-cover"
+                fill
+                src={product.image}
+                unoptimized
+              />
             </div>
           ) : (
             <ProductKindTile category={product.category} />
