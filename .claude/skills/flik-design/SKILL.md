@@ -640,6 +640,7 @@ Generated from `apps/web/src/lib/design-catalog.ts`; `design-catalog.test.ts` fa
 | Textarea | Forms | stable | `apps/web/src/components/ui/textarea.tsx` | Grows with its content. For descriptions and notes. |
 | Label | Forms | stable | `apps/web/src/components/ui/label.tsx` | Names a field. Every field has one, visible or not. |
 | Select | Forms | stable | `apps/web/src/components/ui/select.tsx` | One choice from a short list. Shows the label, not the value. |
+| Slider | Forms | stable | `apps/web/src/components/ui/slider.tsx` | A number by feel, with its value written above. For trying things out, not for exact amounts. |
 | Checkbox | Forms | stable | `apps/web/src/components/ui/checkbox.tsx` | Checked, unchecked and partly checked. Brand violet when on. |
 | InputOTP | Forms | stable | `apps/web/src/components/ui/input-otp.tsx` | One real input under six slots, so paste and autofill work. |
 | Card | Containers | stable | `apps/web/src/components/ui/card.tsx` | A hairline frame with no shadow. Frames charts, tables and settings. |
@@ -658,5 +659,6 @@ Generated from `apps/web/src/lib/design-catalog.ts`; `design-catalog.test.ts` fa
 | AnimatedIcon | Motion | stable | `apps/web/src/components/ui/animated-icon.tsx` | Seven movements, played once when the whole control is hovered or focused. |
 | BackgroundGrid | Motion | stable | `apps/web/src/components/ui/background-grid.tsx` | The dotted working surface behind builders, previews and empty states. |
 | StoreThemeProvider | Store | new | `apps/web/src/components/storefront/store-theme-provider.tsx` | Scopes a creator’s colours, fonts and corners to their store. Flik’s tokens stay put. |
+| ProductBox | Store | new | `apps/web/src/components/storefront/product-box.tsx` | A product as a box on a shelf, with its cover or its name on the front. It fills the width it’s given; write the name next to it too. |
 | StoreLayout | Store | new | `apps/web/src/components/storefront/store-layout.tsx` | A store’s front page as Shelf, Magazine, Tabletop or Index. Use it inside StoreThemeProvider; it fits the width it’s given. |
 <!-- catalog:end -->
