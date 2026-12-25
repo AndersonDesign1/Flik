@@ -18,15 +18,25 @@ export function outOf(part: number, whole: number) {
 /** Today from the door to the sale, as four steps that get smaller. */
 export function TodaySteps({ today }: { today: Today }) {
   const steps = [
-    { label: "Visits", value: today.visits },
-    { label: "Put something in their bag", value: today.carts },
-    { label: "Reached checkout", value: today.checkouts },
-    { label: "Bought", value: today.orders },
+    { label: "Visits", note: "Since midnight", value: today.visits },
+    {
+      label: "Put something in their bag",
+      note: outOf(today.carts, today.visits),
+      value: today.carts,
+    },
+    {
+      label: "Reached checkout",
+      note: outOf(today.checkouts, today.visits),
+      value: today.checkouts,
+    },
+    // Orders aren't tied to visits: one can be from yesterday's visit, and a
+    // visit can bring two. So this is a count, never a share.
+    { label: "Bought", note: "Orders paid today", value: today.orders },
   ];
   const most = Math.max(1, ...steps.map((step) => step.value));
   return (
     <ol className={styles.steps}>
-      {steps.map(({ label, value }, index) => (
+      {steps.map(({ label, note, value }, index) => (
         <li key={label}>
           <div className={styles.room}>
             <p className="font-display text-display-md tabular-nums">
@@ -41,7 +51,7 @@ export function TodaySteps({ today }: { today: Today }) {
           </div>
           <p className="text-body-sm pt-3 font-medium">{label}</p>
           <p className="text-body-sm text-muted-foreground tabular-nums">
-            {index === 0 ? "Since midnight" : outOf(value, today.visits)}
+            {note}
           </p>
         </li>
       ))}

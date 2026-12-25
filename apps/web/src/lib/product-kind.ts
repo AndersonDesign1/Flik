@@ -1,3 +1,5 @@
+import type { ProductKind } from "@/lib/catalog";
+
 /**
  * Each product kind gets one tile hue, so a long list scans by kind.
  * The hues are fixed by the design system: violet downloads, blue courses,
@@ -5,8 +7,7 @@
  */
 export type TileTone = "violet" | "blue" | "pink" | "orange" | "green" | "gray";
 
-export type ProductKind =
-  "templates" | "courses" | "ebooks" | "software" | "design" | "other";
+export type { ProductKind } from "@/lib/catalog";
 
 const KINDS: Record<ProductKind, { label: string; tone: TileTone }> = {
   templates: { label: "Template", tone: "pink" },

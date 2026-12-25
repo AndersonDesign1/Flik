@@ -158,6 +158,8 @@ describe("listCatalog search", () => {
       }
     });
     expect(await names("watercolour")).toEqual(["Brush set"]);
+    // The department's name as buyers read it, not only how it's stored.
+    expect(await names("Design assets")).toEqual(["Brush set"]);
     expect(await names("store")).toHaveLength(4);
   });
 

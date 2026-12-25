@@ -83,7 +83,7 @@ export function LoginForm() {
             id="email"
             name="email"
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
+            placeholder="you@example.com…"
             required
             spellCheck={false}
             type="email"

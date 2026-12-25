@@ -134,9 +134,9 @@ export function Footer() {
             <nav aria-label="Footer">
               <ul className="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-3 lg:gap-x-14">
                 {GROUPS.map(({ links, title }) => (
-                  <li key={title}>
+                  <li className="flex flex-col gap-2" key={title}>
                     <h2 className="text-label text-shelf-muted">{title}</h2>
-                    <ul className="mt-2 flex flex-col">
+                    <ul className="flex flex-col">
                       {links.map(({ href, label }) => (
                         <li key={href}>
                           <Link

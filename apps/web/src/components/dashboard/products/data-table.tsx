@@ -131,7 +131,7 @@ export function DataTable<TData extends RowData>({
               onChange={(event) =>
                 table.getColumn("name")?.setFilterValue(event.target.value)
               }
-              placeholder="Search by name"
+              placeholder="Search by name…"
               value={
                 (table.getColumn("name")?.getFilterValue() as
                   | string

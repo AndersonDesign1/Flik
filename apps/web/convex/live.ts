@@ -210,15 +210,41 @@ async function findSpots(
       ? [{ ...page, cart, stage: cart.length > 0 ? "cart" : "looking" }]
       : [];
   }
+  // The checkout page takes one store at a time, so with more in the bag
+  // nobody is about to pay yet.
+  const stage = carts.size > 1 ? "cart" : place.kind;
   const spots: Spot[] = [];
   for (const [ownerId, cart] of carts) {
     // biome-ignore lint/performance/noAwaitInLoops: one lookup per store in the cart
     const store = await storeOf(ctx, ownerId);
     if (store) {
-      spots.push({ cart, stage: place.kind, store });
+      spots.push({ cart, stage, store });
     }
   }
   return spots;
+}
+
+/** Takes what left the bag out of the stores this visitor was in before. */
+async function dropRemoved(
+  ctx: MutationCtx,
+  visitId: string,
+  cartIds: string[]
+) {
+  const inBag = new Set(cartIds);
+  const rows = await ctx.db
+    .query("store_presence")
+    .withIndex("by_visit_id_store_id", (q) => q.eq("visitId", visitId))
+    .take(MAX_CART);
+  for (const row of rows) {
+    const cart = row.cart.filter((id) => inBag.has(id));
+    if (cart.length < row.cart.length) {
+      // biome-ignore lint/performance/noAwaitInLoops: one transaction, nearly always one store
+      await ctx.db.patch(row._id, {
+        cart,
+        stage: cart.length > 0 ? row.stage : "looking",
+      });
+    }
+  }
 }
 
 /** A visitor is still here. Anyone can send this, signed in or not. */
@@ -235,6 +261,7 @@ export const beat = mutation({
     if (!VISIT_ID.test(args.visitId)) {
       return null;
     }
+    await dropRemoved(ctx, args.visitId, args.cart);
     const source = SOURCE.test(args.source) ? args.source : "direct";
     for (const spot of await findSpots(ctx, args.place, args.cart)) {
       // Looking at your own store isn't a visit.

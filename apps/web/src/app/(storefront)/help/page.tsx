@@ -26,7 +26,7 @@ export default function HelpPage() {
         <div className="text-foreground min-w-0">
           {/* The search lives in the address, which is read on the client. */}
           <Suspense fallback={null}>
-            <HelpCentre />
+            <HelpCentre feedbackHref="/feedback" />
           </Suspense>
         </div>
       </div>

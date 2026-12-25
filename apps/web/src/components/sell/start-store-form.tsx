@@ -171,7 +171,7 @@ export function StartStoreForm() {
             autoComplete="organization"
             id="name"
             onChange={(event) => set("name", event.target.value)}
-            placeholder="Studio North"
+            placeholder="Studio North…"
             ref={fields.name}
             value={draft.name}
           />
@@ -210,7 +210,7 @@ export function StartStoreForm() {
             aria-invalid={errors.description ? true : undefined}
             id="description"
             onChange={(event) => set("description", event.target.value)}
-            placeholder="What you make, in a sentence or two."
+            placeholder="What you make, in a sentence or two…"
             ref={fields.description}
             rows={3}
             value={draft.description}

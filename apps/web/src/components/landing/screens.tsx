@@ -49,6 +49,21 @@ function survey() {
   };
 }
 
+/** A shortcut, or a key meant for the field or button that has focus. */
+function isOther(event: KeyboardEvent) {
+  return (
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.defaultPrevented ||
+    isTaken(event.target) ||
+    (event.target instanceof Element &&
+      event.target.closest(
+        "input, textarea, select, button, a, [role=radio]"
+      ) !== null)
+  );
+}
+
 /** Whether something under the pointer scrolls by itself, or the page can't. */
 function isTaken(target: EventTarget | null) {
   const page = [document.documentElement, document.body];
@@ -179,21 +194,14 @@ export function Screens() {
 
     const onKey = (event: KeyboardEvent) => {
       const down = KEYS[event.key];
-      const busy =
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.defaultPrevented ||
-        isTaken(event.target) ||
-        (event.target instanceof Element &&
-          event.target.closest(
-            "input, textarea, select, button, a, [role=radio]"
-          ));
-      if (!down || busy || calm.matches) {
+      if (!down || calm.matches || isOther(event)) {
         return;
       }
       const way = event.key === " " && event.shiftKey ? -1 : down;
-      if (isBusy() && way === Math.sign(to - from)) {
+      if (
+        (frame && event.repeat) ||
+        (isBusy() && way === Math.sign(to - from))
+      ) {
         event.preventDefault();
         return;
       }
@@ -204,6 +212,10 @@ export function Screens() {
         return;
       }
       event.preventDefault();
+      // One press is one stop, however long the key is held.
+      if (event.repeat) {
+        return;
+      }
       clearTimeout(timer);
       to = limit;
       glide();

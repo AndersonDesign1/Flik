@@ -5,7 +5,7 @@ export default function HelpCentrePage() {
   // The search lives in the address, which is read on the client.
   return (
     <Suspense fallback={null}>
-      <HelpCentre />
+      <HelpCentre feedbackHref="/sell/feedback" />
     </Suspense>
   );
 }

@@ -127,7 +127,7 @@ function Tools({
           icon={MagnifyingGlass}
           id="store-search"
           onChange={(event) => change({ page: 1, search: event.target.value })}
-          placeholder="Search this store"
+          placeholder="Search this store…"
           type="search"
           value={state.search}
         />

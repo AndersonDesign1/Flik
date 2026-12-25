@@ -21,7 +21,11 @@ import { Input } from "@/components/ui/input";
 import { HELP_ARTICLES, searchHelp } from "@/lib/help-articles";
 
 /** Short answers you can search, and a way to ask when none fits. */
-export function HelpCentre() {
+export function HelpCentre({
+  feedbackHref,
+}: {
+  feedbackHref: "/feedback" | "/sell/feedback";
+}) {
   // In the address, so a reload or a shared link keeps the same answers.
   const [query, setQuery] = useQueryState(
     "q",
@@ -85,7 +89,7 @@ export function HelpCentre() {
           </p>
         </div>
         <Button asChild variant="outline">
-          <Link href="/sell/feedback">Send feedback</Link>
+          <Link href={feedbackHref}>Send feedback</Link>
         </Button>
       </Card>
     </div>

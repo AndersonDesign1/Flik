@@ -126,6 +126,30 @@ describe("live visitors", () => {
     expect((await look(other)).here?.cartMinor).toBe(4000);
   });
 
+  test("taking the last thing out of the bag empties it for that store", async () => {
+    await visit(ADA, { kind: "cart" }, [planner, otherProduct]);
+    await visit(ADA, { kind: "cart" }, [otherProduct]);
+    const mine = await look(seller);
+    expect(mine.here?.cartMinor).toBe(0);
+    expect(mine.here?.counts).toEqual({ cart: 0, checkout: 0, looking: 1 });
+    // It did reach the bag today, and the other store keeps its product.
+    expect(mine.today?.carts).toBe(1);
+    expect((await look(other)).here?.cartMinor).toBe(4000);
+  });
+
+  test("a bag from two stores can't be paid, so it isn't at the checkout", async () => {
+    await visit(ADA, { kind: "checkout" }, [planner, otherProduct]);
+    for (const owner of [seller, other]) {
+      // biome-ignore lint/performance/noAwaitInLoops: signs in as each in turn
+      const { here, today } = await look(owner);
+      expect(here?.counts).toEqual({ cart: 1, checkout: 0, looking: 0 });
+      expect(today).toMatchObject({ carts: 1, checkouts: 0 });
+    }
+    await visit(ADA, { kind: "checkout" }, [planner]);
+    expect((await look(seller)).today?.checkouts).toBe(1);
+    expect((await look(other)).today?.checkouts).toBe(0);
+  });
+
   test("someone who went quiet is gone, but their visit still counts", async () => {
     await visit(ADA, { kind: "store", slug: "sam" });
     await visit(BO, { kind: "store", slug: "sam" });

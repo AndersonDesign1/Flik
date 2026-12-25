@@ -1,5 +1,6 @@
 import { paginationOptsValidator } from "convex/server";
 import { v } from "convex/values";
+import { categoryName } from "../src/lib/catalog";
 import type { Id } from "./_generated/dataModel";
 import { authComponent } from "./auth";
 import type { MutationCtx } from "./lib/functions";
@@ -822,6 +823,7 @@ export const listCatalog = query({
             product.name,
             store.name,
             category,
+            categoryName(category),
             ...product.tags,
           ]);
         return hidden ? [] : [{ product, store }];

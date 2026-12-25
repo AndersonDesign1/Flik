@@ -81,7 +81,7 @@ function SearchForm({
           maxLength={100}
           name="q"
           onChange={(event) => setDraft(event.target.value)}
-          placeholder="Search by product or store"
+          placeholder="Search by product or store…"
           type="search"
           value={draft}
         />

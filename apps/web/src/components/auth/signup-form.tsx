@@ -92,7 +92,7 @@ export function SignupForm() {
               id="firstName"
               name="firstName"
               onChange={(e) => setFirstName(e.target.value)}
-              placeholder="Ada"
+              placeholder="Ada…"
               required
               value={firstName}
             />
@@ -104,7 +104,7 @@ export function SignupForm() {
               id="lastName"
               name="lastName"
               onChange={(e) => setLastName(e.target.value)}
-              placeholder="Obi"
+              placeholder="Obi…"
               required
               value={lastName}
             />
@@ -118,7 +118,7 @@ export function SignupForm() {
             id="email"
             name="email"
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
+            placeholder="you@example.com…"
             required
             spellCheck={false}
             type="email"

@@ -14,7 +14,8 @@ import { formatMoney } from "@/lib/seller-stats";
 import { cn } from "@/lib/utils";
 import styles from "./hero-shelf.module.css";
 
-const CENTS = /[.,]\d{2}$/u;
+/** Only empty cents go: $0.99 must never read as $0. */
+const NO_CENTS = /[.,]00$/u;
 const SMALLEST = 0.7;
 
 /** How wide a box stands next to the best seller's. */
@@ -107,7 +108,7 @@ export function HeroShelf({
     setHello(greeting(new Date().getHours()));
   }, []);
   const first = firstName(name);
-  const whole = total.replace(CENTS, "");
+  const whole = total.replace(NO_CENTS, "");
   const most = best[0]?.revenueMinor ?? 0;
 
   return (

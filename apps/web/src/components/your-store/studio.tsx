@@ -121,14 +121,14 @@ export function Studio() {
             id={`${ids}-name`}
             maxLength={24}
             onChange={(event) => setClaimName(event.target.value)}
-            placeholder="Ada’s shelf"
+            placeholder="Ada’s shelf…"
             spellCheck={false}
             value={name}
           />
         </div>
 
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-label mb-2">Layout</legend>
+        <fieldset>
+          <legend className="text-label pb-2">Layout</legend>
           <div className="grid grid-cols-4 gap-1">
             {STORE_LAYOUTS.map((layout) => (
               <Button
@@ -147,7 +147,7 @@ export function Studio() {
         </fieldset>
 
         <fieldset>
-          <legend className="text-label mb-1">Colour</legend>
+          <legend className="text-label pb-1">Colour</legend>
           <div className="-mx-1 flex">
             {COLOURS.map(({ hex, name: colour }) => (
               <Button
