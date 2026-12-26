@@ -58,7 +58,7 @@ How a purchase works:
 2. Bachs calls `POST /bachs/webhook` on the Convex site URL. `convex/http.ts` checks the signature, then `handleBachsEvent` marks the order paid once the amount and currency match, and adds the products to the buyer's library. Each event is handled once.
 3. Bachs sends the buyer back to `/order/success`. That page also asks Bachs for the checkout status, in case the webhook is late.
 
-Products can have a naira price beside the dollar one. A naira order takes only Nigerian cards, bank transfer and OPay, and a dollar order only cards in dollars, so the amount Bachs reports always matches the order. Each currency has its own fee levels. Visitors from Nigeria (Cloudflare's `cf-ipcountry` header) start in naira and can switch. For naira to stay naira, turn on the naira balance on Flik's own Bachs account, under Balance currencies in the withdrawal settings; sellers' accounts are switched on when they open their bank page.
+Products can have a naira price beside the dollar one. A naira order takes only Nigerian cards, bank transfer and OPay, and a dollar order only cards in dollars, so the amount Bachs reports always matches the order. Each currency has its own fee levels. Visitors from Nigeria (Cloudflare's `cf-ipcountry` header) start in naira and can switch. For naira to stay naira, turn on the naira balance on Flik's own Bachs account, under Balance currencies in the withdrawal settings; sellers' accounts are switched on when they open their bank page, or by their first naira checkout, which doesn't open if Bachs refuses.
 
 Sellers add their bank on `/dashboard/payouts`, which creates their Bachs connected account (Nigeria only for now). A store without one can still give away free products, but can't take payments.
 
