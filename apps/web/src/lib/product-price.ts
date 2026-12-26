@@ -1,14 +1,42 @@
-import { priceNgnProblem, priceProblem } from "../../convex/lib/fees";
+import type { LocalCurrency } from "../../convex/lib/fees";
+import {
+  LOCAL_CURRENCIES,
+  localPriceProblem,
+  priceProblem,
+  rulesFor,
+} from "../../convex/lib/fees";
+import type { Priced, Prices } from "../../convex/lib/prices";
+
+/** What's typed in the price fields of other currencies. */
+export type LocalInputs = Partial<Record<LocalCurrency, string>>;
+
+/** A saved product's prices, ready to edit. */
+export function localInputsOf({ priceNgn, prices }: Priced): LocalInputs {
+  const inputs: LocalInputs = {};
+  for (const currency of LOCAL_CURRENCIES) {
+    const price = currency === "NGN" ? priceNgn : prices?.[currency];
+    if (price !== undefined) {
+      inputs[currency] = price.toString();
+    }
+  }
+  return inputs;
+}
 
 /**
  * Checks the price fields of the product forms before saving. A blank price
  * is a mistake, not a free product: free has to be an explicit 0.
  */
 export type PriceCheck =
-  | { ok: true; price: number; priceNgn?: number; compareAtPrice?: number }
+  | {
+      ok: true;
+      price: number;
+      priceNgn?: number;
+      prices?: Prices;
+      compareAtPrice?: number;
+    }
   | {
       ok: false;
-      field: "price" | "priceNgn" | "compareAtPrice";
+      field: "price" | "compareAtPrice" | LocalCurrency;
       message: string;
     };
 
@@ -20,10 +48,40 @@ export function readAmount(raw: string): number | null {
   return NUMBER.test(value) ? Number(value) : null;
 }
 
+/** The prices typed in other currencies, or the first one that's wrong. */
+function checkLocalPrices(price: number, inputs: LocalInputs) {
+  const prices: Prices = {};
+  let priceNgn: number | undefined;
+  for (const currency of LOCAL_CURRENCIES) {
+    const input = inputs[currency]?.trim();
+    if (!input) {
+      continue;
+    }
+    const amount = readAmount(input);
+    const problem =
+      amount === null
+        ? `The price in ${rulesFor(currency).name} needs to be a number, like 15000.`
+        : localPriceProblem(price, amount, currency);
+    if (amount === null || problem) {
+      return { field: currency, message: problem ?? "", ok: false } as const;
+    }
+    if (currency === "NGN") {
+      priceNgn = amount;
+    } else {
+      prices[currency] = amount;
+    }
+  }
+  return {
+    ok: true,
+    priceNgn,
+    prices: Object.keys(prices).length > 0 ? prices : undefined,
+  } as const;
+}
+
 export function checkPrices(
   priceInput: string,
   compareInput: string,
-  priceNgnInput = ""
+  localInputs: LocalInputs = {}
 ): PriceCheck {
   if (!priceInput.trim()) {
     return {
@@ -44,21 +102,14 @@ export function checkPrices(
   if (problemInDollars) {
     return { ok: false, field: "price", message: problemInDollars };
   }
-  // A free product is free in naira too, so a price left there is dropped.
-  let priceNgn: number | undefined;
-  if (price > 0 && priceNgnInput.trim()) {
-    const naira = readAmount(priceNgnInput);
-    const problem =
-      naira === null
-        ? "The naira price needs to be a number, like 15000."
-        : priceNgnProblem(price, naira);
-    if (naira === null || problem) {
-      return { ok: false, field: "priceNgn", message: problem ?? "" };
-    }
-    priceNgn = naira;
+  // A free product is free everywhere, so prices left there are dropped.
+  const local = checkLocalPrices(price, price > 0 ? localInputs : {});
+  if (!local.ok) {
+    return local;
   }
+  const { priceNgn, prices } = local;
   if (!compareInput.trim()) {
-    return { ok: true, price, priceNgn };
+    return { ok: true, price, priceNgn, prices };
   }
   const compareAtPrice = readAmount(compareInput);
   if (compareAtPrice === null) {
@@ -75,5 +126,5 @@ export function checkPrices(
       message: "The “was” price needs to be at least the price.",
     };
   }
-  return { ok: true, price, priceNgn, compareAtPrice };
+  return { ok: true, price, priceNgn, prices, compareAtPrice };
 }

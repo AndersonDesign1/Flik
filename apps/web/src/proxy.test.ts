@@ -136,10 +136,11 @@ describe("the starting currency", () => {
 
   test("is naira for a visitor from Nigeria", () => {
     expect(visit("NG")).toBe("NGN");
+    expect(visit("KE")).toBe("KES");
   });
 
   test("stays dollars anywhere else, with no cookie", () => {
-    expect(visit("GB")).toBeUndefined();
+    expect(visit("US")).toBeUndefined();
   });
 
   test("never replaces the currency someone picked", () => {

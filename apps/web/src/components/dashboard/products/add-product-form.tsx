@@ -22,6 +22,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import type { LocalInputs } from "@/lib/product-price";
 import { checkPrices } from "@/lib/product-price";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
@@ -84,7 +85,7 @@ export function AddProductForm() {
   const [category, setCategory] = useState("templates");
   const [tagsInput, setTagsInput] = useState("");
   const [priceInput, setPriceInput] = useState("");
-  const [priceNgnInput, setPriceNgnInput] = useState("");
+  const [localPrices, setLocalPrices] = useState<LocalInputs>({});
   const [comparePriceInput, setComparePriceInput] = useState("");
   const [allowCustomPrice, setAllowCustomPrice] = useState(false);
 
@@ -383,7 +384,7 @@ export function AddProductForm() {
       return false;
     }
 
-    const prices = checkPrices(priceInput, comparePriceInput, priceNgnInput);
+    const prices = checkPrices(priceInput, comparePriceInput, localPrices);
     if (!prices.ok) {
       toast.error(prices.message);
       return false;
@@ -399,6 +400,7 @@ export function AddProductForm() {
       tags: parseTags(),
       price: parsedPrice,
       priceNgn: prices.priceNgn,
+      prices: prices.prices,
       compareAtPrice: parsedComparePrice,
       allowCustomPrice,
       status,
@@ -681,11 +683,11 @@ export function AddProductForm() {
           <FormSection title="Price">
             <PriceFields
               comparePrice={comparePriceInput}
+              localPrices={localPrices}
               onComparePriceChange={setComparePriceInput}
+              onLocalPricesChange={setLocalPrices}
               onPriceChange={setPriceInput}
-              onPriceNgnChange={setPriceNgnInput}
               price={priceInput}
-              priceNgn={priceNgnInput}
             />
             <div className="flex items-start gap-3">
               <Checkbox

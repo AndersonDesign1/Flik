@@ -16,17 +16,25 @@ describe("moneyByCurrency", () => {
     expect(rows.map((row) => row.currency)).toEqual(["NGN"]);
   });
 
-  test("two currencies stay on their own rows, dollars first", () => {
+  test("two currencies stay on their own rows, the most money first", () => {
     const rows = moneyByCurrency({
-      balances: [balance("NGN", 1_500_000), balance("USD", 2900)],
+      balances: [balance("NGN", 1_500_000), balance("USD", 900)],
       paidOut: [{ amountMinor: 500_000, currency: "NGN" }],
     });
     expect(
       rows.map((row) => [row.currency, row.availableMinor, row.paidOutMinor])
     ).toEqual([
-      ["USD", 2900, 0],
       ["NGN", 1_500_000, 500_000],
+      ["USD", 900, 0],
     ]);
+  });
+
+  test("money already paid out doesn't put an empty balance first", () => {
+    const rows = moneyByCurrency({
+      balances: [balance("NGN", 0), balance("USD", 10_000)],
+      paidOut: [{ amountMinor: 28_000_000, currency: "NGN" }],
+    });
+    expect(rows.map((row) => row.currency)).toEqual(["USD", "NGN"]);
   });
 
   test("a new store sees zero dollars", () => {

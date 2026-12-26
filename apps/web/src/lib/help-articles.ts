@@ -22,9 +22,9 @@ export const HELP_ARTICLES: HelpArticle[] = [
   {
     id: "naira-price",
     topic: "Products",
-    question: "Can customers pay in naira?",
+    question: "Can customers pay in their own currency?",
     answer:
-      "Yes, once you add a price in naira to the product. Customers in Nigeria then see that price and pay by Nigerian card, bank transfer or OPay. OPay payments can’t be refunded. Without one, the product sells in dollars only.",
+      "Yes, once you add a price in it to the product. Customers in that country see it first. Naira is paid by Nigerian card, bank transfer or OPay, and OPay payments can’t be refunded. Cedis, shillings, francs and kwacha are paid by mobile money. Pounds, euros, Canadian and Australian dollars are paid by card. Without a price for their country, customers pay in US dollars.",
   },
   {
     id: "edit-product",
@@ -52,13 +52,13 @@ export const HELP_ARTICLES: HelpArticle[] = [
     topic: "Getting paid",
     question: "How do I get paid?",
     answer:
-      "Add your bank in Payouts. Until you do, your earnings wait in your balance.",
+      "Add your bank in Payouts. Until you do, your earnings wait in your balance. Naira sales reach you in naira, and sales in every other currency in US dollars.",
   },
   {
     id: "fees",
     topic: "Getting paid",
     question: "What does Flik charge?",
-    answer: `There’s no monthly fee. On dollar sales Flik keeps ${FEE_WORDS.USD.first} of each one, then ${FEE_WORDS.USD.drops} in 30 days. On naira sales it’s ${FEE_WORDS.NGN.first}, or ${FEE_WORDS.NGN.small}, then ${FEE_WORDS.NGN.drops}. Billing shows what you’ve paid.`,
+    answer: `There’s no monthly fee. On card sales Flik keeps ${FEE_WORDS.USD.first} of each one, then ${FEE_WORDS.USD.drops} in 30 days. In pounds, euros and other card currencies the fixed part is 0.50 of that currency. On naira sales it’s ${FEE_WORDS.NGN.first}, or ${FEE_WORDS.NGN.small}, then ${FEE_WORDS.NGN.drops}. On mobile money sales it’s ${FEE_WORDS.MOBILE.first}, then ${FEE_WORDS.MOBILE.drops}. Card and mobile money sales count together. Billing shows what you’ve paid.`,
   },
   {
     id: "buyer-files",

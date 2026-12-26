@@ -24,6 +24,7 @@ import {
 import { formatMoney } from "@/lib/seller-stats";
 import { cn } from "@/lib/utils";
 import { api } from "../../../../convex/_generated/api";
+import { isCurrency, rulesFor } from "../../../../convex/lib/fees";
 
 type Summary = FunctionReturnType<typeof api.dashboard.getMyPayoutSummary>;
 
@@ -46,8 +47,17 @@ const STATUS_LABELS: Record<string, { label: string; variant: StatusVariant }> =
 
 type Connected = Extract<Summary, { connected: true }>;
 
+interface Row {
+  availableMinor: number;
+  currency: string;
+  paidOutMinor: number;
+  pendingMinor: number;
+}
+
 /**
- * Balance and payouts for each currency that has any money, dollars first.
+ * Balance and payouts for each currency that has any money. The one with the
+ * most still to pay out comes first, by rough exchange rates, and what's been
+ * paid out already only settles a tie.
  * With no money at all it's one row of zero dollars.
  */
 export function moneyByCurrency({
@@ -72,7 +82,15 @@ export function moneyByCurrency({
   const used = rows.filter(
     (row) => row.availableMinor || row.pendingMinor || row.paidOutMinor
   );
-  return used.length > 0 ? used : rows.slice(0, 1);
+  const inDollars = (minor: number, currency: string) =>
+    minor / (isCurrency(currency) ? rulesFor(currency).perDollar : 1);
+  const held = ({ availableMinor, currency, pendingMinor }: Row) =>
+    inDollars(availableMinor + pendingMinor, currency);
+  const paid = ({ currency, paidOutMinor }: Row) =>
+    inDollars(paidOutMinor, currency);
+  return used.length > 0
+    ? used.sort((x, y) => held(y) - held(x) || paid(y) - paid(x))
+    : rows.slice(0, 1);
 }
 
 /** The seller's money as Bachs reports it: balance, banks and payouts. */

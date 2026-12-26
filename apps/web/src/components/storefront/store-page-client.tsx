@@ -28,6 +28,7 @@ import {
   storeSearchParamParsers,
 } from "@/lib/store-search-params";
 import { cn } from "@/lib/utils";
+import type { Prices } from "../../../convex/lib/prices";
 import styles from "./store-page.module.css";
 
 interface StoreProductCard {
@@ -38,6 +39,7 @@ interface StoreProductCard {
   name: string;
   price: number;
   priceNgn?: number;
+  prices?: Prices;
   sales: number;
   slug: string;
   tags: string[];
@@ -359,6 +361,7 @@ export function StorePageClient({
                     compareAtPrice={product.compareAtPrice}
                     price={product.price}
                     priceNgn={product.priceNgn}
+                    prices={product.prices}
                   />
                 </span>
               </Link>

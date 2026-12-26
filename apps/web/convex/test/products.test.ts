@@ -133,6 +133,56 @@ describe("createProduct rules", () => {
     expect((await saved())?.priceNgn).toBeUndefined();
   });
 
+  test("prices in other currencies are shown, kept and taken off", async () => {
+    signInAs(seller);
+    await t.run(async (ctx) => {
+      await ctx.db.insert("stores", {
+        name: "World store",
+        slug: "world-store",
+        ownerId: seller._id,
+        status: "active",
+        createdAt: 1,
+        updatedAt: 1,
+      });
+    });
+    const prices = { GBP: 9, KES: 1200 };
+    const productId = await t.mutation(api.products.createProduct, {
+      ...productArgs({ price: 12 }),
+      prices,
+    });
+    const slugOrId: string = productId;
+    const form = await t.query(api.products.getMyProductForEdit, { slugOrId });
+    expect(form?.prices).toEqual(prices);
+    const shown = await t.query(api.products.getPublicProductBySlug, {
+      slugOrId,
+    });
+    expect(shown?.prices).toEqual(prices);
+    const catalog = await t.query(api.products.listCatalog, {});
+    expect(catalog.products[0]?.prices).toEqual(prices);
+    const store = await t.query(api.stores.getStoreBySlug, {
+      slug: "world-store",
+    });
+    expect(store?.products[0]?.prices).toEqual(prices);
+
+    const update = async (changes: { price?: number; prices?: object }) => {
+      await t.mutation(api.products.updateProduct, {
+        productId,
+        ...productArgs({ price: 12 }),
+        ...changes,
+      });
+      const saved = await t.run(async (ctx) => ctx.db.get(productId));
+      return saved?.prices;
+    };
+    // An older tab doesn't send them, and can't erase them.
+    expect(await update({})).toEqual(prices);
+    await expect(update({ prices: { KES: 1200.5 } })).rejects.toThrow("whole");
+    await expect(update({ prices: { GBP: 9000 } })).rejects.toThrow("between");
+    expect(await update({ prices: { GBP: 8 } })).toEqual({ GBP: 8 });
+    expect(await update({ prices: {} })).toEqual({});
+    await update({ prices });
+    expect(await update({ price: 0 })).toBeUndefined();
+  });
+
   test("a naira price has to be sensible, and never on a free product", async () => {
     signInAs(seller);
     for (const priceNgn of [-100, 0, 99, 7_000_001]) {

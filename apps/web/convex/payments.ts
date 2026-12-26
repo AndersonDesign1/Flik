@@ -22,13 +22,18 @@ import {
   parseMoney,
   toMinorUnits,
 } from "./lib/bachs";
-import type { Currency } from "./lib/fees";
+import type { Currency, Tally } from "./lib/fees";
 import {
+  amountInWords,
+  CURRENCIES,
   canBePaid,
   FEE_WINDOW_MS,
   feeLevelFor,
   feeOnSale,
-  PAYMENT_RANGE,
+  isCurrency,
+  rulesFor,
+  tallyMinor,
+  tallyOf,
   topLevelFrom,
 } from "./lib/fees";
 import type { ActionCtx, MutationCtx, QueryCtx } from "./lib/functions";
@@ -38,25 +43,33 @@ import {
   internalQuery,
   query,
 } from "./lib/functions";
+import { ownPrice } from "./lib/prices";
 import { demoOff } from "./lib/realm";
 
 const MAX_ITEMS_PER_ORDER = 20;
 
-const currencyValidator = v.union(v.literal("USD"), v.literal("NGN"));
+const currencyValidator = v.union(
+  ...CURRENCIES.map((currency) => v.literal(currency))
+);
 
 /**
- * How each currency can be paid. A naira order takes naira payment methods
- * only, so nobody abroad gets the naira price on a foreign card. A dollar order
- * takes a card in dollars only: paid in another currency, Bachs would report an
- * amount that doesn't match the order. Bachs takes one of these fields, never
- * both.
+ * How an order can be paid. A naira order takes naira payment methods only, and
+ * a mobile money one that country's phone wallets only, so nobody abroad gets
+ * a local price on a foreign card. A card order takes a card in its own
+ * currency only: paid in another, Bachs would report an amount that doesn't
+ * match the order. Bachs takes one of these fields, never both.
  */
-const PAYMENT_METHODS = {
-  NGN: {
-    payment_method_types: ["NGN_CARD", "NGN_BANK_TRANSFER", "NGN_OPAY"],
-  },
-  USD: { payment_method_options: { USD_CARD: { currencies: ["USD"] } } },
-} satisfies Record<Currency, object>;
+function paymentMethodsFor(currency: Currency) {
+  const { kind } = rulesFor(currency);
+  if (kind === "naira") {
+    return {
+      payment_method_types: ["NGN_CARD", "NGN_BANK_TRANSFER", "NGN_OPAY"],
+    };
+  }
+  return kind === "mobile"
+    ? { payment_method_types: [`MOMO_${currency}`] }
+    : { payment_method_options: { USD_CARD: { currencies: [currency] } } };
+}
 
 function fail(
   code: string,
@@ -67,13 +80,12 @@ function fail(
 }
 
 /** A product's price in the currency the buyer pays in. */
-function priceToPay(product: Doc<"products">, wantsNaira: boolean) {
-  const price =
-    wantsNaira && product.price > 0 ? product.priceNgn : product.price;
+function priceToPay(product: Doc<"products">, currency: Currency) {
+  const price = ownPrice(product, currency);
   if (price === undefined) {
     fail(
-      "NO_NAIRA_PRICE",
-      `${product.name} has no naira price. Pay in dollars, or take it out of your bag.`
+      "NO_LOCAL_PRICE",
+      `${product.name} has no price in ${rulesFor(currency).name}. Pay in US dollars, or take it out of your bag.`
     );
   }
   return price;
@@ -95,13 +107,12 @@ function checkPayable(
   if (canBePaid(amount, currency)) {
     return;
   }
-  const { max, min } = PAYMENT_RANGE[currency];
-  const symbol = currency === "NGN" ? "₦" : "$";
+  const { max, min } = rulesFor(currency);
   fail(
     "AMOUNT_OUT_OF_RANGE",
     amount > max
-      ? `One payment can’t be more than ${symbol}${max.toLocaleString("en-US")}. Take something out of your bag and buy it separately.`
-      : `One payment can’t be less than ${symbol}${min}.`
+      ? `One payment can’t be more than ${amountInWords(max, currency)}. Take something out of your bag and buy it separately.`
+      : `One payment can’t be less than ${amountInWords(min, currency)}.`
   );
 }
 
@@ -145,32 +156,38 @@ async function grantOrder(ctx: MutationCtx, order: Doc<"orders">) {
 }
 
 /**
- * What a store sold in one currency in the 30 days before `now`, in minor
- * units, for its fee level. It stops counting at the top level, so a busy store
- * stays cheap to check.
+ * What a store sold in the 30 days before `now`, for its fee level: in kobo for
+ * naira, or in US cents for every other currency together. It stops counting at
+ * the top level, so a busy store stays cheap to check.
  */
 async function soldLately(
   ctx: MutationCtx | QueryCtx,
   sellerId: string,
-  currency: Currency,
+  tally: Tally,
   now: number
 ) {
-  const enough = topLevelFrom(currency);
+  const enough = topLevelFrom(tally);
   let soldMinor = 0;
-  const paid = ctx.db
-    .query("orders")
-    .withIndex("by_seller_id_status_currency_paid_at", (q) =>
-      q
-        .eq("sellerId", sellerId)
-        .eq("status", "paid")
-        .eq("currency", currency)
-        .gte("paidAt", now - FEE_WINDOW_MS)
-    )
-    .order("desc");
-  for await (const order of paid) {
-    soldMinor += order.amountMinor;
-    if (soldMinor >= enough) {
-      break;
+  for (const currency of CURRENCIES) {
+    if (tallyOf(currency) !== tally) {
+      continue;
+    }
+    const paid = ctx.db
+      .query("orders")
+      .withIndex("by_seller_id_status_currency_paid_at", (q) =>
+        q
+          .eq("sellerId", sellerId)
+          .eq("status", "paid")
+          .eq("currency", currency)
+          .gte("paidAt", now - FEE_WINDOW_MS)
+      )
+      .order("desc");
+    // biome-ignore lint/performance/noAwaitInLoops: it stops as soon as there's enough
+    for await (const order of paid) {
+      soldMinor += tallyMinor(order.amountMinor, currency);
+      if (soldMinor >= enough) {
+        return soldMinor;
+      }
     }
   }
   return soldMinor;
@@ -355,19 +372,19 @@ export const createPendingOrder = internalMutation({
 
     // Prices come from the database, never from the browser, which only picks
     // the currency.
-    const wantsNaira = args.currency === "NGN";
+    const wanted = args.currency ?? DEFAULT_CURRENCY;
     const items = available.map((product) => ({
       productId: product._id,
       name: product.name,
-      price: priceToPay(product, wantsNaira),
+      price: priceToPay(product, wanted),
     }));
     const amountMinor = items.reduce(
       (sum, item) => sum + toMinorUnits(item.price),
       0
     );
     const isFree = amountMinor === 0;
-    // Nothing is paid on a free order, so it doesn't count as a naira one.
-    const currency = wantsNaira && !isFree ? "NGN" : DEFAULT_CURRENCY;
+    // Nothing is paid on a free order, so it's kept in dollars.
+    const currency = isFree ? DEFAULT_CURRENCY : wanted;
     // Demo checkout is pretend: the order is paid on the spot and no money
     // moves, so it never needs the seller's Bachs account.
     const paidNow = isFree || ctx.realm === "demo";
@@ -378,7 +395,7 @@ export const createPendingOrder = internalMutation({
 
     // startCheckout settles the buyer's earlier checkouts first, so a pending
     // order that overlaps this cart here was started in another tab just now.
-    const wanted = new Set(productIds);
+    const inCart = new Set(productIds);
     const pending = await ctx.db
       .query("orders")
       .withIndex("by_buyer_id", (q) => q.eq("buyerId", buyer._id))
@@ -386,7 +403,7 @@ export const createPendingOrder = internalMutation({
       .collect();
     if (
       pending.some((pendingOrder) =>
-        pendingOrder.items.some((item) => wanted.has(item.productId))
+        pendingOrder.items.some((item) => inCart.has(item.productId))
       )
     ) {
       fail(
@@ -397,7 +414,7 @@ export const createPendingOrder = internalMutation({
 
     const now = Date.now();
     const { percent } = feeLevelFor(
-      await soldLately(ctx, sellerId, currency, now),
+      await soldLately(ctx, sellerId, tallyOf(currency), now),
       currency
     );
     const orderId = await ctx.db.insert("orders", {
@@ -527,11 +544,13 @@ function refuseSecondCheckout(
   open: { currency: string; sameItems: boolean },
   checkoutUrl: string | null
 ): never {
-  const currency = open.currency === "NGN" ? "naira" : "dollars";
+  const { name } = rulesFor(
+    isCurrency(open.currency) ? open.currency : DEFAULT_CURRENCY
+  );
   fail(
     "CHECKOUT_OPEN",
     open.sameItems
-      ? `You already have a checkout open for this in ${currency}. Finish that one, or try again when it closes, within the hour.`
+      ? `You already have a checkout open for this in ${name}. Finish that one, or try again when it closes, within the hour.`
       : "You already have a checkout open with some of these products. Finish or leave that one first.",
     checkoutUrl ? { checkoutUrl } : {}
   );
@@ -541,7 +560,7 @@ function refuseSecondCheckout(
  * One open checkout per product: a second tab or a retry gets the same Bachs
  * page back instead of a second one it could also pay. Earlier checkouts that
  * were paid are recorded; expired or abandoned ones are cancelled. A checkout
- * in the other currency is a different one: it isn't given back, and it can
+ * in another currency is a different one: it isn't given back, and it can
  * still be paid, so it has to close first.
  */
 async function settleOpenCheckouts(
@@ -611,7 +630,7 @@ export const startCheckout = action({
   // exist, and those should get a clear message, not a validator error.
   args: {
     productIds: v.array(v.string()),
-    /** Dollars, unless the customer picked naira. */
+    /** Dollars, unless the customer picked another one. */
     currency: v.optional(currencyValidator),
   },
   returns: v.object({
@@ -658,7 +677,7 @@ export const startCheckout = action({
               currency: order.currency,
               amount: formatMinorUnits(order.amountMinor),
             },
-            ...PAYMENT_METHODS[order.currency],
+            ...paymentMethodsFor(order.currency),
             // Destination charge: the seller's share moves at settlement and
             // Flik keeps platform_fee. Never send X-Account-Id here.
             transfer_data: { destination: order.destination },
@@ -966,7 +985,8 @@ export const myOrderSummary = query({
 });
 
 /**
- * What the seller sold in each currency in the last 30 days, in cents and kobo,
+ * What the seller sold in naira, and in every other currency put together in
+ * dollars, in the last 30 days. In kobo and cents,
  * counted the way checkout counts it, so Billing shows the fee checkout will
  * charge. It stops at the top level, so it's no use as a sales total.
  */

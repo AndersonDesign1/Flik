@@ -1,6 +1,6 @@
 "use client";
 
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { CurrencyPicker } from "@/components/currency-picker";
 
 export interface CurrencySwitchProps {
   currencies: string[];
@@ -18,8 +18,7 @@ export function CurrencySwitch({
   value,
 }: CurrencySwitchProps) {
   return currencies.length > 1 ? (
-    <SegmentedControl
-      label="Currency"
+    <CurrencyPicker
       onChange={onChange}
       options={currencies.map((currency) => ({
         label: currency,
