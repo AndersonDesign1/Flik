@@ -71,7 +71,7 @@ function isPrefetch(request: NextRequest) {
 }
 
 /**
- * Visitors from Nigeria start in naira. A cookie carries that to the browser,
+ * Visitors start in their country's currency. A cookie carries that to the browser,
  * so the pages with prices can stay static. It lasts until the browser closes,
  * and a currency someone picked is never touched.
  */
@@ -101,8 +101,8 @@ const PROTECTED = [
 
 /**
  * Next.js 16 proxy: moves old URLs, sends signed-out visitors to login,
- * remembers the last workspace and starts visitors from Nigeria in naira. This only checks that a session cookie
- * exists; layouts check the session and role against the database.
+ * remembers the last workspace and starts visitors in their country's
+ * currency. This only checks that a session cookie exists; layouts check the session and role against the database.
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

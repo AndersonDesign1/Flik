@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import type { Id } from "../_generated/dataModel";
+import type { Prices } from "../lib/prices";
 import type { TestBackend, TestUser } from "./harness.utils";
 import {
   api,
@@ -38,6 +39,7 @@ async function addProduct(
     name?: string;
     price?: number;
     priceNgn?: number;
+    prices?: Prices;
     status?: "draft" | "active";
   } = {}
 ) {
@@ -52,6 +54,7 @@ async function addProduct(
       tags: [],
       price: options.price ?? 12,
       priceNgn: options.priceNgn,
+      prices: options.prices,
       allowCustomPrice: false,
       status: options.status ?? "active",
       files: [{ storageId, fileName: "planner.pdf", fileSize: 8 }],
@@ -236,6 +239,44 @@ describe("createPendingOrder", () => {
   });
 });
 
+test("sales in every currency but naira move the same fee", async () => {
+  const productId = await addProduct(seller, { prices: { KES: 1000 } });
+  const sold = (currency: string, amountMinor: number) =>
+    t.run(async (ctx) => {
+      const at = Date.now() - 1000;
+      await ctx.db.insert("orders", {
+        amountMinor,
+        buyerId: "someone",
+        createdAt: at,
+        currency,
+        feeRate: 0.1,
+        items: [],
+        paidAt: at,
+        platformFeeMinor: 0,
+        sellerId: seller._id,
+        status: "paid",
+        storeId,
+        updatedAt: at,
+      });
+    });
+  // $600 in dollars, and about $600 in shillings.
+  await sold("USD", 60_000);
+  await sold("KES", 7_800_000);
+  await sold("NGN", 50_000_000);
+
+  signInAs(buyer);
+  const { orderId } = await t.mutation(internal.payments.createPendingOrder, {
+    currency: "KES",
+    productIds: [productId],
+  });
+  expect((await getOrder(orderId))?.feeRate).toBe(0.065);
+  signInAs(seller);
+  expect(await t.query(api.payments.mySalesForFee, {})).toEqual({
+    NGN: 50_000_000,
+    USD: 120_000,
+  });
+});
+
 describe("naira orders", () => {
   const orderIn = (currency: "USD" | "NGN", productIds: Id<"products">[]) =>
     t.mutation(internal.payments.createPendingOrder, { currency, productIds });
@@ -268,7 +309,7 @@ describe("naira orders", () => {
     const dollarsOnly = await addProduct(seller, { name: "Icon Pack" });
     signInAs(buyer);
     await expect(orderIn("NGN", [priced, dollarsOnly])).rejects.toThrow(
-      "Icon Pack has no naira price"
+      "Icon Pack has no price in naira"
     );
     expect((await orderIn("USD", [priced, dollarsOnly])).currency).toBe("USD");
   });
@@ -661,6 +702,39 @@ describe("one open checkout per product", () => {
     expect(sent[1]).not.toHaveProperty("payment_method_types");
   });
 
+  test("other currencies go through mobile money or a card in their own", async () => {
+    const productId = await addProduct(seller, {
+      prices: { GBP: 9, KES: 1250 },
+    });
+    const pay = async (currency: "GBP" | "KES" | "UGX") => {
+      signInAs(await createUser(t));
+      await t.action(api.payments.startCheckout, {
+        currency,
+        productIds: [productId],
+      });
+    };
+    await pay("KES");
+    expect(sent[0]).toMatchObject({
+      payment_method_types: ["MOMO_KES"],
+      // 7% is 87.50, and a phone wallet takes whole shillings.
+      platform_fee: "88.00",
+      pricing: { amount: "1250.00", currency: "KES" },
+    });
+    expect(sent[0]).not.toHaveProperty("payment_method_options");
+
+    await pay("GBP");
+    expect(sent[1]).toMatchObject({
+      payment_method_options: { USD_CARD: { currencies: ["GBP"] } },
+      platform_fee: "1.40",
+      pricing: { amount: "9.00", currency: "GBP" },
+    });
+    expect(sent[1]).not.toHaveProperty("payment_method_types");
+
+    await expect(pay("UGX")).rejects.toThrow("no price in Ugandan shillings");
+    // Only naira needs its own balance.
+    expect(nairaAsked).toBe(0);
+  });
+
   test("naira is only taken once the store can keep it", async () => {
     const productId = await addProduct(seller, { priceNgn: 15_000 });
     const inNaira = () =>
@@ -702,7 +776,7 @@ describe("one open checkout per product", () => {
       code: "CHECKOUT_OPEN",
       checkoutUrl: "https://checkout.test/cs_new_1",
     });
-    expect(error.data.message).toContain("in dollars");
+    expect(error.data.message).toContain("in US dollars");
     expect(created).toBe(1);
 
     // Once Bachs closes it, naira works.

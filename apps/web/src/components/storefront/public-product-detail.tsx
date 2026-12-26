@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { categoryName } from "@/lib/catalog";
 import { productKind } from "@/lib/product-kind";
 import { cn } from "@/lib/utils";
+import type { Prices } from "../../../convex/lib/prices";
 import styles from "./product-page.module.css";
 
 export interface PublicProductDetailData {
@@ -31,6 +32,7 @@ export interface PublicProductDetailData {
   name: string;
   price: number;
   priceNgn?: number;
+  prices?: Prices;
   sales: number;
   sellerName: string;
   slug: string;
@@ -104,6 +106,7 @@ export function PublicProductDetail({
                 compareAtPrice={product.compareAtPrice}
                 price={product.price}
                 priceNgn={product.priceNgn}
+                prices={product.prices}
               />
             </p>
             <CurrencySwitch products={[product]} />
@@ -115,6 +118,7 @@ export function PublicProductDetail({
                 name: product.name,
                 price: product.price,
                 priceNgn: product.priceNgn,
+                prices: product.prices,
                 seller: product.sellerName,
               }}
             />

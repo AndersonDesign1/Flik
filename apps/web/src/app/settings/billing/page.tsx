@@ -15,7 +15,7 @@ import {
 } from "@/lib/seller-stats";
 import { api } from "../../../../convex/_generated/api";
 import type { Currency } from "../../../../convex/lib/fees";
-import { CURRENCIES, FEES, feeLevelFor } from "../../../../convex/lib/fees";
+import { feeLevelFor, feesFor, tallyOf } from "../../../../convex/lib/fees";
 
 function SectionHeading({ text, title }: { text: string; title: string }) {
   return (
@@ -26,12 +26,14 @@ function SectionHeading({ text, title }: { text: string; title: string }) {
   );
 }
 
-const FEE_NAMES: Record<Currency, string> = {
-  NGN: "Your fee on naira sales",
-  USD: "Your fee on dollar sales",
-};
+/** One row for each way customers pay, in a currency that's paid that way. */
+const FEE_ROWS: { currency: Currency; name: string }[] = [
+  { currency: "NGN", name: "Your fee on naira sales" },
+  { currency: "USD", name: "Your fee on card sales" },
+  { currency: "KES", name: "Your fee on mobile money sales" },
+];
 
-/** The fee on the next sale in each currency, and how far off a lower one is. */
+/** The fee on the next sale for each way to pay, and how far off a lower one is. */
 function FeeCard() {
   const sold = useQuery(api.payments.mySalesForFee);
 
@@ -50,26 +52,27 @@ function FeeCard() {
           <Link href="/pricing">See pricing</Link>
         </Button>
       </div>
-      <dl className="grid gap-5 sm:grid-cols-2">
-        {CURRENCIES.map((currency) => {
-          const soldMinor = sold[currency];
-          const { fixedMinor, levels } = FEES[currency];
+      <dl className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {FEE_ROWS.map(({ currency, name }) => {
+          const tally = tallyOf(currency);
+          const soldMinor = sold[tally];
+          const { fixedFromMinor, fixedMinor, levels } = feesFor(currency);
           const next = levels.find(({ from }) => from > soldMinor);
           return (
             <div className="flex flex-col gap-1" key={currency}>
-              <dt className="text-body-sm text-muted-foreground">
-                {FEE_NAMES[currency]}
-              </dt>
+              <dt className="text-body-sm text-muted-foreground">{name}</dt>
               <dd className="text-title-2 tabular-nums">
-                {feeLevelFor(soldMinor, currency).percent}% +{" "}
-                {formatMoney(fixedMinor, currency)}
+                {feeLevelFor(soldMinor, currency).percent}%
+                {fixedMinor > 0
+                  ? ` + ${formatMoney(fixedMinor, currency)}`
+                  : null}
               </dd>
               <dd className="text-caption text-muted-foreground text-pretty tabular-nums">
                 {next
-                  ? `You’ve sold ${formatMoney(soldMinor, currency)} in the last 30 days. At ${formatMoney(next.from, currency)} it drops to ${next.percent}%.`
+                  ? `You’ve sold ${formatMoney(soldMinor, tally)}${tally === "USD" ? " outside naira" : ""} in the last 30 days. At ${formatMoney(next.from, tally)} it drops to ${next.percent}%.`
                   : "This is the lowest fee."}
-                {currency === "NGN"
-                  ? ` Sales under ${formatMoney(FEES.NGN.fixedFromMinor, "NGN")} don’t pay the ${formatMoney(fixedMinor, "NGN")}.`
+                {fixedFromMinor > 0
+                  ? ` Sales under ${formatMoney(fixedFromMinor, currency)} don’t pay the ${formatMoney(fixedMinor, currency)}.`
                   : null}
               </dd>
             </div>

@@ -41,7 +41,8 @@ import { Label } from "@/components/ui/label";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { checkPrices } from "@/lib/product-price";
+import type { LocalInputs } from "@/lib/product-price";
+import { checkPrices, localInputsOf } from "@/lib/product-price";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 
@@ -113,7 +114,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
   const [category, setCategory] = useState("templates");
   const [tagsInput, setTagsInput] = useState("");
   const [priceInput, setPriceInput] = useState("0");
-  const [priceNgnInput, setPriceNgnInput] = useState("");
+  const [localPrices, setLocalPrices] = useState<LocalInputs>({});
   const [comparePriceInput, setComparePriceInput] = useState("");
   const [allowCustomPrice, setAllowCustomPrice] = useState(false);
   const [status, setStatus] = useState<"draft" | "active">("draft");
@@ -144,7 +145,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
     setCategory(normalizeCategoryValue(product.category));
     setTagsInput(product.tags.join(", "));
     setPriceInput(product.price.toString());
-    setPriceNgnInput(product.priceNgn?.toString() ?? "");
+    setLocalPrices(localInputsOf(product));
     setComparePriceInput(product.compareAtPrice?.toString() ?? "");
     setAllowCustomPrice(product.allowCustomPrice);
     setStatus(product.status);
@@ -397,7 +398,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       return;
     }
 
-    const prices = checkPrices(priceInput, comparePriceInput, priceNgnInput);
+    const prices = checkPrices(priceInput, comparePriceInput, localPrices);
     if (!prices.ok) {
       toast.error(prices.message);
       setIsSubmitting(false);
@@ -423,6 +424,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
         tags: parseTags(),
         price: parsedPrice,
         priceNgn: prices.priceNgn ?? null,
+        prices: prices.prices ?? {},
         compareAtPrice: parsedComparePrice,
         allowCustomPrice,
         status,
@@ -757,11 +759,11 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
           <FormSection title="Price">
             <PriceFields
               comparePrice={comparePriceInput}
+              localPrices={localPrices}
               onComparePriceChange={setComparePriceInput}
+              onLocalPricesChange={setLocalPrices}
               onPriceChange={setPriceInput}
-              onPriceNgnChange={setPriceNgnInput}
               price={priceInput}
-              priceNgn={priceNgnInput}
             />
             <div className="flex items-start gap-3">
               <Checkbox

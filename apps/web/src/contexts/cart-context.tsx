@@ -8,6 +8,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import type { Prices } from "../../convex/lib/prices";
 
 // Saved so the cart survives logging in and the trip to Bachs checkout.
 const STORAGE_KEY = "flik-cart";
@@ -27,8 +28,9 @@ export interface CartItem {
   image?: string;
   name: string;
   price: number;
-  /** Missing on carts saved before naira prices, which then stay in dollars. */
+  /** Missing on carts saved before local prices, which then stay in dollars. */
   priceNgn?: number;
+  prices?: Prices;
   seller: string;
 }
 

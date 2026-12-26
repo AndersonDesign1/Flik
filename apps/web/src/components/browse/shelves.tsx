@@ -3,6 +3,7 @@ import { Price } from "@/components/storefront/price";
 import { ProductBox } from "@/components/storefront/product-box";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import type { Prices } from "../../../convex/lib/prices";
 import styles from "./shelves.module.css";
 
 export interface ShelfProduct {
@@ -13,6 +14,7 @@ export interface ShelfProduct {
   name: string;
   price: number;
   priceNgn?: number;
+  prices?: Prices;
   slug: string;
   storeName?: string;
 }
@@ -77,6 +79,7 @@ export function Shelves({
                   compareAtPrice={product.compareAtPrice}
                   price={product.price}
                   priceNgn={product.priceNgn}
+                  prices={product.prices}
                 />
               </span>
             </span>

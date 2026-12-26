@@ -2,6 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { authComponent } from "./auth";
 import { mutation, query } from "./lib/functions";
 import { getPerson } from "./lib/people";
+import { pricesValidator } from "./lib/prices";
 import { slugForRealm } from "./lib/realm";
 import { createStoreSchema, updateStoreSchema } from "./validation";
 
@@ -96,6 +97,7 @@ export const getStoreBySlug = query({
           name: v.string(),
           price: v.number(),
           priceNgn: v.optional(v.number()),
+          prices: v.optional(pricesValidator),
           compareAtPrice: v.optional(v.number()),
           coverUrl: v.optional(v.string()),
           category: v.string(),
@@ -199,6 +201,7 @@ export const getStoreBySlug = query({
         name: product.name,
         price: product.price,
         priceNgn: product.priceNgn,
+        prices: product.prices,
         compareAtPrice: product.compareAtPrice,
         coverUrl: product.coverStorageId
           ? ((await ctx.storage.getUrl(product.coverStorageId)) ?? undefined)

@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { pricesValidator } from "./lib/prices";
 
 export default defineSchema({
   profiles: defineTable({
@@ -85,8 +86,10 @@ export default defineSchema({
     tags: v.array(v.string()),
     /** In dollars. 0 is free, in every currency. */
     price: v.float64(),
-    /** In naira. Without one, a paid product sells in dollars only. */
+    /** In naira. Without one, a paid product isn't sold in naira. */
     priceNgn: v.optional(v.float64()),
+    /** The same for every other currency. */
+    prices: v.optional(pricesValidator),
     /** In dollars. */
     compareAtPrice: v.optional(v.float64()),
     allowCustomPrice: v.boolean(),

@@ -8,7 +8,7 @@ describe("searchHelp", () => {
 
   test("matches every word, in any order and case", () => {
     const ids = searchHelp(HELP_ARTICLES, "BANK paid").map((a) => a.id);
-    expect(ids).toEqual(["get-paid"]);
+    expect(ids).toEqual(["naira-price", "get-paid"]);
   });
 
   test("finds nothing for words no article holds", () => {

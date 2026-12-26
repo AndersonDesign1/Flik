@@ -28,8 +28,8 @@ const ANSWERS = [
     question: "How fast do I get my money?",
   },
   {
-    answer: `Yes. Customers pay by Nigerian card, bank transfer or OPay. OPay payments can’t be refunded. Flik takes ${FEE_WORDS.NGN.first}, or ${FEE_WORDS.NGN.small}. It drops to ${FEE_WORDS.NGN.drops}.`,
-    question: "Can I sell in naira?",
+    answer: `Yes. In naira Flik takes ${FEE_WORDS.NGN.first}, or ${FEE_WORDS.NGN.small}. By mobile money, like M-Pesa, it’s ${FEE_WORDS.MOBILE.first}. By card in pounds, euros and more, it’s ${FEE_WORDS.USD.first.replace("$", "")}. All of them drop as you grow.`,
+    question: "Can I sell in naira or shillings?",
   },
 ];
 

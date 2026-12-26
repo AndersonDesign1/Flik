@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/cart-context";
 import { api } from "../../../../convex/_generated/api";
 import type { Currency } from "../../../../convex/lib/fees";
+import { rulesFor } from "../../../../convex/lib/fees";
 
 interface CheckoutError {
   /** Set when the buyer already has an open checkout for these products. */
@@ -53,9 +54,13 @@ function payLine({
   if (isFree) {
     return "There’s nothing to pay.";
   }
-  return currency === "NGN"
-    ? "You’ll pay on a secure Bachs page, by Nigerian card, bank transfer or OPay."
-    : "You’ll pay on a secure Bachs page, by card in US dollars.";
+  const { kind, name } = rulesFor(currency);
+  const how = {
+    card: `by card in ${name}`,
+    mobile: `by mobile money in ${name}`,
+    naira: "by Nigerian card, bank transfer or OPay",
+  };
+  return `You’ll pay on a secure Bachs page, ${how[kind]}.`;
 }
 
 export default function CheckoutPage() {
@@ -144,9 +149,9 @@ export default function CheckoutPage() {
       <div className="flex flex-col gap-3">
         <p className="bg-warning-subtle text-warning text-body-sm rounded-lg px-3 py-2 text-pretty">
           Payments run in Bachs test mode, so no real money moves.{" "}
-          {bag.currency === "NGN"
-            ? "The payment page has test details to use."
-            : "Use a test card such as 4242 4242 4242 4242 with any future date and CVC."}
+          {rulesFor(bag.currency).kind === "card"
+            ? "Use a test card such as 4242 4242 4242 4242 with any future date and CVC."
+            : "The payment page has test details to use."}
         </p>
 
         {bag.currency === "NGN" && !bag.isFree ? (

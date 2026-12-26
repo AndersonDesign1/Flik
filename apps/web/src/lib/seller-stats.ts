@@ -4,6 +4,8 @@
  * time zone.
  */
 
+import { displayOf, dropsCents } from "./money";
+
 export interface Sale {
   amountMinor: number;
   buyerEmail: string;
@@ -272,8 +274,7 @@ function moneyFormatter(currency: string, style: MoneyStyle) {
   if (!formatter) {
     formatter = new Intl.NumberFormat("en-US", {
       currency,
-      // "₦", not "NGN". Other currencies keep "CA$", so no two look the same.
-      currencyDisplay: currency === "NGN" ? "narrowSymbol" : "symbol",
+      currencyDisplay: displayOf(currency),
       style: "currency",
       ...MONEY_STYLES[style],
     });
@@ -283,11 +284,11 @@ function moneyFormatter(currency: string, style: MoneyStyle) {
 }
 
 /**
- * Formats minor units as money: 1250 → "$12.50". Naira leaves out empty
- * kobo: 1500000 → "₦15,000".
+ * Formats minor units as money: 1250 → "$12.50". Naira and
+ * mobile money currencies leave out empty cents: 1500000 → "₦15,000".
  */
 export function formatMoney(minor: number, currency = "USD") {
-  const isWhole = currency === "NGN" && minor % 100 === 0;
+  const isWhole = dropsCents(currency) && minor % 100 === 0;
   return moneyFormatter(currency, isWhole ? "whole" : "full").format(
     minor / 100
   );

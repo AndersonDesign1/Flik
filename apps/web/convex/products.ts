@@ -3,10 +3,10 @@ import { v } from "convex/values";
 import { categoryName } from "../src/lib/catalog";
 import type { Id } from "./_generated/dataModel";
 import { authComponent } from "./auth";
-import { priceNgnProblem, priceProblem } from "./lib/fees";
 import type { MutationCtx } from "./lib/functions";
 import { mutation, query } from "./lib/functions";
 import { getPerson } from "./lib/people";
+import { pricesProblem, pricesValidator } from "./lib/prices";
 import { slugForRealm } from "./lib/realm";
 
 const MAX_FILE_COUNT = 20;
@@ -213,6 +213,7 @@ export const createProduct = mutation({
     tags: v.array(v.string()),
     price: v.number(),
     priceNgn: v.optional(v.number()),
+    prices: v.optional(pricesValidator),
     compareAtPrice: v.optional(v.number()),
     allowCustomPrice: v.boolean(),
     status: v.union(v.literal("draft"), v.literal("active")),
@@ -238,8 +239,7 @@ export const createProduct = mutation({
       throw new Error("Description is required to publish");
     }
 
-    const problem =
-      priceProblem(args.price) ?? priceNgnProblem(args.price, args.priceNgn);
+    const problem = pricesProblem(args);
     if (problem) {
       throw new Error(problem);
     }
@@ -299,6 +299,7 @@ export const createProduct = mutation({
       tags: args.tags,
       price: args.price,
       priceNgn: args.priceNgn,
+      prices: args.prices,
       compareAtPrice: args.compareAtPrice,
       allowCustomPrice: args.allowCustomPrice,
       status: args.status,
@@ -356,6 +357,7 @@ export const listMyProducts = query({
         status: product.status,
         price: product.price,
         priceNgn: product.priceNgn,
+        prices: product.prices,
         inventory: product.files.length,
         sales: product.sales ?? 0,
         coverUrl: product.coverStorageId
@@ -387,6 +389,7 @@ export const getMyProductForEdit = query({
       tags: v.array(v.string()),
       price: v.number(),
       priceNgn: v.optional(v.number()),
+      prices: v.optional(pricesValidator),
       compareAtPrice: v.optional(v.number()),
       allowCustomPrice: v.boolean(),
       status: v.union(v.literal("draft"), v.literal("active")),
@@ -453,6 +456,7 @@ export const getMyProductForEdit = query({
       tags: product.tags,
       price: product.price,
       priceNgn: product.priceNgn,
+      prices: product.prices,
       compareAtPrice: product.compareAtPrice,
       allowCustomPrice: product.allowCustomPrice,
       status: product.status,
@@ -478,6 +482,7 @@ export const getPublicProductBySlug = query({
       tags: v.array(v.string()),
       price: v.number(),
       priceNgn: v.optional(v.number()),
+      prices: v.optional(pricesValidator),
       compareAtPrice: v.optional(v.number()),
       allowCustomPrice: v.boolean(),
       coverUrl: v.optional(v.string()),
@@ -550,6 +555,7 @@ export const getPublicProductBySlug = query({
       tags: product.tags,
       price: product.price,
       priceNgn: product.priceNgn,
+      prices: product.prices,
       compareAtPrice: product.compareAtPrice,
       allowCustomPrice: product.allowCustomPrice,
       coverUrl: coverUrl ?? undefined,
@@ -579,6 +585,8 @@ export const updateProduct = mutation({
     price: v.number(),
     /** null takes it off. Left out, it stays: an older tab doesn't send it. */
     priceNgn: v.optional(v.union(v.number(), v.null())),
+    /** The whole set, so {} takes them all off. Left out, they stay. */
+    prices: v.optional(pricesValidator),
     compareAtPrice: v.optional(v.number()),
     allowCustomPrice: v.boolean(),
     status: v.union(v.literal("draft"), v.literal("active")),
@@ -615,9 +623,11 @@ export const updateProduct = mutation({
       throw new Error("Description is required to publish");
     }
 
-    const problem =
-      priceProblem(args.price) ??
-      priceNgnProblem(args.price, args.priceNgn ?? undefined);
+    const problem = pricesProblem({
+      price: args.price,
+      priceNgn: args.priceNgn ?? undefined,
+      prices: args.prices,
+    });
     if (problem) {
       throw new Error(problem);
     }
@@ -681,7 +691,9 @@ export const updateProduct = mutation({
 
     const wantedNgn =
       args.priceNgn === undefined ? currentProduct.priceNgn : args.priceNgn;
-    const priceNgn = args.price > 0 ? (wantedNgn ?? undefined) : undefined;
+    const isPaid = args.price > 0;
+    const priceNgn = isPaid ? (wantedNgn ?? undefined) : undefined;
+    const prices = isPaid ? (args.prices ?? currentProduct.prices) : undefined;
 
     await ctx.db.patch(args.productId, {
       slug: resolvedSlug,
@@ -691,6 +703,7 @@ export const updateProduct = mutation({
       tags: args.tags,
       price: args.price,
       priceNgn,
+      prices,
       compareAtPrice: args.compareAtPrice,
       allowCustomPrice: args.allowCustomPrice,
       status: args.status,
@@ -795,6 +808,7 @@ const catalogProductValidator = v.object({
   name: v.string(),
   price: v.number(),
   priceNgn: v.optional(v.number()),
+  prices: v.optional(pricesValidator),
   sales: v.number(),
   slug: v.string(),
   storeName: v.string(),
@@ -870,6 +884,7 @@ export const listCatalog = query({
         name: product.name,
         price: product.price,
         priceNgn: product.priceNgn,
+        prices: product.prices,
         sales: product.sales ?? 0,
         slug: product.slug ?? product._id,
         storeName: store.name,

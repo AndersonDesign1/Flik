@@ -33,9 +33,14 @@ const STATES = {
   },
 };
 
+/** For someone who made an account to buy and hasn't confirmed it yet. */
+const CONFIRM_FIRST =
+  "Your downloads are in your library. Confirm your email to open it: we’ll ask for the code we sent you.";
+
 function OrderStatus() {
   const orderId = useSearchParams().get("order") ?? "";
   const order = useQuery(api.payments.getMyOrder, { orderId });
+  const me = useQuery(api.users.getCurrentUser);
   const syncMyOrder = useAction(api.payments.syncMyOrder);
   const { removeItem } = useCart();
   const attempts = useRef(0);
@@ -95,6 +100,9 @@ function OrderStatus() {
   const pending = order.status === "pending";
   const { body, ground, heading } =
     STATES[order.status as keyof typeof STATES] ?? STATES.failed;
+  // The library asks for a confirmed email first, and sends them to do it.
+  const mustConfirm = paid && me?.emailVerified === false;
+  const message = mustConfirm ? CONFIRM_FIRST : body;
 
   return (
     <BagPage
@@ -108,7 +116,9 @@ function OrderStatus() {
       {/* Announced when the payment is confirmed or fails. */}
       <div aria-live="polite" className="flex flex-col gap-3" role="status">
         <BagTitle>{heading}</BagTitle>
-        <p className="text-body-lg text-muted-foreground text-pretty">{body}</p>
+        <p className="text-body-lg text-muted-foreground text-pretty">
+          {message}
+        </p>
       </div>
 
       <div className="flex flex-col gap-4">
@@ -131,7 +141,9 @@ function OrderStatus() {
       <div className="flex flex-wrap gap-3">
         {paid ? (
           <Button asChild size="lg">
-            <Link href="/buy/library">Go to your library</Link>
+            <Link href="/buy/library">
+              {mustConfirm ? "Confirm your email" : "Go to your library"}
+            </Link>
           </Button>
         ) : (
           <Button asChild size="lg" variant={pending ? "outline" : "default"}>

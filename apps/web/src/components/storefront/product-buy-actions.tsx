@@ -10,6 +10,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/cart-context";
 import { api } from "../../../convex/_generated/api";
+import type { Prices } from "../../../convex/lib/prices";
 
 interface ProductBuyActionsProps {
   product: {
@@ -19,6 +20,7 @@ interface ProductBuyActionsProps {
     name: string;
     price: number;
     priceNgn?: number;
+    prices?: Prices;
     seller: string;
   };
 }
@@ -72,6 +74,7 @@ export function ProductBuyActions({ product }: ProductBuyActionsProps) {
           name: product.name,
           price: product.price,
           priceNgn: product.priceNgn,
+          prices: product.prices,
           seller: product.seller,
           image: product.image ?? undefined,
         })
