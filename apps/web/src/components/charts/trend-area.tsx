@@ -38,6 +38,8 @@ const X_LABEL_EDGE_GAP = 22;
 
 interface TrendAreaProps {
   className?: string;
+  /** What money values are in. Dollars unless it says otherwise. */
+  currency?: string;
   data: ChartDatum[];
   height?: number;
   kind?: ChartValueKind;
@@ -433,6 +435,7 @@ function ScrubSurface({
  */
 export function TrendArea({
   className,
+  currency,
   data,
   height = 180,
   kind = "money",
@@ -475,6 +478,7 @@ export function TrendArea({
 
   const readoutAt = (index: number) =>
     readout(data[index], {
+      currency,
       kind,
       note: partialLast && index === count - 1 ? partialNote : null,
       previous: prevValues?.[index] ?? null,
@@ -498,7 +502,8 @@ export function TrendArea({
     }
   };
 
-  const single = count === 1 ? formatChartValue(values[0], "full", kind) : null;
+  const single =
+    count === 1 ? formatChartValue(values[0], "full", kind, currency) : null;
 
   const chart = (
     <>
@@ -519,6 +524,7 @@ export function TrendArea({
           width={width}
         />
         <ChartYAxis
+          currency={currency}
           kind={kind}
           left={plot.left}
           right={plot.right}
@@ -605,6 +611,7 @@ export function TrendArea({
       </div>
       {showSummary ? (
         <ChartSummary
+          currency={currency}
           dataKey={dataKey}
           kind={kind}
           labels={model.labels}

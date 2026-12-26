@@ -1,25 +1,16 @@
 import { timeFormat } from "d3-time-format";
-import { formatMoney } from "@/lib/seller-stats";
+import { formatCompactMoney, formatMoney } from "@/lib/seller-stats";
 
 /**
  * Number formatting for every chart in the kit. Chart values are in major
- * units (dollars), the way the dashboard series hold them; full amounts go
- * through the app's own `formatMoney`, which takes cents.
+ * units (dollars or naira), the way the dashboard series hold them; full amounts go
+ * through the app's own `formatMoney`, which takes minor units.
  */
 
 export type ChartValueKind = "money" | "count";
 
 /** Where the value is shown: axis (compact), full (tooltip), delta (signed). */
 export type ChartValueMode = "axis" | "full";
-
-const compactMoney = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  notation: "compact",
-  // Node's ICU pads "$40" to "$40.0" without a minimum, which broke hydration.
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 1,
-});
 
 const compactCount = new Intl.NumberFormat("en-US", {
   notation: "compact",
@@ -43,7 +34,8 @@ const deltaPercent = new Intl.NumberFormat("en-US", {
 export function formatChartValue(
   value: number | null | undefined,
   mode: ChartValueMode = "full",
-  kind: ChartValueKind = "money"
+  kind: ChartValueKind = "money",
+  currency = "USD"
 ) {
   if (value === null || value === undefined || Number.isNaN(value)) {
     return "—";
@@ -54,9 +46,9 @@ export function formatChartValue(
       : fullCount.format(value);
   }
   if (mode === "axis") {
-    return compactMoney.format(value);
+    return formatCompactMoney(value, currency);
   }
-  return formatMoney(Math.round(value * 100));
+  return formatMoney(Math.round(value * 100), currency);
 }
 
 /** Change from `previous` to `current` as a ratio, or null without a base. */

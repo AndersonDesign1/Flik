@@ -9,10 +9,12 @@ import { formatMoney } from "@/lib/seller-stats";
 
 /** The five best sellers, each with a thin meter against the top one. */
 export function TopProducts({
+  currency,
   empty = "Your best sellers show up here after your first sale.",
   products,
   title = "Top products",
 }: {
+  currency?: string;
   empty?: string;
   products: ProductSales[];
   title?: string;
@@ -45,7 +47,7 @@ export function TopProducts({
                     {product.name}
                   </span>
                   <span className="text-body-sm shrink-0 tabular-nums">
-                    {formatMoney(product.revenueMinor)}
+                    {formatMoney(product.revenueMinor, currency)}
                     <span className="text-muted-foreground">
                       {" "}
                       · {product.unitsSold}{" "}

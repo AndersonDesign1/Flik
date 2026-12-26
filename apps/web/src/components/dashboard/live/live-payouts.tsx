@@ -44,6 +44,37 @@ const STATUS_LABELS: Record<string, { label: string; variant: StatusVariant }> =
     processing: { label: "On its way", variant: "warning" },
   };
 
+type Connected = Extract<Summary, { connected: true }>;
+
+/**
+ * Balance and payouts for each currency that has any money, dollars first.
+ * With no money at all it's one row of zero dollars.
+ */
+export function moneyByCurrency({
+  balances,
+  paidOut,
+}: Pick<Connected, "balances" | "paidOut">) {
+  const currencies = new Set([
+    "USD",
+    ...balances.map((balance) => balance.currency),
+    ...paidOut.map((total) => total.currency),
+  ]);
+  const rows = [...currencies].map((currency) => {
+    const balance = balances.find((row) => row.currency === currency);
+    return {
+      availableMinor: balance?.availableMinor ?? 0,
+      currency,
+      paidOutMinor:
+        paidOut.find((total) => total.currency === currency)?.amountMinor ?? 0,
+      pendingMinor: balance?.pendingMinor ?? 0,
+    };
+  });
+  const used = rows.filter(
+    (row) => row.availableMinor || row.pendingMinor || row.paidOutMinor
+  );
+  return used.length > 0 ? used : rows.slice(0, 1);
+}
+
 /** The seller's money as Bachs reports it: balance, banks and payouts. */
 export function LivePayouts() {
   const getSummary = useAction(api.dashboard.getMyPayoutSummary);
@@ -103,16 +134,7 @@ export function LivePayouts() {
     return null;
   }
 
-  const usd = summary.balances.find((b) => b.currency === "USD") ?? {
-    currency: "USD",
-    availableMinor: 0,
-    pendingMinor: 0,
-  };
-  const otherBalances = summary.balances.filter(
-    (b) => b.currency !== "USD" && (b.availableMinor > 0 || b.pendingMinor > 0)
-  );
-  const paidOut =
-    summary.paidOut.find((p) => p.currency === "USD")?.amountMinor ?? 0;
+  const [main, ...others] = moneyByCurrency(summary);
   const usableBanks = summary.banks.filter((bank) => bank.isUsable);
 
   return (
@@ -122,7 +144,7 @@ export function LivePayouts() {
           <div className="flex flex-col gap-1">
             <p className="text-body-sm text-muted-foreground">Available</p>
             <p className="text-metric-xl tabular-nums">
-              {formatMoney(usd.availableMinor, "USD")}
+              {formatMoney(main.availableMinor, main.currency)}
             </p>
             <p className="text-caption text-muted-foreground text-pretty">
               Settled and ready to pay out
@@ -146,7 +168,7 @@ export function LivePayouts() {
           <div className="flex flex-col gap-1">
             <dt className="text-body-sm text-muted-foreground">Pending</dt>
             <dd className="text-title-2 tabular-nums">
-              {formatMoney(usd.pendingMinor, "USD")}
+              {formatMoney(main.pendingMinor, main.currency)}
             </dd>
             <dd className="text-caption text-muted-foreground">
               Paid by buyers, not settled yet
@@ -155,7 +177,7 @@ export function LivePayouts() {
           <div className="flex flex-col gap-1">
             <dt className="text-body-sm text-muted-foreground">Paid out</dt>
             <dd className="text-title-2 tabular-nums">
-              {formatMoney(paidOut, "USD")}
+              {formatMoney(main.paidOutMinor, main.currency)}
             </dd>
             <dd className="text-caption text-muted-foreground">
               {summary.paidOutComplete
@@ -185,13 +207,13 @@ export function LivePayouts() {
         </p>
       ) : null}
 
-      {otherBalances.length > 0 ? (
+      {others.length > 0 ? (
         <p className="text-muted-foreground text-sm text-pretty">
-          Also in your balance:{" "}
-          {otherBalances
+          In other currencies:{" "}
+          {others
             .map(
               (b) =>
-                `${formatMoney(b.availableMinor, b.currency)} available, ${formatMoney(b.pendingMinor, b.currency)} pending`
+                `${formatMoney(b.availableMinor, b.currency)} available, ${formatMoney(b.pendingMinor, b.currency)} pending, ${formatMoney(b.paidOutMinor, b.currency)} paid out`
             )
             .join("; ")}
           .

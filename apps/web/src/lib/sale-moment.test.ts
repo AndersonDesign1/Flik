@@ -34,9 +34,24 @@ describe("momentFor", () => {
       count: 2,
       first: false,
       latest: { at: 9 },
-      totalMinor: 2000,
+      totals: [{ amountMinor: 2000, currency: "USD" }],
     });
     expect(momentFor(items, 9)).toBeNull();
+  });
+
+  test("sales in two currencies ring together but aren't added up", () => {
+    const items = [
+      sale(9, { amountMinor: 1_500_000, currency: "NGN" }),
+      sale(8, { amountMinor: 2900 }),
+      sale(7, { amountMinor: 500_000, currency: "NGN" }),
+    ];
+    expect(momentFor(items, 5)).toMatchObject({
+      count: 3,
+      totals: [
+        { amountMinor: 2_000_000, currency: "NGN" },
+        { amountMinor: 2900, currency: "USD" },
+      ],
+    });
   });
 
   test("buying something yourself never rings", () => {

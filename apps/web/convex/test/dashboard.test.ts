@@ -124,6 +124,30 @@ describe("listMySales", () => {
     });
   });
 
+  test("each sale keeps the currency it was paid in", async () => {
+    const dollars = await paidOrder();
+    await t.run(async (ctx) => {
+      const order = await ctx.db.get(dollars);
+      if (!order) {
+        throw new Error("order missing");
+      }
+      const { _id, _creationTime, ...rest } = order;
+      await ctx.db.insert("orders", {
+        ...rest,
+        amountMinor: 1_500_000,
+        currency: "NGN",
+        paidAt: Date.now() + 60_000,
+      });
+    });
+
+    signInAs(seller);
+    const { sales } = await t.query(api.dashboard.listMySales, {});
+    expect(sales.map((sale) => [sale.currency, sale.amountMinor])).toEqual([
+      ["NGN", 1_500_000],
+      ["USD", 1200],
+    ]);
+  });
+
   test("buyers and other sellers see none of it", async () => {
     await paidOrder();
 

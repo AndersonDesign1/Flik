@@ -19,6 +19,8 @@ export const DEMO_BANK = {
 } as const;
 
 export interface DemoPaidOrder {
+  /** Dollars when it's left out. */
+  currency?: string;
   /** What the seller keeps: the order total less Flik's fee. */
   netMinor: number;
   paidAt: number;
@@ -35,7 +37,8 @@ export function startOfWeek(time: number): number {
   );
 }
 
-export function demoPayoutSummary(orders: DemoPaidOrder[], now: number) {
+/** One currency's balance and weekly payouts, newest first. */
+function moneyIn(currency: string, orders: DemoPaidOrder[], now: number) {
   const thisWeek = startOfWeek(now);
   const pendingFrom = now - PENDING_DAYS * DAY_MS;
 
@@ -57,22 +60,48 @@ export function demoPayoutSummary(orders: DemoPaidOrder[], now: number) {
     .filter(([, amountMinor]) => amountMinor > 0)
     .sort(([left], [right]) => right - left)
     .map(([week, amountMinor]) => ({
-      id: `demo_payout_${week}`,
+      id: `demo_payout_${currency}_${week}`,
       amountMinor,
-      currency: "USD",
+      currency,
       status: "paid",
       createdAt: week + WEEK_MS,
       bank: DEMO_BANK.label,
     }));
 
-  const paidOutMinor = payouts.reduce((sum, p) => sum + p.amountMinor, 0);
+  return {
+    balance: { currency, availableMinor, pendingMinor },
+    paidOut: {
+      currency,
+      amountMinor: payouts.reduce((sum, p) => sum + p.amountMinor, 0),
+    },
+    payouts,
+  };
+}
+
+export function demoPayoutSummary(orders: DemoPaidOrder[], now: number) {
+  const byCurrency = new Map<string, DemoPaidOrder[]>([["USD", []]]);
+  for (const order of orders) {
+    const currency = order.currency ?? "USD";
+    const paid = byCurrency.get(currency);
+    if (paid) {
+      paid.push(order);
+    } else {
+      byCurrency.set(currency, [order]);
+    }
+  }
+  const money = [...byCurrency].map(([currency, paid]) =>
+    moneyIn(currency, paid, now)
+  );
 
   return {
     connected: true as const,
-    balances: [{ currency: "USD", availableMinor, pendingMinor }],
+    balances: money.map(({ balance }) => balance),
     banks: [{ ...DEMO_BANK }],
-    payouts: payouts.slice(0, HISTORY_SIZE),
-    paidOut: [{ currency: "USD", amountMinor: paidOutMinor }],
+    payouts: money
+      .flatMap(({ payouts }) => payouts)
+      .sort((a, b) => b.createdAt - a.createdAt)
+      .slice(0, HISTORY_SIZE),
+    paidOut: money.map(({ paidOut }) => paidOut),
     paidOutComplete: true,
   };
 }

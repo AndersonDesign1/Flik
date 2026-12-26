@@ -24,6 +24,7 @@ import {
 } from "@/lib/seller-stats";
 import { cn } from "@/lib/utils";
 import { api } from "../../../../convex/_generated/api";
+import { CurrencySwitch } from "./currency-switch";
 import { NoStoreYet, TruncatedNote } from "./live-shared";
 import { useSellerSales } from "./use-seller-sales";
 
@@ -46,7 +47,16 @@ function HomeSkeleton() {
 
 /** The seller's home page, from their real paid orders. */
 export function LiveOverview() {
-  const { isLoading, hasStore, sales, now, truncated } = useSellerSales();
+  const {
+    allSales,
+    currency,
+    currencySwitch,
+    isLoading,
+    hasStore,
+    sales,
+    now,
+    truncated,
+  } = useSellerSales();
   const { user } = useSession();
   const [days, setDays] = useKpiPeriod();
   const looks = useProductLooks();
@@ -78,20 +88,23 @@ export function LiveOverview() {
     bankAdded,
     hasSale,
   });
-  const [cameIn, ...others] = homeKpis(sales, now, days);
+  const [cameIn, ...others] = homeKpis(sales, now, days, currency);
 
   return (
     <>
       <HeroShelf
         best={topProducts(recent)}
         change={cameIn?.change}
+        currency={currency}
         days={days}
         hrefFor={(id) => `/sell/products/${id}/edit`}
         looks={looks}
         name={user?.name}
         onDays={setDays}
-        total={cameIn?.value ?? formatMoney(0)}
-      />
+        total={cameIn?.value ?? formatMoney(0, currency)}
+      >
+        <CurrencySwitch {...currencySwitch} />
+      </HeroShelf>
       <div className="flex w-full max-w-400 flex-col gap-10 px-4 py-6 sm:p-8">
         <DemoBanner />
         {hasSale || products === undefined ? null : (
@@ -101,7 +114,7 @@ export function LiveOverview() {
         <KpiStrip
           alert={
             hasSale && payout && !bankAdded ? (
-              <PayoutNudge earned={formatMoney(allTime.netMinor)} />
+              <PayoutNudge earned={formatMoney(allTime.netMinor, currency)} />
             ) : undefined
           }
           kpis={others}
@@ -110,9 +123,13 @@ export function LiveOverview() {
         />
         <div className="grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-3">
           <div className="min-w-0 lg:col-span-2">
-            <SalesCard open periods={salesPeriods(sales, now)} />
+            <SalesCard
+              currency={currency}
+              open
+              periods={salesPeriods(sales, now)}
+            />
           </div>
-          <LatestSales sales={sales} />
+          <LatestSales sales={allSales} />
         </div>
         {truncated ? <TruncatedNote /> : null}
       </div>

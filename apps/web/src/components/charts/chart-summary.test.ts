@@ -11,6 +11,12 @@ describe("summaryText", () => {
     );
   });
 
+  test("reads in the chart's currency", () => {
+    expect(summaryText([5000, 15_000], ["Nov", "Dec"], "money", "NGN")).toBe(
+      "Peak ₦15,000 in Dec, low ₦5,000 in Nov, average ₦10,000."
+    );
+  });
+
   test("a low of zero is left out", () => {
     expect(summaryText([0, 0, 10], ["Oct", "Nov", "Dec"])).toBe(
       "Peak $10.00 in Dec, average $3.33."

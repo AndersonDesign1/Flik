@@ -20,7 +20,7 @@ import type { Notification } from "@/contexts/notifications-context";
 import { useNotifications } from "@/contexts/notifications-context";
 import { useNow } from "@/hooks/use-now";
 import { byDay } from "@/lib/notification-days";
-import { formatMoney } from "@/lib/seller-stats";
+import { formatMoney, formatTotals, sumByCurrency } from "@/lib/seller-stats";
 import { api } from "../../../convex/_generated/api";
 
 const KINDS = ["all", "purchase", "sale"] as const;
@@ -45,15 +45,13 @@ const time = new Intl.DateTimeFormat("en-US", {
   minute: "2-digit",
 });
 
-/** "$221.00 from 3 sales", when every sale that day was in one currency. */
+/** "$221.00 from 3 sales", with each currency on its own. */
 function dayTotal(items: Notification[]) {
   const sales = items.filter((item) => item.kind === "sale");
-  const [first] = sales;
-  if (!first || sales.some((sale) => sale.currency !== first.currency)) {
+  if (sales.length === 0) {
     return null;
   }
-  const sum = sales.reduce((total, sale) => total + sale.amountMinor, 0);
-  return `${formatMoney(sum, first.currency)} from ${sales.length} ${sales.length === 1 ? "sale" : "sales"}`;
+  return `${formatTotals(sumByCurrency(sales))} from ${sales.length} ${sales.length === 1 ? "sale" : "sales"}`;
 }
 
 function Row({ isNew, item }: { isNew: boolean; item: Notification }) {

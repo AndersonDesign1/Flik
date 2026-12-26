@@ -35,6 +35,13 @@ describe("formatChartValue", () => {
   });
 });
 
+describe("formatChartValue in naira", () => {
+  test("axes and tooltips use the chart's currency", () => {
+    expect(formatChartValue(15_000, "axis", "money", "NGN")).toBe("₦15K");
+    expect(formatChartValue(15_000, "full", "money", "NGN")).toBe("₦15,000");
+  });
+});
+
 describe("changeRatio and formatChartDelta", () => {
   test("needs a base", () => {
     expect(changeRatio(10, 0)).toBeNull();

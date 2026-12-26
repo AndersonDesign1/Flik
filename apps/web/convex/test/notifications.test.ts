@@ -79,6 +79,31 @@ describe("notifications", () => {
     expect(feed.seenAt).toBe(0);
   });
 
+  test("each sale keeps its own currency", async () => {
+    await addOrder("paid", 1000);
+    await addOrder("paid", 2000);
+    await t.run(async (ctx) => {
+      const newest = (await ctx.db.query("orders").collect()).find(
+        (order) => order.paidAt === 2000
+      );
+      if (!newest) {
+        throw new Error("order missing");
+      }
+      await ctx.db.patch(newest._id, {
+        amountMinor: 1_500_000,
+        currency: "NGN",
+      });
+    });
+    signInAs(seller);
+    const feed = await t.query(api.notifications.listMine, {});
+    expect(feed.items.map((item) => [item.currency, item.amountMinor])).toEqual(
+      [
+        ["NGN", 1_500_000],
+        ["USD", 1200],
+      ]
+    );
+  });
+
   test("the page can ask for older ones, and says when there are more", async () => {
     for (let at = 1; at <= 25; at += 1) {
       // biome-ignore lint/performance/noAwaitInLoops: orders keep their order

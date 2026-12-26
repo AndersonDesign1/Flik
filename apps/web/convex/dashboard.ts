@@ -278,6 +278,7 @@ export const listMyDemoPaidOrders = internalQuery({
       )
       .collect();
     return paid.map((order) => ({
+      currency: order.currency,
       netMinor: order.amountMinor - order.platformFeeMinor,
       paidAt: order.paidAt ?? order.createdAt,
     }));

@@ -41,4 +41,28 @@ describe("demoPayoutSummary", () => {
   test("uses the made-up bank", () => {
     expect(summary.banks).toEqual([{ ...DEMO_BANK }]);
   });
+
+  test("naira and dollars each get their own balance and payouts", () => {
+    const mixed = demoPayoutSummary(
+      [
+        ...orders,
+        { currency: "NGN", netMinor: 1_350_000, paidAt: NOW - DAY },
+        { currency: "NGN", netMinor: 900_000, paidAt: Date.UTC(2026, 11, 9) },
+      ],
+      NOW
+    );
+    expect(mixed.balances).toEqual([
+      { currency: "USD", availableMinor: 2000, pendingMinor: 1000 },
+      { currency: "NGN", availableMinor: 0, pendingMinor: 1_350_000 },
+    ]);
+    expect(mixed.paidOut).toEqual([
+      { currency: "USD", amountMinor: 7500 },
+      { currency: "NGN", amountMinor: 900_000 },
+    ]);
+    expect(mixed.payouts.map((p) => [p.currency, p.amountMinor])).toEqual([
+      ["USD", 3500],
+      ["NGN", 900_000],
+      ["USD", 4000],
+    ]);
+  });
 });
