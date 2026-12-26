@@ -6,7 +6,12 @@ import {
 import { formatPriceMinor } from "@/lib/money";
 import { readAmount } from "@/lib/product-price";
 import type { Currency } from "../../../../convex/lib/fees";
-import { FEES, feeOnSale } from "../../../../convex/lib/fees";
+import {
+  FEES,
+  feeOnSale,
+  priceNgnProblem,
+  priceProblem,
+} from "../../../../convex/lib/fees";
 
 /** "You keep $25.60 of each sale after Flik’s 10% + $0.50 fee." */
 function keepLine(amount: number, currency: Currency) {
@@ -49,7 +54,9 @@ export function PriceFields({
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         <Field
           hint={
-            (dollars === null ? null : keepLine(dollars, "USD")) ??
+            (dollars === null
+              ? null
+              : (priceProblem(dollars) ?? keepLine(dollars, "USD"))) ??
             "Enter 0 to give it away for free."
           }
           htmlFor="price"
@@ -68,8 +75,13 @@ export function PriceFields({
           hint={
             isFree
               ? "It’s free in naira too."
-              : ((naira === null ? null : keepLine(naira, "NGN")) ??
-                "Optional. Lets customers pay by Nigerian card, bank transfer or OPay. OPay payments can’t be refunded.")
+              : `${
+                  (naira === null
+                    ? null
+                    : (priceNgnProblem(dollars ?? 1, naira) ??
+                      keepLine(naira, "NGN"))) ??
+                  "Optional. Lets customers pay by Nigerian card, bank transfer or OPay."
+                } OPay payments can’t be refunded.`
           }
           htmlFor="priceNgn"
           label="Price in naira"
