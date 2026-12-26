@@ -9,6 +9,7 @@ import styles from "@/components/browse/departments.module.css";
 import { Shelves, ShelvesSkeleton } from "@/components/browse/shelves";
 import { Prop } from "@/components/landing/prop";
 import scene from "@/components/landing/scene.module.css";
+import { CurrencySwitch } from "@/components/storefront/price";
 import { KIND_PAINT } from "@/components/storefront/product-box";
 import { Button } from "@/components/ui/button";
 import { CATALOG_CATEGORIES } from "@/lib/catalog";
@@ -44,6 +45,9 @@ export default function CategoryPage({ params }: CategoryPageProps) {
         </span>
       </section>
       <section aria-label="Products" className="bg-background relative">
+        <div className="flex px-4 pt-6 empty:hidden lg:px-[max(24px,calc((100vw-1280px)/2))]">
+          <CurrencySwitch products={catalog?.products ?? []} />
+        </div>
         {catalog === undefined ? <ShelvesSkeleton rail={rail} /> : null}
         {catalog && catalog.products.length > 0 ? (
           <Shelves free products={catalog.products} rail={rail} />

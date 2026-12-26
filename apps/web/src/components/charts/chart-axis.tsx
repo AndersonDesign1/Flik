@@ -10,6 +10,7 @@ export const AXIS_TEXT_CLASS = "fill-muted-foreground font-mono tabular-nums";
 export const AXIS_FONT_SIZE = 11;
 
 interface YAxisProps {
+  currency?: string;
   kind?: ChartValueKind;
   /** Left edge of the plot; labels end 8px before it. */
   left: number;
@@ -25,6 +26,7 @@ interface YAxisProps {
  * by value, so ticks both scales share glide and the others crossfade.
  */
 export function ChartYAxis({
+  currency,
   kind = "money",
   left,
   right,
@@ -72,7 +74,7 @@ export function ChartYAxis({
               x={left - 8}
               y={0}
             >
-              {formatChartValue(tick, "axis", kind)}
+              {formatChartValue(tick, "axis", kind, currency)}
             </text>
           </motion.g>
         ))}

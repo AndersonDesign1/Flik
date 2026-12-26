@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { KPI_PERIOD_OPTIONS } from "@/components/dashboard/home/metrics";
 import { GROUNDS } from "@/components/shared/page-ground";
@@ -33,11 +34,13 @@ function trendLine(days: number, change?: Trend) {
 }
 
 function Good({
+  currency,
   href,
   look,
   product,
   share,
 }: {
+  currency?: string;
   href?: string;
   look?: ProductLook;
   product: ProductSales;
@@ -59,7 +62,7 @@ function Good({
           {product.name}
         </span>
         <span className="text-body-sm truncate tabular-nums">
-          {formatMoney(product.revenueMinor)}
+          {formatMoney(product.revenueMinor, currency)}
         </span>
       </span>
     </>
@@ -80,6 +83,8 @@ function Good({
 export function HeroShelf({
   best,
   change,
+  children,
+  currency,
   days,
   heading: Heading = "h1",
   hrefFor,
@@ -90,6 +95,10 @@ export function HeroShelf({
 }: {
   best: ProductSales[];
   change?: Trend;
+  /** A control to sit beside the period. */
+  children?: ReactNode;
+  /** What the best sellers' money is in. */
+  currency?: string;
   days: number;
   heading?: "h1" | "p";
   /** Where a best seller leads. Without it, they're only there to look at. */
@@ -117,12 +126,15 @@ export function HeroShelf({
         <Heading className="font-display text-display-md min-w-0 text-balance">
           {[hello, first].filter(Boolean).join(", ")}
         </Heading>
-        <SegmentedControl
-          label="Numbers for the last"
-          onChange={onDays}
-          options={KPI_PERIOD_OPTIONS}
-          value={String(days)}
-        />
+        <div className="flex flex-wrap gap-2">
+          {children}
+          <SegmentedControl
+            label="Numbers for the last"
+            onChange={onDays}
+            options={KPI_PERIOD_OPTIONS}
+            value={String(days)}
+          />
+        </div>
       </div>
       <div className={styles.shelf}>
         <div className={styles.total}>
@@ -148,6 +160,7 @@ export function HeroShelf({
             {best.map((product) => (
               <li key={product.productId}>
                 <Good
+                  currency={currency}
                   href={hrefFor?.(product.productId)}
                   look={looks.get(product.productId)}
                   product={product}

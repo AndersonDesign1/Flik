@@ -1,5 +1,6 @@
 "use client";
 
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import {
   ArrowLeftIcon as ArrowLeft,
   CurrencyDollarIcon as CurrencyDollar,
@@ -141,9 +142,11 @@ export function CategorySelect({
   );
 }
 
-/** A money amount in US dollars, with the $ inside the field. */
+/** A money amount with its sign inside the field, dollars unless told so. */
 export function MoneyInput({
   describedBy,
+  disabled,
+  icon = CurrencyDollar,
   id,
   onChange,
   placeholder,
@@ -151,6 +154,8 @@ export function MoneyInput({
   value,
 }: {
   describedBy?: string;
+  disabled?: boolean;
+  icon?: PhosphorIcon;
   id: string;
   onChange: (value: string) => void;
   placeholder?: string;
@@ -160,7 +165,8 @@ export function MoneyInput({
   return (
     <Input
       aria-describedby={describedBy}
-      icon={CurrencyDollar}
+      disabled={disabled}
+      icon={icon}
       id={id}
       inputMode="decimal"
       min="0"

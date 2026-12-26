@@ -48,6 +48,7 @@ export const getMyStore = query({
       updatedAt: v.number(),
       bachsAccountId: v.optional(v.string()),
       bachsPayoutsReady: v.optional(v.boolean()),
+      bachsHoldsNaira: v.optional(v.boolean()),
     }),
     v.null()
   ),
@@ -94,6 +95,7 @@ export const getStoreBySlug = query({
           slug: v.string(),
           name: v.string(),
           price: v.number(),
+          priceNgn: v.optional(v.number()),
           compareAtPrice: v.optional(v.number()),
           coverUrl: v.optional(v.string()),
           category: v.string(),
@@ -196,6 +198,7 @@ export const getStoreBySlug = query({
         slug: product.slug ?? product._id,
         name: product.name,
         price: product.price,
+        priceNgn: product.priceNgn,
         compareAtPrice: product.compareAtPrice,
         coverUrl: product.coverStorageId
           ? ((await ctx.storage.getUrl(product.coverStorageId)) ?? undefined)

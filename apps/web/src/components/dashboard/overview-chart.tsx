@@ -11,6 +11,7 @@ export interface ChartPoint {
 }
 
 interface OverviewChartProps {
+  currency?: string;
   data: ChartPoint[];
   /** The last bucket is still open (this month or today). */
   partialLast?: boolean;
@@ -23,6 +24,7 @@ const HEIGHT = 220;
 
 /** The overview's featured sales line, with last period as a ghost. */
 export function OverviewChart({
+  currency,
   data,
   partialLast = false,
   partialNote,
@@ -36,6 +38,7 @@ export function OverviewChart({
       state={hasSales ? "ready" : "empty"}
     >
       <TrendArea
+        currency={currency}
         data={data.map((point) => ({
           key: point.name,
           label: point.name,

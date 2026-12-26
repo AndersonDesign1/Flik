@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { DEPARTMENTS } from "@/components/browse/departments";
-import { Price } from "@/components/browse/shelves";
+import { CurrencySwitch, Price } from "@/components/storefront/price";
 import { ProductBox } from "@/components/storefront/product-box";
 import { ProductBuyActions } from "@/components/storefront/product-buy-actions";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,7 @@ export interface PublicProductDetailData {
   inventoryCount: number;
   name: string;
   price: number;
+  priceNgn?: number;
   sales: number;
   sellerName: string;
   slug: string;
@@ -102,8 +103,10 @@ export function PublicProductDetail({
               <Price
                 compareAtPrice={product.compareAtPrice}
                 price={product.price}
+                priceNgn={product.priceNgn}
               />
             </p>
+            <CurrencySwitch products={[product]} />
             <ProductBuyActions
               product={{
                 category: product.category,
@@ -111,6 +114,7 @@ export function PublicProductDetail({
                 image: product.coverUrl,
                 name: product.name,
                 price: product.price,
+                priceNgn: product.priceNgn,
                 seller: product.sellerName,
               }}
             />

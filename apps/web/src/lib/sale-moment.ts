@@ -1,3 +1,6 @@
+import type { Money } from "./seller-stats";
+import { sumByCurrency } from "./seller-stats";
+
 export interface RungSale {
   amountMinor: number;
   at: number;
@@ -15,7 +18,8 @@ export interface Moment<T> {
   /** The very first sale gets the whole screen. */
   first: boolean;
   latest: T;
-  totalMinor: number;
+  /** What came in, one total per currency. */
+  totals: Money[];
 }
 
 /**
@@ -34,7 +38,7 @@ export function momentFor<T extends RungSale>(
   const first = sales.length === 1;
   if (rang === null) {
     return first && latest.unread
-      ? { count: 1, first, latest, totalMinor: latest.amountMinor }
+      ? { count: 1, first, latest, totals: sumByCurrency([latest]) }
       : null;
   }
   const fresh = sales.filter((sale) => sale.at > rang);
@@ -43,7 +47,7 @@ export function momentFor<T extends RungSale>(
         count: fresh.length,
         first,
         latest,
-        totalMinor: fresh.reduce((sum, sale) => sum + sale.amountMinor, 0),
+        totals: sumByCurrency(fresh),
       }
     : null;
 }

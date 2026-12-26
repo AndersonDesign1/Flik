@@ -12,6 +12,7 @@ export interface Readout {
 }
 
 interface ReadoutOptions {
+  currency?: string;
   kind: ChartValueKind;
   /** Set for the open bucket, such as "So far today". */
   note?: string | null;
@@ -32,10 +33,15 @@ export function readout(datum: ChartDatum, options: ReadoutOptions): Readout {
     compare:
       previous === null
         ? null
-        : formatChartValue(previous, "full", options.kind),
+        : formatChartValue(previous, "full", options.kind, options.currency),
     label: datum.label,
     note: options.note ?? null,
-    value: formatChartValue(datum.value, "full", options.kind),
+    value: formatChartValue(
+      datum.value,
+      "full",
+      options.kind,
+      options.currency
+    ),
   };
 }
 

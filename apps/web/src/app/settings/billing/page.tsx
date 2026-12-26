@@ -7,16 +7,15 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNow } from "@/hooks/use-now";
 import {
+  currenciesOf,
   formatMoney,
+  salesIn,
   startOfLastDays,
   totalsBetween,
 } from "@/lib/seller-stats";
 import { api } from "../../../../convex/_generated/api";
-import {
-  FEE_FIXED_MINOR,
-  FEE_LEVELS,
-  feeLevelFor,
-} from "../../../../convex/lib/fees";
+import type { Currency } from "../../../../convex/lib/fees";
+import { CURRENCIES, FEES, feeLevelFor } from "../../../../convex/lib/fees";
 
 function SectionHeading({ text, title }: { text: string; title: string }) {
   return (
@@ -27,34 +26,56 @@ function SectionHeading({ text, title }: { text: string; title: string }) {
   );
 }
 
-/** The fee on the next sale, and how far off a lower one is. */
+const FEE_NAMES: Record<Currency, string> = {
+  NGN: "Your fee on naira sales",
+  USD: "Your fee on dollar sales",
+};
+
+/** The fee on the next sale in each currency, and how far off a lower one is. */
 function FeeCard() {
   const sold = useQuery(api.payments.mySalesForFee);
 
   if (sold === undefined) {
-    return <Skeleton className="h-32" />;
+    return <Skeleton className="h-56" />;
   }
 
-  const level = feeLevelFor(sold.USD);
-  const next = FEE_LEVELS.find(({ from }) => from > sold.USD);
-
   return (
-    <Card className="flex flex-wrap items-start justify-between gap-4">
-      <div className="flex flex-col gap-1">
-        <p className="text-body-sm text-muted-foreground">Your fee</p>
-        <h2 className="text-title-2 text-balance tabular-nums">
-          {level.percent}% + {formatMoney(FEE_FIXED_MINOR)} per sale
-        </h2>
-        <p className="text-body-sm text-muted-foreground text-pretty tabular-nums">
-          No monthly fee.{" "}
-          {next
-            ? `You’ve sold ${formatMoney(sold.USD)} in the last 30 days. At ${formatMoney(next.from)} it drops to ${next.percent}%.`
-            : "This is the lowest fee."}
-        </p>
+    <Card className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <SectionHeading
+          text="You pay when something sells, and less as you sell more."
+          title="No monthly fee"
+        />
+        <Button asChild variant="outline">
+          <Link href="/pricing">See pricing</Link>
+        </Button>
       </div>
-      <Button asChild variant="outline">
-        <Link href="/pricing">See pricing</Link>
-      </Button>
+      <dl className="grid gap-5 sm:grid-cols-2">
+        {CURRENCIES.map((currency) => {
+          const soldMinor = sold[currency];
+          const { fixedMinor, levels } = FEES[currency];
+          const next = levels.find(({ from }) => from > soldMinor);
+          return (
+            <div className="flex flex-col gap-1" key={currency}>
+              <dt className="text-body-sm text-muted-foreground">
+                {FEE_NAMES[currency]}
+              </dt>
+              <dd className="text-title-2 tabular-nums">
+                {feeLevelFor(soldMinor, currency).percent}% +{" "}
+                {formatMoney(fixedMinor, currency)}
+              </dd>
+              <dd className="text-caption text-muted-foreground text-pretty tabular-nums">
+                {next
+                  ? `You’ve sold ${formatMoney(soldMinor, currency)} in the last 30 days. At ${formatMoney(next.from, currency)} it drops to ${next.percent}%.`
+                  : "This is the lowest fee."}
+                {currency === "NGN"
+                  ? ` Sales under ${formatMoney(FEES.NGN.fixedFromMinor, "NGN")} don’t pay the ${formatMoney(fixedMinor, "NGN")}.`
+                  : null}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
     </Card>
   );
 }
@@ -71,16 +92,20 @@ function FeesCard() {
     return null;
   }
 
+  const currencies = currenciesOf(result.sales);
   // No upper bound, so a sale that lands while the page is open counts.
-  const month = totalsBetween(
-    result.sales,
-    startOfLastDays(now, 30),
-    Number.POSITIVE_INFINITY
-  );
-  const allTime = totalsBetween(result.sales, 0, Number.POSITIVE_INFINITY);
+  const since = (from: number) =>
+    (currencies.length > 0 ? currencies : ["USD"]).map((currency) => ({
+      currency,
+      totals: totalsBetween(
+        salesIn(result.sales, currency),
+        from,
+        Number.POSITIVE_INFINITY
+      ),
+    }));
   const rows = [
-    { label: "Last 30 days", totals: month },
-    { label: "All time", totals: allTime },
+    { byCurrency: since(startOfLastDays(now, 30)), label: "Last 30 days" },
+    { byCurrency: since(0), label: "All time" },
   ];
 
   return (
@@ -90,16 +115,20 @@ function FeesCard() {
         title="Fees on your sales"
       />
       <dl className="grid gap-5 sm:grid-cols-2">
-        {rows.map(({ label, totals }) => (
-          <div className="flex flex-col gap-1" key={label}>
+        {rows.map(({ byCurrency, label }) => (
+          <div className="flex flex-col gap-2" key={label}>
             <dt className="text-body-sm text-muted-foreground">{label}</dt>
-            <dd className="text-title-2 tabular-nums">
-              {formatMoney(totals.feeMinor)}
-            </dd>
-            <dd className="text-caption text-muted-foreground">
-              On {formatMoney(totals.revenueMinor)} across {totals.orders}{" "}
-              {totals.orders === 1 ? "sale" : "sales"}
-            </dd>
+            {byCurrency.map(({ currency, totals }) => (
+              <dd className="flex flex-col gap-1" key={currency}>
+                <span className="text-title-2 tabular-nums">
+                  {formatMoney(totals.feeMinor, currency)}
+                </span>
+                <span className="text-caption text-muted-foreground">
+                  On {formatMoney(totals.revenueMinor, currency)} across{" "}
+                  {totals.orders} {totals.orders === 1 ? "sale" : "sales"}
+                </span>
+              </dd>
+            ))}
           </div>
         ))}
       </dl>

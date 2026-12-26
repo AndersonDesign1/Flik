@@ -7,8 +7,13 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useProductCategories } from "@/hooks/use-product-categories";
-import type { CustomerSummary, Sale } from "@/lib/seller-stats";
-import { formatMoney, orderNumber } from "@/lib/seller-stats";
+import type { Sale } from "@/lib/seller-stats";
+import {
+  formatMoney,
+  formatTotals,
+  orderNumber,
+  sumByCurrency,
+} from "@/lib/seller-stats";
 import { PanelSection, SaleDetail } from "./sale-detail";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
@@ -42,14 +47,13 @@ const ORDER_PAGE = 25;
  * orders. An order opens in the same panel, with a way back.
  */
 export function CustomerDetail({
-  customer,
   onOpenOrder,
   openOrderId,
   sales,
 }: {
-  customer: CustomerSummary;
   onOpenOrder: (orderId: string | null) => void;
   openOrderId: string | null;
+  /** Everything this customer bought, newest first. */
   sales: Sale[];
 }) {
   const [shown, setShown] = useState(ORDER_PAGE);
@@ -58,13 +62,19 @@ export function CustomerDetail({
     ? sales.find((sale) => sale.orderId === openOrderId)
     : undefined;
 
+  const [latest] = sales;
+  if (!latest) {
+    return null;
+  }
+  const first = sales.at(-1) ?? latest;
+
   if (openOrder) {
     return (
       <div className="flex flex-col gap-4">
         <div>
           <Button onClick={() => onOpenOrder(null)} variant="ghost">
             <ArrowLeft aria-hidden className="size-4" />
-            Back to {customer.name}
+            Back to {latest.buyerName}
           </Button>
         </div>
         <SaleDetail sale={openOrder} />
@@ -73,9 +83,9 @@ export function CustomerDetail({
   }
 
   const facts = [
-    { label: "Orders", value: customer.orders.toLocaleString() },
-    { label: "Spent", value: formatMoney(customer.spentMinor) },
-    { label: "Since", value: dateFormat.format(customer.firstOrderAt) },
+    { label: "Orders", value: sales.length.toLocaleString() },
+    { label: "Spent", value: formatTotals(sumByCurrency(sales)) },
+    { label: "Since", value: dateFormat.format(first.paidAt) },
   ];
 
   return (
@@ -83,17 +93,17 @@ export function CustomerDetail({
       <div className="flex items-center gap-4">
         <Avatar size="lg">
           <AvatarFallback tone="brand">
-            {initials(customer.name)}
+            {initials(latest.buyerName)}
           </AvatarFallback>
         </Avatar>
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="text-title-2 truncate">{customer.name}</h2>
-          {customer.email ? (
+          <h2 className="text-title-2 truncate">{latest.buyerName}</h2>
+          {latest.buyerEmail ? (
             <a
               className="text-body-sm text-muted-foreground hover:text-foreground truncate"
-              href={`mailto:${customer.email}`}
+              href={`mailto:${latest.buyerEmail}`}
             >
-              {customer.email}
+              {latest.buyerEmail}
             </a>
           ) : null}
         </div>
@@ -106,7 +116,7 @@ export function CustomerDetail({
               <dt className="text-caption text-muted-foreground">
                 {fact.label}
               </dt>
-              <dd className="text-body-sm truncate font-medium tabular-nums">
+              <dd className="text-body-sm font-medium wrap-break-word tabular-nums">
                 {fact.value}
               </dd>
             </div>

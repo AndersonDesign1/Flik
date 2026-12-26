@@ -26,7 +26,7 @@ export const QUESTIONS: {
   },
   {
     answer:
-      "You set the policy. When you approve a refund, Flik returns the money to your customer for you.",
+      "You set the policy. When you approve a refund, Flik returns the money to your customer for you. OPay payments can’t be refunded.",
     prop: "boomerang",
     question: "How do refunds work?",
   },

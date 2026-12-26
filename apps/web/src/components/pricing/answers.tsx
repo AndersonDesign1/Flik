@@ -20,7 +20,7 @@ const ANSWERS = [
     question: "What does the fee cover?",
   },
   {
-    answer: `By itself. Before each sale we add up your last 30 days: ${FEE_WORDS.second.percent} from ${FEE_WORDS.second.from} and ${FEE_WORDS.third.percent} from ${FEE_WORDS.third.from}. If sales slow down, it goes back up.`,
+    answer: `By itself. Before each sale we add up your last 30 days: ${FEE_WORDS.USD.drops}. If sales slow down, it goes back up.`,
     question: "How does my fee drop?",
   },
   {
@@ -28,9 +28,8 @@ const ANSWERS = [
     question: "How fast do I get my money?",
   },
   {
-    answer:
-      "Not yet. We’re building it for every store, and yours lives at flikapp.xyz until then.",
-    question: "Can I use my own domain?",
+    answer: `Yes. Customers pay by Nigerian card, bank transfer or OPay. OPay payments can’t be refunded. Flik takes ${FEE_WORDS.NGN.first}, or ${FEE_WORDS.NGN.small}. It drops to ${FEE_WORDS.NGN.drops}.`,
+    question: "Can I sell in naira?",
   },
 ];
 

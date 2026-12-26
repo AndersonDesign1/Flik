@@ -18,9 +18,11 @@ export interface SalesPeriod {
 
 /** The home page's sales line, with a 30 day and a 12 month view. */
 export function SalesCard({
+  currency,
   open = false,
   periods,
 }: {
+  currency?: string;
   /** Straight on the page, without a card around it. */
   open?: boolean;
   periods: SalesPeriod[];
@@ -44,7 +46,7 @@ export function SalesCard({
         <div className="flex flex-col gap-1">
           <h2 className="text-title-2">Sales</h2>
           <p className="text-metric tabular-nums">
-            {formatMoney(period.totalMinor)}
+            {formatMoney(period.totalMinor, currency)}
           </p>
         </div>
         <SegmentedControl
@@ -58,6 +60,7 @@ export function SalesCard({
         />
       </div>
       <OverviewChart
+        currency={currency}
         data={period.data}
         partialLast
         partialNote={period.partialNote}

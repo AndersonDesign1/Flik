@@ -16,6 +16,7 @@ import { Card } from "@/components/ui/card";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useKpiPeriod } from "@/hooks/use-kpi-period";
 import { startOfLastDays, topProducts } from "@/lib/seller-stats";
+import { CurrencySwitch } from "./currency-switch";
 import { DashboardSkeleton, NoStoreYet, TruncatedNote } from "./live-shared";
 import { SalesTable } from "./sales-table";
 import { useSellerSales } from "./use-seller-sales";
@@ -43,7 +44,16 @@ function VisitsToday() {
 
 /** How recent sales break down, by period, then every sale. */
 export function LiveAnalytics() {
-  const { isLoading, hasStore, sales, now, truncated } = useSellerSales();
+  const {
+    allSales,
+    currency,
+    currencySwitch,
+    isLoading,
+    hasStore,
+    sales,
+    now,
+    truncated,
+  } = useSellerSales();
   const [days, setDays] = useKpiPeriod();
 
   if (isLoading) {
@@ -59,20 +69,24 @@ export function LiveAnalytics() {
   return (
     <div className="flex flex-col gap-6">
       <BandAside>
-        <SegmentedControl
-          label="Numbers for the last"
-          onChange={setDays}
-          options={KPI_PERIOD_OPTIONS}
-          value={String(days)}
-        />
+        <div className="flex flex-wrap gap-2">
+          <CurrencySwitch {...currencySwitch} />
+          <SegmentedControl
+            label="Numbers for the last"
+            onChange={setDays}
+            options={KPI_PERIOD_OPTIONS}
+            value={String(days)}
+          />
+        </div>
       </BandAside>
-      <KpiStrip kpis={analyticsKpis(sales, now, days)} now={now} />
+      <KpiStrip kpis={analyticsKpis(sales, now, days, currency)} now={now} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <SalesCard periods={salesPeriods(sales, now)} />
+          <SalesCard currency={currency} periods={salesPeriods(sales, now)} />
         </div>
         <TopProducts
+          currency={currency}
           empty={`No sales in the last ${days} days.`}
           products={topProducts(recent)}
           title={`Best sellers, last ${days} days`}
@@ -82,7 +96,7 @@ export function LiveAnalytics() {
       <VisitsToday />
 
       <div className="scroll-mt-4" id="sales">
-        <SalesTable sales={sales} title="All sales" />
+        <SalesTable sales={allSales} title="All sales" />
       </div>
       {truncated ? <TruncatedNote /> : null}
     </div>

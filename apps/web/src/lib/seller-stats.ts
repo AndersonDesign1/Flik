@@ -16,6 +16,58 @@ export interface Sale {
   platformFeeMinor: number;
 }
 
+/**
+ * The currencies in these sales, the most recent sale's first. Free orders are
+ * kept as dollars, so they come last: a giveaway doesn't turn a naira store's
+ * screens to dollars.
+ */
+export function currenciesOf(sales: Sale[]) {
+  const newestFirst = [...sales].sort(
+    (a, b) =>
+      Number(b.amountMinor > 0) - Number(a.amountMinor > 0) ||
+      b.paidAt - a.paidAt
+  );
+  return [...new Set(newestFirst.map((sale) => sale.currency))];
+}
+
+/**
+ * Sales in one currency. There's no exchange rate, so the totals below only
+ * mean something for sales that share a currency: filter with this first.
+ */
+export function salesIn(sales: Sale[], currency: string) {
+  return sales.filter((sale) => sale.currency === currency);
+}
+
+/** The chosen currency, else `start`, while the store has sales in it. */
+export function pickCurrency(
+  currencies: string[],
+  chosen: string | null,
+  start?: string
+) {
+  return (
+    [chosen, start].find((wanted) => currencies.includes(wanted ?? "")) ??
+    currencies[0] ??
+    "USD"
+  );
+}
+
+export interface Money {
+  amountMinor: number;
+  currency: string;
+}
+
+/** What each currency adds up to, in the order the currencies first show up. */
+export function sumByCurrency(rows: Money[]): Money[] {
+  const totals = new Map<string, number>();
+  for (const { amountMinor, currency } of rows) {
+    totals.set(currency, (totals.get(currency) ?? 0) + amountMinor);
+  }
+  return [...totals].map(([currency, amountMinor]) => ({
+    amountMinor,
+    currency,
+  }));
+}
+
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
@@ -201,28 +253,60 @@ export function customersFrom(sales: Sale[]): CustomerSummary[] {
 
 const moneyFormatters = new Map<string, Intl.NumberFormat>();
 
-/** Formats minor units as money: 1250 → "$12.50". */
-export function formatMoney(minor: number, currency = "USD") {
-  let formatter = moneyFormatters.get(currency);
+type MoneyStyle = "compact" | "full" | "whole";
+
+const MONEY_STYLES: Record<MoneyStyle, Intl.NumberFormatOptions> = {
+  // Node's ICU pads "$40" to "$40.0" without a minimum, which broke hydration.
+  compact: {
+    maximumFractionDigits: 1,
+    minimumFractionDigits: 0,
+    notation: "compact",
+  },
+  full: {},
+  whole: { maximumFractionDigits: 0 },
+};
+
+function moneyFormatter(currency: string, style: MoneyStyle) {
+  const key = `${currency} ${style}`;
+  let formatter = moneyFormatters.get(key);
   if (!formatter) {
     formatter = new Intl.NumberFormat("en-US", {
-      style: "currency",
       currency,
+      // "₦", not "NGN". Other currencies keep "CA$", so no two look the same.
+      currencyDisplay: currency === "NGN" ? "narrowSymbol" : "symbol",
+      style: "currency",
+      ...MONEY_STYLES[style],
     });
-    moneyFormatters.set(currency, formatter);
+    moneyFormatters.set(key, formatter);
   }
-  return formatter.format(minor / 100);
+  return formatter;
+}
+
+/**
+ * Formats minor units as money: 1250 → "$12.50". Naira leaves out empty
+ * kobo: 1500000 → "₦15,000".
+ */
+export function formatMoney(minor: number, currency = "USD") {
+  const isWhole = currency === "NGN" && minor % 100 === 0;
+  return moneyFormatter(currency, isWhole ? "whole" : "full").format(
+    minor / 100
+  );
 }
 
 /** Short money for chart axes: 1250 → "$1.3K". */
-export function formatCompactMoney(major: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    notation: "compact",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 1,
-  }).format(major);
+export function formatCompactMoney(major: number, currency = "USD") {
+  return moneyFormatter(currency, "compact").format(major);
+}
+
+const moneyList = new Intl.ListFormat("en-US");
+
+/** Totals side by side, never added up: "₦15,000 and $29.00". */
+export function formatTotals(totals: Money[]) {
+  return moneyList.format(
+    totals.map(({ amountMinor, currency }) =>
+      formatMoney(amountMinor, currency)
+    )
+  );
 }
 
 /** A short, readable order number from a Convex id. */

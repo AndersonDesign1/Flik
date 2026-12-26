@@ -9,7 +9,7 @@ import { FEE_WORDS } from "@/lib/fee-words";
 
 export const metadata: Metadata = {
   title: "Pricing · Flik",
-  description: `No monthly fee and no plans. Every store has every feature, and Flik takes ${FEE_WORDS.first} when you sell. The more you sell, the less we take.`,
+  description: `No monthly fee and no plans. Every store has every feature, and Flik takes ${FEE_WORDS.USD.first} when you sell. The more you sell, the less we take.`,
 };
 
 /** One cake, and a thinner slice for Flik as a store grows. */

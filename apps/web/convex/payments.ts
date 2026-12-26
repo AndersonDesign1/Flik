@@ -22,11 +22,14 @@ import {
   parseMoney,
   toMinorUnits,
 } from "./lib/bachs";
+import type { Currency } from "./lib/fees";
 import {
+  canBePaid,
   FEE_WINDOW_MS,
   feeLevelFor,
   feeOnSale,
-  TOP_LEVEL_FROM,
+  PAYMENT_RANGE,
+  topLevelFrom,
 } from "./lib/fees";
 import type { ActionCtx, MutationCtx, QueryCtx } from "./lib/functions";
 import {
@@ -39,12 +42,67 @@ import { demoOff } from "./lib/realm";
 
 const MAX_ITEMS_PER_ORDER = 20;
 
+const currencyValidator = v.union(v.literal("USD"), v.literal("NGN"));
+
+/**
+ * How each currency can be paid. A naira order takes naira payment methods
+ * only, so nobody abroad gets the naira price on a foreign card. A dollar order
+ * takes a card in dollars only: paid in another currency, Bachs would report an
+ * amount that doesn't match the order. Bachs takes one of these fields, never
+ * both.
+ */
+const PAYMENT_METHODS = {
+  NGN: {
+    payment_method_types: ["NGN_CARD", "NGN_BANK_TRANSFER", "NGN_OPAY"],
+  },
+  USD: { payment_method_options: { USD_CARD: { currencies: ["USD"] } } },
+} satisfies Record<Currency, object>;
+
 function fail(
   code: string,
   message: string,
   extra: Record<string, string> = {}
 ): never {
   throw new ConvexError({ code, message, ...extra });
+}
+
+/** A product's price in the currency the buyer pays in. */
+function priceToPay(product: Doc<"products">, wantsNaira: boolean) {
+  const price =
+    wantsNaira && product.price > 0 ? product.priceNgn : product.price;
+  if (price === undefined) {
+    fail(
+      "NO_NAIRA_PRICE",
+      `${product.name} has no naira price. Pay in dollars, or take it out of your bag.`
+    );
+  }
+  return price;
+}
+
+/** Refuses an order the store can't take, or Bachs can't charge in one go. */
+function checkPayable(
+  store: Doc<"stores">,
+  amountMinor: number,
+  currency: Currency
+) {
+  if (!store.bachsAccountId) {
+    fail(
+      "SELLER_NOT_CONNECTED",
+      "This store hasn't set up payouts yet, so it can't take payments."
+    );
+  }
+  const amount = amountMinor / 100;
+  if (canBePaid(amount, currency)) {
+    return;
+  }
+  const { max, min } = PAYMENT_RANGE[currency];
+  const symbol = currency === "NGN" ? "₦" : "$";
+  fail(
+    "AMOUNT_OUT_OF_RANGE",
+    amount > max
+      ? `One payment can’t be more than ${symbol}${max.toLocaleString("en-US")}. Take something out of your bag and buy it separately.`
+      : `One payment can’t be less than ${symbol}${min}.`
+  );
 }
 
 /** A checkout that never got a Bachs session is abandoned after this long. */
@@ -87,27 +145,31 @@ async function grantOrder(ctx: MutationCtx, order: Doc<"orders">) {
 }
 
 /**
- * What a store sold in the 30 days before `now`, in cents, for its fee level.
- * It stops counting at the top level, so a busy store stays cheap to check.
+ * What a store sold in one currency in the 30 days before `now`, in minor
+ * units, for its fee level. It stops counting at the top level, so a busy store
+ * stays cheap to check.
  */
 async function soldLately(
   ctx: MutationCtx | QueryCtx,
   sellerId: string,
+  currency: Currency,
   now: number
 ) {
+  const enough = topLevelFrom(currency);
   let soldMinor = 0;
   const paid = ctx.db
     .query("orders")
-    .withIndex("by_seller_id_status_paid_at", (q) =>
+    .withIndex("by_seller_id_status_currency_paid_at", (q) =>
       q
         .eq("sellerId", sellerId)
         .eq("status", "paid")
+        .eq("currency", currency)
         .gte("paidAt", now - FEE_WINDOW_MS)
     )
     .order("desc");
   for await (const order of paid) {
     soldMinor += order.amountMinor;
-    if (soldMinor >= TOP_LEVEL_FROM) {
+    if (soldMinor >= enough) {
       break;
     }
   }
@@ -121,11 +183,13 @@ interface PendingOrder {
   amountMinor: number;
   buyerEmail: string;
   buyerName: string;
-  currency: string;
+  currency: Currency;
   destination: string | null;
+  holdsNaira: boolean;
   isFree: boolean;
   orderId: Id<"orders">;
   platformFeeMinor: number;
+  storeId: Id<"stores">;
   storeName: string;
 }
 
@@ -217,7 +281,10 @@ async function markPayoutsReady(ctx: MutationCtx, bachsAccountId: string) {
 export const createPendingOrder = internalMutation({
   // Plain strings: carts kept in the browser can hold ids that no longer
   // exist, and those should get a clear message, not a validator error.
-  args: { productIds: v.array(v.string()) },
+  args: {
+    productIds: v.array(v.string()),
+    currency: v.optional(currencyValidator),
+  },
   handler: async (ctx, args): Promise<PendingOrder> => {
     const buyer = await authComponent.safeGetAuthUser(ctx);
     if (!buyer) {
@@ -286,26 +353,27 @@ export const createPendingOrder = internalMutation({
       fail("STORE_UNAVAILABLE", "This store isn't open right now.");
     }
 
-    // Prices come from the database, never from the browser.
+    // Prices come from the database, never from the browser, which only picks
+    // the currency.
+    const wantsNaira = args.currency === "NGN";
     const items = available.map((product) => ({
       productId: product._id,
       name: product.name,
-      price: product.price,
+      price: priceToPay(product, wantsNaira),
     }));
     const amountMinor = items.reduce(
       (sum, item) => sum + toMinorUnits(item.price),
       0
     );
     const isFree = amountMinor === 0;
+    // Nothing is paid on a free order, so it doesn't count as a naira one.
+    const currency = wantsNaira && !isFree ? "NGN" : DEFAULT_CURRENCY;
     // Demo checkout is pretend: the order is paid on the spot and no money
     // moves, so it never needs the seller's Bachs account.
     const paidNow = isFree || ctx.realm === "demo";
 
-    if (!(paidNow || store.bachsAccountId)) {
-      fail(
-        "SELLER_NOT_CONNECTED",
-        "This store hasn't set up payouts yet, so it can't take payments."
-      );
+    if (!paidNow) {
+      checkPayable(store, amountMinor, currency);
     }
 
     // startCheckout settles the buyer's earlier checkouts first, so a pending
@@ -328,15 +396,18 @@ export const createPendingOrder = internalMutation({
     }
 
     const now = Date.now();
-    const { percent } = feeLevelFor(await soldLately(ctx, sellerId, now));
+    const { percent } = feeLevelFor(
+      await soldLately(ctx, sellerId, currency, now),
+      currency
+    );
     const orderId = await ctx.db.insert("orders", {
       buyerId: buyer._id,
       sellerId,
       storeId: store._id,
       items,
-      currency: DEFAULT_CURRENCY,
+      currency,
       amountMinor,
-      platformFeeMinor: isFree ? 0 : feeOnSale(amountMinor, percent),
+      platformFeeMinor: isFree ? 0 : feeOnSale(amountMinor, percent, currency),
       feeRate: percent / 100,
       status: paidNow ? "paid" : "pending",
       createdAt: now,
@@ -357,8 +428,10 @@ export const createPendingOrder = internalMutation({
       isFree: paidNow,
       amountMinor,
       platformFeeMinor: order.platformFeeMinor,
-      currency: order.currency,
+      currency,
       destination: store.bachsAccountId ?? null,
+      holdsNaira: store.bachsHoldsNaira === true,
+      storeId: store._id,
       buyerEmail: buyer.email,
       buyerName: buyer.name,
       storeName: store.name,
@@ -393,6 +466,7 @@ export const findOpenOrdersForCart = internalQuery({
       checkoutId: string | null;
       checkoutUrl: string | null;
       createdAt: number;
+      currency: string;
       sameItems: boolean;
     }>
   > => {
@@ -413,6 +487,7 @@ export const findOpenOrdersForCart = internalQuery({
         checkoutId: order.bachsCheckoutId ?? null,
         checkoutUrl: order.bachsCheckoutUrl ?? null,
         createdAt: order.createdAt,
+        currency: order.currency,
         sameItems:
           order.items.length === wanted.size &&
           order.items.every((item) => wanted.has(item.productId)),
@@ -447,20 +522,39 @@ export const markOrderFailed = internalMutation({
   },
 });
 
+/** Points someone at the checkout they already have, which can still be paid. */
+function refuseSecondCheckout(
+  open: { currency: string; sameItems: boolean },
+  checkoutUrl: string | null
+): never {
+  const currency = open.currency === "NGN" ? "naira" : "dollars";
+  fail(
+    "CHECKOUT_OPEN",
+    open.sameItems
+      ? `You already have a checkout open for this in ${currency}. Finish that one, or try again when it closes, within the hour.`
+      : "You already have a checkout open with some of these products. Finish or leave that one first.",
+    checkoutUrl ? { checkoutUrl } : {}
+  );
+}
+
 /**
  * One open checkout per product: a second tab or a retry gets the same Bachs
  * page back instead of a second one it could also pay. Earlier checkouts that
- * were paid are recorded; expired or abandoned ones are cancelled.
+ * were paid are recorded; expired or abandoned ones are cancelled. A checkout
+ * in the other currency is a different one: it isn't given back, and it can
+ * still be paid, so it has to close first.
  */
 async function settleOpenCheckouts(
   ctx: ActionCtx,
-  productIds: string[]
+  productIds: string[],
+  currency: Currency
 ): Promise<{ orderId: Id<"orders">; checkoutUrl: string } | null> {
   const openOrders: Array<{
     orderId: Id<"orders">;
     checkoutId: string | null;
     checkoutUrl: string | null;
     createdAt: number;
+    currency: string;
     sameItems: boolean;
   }> = await ctx.runQuery(internal.payments.findOpenOrdersForCart, {
     productIds,
@@ -498,14 +592,11 @@ async function settleOpenCheckouts(
     if (session.status === "open") {
       // Still payable, so never released: Bachs has no way to close it.
       const checkoutUrl = session.checkout_url ?? open.checkoutUrl;
-      if (open.sameItems && checkoutUrl) {
+      const isSame = open.sameItems && open.currency === currency;
+      if (isSame && checkoutUrl) {
         return { orderId: open.orderId, checkoutUrl };
       }
-      fail(
-        "CHECKOUT_OPEN",
-        "You already have a checkout open with some of these products. Finish or leave that one first.",
-        checkoutUrl ? { checkoutUrl } : {}
-      );
+      refuseSecondCheckout(open, checkoutUrl);
     }
     // Expired or closed without payment.
     await ctx.runMutation(internal.payments.markOrderCancelled, {
@@ -518,7 +609,11 @@ async function settleOpenCheckouts(
 export const startCheckout = action({
   // Plain strings: carts kept in the browser can hold ids that no longer
   // exist, and those should get a clear message, not a validator error.
-  args: { productIds: v.array(v.string()) },
+  args: {
+    productIds: v.array(v.string()),
+    /** Dollars, unless the customer picked naira. */
+    currency: v.optional(currencyValidator),
+  },
   returns: v.object({
     orderId: v.id("orders"),
     checkoutUrl: v.union(v.string(), v.null()),
@@ -530,7 +625,11 @@ export const startCheckout = action({
     const reused =
       ctx.realm === "demo"
         ? null
-        : await settleOpenCheckouts(ctx, args.productIds);
+        : await settleOpenCheckouts(
+            ctx,
+            args.productIds,
+            args.currency ?? DEFAULT_CURRENCY
+          );
     if (reused) {
       return reused;
     }
@@ -545,6 +644,9 @@ export const startCheckout = action({
 
     const siteUrl = getSiteUrl();
     try {
+      if (order.currency === "NGN" && !order.holdsNaira) {
+        await holdNaira(ctx, order.storeId, order.destination);
+      }
       const session = await bachsRequest<BachsCheckoutSession>(
         ctx,
         "/v1/checkout-sessions",
@@ -556,6 +658,7 @@ export const startCheckout = action({
               currency: order.currency,
               amount: formatMinorUnits(order.amountMinor),
             },
+            ...PAYMENT_METHODS[order.currency],
             // Destination charge: the seller's share moves at settlement and
             // Flik keeps platform_fee. Never send X-Account-Id here.
             transfer_data: { destination: order.destination },
@@ -848,28 +951,37 @@ export const myOrderSummary = query({
         q.eq("buyerId", user._id).eq("status", "paid")
       )) {
       count += 1;
-      spentMinor += order.amountMinor;
-      currencies.add(order.currency);
+      // Free orders are saved in dollars, but nothing was spent on them.
+      if (order.amountMinor > 0) {
+        spentMinor += order.amountMinor;
+        currencies.add(order.currency);
+      }
     }
-    const [currency] = [...currencies];
-    return currencies.size === 1 && currency
-      ? { count, currency, spentMinor }
-      : { count };
+    if (currencies.size > 1) {
+      return { count };
+    }
+    const [currency = DEFAULT_CURRENCY] = currencies;
+    return { count, currency, spentMinor };
   },
 });
 
 /**
- * What the seller sold in the last 30 days, in cents, counted the way checkout
- * counts it, so Billing shows the fee checkout will charge. It stops at the top
- * level, so it's no use as a sales total.
+ * What the seller sold in each currency in the last 30 days, in cents and kobo,
+ * counted the way checkout counts it, so Billing shows the fee checkout will
+ * charge. It stops at the top level, so it's no use as a sales total.
  */
 export const mySalesForFee = query({
   args: {},
-  returns: v.object({ USD: v.number() }),
+  returns: v.object({ NGN: v.number(), USD: v.number() }),
   handler: async (ctx) => {
     const user = await authComponent.safeGetAuthUser(ctx);
+    if (!user) {
+      return { NGN: 0, USD: 0 };
+    }
+    const now = Date.now();
     return {
-      USD: user ? await soldLately(ctx, user._id, Date.now()) : 0,
+      NGN: await soldLately(ctx, user._id, "NGN", now),
+      USD: await soldLately(ctx, user._id, "USD", now),
     };
   },
 });
@@ -1050,6 +1162,33 @@ export const saveBachsAccount = internalMutation({
   },
 });
 
+export const saveHoldsNaira = internalMutation({
+  args: { storeId: v.id("stores") },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.storeId, {
+      bachsHoldsNaira: true,
+      updatedAt: Date.now(),
+    });
+  },
+});
+
+/**
+ * Lets a seller's account keep naira. A new account holds dollars only, and
+ * Bachs would turn naira sales into dollars. It's asked for on the way to the
+ * bank page, and by a store's first naira checkout if that hasn't worked yet.
+ */
+async function holdNaira(
+  ctx: ActionCtx,
+  storeId: Id<"stores">,
+  accountId: string
+) {
+  await bachsRequest(ctx, `/v1/accounts/${encodeURIComponent(accountId)}`, {
+    method: "POST",
+    body: { balance_currencies: { NGN: true } },
+  });
+  await ctx.runMutation(internal.payments.saveHoldsNaira, { storeId });
+}
+
 /**
  * Opens the seller's Bachs account (once) and returns a one-time link where
  * they add the bank account their earnings are paid to.
@@ -1092,6 +1231,15 @@ export const startPayoutSetup = action({
       await ctx.runMutation(internal.payments.saveBachsAccount, {
         storeId: store.storeId,
         bachsAccountId: accountId,
+      });
+    }
+    try {
+      await holdNaira(ctx, store.storeId, accountId);
+    } catch (error) {
+      // The seller can still add a bank. Their first naira checkout asks again.
+      console.error("Bachs didn't turn on a naira balance", {
+        accountId,
+        error,
       });
     }
 

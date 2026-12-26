@@ -8,6 +8,7 @@ import { summarize } from "./scale";
 
 interface ChartSummaryProps {
   className?: string;
+  currency?: string;
   /** Changes when the data changes; a change is announced to screen readers. */
   dataKey: string;
   kind?: ChartValueKind;
@@ -32,21 +33,22 @@ function when(label: string | undefined) {
 export function summaryText(
   values: Array<number | null>,
   labels: string[],
-  kind: ChartValueKind = "money"
+  kind: ChartValueKind = "money",
+  currency?: string
 ) {
   const stats = summarize(values);
   if (!stats) {
     return "No values for this period.";
   }
-  const peak = `Peak ${formatChartValue(values[stats.peak], "full", kind)} ${when(labels[stats.peak])}`;
+  const peak = `Peak ${formatChartValue(values[stats.peak], "full", kind, currency)} ${when(labels[stats.peak])}`;
   if (stats.count === 1) {
     return `${peak}.`;
   }
-  const average = `average ${formatChartValue(stats.average, "full", kind)}`;
+  const average = `average ${formatChartValue(stats.average, "full", kind, currency)}`;
   if (values[stats.low] === 0) {
     return `${peak}, ${average}.`;
   }
-  const low = `low ${formatChartValue(values[stats.low], "full", kind)} ${when(labels[stats.low])}`;
+  const low = `low ${formatChartValue(values[stats.low], "full", kind, currency)} ${when(labels[stats.low])}`;
   return `${peak}, ${low}, ${average}.`;
 }
 
@@ -57,24 +59,26 @@ export function summaryText(
  */
 export function ChartSummary({
   className,
+  currency,
   dataKey,
   kind = "money",
   labels,
   values,
 }: ChartSummaryProps) {
-  const text = summaryText(values, labels, kind);
+  const text = summaryText(values, labels, kind, currency);
   const [announcement, setAnnouncement] = useState("");
-  const lastKey = useRef(dataKey);
+  const shown = `${currency} ${dataKey}`;
+  const lastShown = useRef(shown);
 
   useEffect(() => {
-    if (lastKey.current === dataKey) {
+    if (lastShown.current === shown) {
       return;
     }
-    lastKey.current = dataKey;
+    lastShown.current = shown;
     const range =
       labels.length > 1 ? `Now showing ${labels[0]} to ${labels.at(-1)}. ` : "";
     setAnnouncement(`${range}${text}`);
-  }, [dataKey, labels, text]);
+  }, [labels, shown, text]);
 
   return (
     <>

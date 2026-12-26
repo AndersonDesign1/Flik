@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { PriceFields } from "@/components/dashboard/products/price-fields";
 import {
   AddFilesButton,
   CategorySelect,
@@ -18,7 +19,6 @@ import {
   FileList,
   FormSection,
   GalleryGrid,
-  MoneyInput,
   ProductFormBar,
   ProductPreview,
 } from "@/components/dashboard/products/product-form-parts";
@@ -113,6 +113,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
   const [category, setCategory] = useState("templates");
   const [tagsInput, setTagsInput] = useState("");
   const [priceInput, setPriceInput] = useState("0");
+  const [priceNgnInput, setPriceNgnInput] = useState("");
   const [comparePriceInput, setComparePriceInput] = useState("");
   const [allowCustomPrice, setAllowCustomPrice] = useState(false);
   const [status, setStatus] = useState<"draft" | "active">("draft");
@@ -143,6 +144,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
     setCategory(normalizeCategoryValue(product.category));
     setTagsInput(product.tags.join(", "));
     setPriceInput(product.price.toString());
+    setPriceNgnInput(product.priceNgn?.toString() ?? "");
     setComparePriceInput(product.compareAtPrice?.toString() ?? "");
     setAllowCustomPrice(product.allowCustomPrice);
     setStatus(product.status);
@@ -395,7 +397,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
       return;
     }
 
-    const prices = checkPrices(priceInput, comparePriceInput);
+    const prices = checkPrices(priceInput, comparePriceInput, priceNgnInput);
     if (!prices.ok) {
       toast.error(prices.message);
       setIsSubmitting(false);
@@ -420,6 +422,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
         category: normalizeCategoryValue(category),
         tags: parseTags(),
         price: parsedPrice,
+        priceNgn: prices.priceNgn ?? null,
         compareAtPrice: parsedComparePrice,
         allowCustomPrice,
         status,
@@ -752,27 +755,14 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
             />
           </FormSection>
           <FormSection title="Price">
-            <Field htmlFor="price" label="Price">
-              <MoneyInput
-                id="price"
-                onChange={setPriceInput}
-                placeholder="0.00"
-                required
-                value={priceInput}
-              />
-            </Field>
-            <Field
-              hint="Shown crossed out beside the price. Leave it empty for no sale price."
-              htmlFor="comparePrice"
-              label="Was (optional)"
-            >
-              <MoneyInput
-                describedBy="comparePrice-hint"
-                id="comparePrice"
-                onChange={setComparePriceInput}
-                value={comparePriceInput}
-              />
-            </Field>
+            <PriceFields
+              comparePrice={comparePriceInput}
+              onComparePriceChange={setComparePriceInput}
+              onPriceChange={setPriceInput}
+              onPriceNgnChange={setPriceNgnInput}
+              price={priceInput}
+              priceNgn={priceNgnInput}
+            />
             <div className="flex items-start gap-3">
               <Checkbox
                 aria-describedby="allow-custom-price-hint"

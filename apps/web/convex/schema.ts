@@ -52,6 +52,8 @@ export default defineSchema({
     bachsAccountId: v.optional(v.string()),
     /** Set once Bachs confirms the seller saved a bank (payout destination). */
     bachsPayoutsReady: v.optional(v.boolean()),
+    /** Set once Bachs keeps the seller's naira as naira. */
+    bachsHoldsNaira: v.optional(v.boolean()),
   })
     .index("by_owner_id", ["ownerId"])
     .index("by_bachs_account_id", ["bachsAccountId"])
@@ -81,7 +83,11 @@ export default defineSchema({
     description: v.string(),
     category: v.string(),
     tags: v.array(v.string()),
+    /** In dollars. 0 is free, in every currency. */
     price: v.float64(),
+    /** In naira. Without one, a paid product sells in dollars only. */
+    priceNgn: v.optional(v.float64()),
+    /** In dollars. */
     compareAtPrice: v.optional(v.float64()),
     allowCustomPrice: v.boolean(),
     status: v.union(
@@ -155,6 +161,13 @@ export default defineSchema({
     .index("by_seller_id", ["sellerId"])
     /** A seller's paid orders, newest payment first, for the dashboard. */
     .index("by_seller_id_status_paid_at", ["sellerId", "status", "paidAt"])
+    /** The same in one currency, for the store's fee level in it. */
+    .index("by_seller_id_status_currency_paid_at", [
+      "sellerId",
+      "status",
+      "currency",
+      "paidAt",
+    ])
     .index("by_buyer_id_status_paid_at", ["buyerId", "status", "paidAt"])
     .index("by_bachs_checkout_id", ["bachsCheckoutId"]),
 

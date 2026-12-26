@@ -15,12 +15,13 @@ import {
   BagPage,
   BagTitle,
   BagTotal,
-  dollars,
   EmptyBag,
 } from "@/components/bag/bag-page";
+import { BagCurrency, useBagPrice } from "@/components/bag/bag-price";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/cart-context";
 import { api } from "../../../../convex/_generated/api";
+import type { Currency } from "../../../../convex/lib/fees";
 
 interface CheckoutError {
   /** Set when the buyer already has an open checkout for these products. */
@@ -42,8 +43,24 @@ function readError(error: unknown): CheckoutError {
   return { message: fallback };
 }
 
+function payLine({
+  currency,
+  isFree,
+}: {
+  currency: Currency;
+  isFree: boolean;
+}) {
+  if (isFree) {
+    return "There’s nothing to pay.";
+  }
+  return currency === "NGN"
+    ? "You’ll pay on a secure Bachs page, by Nigerian card, bank transfer or OPay."
+    : "You’ll pay on a secure Bachs page, by card in US dollars.";
+}
+
 export default function CheckoutPage() {
-  const { clearCart, isLoaded, items, totalPrice } = useCart();
+  const { clearCart, isLoaded, items } = useCart();
+  const bag = useBagPrice(items);
   const { isAuthenticated, isLoading } = useConvexAuth();
   const startCheckout = useAction(api.payments.startCheckout);
   const router = useRouter();
@@ -58,6 +75,7 @@ export default function CheckoutPage() {
     setIsStarting(true);
     try {
       const { orderId, checkoutUrl } = await startCheckout({
+        currency: bag.currency,
         productIds: items.map((item) => item.id),
       });
       if (checkoutUrl) {
@@ -100,8 +118,7 @@ export default function CheckoutPage() {
         </Button>
         <BagTitle>Check out</BagTitle>
         <p className="text-body text-muted-foreground text-pretty">
-          You’ll pay on a secure Bachs page, by card, bank transfer, mobile
-          money or stablecoin. Your downloads land in your library.
+          {payLine(bag)} Your downloads land in your library.
         </p>
       </div>
 
@@ -111,19 +128,32 @@ export default function CheckoutPage() {
             <BagLine
               item={item}
               key={item.id}
-              price={dollars(item.price)}
+              price={bag.priceOf(item)}
               seller={item.seller}
             />
           ))}
         </ul>
-        <BagTotal>{dollars(totalPrice)}</BagTotal>
+        <BagTotal>{bag.total}</BagTotal>
+        <BagCurrency
+          disabled={isStarting}
+          inDollarsFor={bag.inDollarsFor}
+          items={items}
+        />
       </div>
 
       <div className="flex flex-col gap-3">
         <p className="bg-warning-subtle text-warning text-body-sm rounded-lg px-3 py-2 text-pretty">
-          Payments run in Bachs test mode, so no real money moves. Use a test
-          card such as 4242 4242 4242 4242 with any future date and CVC.
+          Payments run in Bachs test mode, so no real money moves.{" "}
+          {bag.currency === "NGN"
+            ? "The payment page has test details to use."
+            : "Use a test card such as 4242 4242 4242 4242 with any future date and CVC."}
         </p>
+
+        {bag.currency === "NGN" && !bag.isFree ? (
+          <p className="bg-info-subtle text-info text-body-sm rounded-lg px-3 py-2 text-pretty">
+            If you pay with OPay, the payment can’t be refunded.
+          </p>
+        ) : null}
 
         {hasManyStores ? (
           <p className="bg-info-subtle text-info text-body-sm rounded-lg px-3 py-2 text-pretty">
@@ -163,7 +193,7 @@ export default function CheckoutPage() {
             ) : (
               <Lock aria-hidden />
             )}
-            {totalPrice === 0 ? "Get it free" : `Pay ${dollars(totalPrice)}`}
+            {bag.isFree ? "Get it free" : `Pay ${bag.total}`}
           </Button>
         ) : (
           <>
