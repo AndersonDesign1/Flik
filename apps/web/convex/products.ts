@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import { categoryName } from "../src/lib/catalog";
 import type { Id } from "./_generated/dataModel";
 import { authComponent } from "./auth";
+import { priceNgnProblem } from "./lib/fees";
 import type { MutationCtx } from "./lib/functions";
 import { mutation, query } from "./lib/functions";
 import { getPerson } from "./lib/people";
@@ -211,6 +212,7 @@ export const createProduct = mutation({
     category: v.string(),
     tags: v.array(v.string()),
     price: v.number(),
+    priceNgn: v.optional(v.number()),
     compareAtPrice: v.optional(v.number()),
     allowCustomPrice: v.boolean(),
     status: v.union(v.literal("draft"), v.literal("active")),
@@ -238,6 +240,11 @@ export const createProduct = mutation({
 
     if (args.price < 0) {
       throw new Error("Price must be 0 or greater");
+    }
+
+    const nairaProblem = priceNgnProblem(args.price, args.priceNgn);
+    if (nairaProblem) {
+      throw new Error(nairaProblem);
     }
 
     if (
@@ -294,6 +301,7 @@ export const createProduct = mutation({
       category: normalizeCategoryValue(args.category),
       tags: args.tags,
       price: args.price,
+      priceNgn: args.priceNgn,
       compareAtPrice: args.compareAtPrice,
       allowCustomPrice: args.allowCustomPrice,
       status: args.status,
@@ -350,6 +358,7 @@ export const listMyProducts = query({
         category: product.category,
         status: product.status,
         price: product.price,
+        priceNgn: product.priceNgn,
         inventory: product.files.length,
         sales: product.sales ?? 0,
         coverUrl: product.coverStorageId
@@ -380,6 +389,7 @@ export const getMyProductForEdit = query({
       category: v.string(),
       tags: v.array(v.string()),
       price: v.number(),
+      priceNgn: v.optional(v.number()),
       compareAtPrice: v.optional(v.number()),
       allowCustomPrice: v.boolean(),
       status: v.union(v.literal("draft"), v.literal("active")),
@@ -445,6 +455,7 @@ export const getMyProductForEdit = query({
       category: product.category,
       tags: product.tags,
       price: product.price,
+      priceNgn: product.priceNgn,
       compareAtPrice: product.compareAtPrice,
       allowCustomPrice: product.allowCustomPrice,
       status: product.status,
@@ -469,6 +480,7 @@ export const getPublicProductBySlug = query({
       category: v.string(),
       tags: v.array(v.string()),
       price: v.number(),
+      priceNgn: v.optional(v.number()),
       compareAtPrice: v.optional(v.number()),
       allowCustomPrice: v.boolean(),
       coverUrl: v.optional(v.string()),
@@ -540,6 +552,7 @@ export const getPublicProductBySlug = query({
       category: product.category,
       tags: product.tags,
       price: product.price,
+      priceNgn: product.priceNgn,
       compareAtPrice: product.compareAtPrice,
       allowCustomPrice: product.allowCustomPrice,
       coverUrl: coverUrl ?? undefined,
@@ -567,6 +580,7 @@ export const updateProduct = mutation({
     category: v.string(),
     tags: v.array(v.string()),
     price: v.number(),
+    priceNgn: v.optional(v.number()),
     compareAtPrice: v.optional(v.number()),
     allowCustomPrice: v.boolean(),
     status: v.union(v.literal("draft"), v.literal("active")),
@@ -605,6 +619,11 @@ export const updateProduct = mutation({
 
     if (args.price < 0) {
       throw new Error("Price must be 0 or greater");
+    }
+
+    const nairaProblem = priceNgnProblem(args.price, args.priceNgn);
+    if (nairaProblem) {
+      throw new Error(nairaProblem);
     }
 
     if (
@@ -671,6 +690,7 @@ export const updateProduct = mutation({
       category: normalizeCategoryValue(args.category),
       tags: args.tags,
       price: args.price,
+      priceNgn: args.priceNgn,
       compareAtPrice: args.compareAtPrice,
       allowCustomPrice: args.allowCustomPrice,
       status: args.status,
@@ -774,6 +794,7 @@ const catalogProductValidator = v.object({
   coverUrl: v.optional(v.string()),
   name: v.string(),
   price: v.number(),
+  priceNgn: v.optional(v.number()),
   sales: v.number(),
   slug: v.string(),
   storeName: v.string(),
@@ -848,6 +869,7 @@ export const listCatalog = query({
           : undefined,
         name: product.name,
         price: product.price,
+        priceNgn: product.priceNgn,
         sales: product.sales ?? 0,
         slug: product.slug ?? product._id,
         storeName: store.name,

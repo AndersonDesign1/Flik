@@ -1,6 +1,6 @@
 import { ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { formatMoney } from "@/lib/seller-stats";
+import { formatPrice } from "@/lib/money";
 
 export interface BuyerOrder {
   _id: string;
@@ -29,12 +29,7 @@ export function orderTitle(items: BuyerOrder["items"]) {
 /** One paid order: what it was, who sold it, when, the total and a link. */
 export function OrderRow({ order }: { order: BuyerOrder }) {
   const total =
-    order.amount === 0
-      ? "Free"
-      : formatMoney(
-          Math.round(order.amount * 100),
-          order.currency.toUpperCase()
-        );
+    order.amount === 0 ? "Free" : formatPrice(order.amount, order.currency);
   return (
     <li>
       <Link

@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import type { PublicProductDetailData } from "@/components/storefront/public-product-detail";
 import { PublicProductDetail } from "@/components/storefront/public-product-detail";
+import { CurrencyProvider } from "@/contexts/currency-context";
 import { fetchPublicQuery } from "@/lib/auth-server";
+import { readCurrency } from "@/lib/currency-server";
 import { api } from "../../../../../convex/_generated/api";
 
 interface ProductPageProps {
@@ -23,11 +25,18 @@ export async function generateMetadata({
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
-  const product = await readProduct((await params).id);
+  const [product, currency] = await Promise.all([
+    params.then(({ id }) => readProduct(id)),
+    readCurrency(),
+  ]);
 
   if (!product) {
     notFound();
   }
 
-  return <PublicProductDetail product={product as PublicProductDetailData} />;
+  return (
+    <CurrencyProvider value={currency}>
+      <PublicProductDetail product={product as PublicProductDetailData} />
+    </CurrencyProvider>
+  );
 }

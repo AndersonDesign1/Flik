@@ -15,10 +15,11 @@ import {
   totalsBetween,
 } from "@/lib/seller-stats";
 import { api } from "../../../../convex/_generated/api";
+import type { Currency } from "../../../../convex/lib/fees";
 import {
-  FEE_FIXED_MINOR,
-  FEE_LEVELS,
+  CURRENCIES,
   FEE_WINDOW_MS,
+  FEES,
   feeLevelFor,
 } from "../../../../convex/lib/fees";
 
@@ -31,42 +32,63 @@ function SectionHeading({ text, title }: { text: string; title: string }) {
   );
 }
 
-/** The fee on the next dollar sale, and how far off a lower one is. */
+const FEE_NAMES: Record<Currency, string> = {
+  NGN: "Your fee on naira sales",
+  USD: "Your fee on dollar sales",
+};
+
+/** The fee on the next sale in each currency, and how far off a lower one is. */
 function FeeCard() {
   const result = useQuery(api.dashboard.listMySales);
   const now = useNow();
 
   if (result === undefined) {
-    return <Skeleton className="h-32" />;
+    return <Skeleton className="h-56" />;
   }
 
-  // The same 30 days checkout counts, so this is the fee it will charge.
-  // The levels are in dollars, so only dollar sales count towards them.
-  const { revenueMinor } = totalsBetween(
-    salesIn(result.sales, "USD"),
-    now - FEE_WINDOW_MS,
-    Number.POSITIVE_INFINITY
-  );
-  const level = feeLevelFor(revenueMinor);
-  const next = FEE_LEVELS.find(({ from }) => from > revenueMinor);
-
   return (
-    <Card className="flex flex-wrap items-start justify-between gap-4">
-      <div className="flex flex-col gap-1">
-        <p className="text-body-sm text-muted-foreground">Your fee</p>
-        <h2 className="text-title-2 text-balance tabular-nums">
-          {level.percent}% + {formatMoney(FEE_FIXED_MINOR)} per sale
-        </h2>
-        <p className="text-body-sm text-muted-foreground text-pretty tabular-nums">
-          No monthly fee.{" "}
-          {next
-            ? `Sell ${formatMoney(next.from - revenueMinor)} more within 30 days and it drops to ${next.percent}%.`
-            : "This is the lowest fee."}
-        </p>
+    <Card className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <SectionHeading
+          text="You pay when something sells, and less as you sell more."
+          title="No monthly fee"
+        />
+        <Button asChild variant="outline">
+          <Link href="/pricing">See pricing</Link>
+        </Button>
       </div>
-      <Button asChild variant="outline">
-        <Link href="/pricing">See pricing</Link>
-      </Button>
+      <dl className="grid gap-5 sm:grid-cols-2">
+        {CURRENCIES.map((currency) => {
+          // The same 30 days checkout counts, in this currency only, so this
+          // is the fee it will charge.
+          const { revenueMinor } = totalsBetween(
+            salesIn(result.sales, currency),
+            now - FEE_WINDOW_MS,
+            Number.POSITIVE_INFINITY
+          );
+          const { fixedMinor, levels } = FEES[currency];
+          const next = levels.find(({ from }) => from > revenueMinor);
+          return (
+            <div className="flex flex-col gap-1" key={currency}>
+              <dt className="text-body-sm text-muted-foreground">
+                {FEE_NAMES[currency]}
+              </dt>
+              <dd className="text-title-2 tabular-nums">
+                {feeLevelFor(revenueMinor, currency).percent}% +{" "}
+                {formatMoney(fixedMinor, currency)}
+              </dd>
+              <dd className="text-caption text-muted-foreground text-pretty tabular-nums">
+                {next
+                  ? `Sell ${formatMoney(next.from - revenueMinor, currency)} more within 30 days and it drops to ${next.percent}%.`
+                  : "This is the lowest fee."}
+                {currency === "NGN"
+                  ? ` Sales under ${formatMoney(FEES.NGN.fixedFromMinor, "NGN")} don’t pay the ${formatMoney(fixedMinor, "NGN")}.`
+                  : null}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
     </Card>
   );
 }
@@ -137,7 +159,6 @@ export default function BillingPage() {
   return (
     <div className="flex max-w-2xl flex-col gap-6">
       <FeeCard />
-      {/* The naira fee card goes here, once `fees.ts` has naira levels. */}
       <FeesCard />
       <Card className="flex flex-wrap items-center justify-between gap-4">
         <SectionHeading

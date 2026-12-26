@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Price } from "@/components/storefront/price";
 import { ProductBox } from "@/components/storefront/product-box";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -11,6 +12,7 @@ export interface ShelfProduct {
   coverUrl?: string;
   name: string;
   price: number;
+  priceNgn?: number;
   slug: string;
   storeName?: string;
 }
@@ -28,36 +30,6 @@ const railStyle = (rail?: Rail) =>
         "--rail": rail.paint,
       } as React.CSSProperties)
     : undefined;
-
-const money = new Intl.NumberFormat("en-US", {
-  currency: "USD",
-  style: "currency",
-});
-
-export const priceOf = (price: number) =>
-  price === 0 ? "Free" : money.format(price);
-
-/** The old price, when the product is cheaper than it was. */
-export function Price({
-  compareAtPrice,
-  price,
-}: {
-  compareAtPrice?: number;
-  price: number;
-}) {
-  const isReduced = compareAtPrice !== undefined && compareAtPrice > price;
-  return (
-    <span className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
-      <span className="font-semibold">{priceOf(price)}</span>
-      {isReduced ? (
-        <s className="opacity-75">
-          <span className="sr-only">Was </span>
-          {money.format(compareAtPrice)}
-        </s>
-      ) : null}
-    </span>
-  );
-}
 
 /**
  * Real products standing on shelves. `rail` paints the shelf, and `free` leaves
@@ -104,6 +76,7 @@ export function Shelves({
                 <Price
                   compareAtPrice={product.compareAtPrice}
                   price={product.price}
+                  priceNgn={product.priceNgn}
                 />
               </span>
             </span>

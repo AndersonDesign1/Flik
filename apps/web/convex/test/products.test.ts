@@ -86,6 +86,88 @@ describe("createProduct rules", () => {
     ).resolves.toBeDefined();
   });
 
+  test("a naira price is saved, shown to customers and can be cleared", async () => {
+    await t.run(async (ctx) => {
+      await ctx.db.insert("stores", {
+        name: "Naira store",
+        slug: "naira-store",
+        ownerId: seller._id,
+        status: "active",
+        createdAt: 1,
+        updatedAt: 1,
+      });
+    });
+    const productId = await t.mutation(
+      api.products.createProduct,
+      productArgs({ price: 12, priceNgn: 15_000 })
+    );
+    const slugOrId: string = productId;
+
+    signInAs(null);
+    const shown = await t.query(api.products.getPublicProductBySlug, {
+      slugOrId,
+    });
+    expect(shown?.priceNgn).toBe(15_000);
+    const catalog = await t.query(api.products.listCatalog, {});
+    expect(catalog.products[0]?.priceNgn).toBe(15_000);
+    const store = await t.query(api.stores.getStoreBySlug, {
+      slug: "naira-store",
+    });
+    expect(store?.products[0]?.priceNgn).toBe(15_000);
+
+    signInAs(seller);
+    const form = await t.query(api.products.getMyProductForEdit, { slugOrId });
+    expect(form?.priceNgn).toBe(15_000);
+    await t.mutation(api.products.updateProduct, {
+      productId,
+      ...productArgs({ price: 12 }),
+    });
+    const saved = await t.run(async (ctx) => ctx.db.get(productId));
+    expect(saved?.priceNgn).toBeUndefined();
+  });
+
+  test("a naira price has to be sensible, and never on a free product", async () => {
+    signInAs(seller);
+    for (const priceNgn of [-100, 0, 99, 10_000_001]) {
+      // biome-ignore lint/performance/noAwaitInLoops: one mutation at a time
+      await expect(
+        t.mutation(api.products.createProduct, productArgs({ priceNgn }))
+      ).rejects.toThrow("between");
+    }
+    await expect(
+      t.mutation(
+        api.products.createProduct,
+        productArgs({ price: 0, priceNgn: 5000 })
+      )
+    ).rejects.toThrow("free");
+
+    const productId = await t.mutation(
+      api.products.createProduct,
+      productArgs()
+    );
+    await expect(
+      t.mutation(api.products.updateProduct, {
+        productId,
+        ...productArgs({ priceNgn: 1 }),
+      })
+    ).rejects.toThrow("between");
+  });
+
+  test("only the owner can set a naira price", async () => {
+    signInAs(seller);
+    const productId = await t.mutation(
+      api.products.createProduct,
+      productArgs()
+    );
+    signInAs(await createUser(t, { userType: "seller" }));
+    await expect(
+      t.mutation(api.products.updateProduct, {
+        productId,
+        ...productArgs({ priceNgn: 500 }),
+      })
+    ).rejects.toThrow("Product not found");
+  });
+
   test("compare-at price must not be below the price", async () => {
     await expect(
       t.mutation(

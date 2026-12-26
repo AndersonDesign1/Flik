@@ -50,13 +50,15 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the typechecks and tests on eve
 
 Checkout runs on [Bachs](https://docs.bachs.io) Connect, in sandbox (test) mode. Each order is a destination charge: the buyer pays on a Bachs page, the seller's connected account gets the money, and Flik keeps its fee. The code is in `apps/web/convex/payments.ts` and `apps/web/convex/lib/bachs.ts`.
 
-There are no plans and no monthly fee. Flik takes 10% + $0.50 of each paid sale, 9% + $0.50 once a store has sold $1,000 in the last 30 days, and 8% + $0.50 at $5,000. Card processing is included, and free products have no fee. The numbers live in `apps/web/convex/lib/fees.ts`, which checkout and the billing page read. Some copy writes them out, such as the help article and the pricing answers, so check it when a number changes.
+There are no plans and no monthly fee. Flik takes 10% + $0.50 of each paid sale, 9% + $0.50 once a store has sold $1,000 in the last 30 days, and 8% + $0.50 at $5,000. Card processing is included, and free products have no fee. The numbers live in `apps/web/convex/lib/fees.ts`, which checkout and the billing page read. On naira sales it takes 5% + ₦100, or 5% alone under ₦2,500, then 4% from ₦1,000,000 in 30 days and 3.5% from ₦5,000,000. Each currency counts its own sales. `src/lib/fee-words.ts` puts the numbers into sentences for the help article and the pricing answers.
 
 How a purchase works:
 
 1. `/checkout` calls `startCheckout`. It saves a pending order, using prices from the database and never from the browser, then creates the Bachs checkout and sends the buyer there.
 2. Bachs calls `POST /bachs/webhook` on the Convex site URL. `convex/http.ts` checks the signature, then `handleBachsEvent` marks the order paid once the amount and currency match, and adds the products to the buyer's library. Each event is handled once.
 3. Bachs sends the buyer back to `/order/success`. That page also asks Bachs for the checkout status, in case the webhook is late.
+
+Products can have a naira price beside the dollar one. A naira order takes only Nigerian cards, bank transfer and OPay, and a dollar order only cards in dollars, so the amount Bachs reports always matches the order. Each currency has its own fee levels. Visitors from Nigeria (Cloudflare's `cf-ipcountry` header) start in naira and can switch. For naira to stay naira, turn on the naira balance on Flik's own Bachs account, under Balance currencies in the withdrawal settings; sellers' accounts are switched on when they open their bank page.
 
 Sellers add their bank on `/dashboard/payouts`, which creates their Bachs connected account (Nigeria only for now). A store without one can still give away free products, but can't take payments.
 

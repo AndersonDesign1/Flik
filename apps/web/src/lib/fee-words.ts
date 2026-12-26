@@ -1,14 +1,25 @@
-import { FEE_FIXED_MINOR, FEE_LEVELS } from "../../convex/lib/fees";
+import type { Currency } from "../../convex/lib/fees";
+import { FEES } from "../../convex/lib/fees";
+import { formatPriceMinor } from "./money";
 
-const [first, second, third] = FEE_LEVELS;
-const dollars = (cents: number) => `$${(cents / 100).toLocaleString("en-US")}`;
+/** A round amount, like "$1,000". The fee itself always keeps its cents. */
+const round = (minor: number, currency: Currency) =>
+  formatPriceMinor(minor, currency).replace(".00", "");
+
+function wordsFor(currency: Currency) {
+  const { fixedFromMinor, fixedMinor, levels } = FEES[currency];
+  const [first, ...later] = levels;
+  return {
+    /** When it drops: "9% from $1,000 and 8% from $5,000". */
+    drops: later
+      .map(({ from, percent }) => `${percent}% from ${round(from, currency)}`)
+      .join(" and "),
+    /** What a new store pays on each sale: "10% + $0.50". */
+    first: `${first.percent}% + ${formatPriceMinor(fixedMinor, currency)}`,
+    /** Smaller sales pay the percentage only: "just 5% under ₦2,500". */
+    small: `just ${first.percent}% under ${round(fixedFromMinor, currency)}`,
+  };
+}
 
 /** The fee in words, from the numbers checkout charges. */
-export const FEE_WORDS = {
-  /** "10% + $0.50" */
-  first: `${first.percent}% + $${(FEE_FIXED_MINOR / 100).toFixed(2)}`,
-  /** "9%" from "$1,000" */
-  second: { from: dollars(second.from), percent: `${second.percent}%` },
-  /** "8%" from "$5,000" */
-  third: { from: dollars(third.from), percent: `${third.percent}%` },
-};
+export const FEE_WORDS = { NGN: wordsFor("NGN"), USD: wordsFor("USD") };

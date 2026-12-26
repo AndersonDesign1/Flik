@@ -8,7 +8,7 @@ import { demoOff } from "./realm";
 
 const SANDBOX_API_BASE = "https://sandbox-api.bachs.io";
 
-/** The currency Flik prices products in. */
+/** The currency every product has a price in. Naira prices are optional. */
 export const DEFAULT_CURRENCY = "USD";
 
 /** Converts a price like 12.5 to minor units (1250). */

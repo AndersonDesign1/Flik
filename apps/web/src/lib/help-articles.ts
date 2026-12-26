@@ -20,6 +20,13 @@ export const HELP_ARTICLES: HelpArticle[] = [
       "Press New product, add a name, a price and the files buyers get. Publish it to show it on your store, or save a draft to finish later.",
   },
   {
+    id: "naira-price",
+    topic: "Products",
+    question: "Can customers pay in naira?",
+    answer:
+      "Yes, once you add a price in naira to the product. Customers in Nigeria then see that price and pay by Nigerian card, bank transfer or OPay. Without one, the product sells in dollars only.",
+  },
+  {
     id: "edit-product",
     topic: "Products",
     question: "How do I change or remove a product?",
@@ -51,7 +58,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: "fees",
     topic: "Getting paid",
     question: "What does Flik charge?",
-    answer: `There’s no monthly fee. Flik keeps ${FEE_WORDS.first} of each sale. That drops to ${FEE_WORDS.second.percent} once you’ve sold ${FEE_WORDS.second.from} in 30 days, and ${FEE_WORDS.third.percent} at ${FEE_WORDS.third.from}. Billing shows what you’ve paid.`,
+    answer: `There’s no monthly fee. On dollar sales Flik keeps ${FEE_WORDS.USD.first} of each one, then ${FEE_WORDS.USD.drops} in 30 days. On naira sales it’s ${FEE_WORDS.NGN.first}, or ${FEE_WORDS.NGN.small}, then ${FEE_WORDS.NGN.drops}. Billing shows what you’ve paid.`,
   },
   {
     id: "buyer-files",

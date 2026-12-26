@@ -4,7 +4,8 @@ import { MagnifyingGlassIcon as MagnifyingGlass } from "@phosphor-icons/react/ss
 import Link from "next/link";
 import type { inferParserType } from "nuqs";
 import { useQueryStates } from "nuqs";
-import { Price, Shelves } from "@/components/browse/shelves";
+import { Shelves } from "@/components/browse/shelves";
+import { CurrencySwitch, Price } from "@/components/storefront/price";
 import { ProductBox } from "@/components/storefront/product-box";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,6 +37,7 @@ interface StoreProductCard {
   coverUrl?: string;
   name: string;
   price: number;
+  priceNgn?: number;
   sales: number;
   slug: string;
   tags: string[];
@@ -105,6 +107,7 @@ function Tools({
   categories,
   change,
   count,
+  products,
   state,
   tags,
   total,
@@ -112,6 +115,7 @@ function Tools({
   categories: string[];
   change: (next: Partial<StoreState>) => void;
   count: number;
+  products: StoreProductCard[];
   state: StoreState;
   tags: string[];
   total: number;
@@ -179,6 +183,7 @@ function Tools({
           options={VIEWS}
           value={state.view}
         />
+        <CurrencySwitch products={products} />
       </div>
       {isNarrowed && total > 0 ? (
         <output className="text-body-sm text-store-muted tabular-nums">
@@ -311,6 +316,7 @@ export function StorePageClient({
           categories={availableCategories}
           change={change}
           count={productCount}
+          products={products}
           state={state}
           tags={availableTags}
           total={total}
@@ -352,6 +358,7 @@ export function StorePageClient({
                   <Price
                     compareAtPrice={product.compareAtPrice}
                     price={product.price}
+                    priceNgn={product.priceNgn}
                   />
                 </span>
               </Link>
