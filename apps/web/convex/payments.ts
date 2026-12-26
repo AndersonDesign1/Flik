@@ -28,7 +28,7 @@ import {
   feeOnSale,
   TOP_LEVEL_FROM,
 } from "./lib/fees";
-import type { ActionCtx, MutationCtx } from "./lib/functions";
+import type { ActionCtx, MutationCtx, QueryCtx } from "./lib/functions";
 import {
   action,
   internalMutation,
@@ -90,7 +90,11 @@ async function grantOrder(ctx: MutationCtx, order: Doc<"orders">) {
  * What a store sold in the 30 days before `now`, in cents, for its fee level.
  * It stops counting at the top level, so a busy store stays cheap to check.
  */
-async function soldLately(ctx: MutationCtx, sellerId: string, now: number) {
+async function soldLately(
+  ctx: MutationCtx | QueryCtx,
+  sellerId: string,
+  now: number
+) {
   let soldMinor = 0;
   const paid = ctx.db
     .query("orders")
@@ -851,6 +855,22 @@ export const myOrderSummary = query({
     return currencies.size === 1 && currency
       ? { count, currency, spentMinor }
       : { count };
+  },
+});
+
+/**
+ * What the seller sold in the last 30 days, in cents, counted the way checkout
+ * counts it, so Billing shows the fee checkout will charge. It stops at the top
+ * level, so it's no use as a sales total.
+ */
+export const mySalesForFee = query({
+  args: {},
+  returns: v.object({ USD: v.number() }),
+  handler: async (ctx) => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+    return {
+      USD: user ? await soldLately(ctx, user._id, Date.now()) : 0,
+    };
   },
 });
 

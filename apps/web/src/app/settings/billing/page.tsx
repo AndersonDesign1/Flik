@@ -15,7 +15,6 @@ import { api } from "../../../../convex/_generated/api";
 import {
   FEE_FIXED_MINOR,
   FEE_LEVELS,
-  FEE_WINDOW_MS,
   feeLevelFor,
 } from "../../../../convex/lib/fees";
 
@@ -30,21 +29,14 @@ function SectionHeading({ text, title }: { text: string; title: string }) {
 
 /** The fee on the next sale, and how far off a lower one is. */
 function FeeCard() {
-  const result = useQuery(api.dashboard.listMySales);
-  const now = useNow();
+  const sold = useQuery(api.payments.mySalesForFee);
 
-  if (result === undefined) {
+  if (sold === undefined) {
     return <Skeleton className="h-32" />;
   }
 
-  // The same 30 days checkout counts, so this is the fee it will charge.
-  const { revenueMinor } = totalsBetween(
-    result.sales,
-    now - FEE_WINDOW_MS,
-    Number.POSITIVE_INFINITY
-  );
-  const level = feeLevelFor(revenueMinor);
-  const next = FEE_LEVELS.find(({ from }) => from > revenueMinor);
+  const level = feeLevelFor(sold.USD);
+  const next = FEE_LEVELS.find(({ from }) => from > sold.USD);
 
   return (
     <Card className="flex flex-wrap items-start justify-between gap-4">
@@ -56,7 +48,7 @@ function FeeCard() {
         <p className="text-body-sm text-muted-foreground text-pretty tabular-nums">
           No monthly fee.{" "}
           {next
-            ? `Sell ${formatMoney(next.from - revenueMinor)} more within 30 days and it drops to ${next.percent}%.`
+            ? `You’ve sold ${formatMoney(sold.USD)} in the last 30 days. At ${formatMoney(next.from)} it drops to ${next.percent}%.`
             : "This is the lowest fee."}
         </p>
       </div>

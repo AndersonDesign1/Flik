@@ -18,7 +18,7 @@ export function verdict(price: number, count: number) {
   const { level, sales } = monthOf(price, count);
   const next = levelAfter(level);
   return next
-    ? `Sell ${usd(next.from - sales, true)} more and Flik takes ${next.percent}%.`
+    ? `Sell ${usd(next.from - sales, true)} more a month and Flik takes ${next.percent}%.`
     : "This is the lowest fee.";
 }
 
@@ -38,7 +38,7 @@ export function PricingReceipt({
     <div className={styles.receipt}>
       <div className={cn(styles.paper, "font-mono tabular-nums")}>
         <h3 className="font-display text-title-1 whitespace-nowrap">
-          A month on Flik
+          A steady month
         </h3>
         <div className={styles.columns}>
           <div className="text-body-sm flex flex-col gap-2">

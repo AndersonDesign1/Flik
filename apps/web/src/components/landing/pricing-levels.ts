@@ -53,7 +53,10 @@ export interface Month {
   sales: number;
 }
 
-/** A steady month, in cents. The fee is worked out on each sale. */
+/**
+ * One month of many alike, in cents, so every sale is on the level a full 30
+ * days earn. A store's first month costs more: it starts at the first level.
+ */
 export function monthOf(price: number, count: number): Month {
   const sales = price * count;
   const level = levelFor(sales);

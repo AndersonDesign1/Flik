@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FIRST_PERCENT } from "@/components/landing/goods";
 import { PricingBoard } from "@/components/landing/pricing-board";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -17,8 +18,8 @@ export function PriceTags() {
           Sell more, pay less
         </h2>
         <p className="text-body-sm md:text-body text-pretty">
-          Set your price and sales on the receipt. The tag you’d be on lifts
-          itself up, and nothing costs extra.
+          Set your price and sales on the receipt to see a steady month. Your
+          first one starts at {FIRST_PERCENT}%, then drops as you sell.
         </p>
       </div>
       <div className={styles.rail} />
