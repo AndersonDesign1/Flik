@@ -1,4 +1,4 @@
-import { priceNgnProblem } from "../../convex/lib/fees";
+import { priceNgnProblem, priceProblem } from "../../convex/lib/fees";
 
 /**
  * Checks the price fields of the product forms before saving. A blank price
@@ -39,6 +39,10 @@ export function checkPrices(
       field: "price",
       message: "The price needs to be a number, like 12 or 12.50.",
     };
+  }
+  const problemInDollars = priceProblem(price);
+  if (problemInDollars) {
+    return { ok: false, field: "price", message: problemInDollars };
   }
   // A free product is free in naira too, so a price left there is dropped.
   let priceNgn: number | undefined;

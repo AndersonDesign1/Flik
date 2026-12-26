@@ -45,10 +45,9 @@ export default function CategoryPage({ params }: CategoryPageProps) {
         </span>
       </section>
       <section aria-label="Products" className="bg-background relative">
-        <CurrencySwitch
-          className="mx-4 mt-6 lg:mx-[max(24px,calc((100vw-1280px)/2))]"
-          products={catalog?.products ?? []}
-        />
+        <div className="flex px-4 pt-6 empty:hidden lg:px-[max(24px,calc((100vw-1280px)/2))]">
+          <CurrencySwitch products={catalog?.products ?? []} />
+        </div>
         {catalog === undefined ? <ShelvesSkeleton rail={rail} /> : null}
         {catalog && catalog.products.length > 0 ? (
           <Shelves free products={catalog.products} rail={rail} />

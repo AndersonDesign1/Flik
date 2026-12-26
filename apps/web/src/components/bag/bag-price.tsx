@@ -3,7 +3,7 @@
 import { CurrencySwitch } from "@/components/storefront/price";
 import type { CartItem } from "@/contexts/cart-context";
 import { useCurrency } from "@/contexts/currency-context";
-import { priceBag, priceIn } from "@/lib/currency";
+import { priceBag, priceIn, sellsInNaira } from "@/lib/currency";
 import { formatPrice } from "@/lib/money";
 
 /** What the bag costs in the visitor's currency, ready to show and to pay. */
@@ -37,5 +37,8 @@ export function BagCurrency({
       </p>
     );
   }
-  return <CurrencySwitch className="self-start" products={items} />;
+  // Naira is only a choice when the whole bag can be paid in it.
+  return items.every(sellsInNaira) ? (
+    <CurrencySwitch className="self-start" products={items} />
+  ) : null;
 }

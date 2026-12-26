@@ -113,9 +113,27 @@ export function feeOnSale(
   return Math.min(fee, amountMinor - 1);
 }
 
-/** Bachs takes no naira payment below this. */
-export const MIN_PRICE_NGN = 100;
-export const MAX_PRICE_NGN = 10_000_000;
+/**
+ * The smallest and largest single payment Bachs takes, by card in dollars and
+ * by any method in naira. These are a new account's limits; raise them here if
+ * Bachs raises Flik's.
+ */
+export const PAYMENT_RANGE: Record<Currency, { max: number; min: number }> = {
+  NGN: { max: 7_000_000, min: 100 },
+  USD: { max: 1000, min: 1 },
+};
+
+/** Written so that NaN is out of range as well. */
+export const canBePaid = (amount: number, currency: Currency) =>
+  amount >= PAYMENT_RANGE[currency].min &&
+  amount <= PAYMENT_RANGE[currency].max;
+
+/** What's wrong with a product's dollar price, or null when it can be saved. */
+export function priceProblem(price: number) {
+  return price === 0 || canBePaid(price, "USD")
+    ? null
+    : "The price needs to be between $1 and $1,000, or 0 to give it away for free.";
+}
 
 /** What's wrong with a product's naira price, or null when it can be saved. */
 export function priceNgnProblem(price: number, priceNgn: number | undefined) {
@@ -123,11 +141,10 @@ export function priceNgnProblem(price: number, priceNgn: number | undefined) {
     return null;
   }
   if (price === 0) {
-    return "A free product has no naira price. It's free in naira too.";
+    return "A free product has no naira price. It’s free in naira too.";
   }
-  // Written so that NaN fails as well.
-  if (!(priceNgn >= MIN_PRICE_NGN && priceNgn <= MAX_PRICE_NGN)) {
-    return "The naira price needs to be between ₦100 and ₦10,000,000.";
+  if (!canBePaid(priceNgn, "NGN")) {
+    return "The naira price needs to be between ₦100 and ₦7,000,000.";
   }
   return null;
 }

@@ -3,7 +3,7 @@ import { v } from "convex/values";
 import { categoryName } from "../src/lib/catalog";
 import type { Id } from "./_generated/dataModel";
 import { authComponent } from "./auth";
-import { priceNgnProblem } from "./lib/fees";
+import { priceNgnProblem, priceProblem } from "./lib/fees";
 import type { MutationCtx } from "./lib/functions";
 import { mutation, query } from "./lib/functions";
 import { getPerson } from "./lib/people";
@@ -238,13 +238,10 @@ export const createProduct = mutation({
       throw new Error("Description is required to publish");
     }
 
-    if (args.price < 0) {
-      throw new Error("Price must be 0 or greater");
-    }
-
-    const nairaProblem = priceNgnProblem(args.price, args.priceNgn);
-    if (nairaProblem) {
-      throw new Error(nairaProblem);
+    const problem =
+      priceProblem(args.price) ?? priceNgnProblem(args.price, args.priceNgn);
+    if (problem) {
+      throw new Error(problem);
     }
 
     if (
@@ -617,13 +614,10 @@ export const updateProduct = mutation({
       throw new Error("Description is required to publish");
     }
 
-    if (args.price < 0) {
-      throw new Error("Price must be 0 or greater");
-    }
-
-    const nairaProblem = priceNgnProblem(args.price, args.priceNgn);
-    if (nairaProblem) {
-      throw new Error(nairaProblem);
+    const problem =
+      priceProblem(args.price) ?? priceNgnProblem(args.price, args.priceNgn);
+    if (problem) {
+      throw new Error(problem);
     }
 
     if (

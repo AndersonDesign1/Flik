@@ -77,7 +77,7 @@ describe("createProduct rules", () => {
   test("price cannot be negative", async () => {
     await expect(
       t.mutation(api.products.createProduct, productArgs({ price: -1 }))
-    ).rejects.toThrow("Price must be 0 or greater");
+    ).rejects.toThrow("between $1 and $1,000");
   });
 
   test("a free product is allowed", async () => {

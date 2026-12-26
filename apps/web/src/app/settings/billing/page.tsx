@@ -2,7 +2,6 @@
 
 import { useQuery } from "convex/react";
 import Link from "next/link";
-import { Fragment } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -117,18 +116,18 @@ function FeesCard() {
       />
       <dl className="grid gap-5 sm:grid-cols-2">
         {rows.map(({ byCurrency, label }) => (
-          <div className="flex flex-col gap-1" key={label}>
+          <div className="flex flex-col gap-2" key={label}>
             <dt className="text-body-sm text-muted-foreground">{label}</dt>
             {byCurrency.map(({ currency, totals }) => (
-              <Fragment key={currency}>
-                <dd className="text-title-2 tabular-nums [dd+&]:pt-3">
+              <dd className="flex flex-col gap-1" key={currency}>
+                <span className="text-title-2 tabular-nums">
                   {formatMoney(totals.feeMinor, currency)}
-                </dd>
-                <dd className="text-caption text-muted-foreground">
+                </span>
+                <span className="text-caption text-muted-foreground">
                   On {formatMoney(totals.revenueMinor, currency)} across{" "}
                   {totals.orders} {totals.orders === 1 ? "sale" : "sales"}
-                </dd>
-              </Fragment>
+                </span>
+              </dd>
             ))}
           </div>
         ))}

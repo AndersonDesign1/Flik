@@ -171,6 +171,15 @@ describe("createPendingOrder", () => {
     expect(await nextFee()).toEqual({ platformFeeMinor: 210, rate: 0.08 });
   });
 
+  test("a bag Bachs can't charge in one payment is refused", async () => {
+    const small = await addProduct(seller, { price: 0.5 });
+    const first = await addProduct(seller, { price: 600 });
+    const second = await addProduct(seller, { price: 600 });
+    signInAs(buyer);
+    await expect(order([small])).rejects.toThrow("less than $1");
+    await expect(order([first, second])).rejects.toThrow("more than $1,000");
+  });
+
   test("a signed-out visitor can't start an order", async () => {
     const productId = await addProduct(seller);
     signInAs(null);
@@ -383,6 +392,29 @@ describe("myOrderSummary", () => {
     const summary = await t.query(api.payments.myOrderSummary, {});
     expect(summary.count).toBe(2);
     expect(summary.spentMinor).toBe(0);
+  });
+
+  test("a free order doesn't hide what was spent in naira", async () => {
+    const free = await addProduct(seller, { price: 0 });
+    signInAs(buyer);
+    await order([free]);
+    await t.run(async (ctx) => {
+      const claimed = await ctx.db.query("orders").first();
+      if (!claimed) {
+        throw new Error("The free order is missing");
+      }
+      const { _creationTime, _id, ...fields } = claimed;
+      await ctx.db.insert("orders", {
+        ...fields,
+        amountMinor: 1_500_000,
+        currency: "NGN",
+      });
+    });
+    expect(await t.query(api.payments.myOrderSummary, {})).toEqual({
+      count: 2,
+      currency: "NGN",
+      spentMinor: 1_500_000,
+    });
   });
 
   test("is empty for someone signed out", async () => {

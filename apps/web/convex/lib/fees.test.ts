@@ -6,6 +6,7 @@ import {
   feeOnSale,
   isCurrency,
   priceNgnProblem,
+  priceProblem,
 } from "./fees";
 
 /** Bachs' standard fee on a card from outside the US, with 3D Secure. */
@@ -85,15 +86,24 @@ describe("priceNgnProblem", () => {
     expect(priceNgnProblem(12, undefined)).toBeNull();
     expect(priceNgnProblem(0, undefined)).toBeNull();
     expect(priceNgnProblem(12, 100)).toBeNull();
-    expect(priceNgnProblem(12, 10_000_000)).toBeNull();
+    expect(priceNgnProblem(12, 7_000_000)).toBeNull();
   });
 
   test("refuses a price that's out of range or on a free product", () => {
-    for (const naira of [0, -5, 99, 10_000_001, Number.NaN]) {
+    for (const naira of [0, -5, 99, 7_000_001, Number.NaN]) {
       expect(priceNgnProblem(12, naira)).toContain("between");
     }
     expect(priceNgnProblem(0, 5000)).toContain("free");
   });
+});
+
+test("priceProblem takes free, or a price a card can pay", () => {
+  for (const price of [0, 1, 12.5, 1000]) {
+    expect(priceProblem(price)).toBeNull();
+  }
+  for (const price of [-1, 0.5, 1000.01, Number.NaN]) {
+    expect(priceProblem(price)).toContain("between");
+  }
 });
 
 test("isCurrency knows dollars and naira only", () => {

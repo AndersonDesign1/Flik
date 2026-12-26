@@ -24,9 +24,11 @@ import {
 } from "./lib/bachs";
 import type { Currency } from "./lib/fees";
 import {
+  canBePaid,
   FEE_WINDOW_MS,
   feeLevelFor,
   feeOnSale,
+  PAYMENT_RANGE,
   topLevelFrom,
 } from "./lib/fees";
 import type { ActionCtx, MutationCtx, QueryCtx } from "./lib/functions";
@@ -62,6 +64,45 @@ function fail(
   extra: Record<string, string> = {}
 ): never {
   throw new ConvexError({ code, message, ...extra });
+}
+
+/** A product's price in the currency the buyer pays in. */
+function priceToPay(product: Doc<"products">, wantsNaira: boolean) {
+  const price =
+    wantsNaira && product.price > 0 ? product.priceNgn : product.price;
+  if (price === undefined) {
+    fail(
+      "NO_NAIRA_PRICE",
+      `${product.name} has no naira price. Pay in dollars, or take it out of your bag.`
+    );
+  }
+  return price;
+}
+
+/** Refuses an order the store can't take, or Bachs can't charge in one go. */
+function checkPayable(
+  store: Doc<"stores">,
+  amountMinor: number,
+  currency: Currency
+) {
+  if (!store.bachsAccountId) {
+    fail(
+      "SELLER_NOT_CONNECTED",
+      "This store hasn't set up payouts yet, so it can't take payments."
+    );
+  }
+  const amount = amountMinor / 100;
+  if (canBePaid(amount, currency)) {
+    return;
+  }
+  const { max, min } = PAYMENT_RANGE[currency];
+  const symbol = currency === "NGN" ? "₦" : "$";
+  fail(
+    "AMOUNT_OUT_OF_RANGE",
+    amount > max
+      ? `One payment can’t be more than ${symbol}${max.toLocaleString("en-US")}. Take something out of your bag and buy it separately.`
+      : `One payment can’t be less than ${symbol}${min}.`
+  );
 }
 
 /** A checkout that never got a Bachs session is abandoned after this long. */
@@ -313,17 +354,11 @@ export const createPendingOrder = internalMutation({
     // Prices come from the database, never from the browser, which only picks
     // the currency.
     const wantsNaira = args.currency === "NGN";
-    const items = available.map((product) => {
-      const price =
-        wantsNaira && product.price > 0 ? product.priceNgn : product.price;
-      if (price === undefined) {
-        fail(
-          "NO_NAIRA_PRICE",
-          `${product.name} has no naira price. Pay in dollars, or take it out of your bag.`
-        );
-      }
-      return { productId: product._id, name: product.name, price };
-    });
+    const items = available.map((product) => ({
+      productId: product._id,
+      name: product.name,
+      price: priceToPay(product, wantsNaira),
+    }));
     const amountMinor = items.reduce(
       (sum, item) => sum + toMinorUnits(item.price),
       0
@@ -335,11 +370,8 @@ export const createPendingOrder = internalMutation({
     // moves, so it never needs the seller's Bachs account.
     const paidNow = isFree || ctx.realm === "demo";
 
-    if (!(paidNow || store.bachsAccountId)) {
-      fail(
-        "SELLER_NOT_CONNECTED",
-        "This store hasn't set up payouts yet, so it can't take payments."
-      );
+    if (!paidNow) {
+      checkPayable(store, amountMinor, currency);
     }
 
     // startCheckout settles the buyer's earlier checkouts first, so a pending
@@ -912,20 +944,24 @@ export const myOrderSummary = query({
         q.eq("buyerId", user._id).eq("status", "paid")
       )) {
       count += 1;
-      spentMinor += order.amountMinor;
-      currencies.add(order.currency);
+      // Free orders are saved in dollars, but nothing was spent on them.
+      if (order.amountMinor > 0) {
+        spentMinor += order.amountMinor;
+        currencies.add(order.currency);
+      }
     }
-    const [currency] = [...currencies];
-    return currencies.size === 1 && currency
-      ? { count, currency, spentMinor }
-      : { count };
+    if (currencies.size > 1) {
+      return { count };
+    }
+    const [currency = DEFAULT_CURRENCY] = currencies;
+    return { count, currency, spentMinor };
   },
 });
 
 /**
  * What the seller sold in each currency in the last 30 days, in cents and kobo,
- * counted the way checkout counts it, so Billing shows the fee checkout will charge. It stops at the top
- * level, so it's no use as a sales total.
+ * counted the way checkout counts it, so Billing shows the fee checkout will
+ * charge. It stops at the top level, so it's no use as a sales total.
  */
 export const mySalesForFee = query({
   args: {},

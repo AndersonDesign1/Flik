@@ -17,7 +17,7 @@ describe("checkPrices", () => {
       price: 12.5,
       compareAtPrice: 20,
     });
-    expect(checkPrices("1,200", "")).toEqual({ ok: true, price: 1200 });
+    expect(checkPrices("1,000", "")).toEqual({ ok: true, price: 1000 });
   });
 
   test("rejects negative and odd amounts", () => {
@@ -28,6 +28,16 @@ describe("checkPrices", () => {
       ok: false,
       field: "compareAtPrice",
     });
+  });
+
+  test("a dollar price has to be an amount Bachs can charge", () => {
+    for (const dollars of ["0.50", "0.99", "1000.01"]) {
+      expect(checkPrices(dollars, "")).toMatchObject({
+        ok: false,
+        field: "price",
+      });
+    }
+    expect(checkPrices("1", "")).toEqual({ ok: true, price: 1 });
   });
 
   test("the was price can't be below the price", () => {
