@@ -150,6 +150,11 @@ describe("createPendingOrder", () => {
       return { platformFeeMinor, rate: saved?.feeRate };
     };
 
+    const shownFor = async (person: typeof seller) => {
+      signInAs(person);
+      return await t.query(api.payments.mySalesForFee, {});
+    };
+
     // Too old, and never paid: neither counts.
     await sold(900_000, 31);
     await sold(900_000, 1, "pending");
@@ -157,6 +162,10 @@ describe("createPendingOrder", () => {
 
     await sold(100_000, 29);
     expect(await nextFee()).toEqual({ platformFeeMinor: 230, rate: 0.09 });
+
+    // Billing counts what checkout counts, for the seller only.
+    expect(await shownFor(seller)).toEqual({ NGN: 0, USD: 100_000 });
+    expect(await shownFor(buyer)).toEqual({ NGN: 0, USD: 0 });
 
     await sold(400_000, 2);
     expect(await nextFee()).toEqual({ platformFeeMinor: 210, rate: 0.08 });

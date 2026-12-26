@@ -12,7 +12,10 @@ function Rows({ planned = false, rows }: { planned?: boolean; rows: Row[] }) {
           key={name}
         >
           {planned ? null : (
-            <Check aria-hidden className="text-foreground mt-1 size-5" />
+            <Check
+              aria-hidden
+              className="text-foreground text-title-3 h-lh w-5 shrink-0"
+            />
           )}
           <div className="min-w-0 flex-1">
             <p className="text-title-3 flex flex-wrap items-center gap-2">

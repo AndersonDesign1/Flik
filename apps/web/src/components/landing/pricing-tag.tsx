@@ -32,7 +32,7 @@ export function PricingTag({
         <p className={cn(styles.price, "font-display tabular-nums")}>
           {percent}%
         </p>
-        <div className="flex flex-1 flex-col gap-2 md:gap-1 md:pb-4">
+        <div className="flex flex-1 flex-col gap-2 md:gap-3 md:pb-4">
           <p className="text-caption md:text-body font-semibold text-pretty tabular-nums md:font-semibold">
             <span className="md:block">+ {usd(FIXED_FEE)} per sale.</span>{" "}
             <span className="md:block">
@@ -41,7 +41,7 @@ export function PricingTag({
                 : "From your very first one."}
             </span>
           </p>
-          <ul className="text-body-sm mt-2 flex flex-col gap-1.5 max-md:hidden">
+          <ul className="text-body-sm flex flex-col gap-1.5 max-md:hidden">
             {extras.map((extra) => (
               <li className="tabular-nums" key={extra}>
                 {extra}

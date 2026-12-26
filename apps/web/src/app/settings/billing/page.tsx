@@ -16,12 +16,7 @@ import {
 } from "@/lib/seller-stats";
 import { api } from "../../../../convex/_generated/api";
 import type { Currency } from "../../../../convex/lib/fees";
-import {
-  CURRENCIES,
-  FEE_WINDOW_MS,
-  FEES,
-  feeLevelFor,
-} from "../../../../convex/lib/fees";
+import { CURRENCIES, FEES, feeLevelFor } from "../../../../convex/lib/fees";
 
 function SectionHeading({ text, title }: { text: string; title: string }) {
   return (
@@ -39,10 +34,9 @@ const FEE_NAMES: Record<Currency, string> = {
 
 /** The fee on the next sale in each currency, and how far off a lower one is. */
 function FeeCard() {
-  const result = useQuery(api.dashboard.listMySales);
-  const now = useNow();
+  const sold = useQuery(api.payments.mySalesForFee);
 
-  if (result === undefined) {
+  if (sold === undefined) {
     return <Skeleton className="h-56" />;
   }
 
@@ -59,27 +53,21 @@ function FeeCard() {
       </div>
       <dl className="grid gap-5 sm:grid-cols-2">
         {CURRENCIES.map((currency) => {
-          // The same 30 days checkout counts, in this currency only, so this
-          // is the fee it will charge.
-          const { revenueMinor } = totalsBetween(
-            salesIn(result.sales, currency),
-            now - FEE_WINDOW_MS,
-            Number.POSITIVE_INFINITY
-          );
+          const soldMinor = sold[currency];
           const { fixedMinor, levels } = FEES[currency];
-          const next = levels.find(({ from }) => from > revenueMinor);
+          const next = levels.find(({ from }) => from > soldMinor);
           return (
             <div className="flex flex-col gap-1" key={currency}>
               <dt className="text-body-sm text-muted-foreground">
                 {FEE_NAMES[currency]}
               </dt>
               <dd className="text-title-2 tabular-nums">
-                {feeLevelFor(revenueMinor, currency).percent}% +{" "}
+                {feeLevelFor(soldMinor, currency).percent}% +{" "}
                 {formatMoney(fixedMinor, currency)}
               </dd>
               <dd className="text-caption text-muted-foreground text-pretty tabular-nums">
                 {next
-                  ? `Sell ${formatMoney(next.from - revenueMinor, currency)} more within 30 days and it drops to ${next.percent}%.`
+                  ? `You’ve sold ${formatMoney(soldMinor, currency)} in the last 30 days. At ${formatMoney(next.from, currency)} it drops to ${next.percent}%.`
                   : "This is the lowest fee."}
                 {currency === "NGN"
                   ? ` Sales under ${formatMoney(FEES.NGN.fixedFromMinor, "NGN")} don’t pay the ${formatMoney(fixedMinor, "NGN")}.`

@@ -29,7 +29,7 @@ import {
   feeOnSale,
   topLevelFrom,
 } from "./lib/fees";
-import type { ActionCtx, MutationCtx } from "./lib/functions";
+import type { ActionCtx, MutationCtx, QueryCtx } from "./lib/functions";
 import {
   action,
   internalMutation,
@@ -109,7 +109,7 @@ async function grantOrder(ctx: MutationCtx, order: Doc<"orders">) {
  * stays cheap to check.
  */
 async function soldLately(
-  ctx: MutationCtx,
+  ctx: MutationCtx | QueryCtx,
   sellerId: string,
   currency: Currency,
   now: number
@@ -919,6 +919,27 @@ export const myOrderSummary = query({
     return currencies.size === 1 && currency
       ? { count, currency, spentMinor }
       : { count };
+  },
+});
+
+/**
+ * What the seller sold in each currency in the last 30 days, in cents and kobo,
+ * counted the way checkout counts it, so Billing shows the fee checkout will charge. It stops at the top
+ * level, so it's no use as a sales total.
+ */
+export const mySalesForFee = query({
+  args: {},
+  returns: v.object({ NGN: v.number(), USD: v.number() }),
+  handler: async (ctx) => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+    if (!user) {
+      return { NGN: 0, USD: 0 };
+    }
+    const now = Date.now();
+    return {
+      NGN: await soldLately(ctx, user._id, "NGN", now),
+      USD: await soldLately(ctx, user._id, "USD", now),
+    };
   },
 });
 
