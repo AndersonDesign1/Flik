@@ -18,10 +18,13 @@ import {
   priceProblem,
 } from "../../../../convex/lib/fees";
 
-/** "You keep $25.60 of each sale after Flik’s 10% + $0.50 fee." */
-function keepLine(amount: number, currency: Currency, soldMinor = 0) {
+/**
+ * "You keep $25.60 of each sale after Flik’s 10% + $0.50 fee." Nothing until
+ * the seller's sales are in, since their fee depends on them.
+ */
+function keepLine(amount: number, currency: Currency, soldMinor?: number) {
   const minor = Math.round(amount * 100);
-  if (minor <= 1) {
+  if (minor <= 1 || soldMinor === undefined) {
     return null;
   }
   const { fixedFromMinor, fixedMinor } = FEES[currency];
