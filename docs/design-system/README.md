@@ -41,7 +41,7 @@ Flik sounds like a sharp friend who has sold online before: plain, quick, honest
 
 ## Colour
 
-- `primary` is ink (gray-900, gray-50 in dark) for the main action. `brand` (Flik violet) is for links (`link`), checkboxes, meters, the focus `ring`, logo marks and the Buy and Pay buttons (the `brand` button). `brand-soft` is the violet tint behind "New" and the featured plan.
+- `primary` is ink (gray-900, gray-50 in dark) for the main action. `brand` (Flik violet) is for links (`link`), checkboxes, meters, the focus `ring`, logo marks and the Buy and Pay buttons (the `brand` button). `brand-soft` is the violet tint behind "New" and selected items.
 - Magenta and teal are retired. Their old class names now point at violet and `success`; use the v4 names in new code. Charts use `chart-bar` gray with one `chart-1` highlight and `chart-2` for comparisons.
 - Neutrals are **warm**: `background`, `card`, `muted` (`color-neutral-cream`) and ink `foreground` (`color-neutral-charcoal`). Don't mix the cool `color-gray-*` scale onto these surfaces; reach for `muted-foreground` instead of a gray class.
 - Status always uses the status pairs: `success`, `warning`, `danger`, `info` text on `success-subtle`, `warning-subtle`, `danger-subtle`, `info-subtle` (classes like `text-success bg-success-subtle`), and always with a word or icon. In code, use the `Badge` variants `success`, `warning`, `destructive`, `info`.

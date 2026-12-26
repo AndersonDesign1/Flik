@@ -8,9 +8,6 @@ import { demoOff } from "./realm";
 
 const SANDBOX_API_BASE = "https://sandbox-api.bachs.io";
 
-/** Flik's commission on Starter, the only plan billing knows about so far. */
-export const STARTER_FEE_RATE = 0.07;
-
 /** The currency Flik prices products in. */
 export const DEFAULT_CURRENCY = "USD";
 
@@ -36,18 +33,6 @@ export function parseMoney(value: string | number | null | undefined) {
   }
   const amount = Number(value);
   return Number.isFinite(amount) ? Math.round(amount * 100) : null;
-}
-
-/**
- * Flik's cut of a sale, in minor units. Bachs refuses a platform fee of zero
- * or one that is not less than the sale, so small sales are bounded.
- */
-export function computePlatformFee(amountMinor: number, rate: number) {
-  if (amountMinor <= 1) {
-    throw new Error("A paid order must be more than 0.01");
-  }
-  const fee = Math.round(amountMinor * rate);
-  return Math.min(Math.max(fee, 1), amountMinor - 1);
 }
 
 function toHex(buffer: ArrayBuffer) {

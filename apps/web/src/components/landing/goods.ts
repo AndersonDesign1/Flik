@@ -1,3 +1,9 @@
+import {
+  FEE_FIXED_MINOR,
+  FEE_LEVELS,
+  feeOnSale,
+} from "../../../convex/lib/fees";
+
 /** The five sample products that travel through the home page. */
 export const GOODS = {
   box: {
@@ -51,14 +57,18 @@ export type GoodId = keyof typeof GOODS;
 
 export const goodImage = (id: GoodId) => `/landing/${id}.webp`;
 
-/** What Flik takes on Starter, payment processing included. */
-export const STARTER_FEE = 0.07;
+/** The part of the fee that's the same on every sale, in cents. */
+export const FIXED_FEE = FEE_FIXED_MINOR;
 
-export const feeOn = (cents: number, rate: number = STARTER_FEE) =>
-  Math.round(cents * rate);
+/** What Flik takes from a new store, payment processing included. */
+export const FIRST_PERCENT: number = FEE_LEVELS[0].percent;
 
-export const keepOf = (cents: number, rate: number = STARTER_FEE) =>
-  cents - feeOn(cents, rate);
+/** Free products have no fee, and nothing sells for a single cent. */
+export const feeOn = (cents: number, percent = FIRST_PERCENT) =>
+  cents > 1 ? feeOnSale(cents, percent) : 0;
+
+export const keepOf = (cents: number, percent = FIRST_PERCENT) =>
+  cents - feeOn(cents, percent);
 
 /** $29.00, or $29 with `whole` when there are no cents to show. */
 export function usd(cents: number, whole = false) {

@@ -273,7 +273,7 @@ function BadgeDemo() {
       <Badge>New</Badge>
       <Badge variant="secondary">Draft</Badge>
       <Badge variant="outline">Digital</Badge>
-      <Badge variant="brand">Pro plan</Badge>
+      <Badge variant="brand">New</Badge>
       <Badge variant="success">Paid</Badge>
       <Badge variant="warning">Pending payout</Badge>
       <Badge variant="destructive">Refunded</Badge>
@@ -561,14 +561,12 @@ function AccordionDemo() {
       <AccordionItem value="fees">
         <AccordionTrigger>What does Flik charge?</AccordionTrigger>
         <AccordionContent>
-          7% per sale on Starter. Pro is {"$"}29 a month and 5% per sale.
+          10% + {"$"}0.50 per sale. No monthly fee.
         </AccordionContent>
       </AccordionItem>
       <AccordionItem value="payouts">
         <AccordionTrigger>When do I get paid?</AccordionTrigger>
-        <AccordionContent>
-          In 3 to 5 business days on Starter, within 24 hours on Pro.
-        </AccordionContent>
+        <AccordionContent>In 3 to 5 business days.</AccordionContent>
       </AccordionItem>
     </Accordion>
   );

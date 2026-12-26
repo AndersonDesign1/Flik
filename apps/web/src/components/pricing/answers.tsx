@@ -4,33 +4,32 @@ import { useRef } from "react";
 import { Prop } from "@/components/landing/prop";
 import scene from "@/components/landing/scene.module.css";
 import { ease, useDrift } from "@/components/landing/scroll";
+import { FEE_WORDS } from "@/lib/fee-words";
 import { cn } from "@/lib/utils";
 import styles from "./answers.module.css";
 
 const ANSWERS = [
   {
     answer:
-      "No. Starter has no monthly fee and needs no card, so you only pay when something sells.",
+      "No. There’s no monthly fee and you don’t need a card. Flik only earns when something sells.",
     question: "Do I pay before I sell anything?",
   },
   {
     answer:
-      "Pro is free for 1 month. You add a card to start, and you can cancel before the month is over.",
-    question: "How does the free month work?",
+      "Card processing, file delivery and your store. It’s one fee, taken from the sale before the rest goes to you.",
+    question: "What does the fee cover?",
   },
   {
-    answer:
-      "Above $1,450 a month in sales, Pro costs you less than Starter. Above $2,500, Business does.",
-    question: "When is a bigger plan worth it?",
+    answer: `By itself. Before each sale we add up your last 30 days: ${FEE_WORDS.second.percent} from ${FEE_WORDS.second.from} and ${FEE_WORDS.third.percent} from ${FEE_WORDS.third.from}. If sales slow down, it goes back up.`,
+    question: "How does my fee drop?",
   },
   {
-    answer:
-      "Within 24 hours on Pro and Business. On Starter it takes 3 to 5 business days.",
+    answer: "In 3 to 5 business days. Add your bank once, in Payouts.",
     question: "How fast do I get my money?",
   },
   {
     answer:
-      "Not yet. We’re building it for Pro and Business, and your store lives at flikapp.xyz until then.",
+      "Not yet. We’re building it for every store, and yours lives at flikapp.xyz until then.",
     question: "Can I use my own domain?",
   },
 ];

@@ -63,7 +63,7 @@ export function Receipt({
       ))}
       <div className={styles.foot} data-foot>
         <p className={styles.row}>
-          <span>Flik fee, 7%</span>
+          <span>Flik’s fees</span>
           <span data-fee>−{usd(fee)}</span>
         </p>
         <p className={styles.keep}>You keep</p>

@@ -38,7 +38,7 @@ Note: Lemon Squeezy is winding down (no new sign-ups; closing in 2027). Its crea
 - **No exclamation marks** in the product UI. Marketing pages get one at most per page, and usually none.
 - No emoji, in product, email or marketing (the footer heart included).
 - Use contractions: you're, it's, we'll, don't.
-- Numerals for numbers ("3 products", "24 hours"). Money always has a currency sign; in the product it has 2 decimals ("$29.00"). On marketing pages round when it reads better ("$29/month").
+- Numerals for numbers ("3 products", "5 days"). Money always has a currency sign; in the product it has 2 decimals ("$29.00"). On marketing pages round when it reads better ("$1,000"), but never round the fee: it's "$0.50".
 - Em dashes without spaces, and rarely. Prefer two sentences.
 
 ### Words
@@ -70,19 +70,23 @@ Avoid these words: powerful, premium, beautiful (describe what it does instead),
 
 ### Money: fees and payouts
 
-Fees are the first thing a creator checks. Write them the same way everywhere, with one source of truth (see _Decisions needed_).
+Fees are the first thing a creator checks. Write them the same way everywhere, with one source of truth: `apps/web/convex/lib/fees.ts` (see _Facts the copy uses_).
 
 1. Lead with the trade-off in one line: what is free and what is not.
-2. Give the exact number per plan.
+2. Give the exact fee, then when it drops.
 3. Say what it covers (card processing? tax? delivery?) and what costs extra.
 4. Say when money arrives, with the real schedule.
 
-Example, once the numbers are confirmed:
+Example:
 
-> **Free to start. You pay a fee only when you make a sale.**
-> Starter: 7% per sale, no monthly fee. Pro: $29/month and 5% per sale. Card processing is included. Payouts reach your bank in 3–5 business days, or within 24 hours with instant payouts on Pro.
+> **No monthly fee. We only earn when you do.**
+> 10% + $0.50 per sale. That drops to 9% + $0.50 once you've sold $1,000 in the last 30 days, and 8% + $0.50 at $5,000. Card processing is included. Free products have no fee. Payouts reach your bank in 3 to 5 business days.
 
-Never say "No monthly fees" on a page that also sells $29/month plans. Never say "Instant payouts" next to a plan that doesn't have them.
+For the falling fee, say "The more you sell, the less we take."
+
+Say "No monthly fee" with the fee per sale close by, so Flik never sounds free. The first time a page states the fee, write all of it: "10% + $0.50", not "10%". Never say "instant" or "24 hour" payouts, and never name a plan, because there are none.
+
+Storage limits, a monthly AI allowance and a limit on free downloads are planned. Don't promise unlimited storage, AI or downloads. Paid extras aren't built yet, so say so if you mention them.
 
 ### Product microcopy
 
@@ -111,45 +115,45 @@ Before → after for the copy that matters most. These are the first proposals; 
 
 ### Landing
 
-| Where                      | Now                                                                                                                                         | Proposed                                                                                                                                   |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Hero badge                 | New · Instant payouts now available                                                                                                         | New · [Payouts within 24 hours on Pro]                                                                                                     |
-| Hero headline              | Sell your digital products in a Flik.                                                                                                       | **Keep.**                                                                                                                                  |
-| Hero subhead               | A simplified platform designed to help you launch your store before your coffee gets cold.                                                  | Templates, courses, presets, ebooks. Set up your store before your coffee gets cold, and get paid when someone buys.                       |
-| Hero CTAs                  | Launch your store / How Flik works                                                                                                          | Start selling / See how it works                                                                                                           |
-| Under the CTA              | (none)                                                                                                                                      | Free to start. No card needed. [7%] per sale.                                                                                              |
-| Stats band                 | $50M+ paid · 100K+ creators · 2M+ products sold · 99.9% uptime                                                                              | Remove until real. Replace with three facts we control: "Free to start" · "[7%] per sale" · "Paid in [24 hours]"                           |
-| Logo strip                 | Trusted by creators at OpenAI, Linear, Figma…                                                                                               | Remove. Bring back with real creators who agree to be named.                                                                               |
-| Features heading           | Everything you need to sell                                                                                                                 | Sell what you make, not what you manage                                                                                                    |
-| Features sub               | From checkout to delivery, we handle the technical stuff so you can focus on creating.                                                      | We handle checkout, delivery and tax. You keep making things.                                                                              |
-| Feature cards              | Flik-Speed Payouts · Beautiful Dashboard · Sell Globally · Digital Delivery · Advanced Analytics · Fraud Protection                         | Get paid fast · See every sale · Sell in [135+] currencies · Files delivered instantly · Know what's selling · Fraud checks on every order |
-| "AI-Powered Insights" tile | Our AI analyzes your data and suggests the best strategies.                                                                                 | Remove unless the feature ships.                                                                                                           |
-| Testimonials               | Three invented quotes with 5 stars                                                                                                          | Remove. Later: "Made on Flik" with real creators, what they sell and one result.                                                           |
-| FAQ sub                    | Everything you need to know about selling with Flik.                                                                                        | The questions creators ask before their first sale.                                                                                        |
-| Final CTA                  | Ready to start selling? / Launch your digital product business today. No technical skills required, no upfront costs, no complicated setup. | Your first sale is closer than you think. / Add a product, share your link, get paid. Free to start.                                       |
-| Final CTA pill             | Join 100,000+ creators                                                                                                                      | Remove until real.                                                                                                                         |
-| Final CTA benefits         | No monthly fees · 5% transaction fee only · Instant payouts · Free forever starter plan                                                     | Free plan, no monthly fee · [7%] per sale on Starter · Payouts in [3–5 business days]                                                      |
-| Footer                     | Made with ❤️ for creators everywhere                                                                                                        | Made for people who make things.                                                                                                           |
+| Where                      | Now                                                                                                                                         | Proposed                                                                                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hero badge                 | New · Instant payouts now available                                                                                                         | New · No plans. Every store gets every feature                                                                                                            |
+| Hero headline              | Sell your digital products in a Flik.                                                                                                       | **Keep.**                                                                                                                                                 |
+| Hero subhead               | A simplified platform designed to help you launch your store before your coffee gets cold.                                                  | Templates, courses, presets, ebooks. Set up your store before your coffee gets cold, and get paid when someone buys.                                      |
+| Hero CTAs                  | Launch your store / How Flik works                                                                                                          | Start selling / See how it works                                                                                                                          |
+| Under the CTA              | (none)                                                                                                                                      | No monthly fee. No card needed. 10% + $0.50 per sale.                                                                                                     |
+| Stats band                 | $50M+ paid · 100K+ creators · 2M+ products sold · 99.9% uptime                                                                              | Remove until real. Replace with three facts we control: "No monthly fee" · "10% + $0.50 per sale" · "Paid in 3 to 5 business days"                        |
+| Logo strip                 | Trusted by creators at OpenAI, Linear, Figma…                                                                                               | Remove. Bring back with real creators who agree to be named.                                                                                              |
+| Features heading           | Everything you need to sell                                                                                                                 | Sell what you make, not what you manage                                                                                                                   |
+| Features sub               | From checkout to delivery, we handle the technical stuff so you can focus on creating.                                                      | We handle checkout, delivery and tax. You keep making things.                                                                                             |
+| Feature cards              | Flik-Speed Payouts · Beautiful Dashboard · Sell Globally · Digital Delivery · Advanced Analytics · Fraud Protection                         | Paid in 3 to 5 business days · See every sale · Sell in [135+] currencies · Files delivered instantly · Know what's selling · Fraud checks on every order |
+| "AI-Powered Insights" tile | Our AI analyzes your data and suggests the best strategies.                                                                                 | Remove unless the feature ships.                                                                                                                          |
+| Testimonials               | Three invented quotes with 5 stars                                                                                                          | Remove. Later: "Made on Flik" with real creators, what they sell and one result.                                                                          |
+| FAQ sub                    | Everything you need to know about selling with Flik.                                                                                        | The questions creators ask before their first sale.                                                                                                       |
+| Final CTA                  | Ready to start selling? / Launch your digital product business today. No technical skills required, no upfront costs, no complicated setup. | Your first sale is closer than you think. / Add a product, share your link, get paid. Free to start.                                                      |
+| Final CTA pill             | Join 100,000+ creators                                                                                                                      | Remove until real.                                                                                                                                        |
+| Final CTA benefits         | No monthly fees · 5% transaction fee only · Instant payouts · Free forever starter plan                                                     | No monthly fee · 10% + $0.50 per sale · Payouts in 3 to 5 business days                                                                                   |
+| Footer                     | Made with ❤️ for creators everywhere                                                                                                        | Made for people who make things.                                                                                                                          |
 
 ### Features, how it works, pricing
 
-| Where            | Now                                                                                      | Proposed                                                                                               |
-| ---------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Features H1      | Everything you need to scale fast.                                                       | Sell more. Manage less.                                                                                |
-| Features sub     | We've built Flik to be the fastest, most intuitive platform…                             | Checkout, delivery, tax and payouts, handled. Here's what you get on every plan.                       |
-| Payments section | Unified Payments / Revenue that arrives in a Flik.                                       | Payments / Money in your bank, fast.                                                                   |
-| Global section   | Sell to anyone, anywhere on Earth.                                                       | Sell to customers in [135+] currencies.                                                                |
-| Creator section  | Built for the modern digital creator. / Your products deserve a premium home.            | A store that looks like you. / Add your logo, colours and domain. No code.                             |
-| How it works H1  | From idea to income. Just like that.                                                     | From file to first sale in three steps.                                                                |
-| Step 3           | Start selling in a Flik                                                                  | Share your link and get paid                                                                           |
-| Proof line       | The fastest path to your first $1,000 online.                                            | Built for your first $1,000, and your next.                                                            |
-| Demo video       | "Demo Video Placeholder"                                                                 | Remove until the video exists.                                                                         |
-| Pricing H1       | Simple pricing for limitless creators.                                                   | Pay when you sell.                                                                                     |
-| Pricing sub      | Scale from your first sale to your first million without the complexity. No hidden fees. | Start free. Pro saves you money once you sell more than about $1,450 a month.                          |
-| Plan tags        | Perfect for new creators…                                                                | Starter: For your first product · Pro: For a steady income · Business: For a full catalogue and a team |
-| Plan CTAs        | Start Selling for Free · Start 14-day Free Trial · Scale Your Business                   | Start free · Try Pro free for 14 days · Choose Business                                                |
-| Custom deals     | Contact Our Sales Team                                                                   | Talk to us                                                                                             |
-| FAQ answers      | "Yes! Pro and Business plans…"                                                           | "Yes, on Pro and Business."                                                                            |
+| Where            | Now                                                                                      | Proposed                                                                                                                         |
+| ---------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Features H1      | Everything you need to scale fast.                                                       | Sell more. Manage less.                                                                                                          |
+| Features sub     | We've built Flik to be the fastest, most intuitive platform…                             | Checkout, delivery, tax and payouts, handled. Here's what every store gets.                                                      |
+| Payments section | Unified Payments / Revenue that arrives in a Flik.                                       | Payments / Money in your bank in 3 to 5 business days.                                                                           |
+| Global section   | Sell to anyone, anywhere on Earth.                                                       | Sell to customers in [135+] currencies.                                                                                          |
+| Creator section  | Built for the modern digital creator. / Your products deserve a premium home.            | A store that looks like you. / Add your logo, colours and domain. No code.                                                       |
+| How it works H1  | From idea to income. Just like that.                                                     | From file to first sale in three steps.                                                                                          |
+| Step 3           | Start selling in a Flik                                                                  | Share your link and get paid                                                                                                     |
+| Proof line       | The fastest path to your first $1,000 online.                                            | Built for your first $1,000, and your next.                                                                                      |
+| Demo video       | "Demo Video Placeholder"                                                                 | Remove until the video exists.                                                                                                   |
+| Pricing H1       | Simple pricing for limitless creators.                                                   | Pay when you sell.                                                                                                               |
+| Pricing sub      | Scale from your first sale to your first million without the complexity. No hidden fees. | No monthly fee. We only earn when you do.                                                                                        |
+| Plan tags        | Perfect for new creators…                                                                | Remove. There are no plans. Name the fee levels by sales: From your first sale · From $1,000 in 30 days · From $5,000 in 30 days |
+| Plan CTAs        | Start Selling for Free · Start 14-day Free Trial · Scale Your Business                   | Start selling                                                                                                                    |
+| Custom deals     | Contact Our Sales Team                                                                   | Talk to us                                                                                                                       |
+| FAQ answers      | "Yes! Pro and Business plans…"                                                           | "Yes, on every store." If it isn't built: "Not yet. We're building it for every store."                                          |
 
 ### Product and email
 
@@ -167,7 +171,7 @@ Before → after for the copy that matters most. These are the first proposals; 
 
 ## Problems found in the current copy
 
-From a full read of `apps/web/src` and `apps/web/emails` (December 2026).
+From a full read of `apps/web/src` and `apps/web/emails` (December 2026). This is a record: the plans, the trial and Flik-Speed have since been dropped.
 
 **Claims that aren't true or can't be checked (fix first):**
 
@@ -211,13 +215,13 @@ From a full read of `apps/web/src` and `apps/web/emails` (December 2026).
 
 Decided in December 2026. Every page says these the same way.
 
-| Fact              | Copy                                                                                                                               |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Plans             | Starter: free, 7% per sale. Pro: $29/month and 5% per sale. Business: $79/month and 3% per sale.                                   |
-| Trial             | Pro is free for 1 month. A card is needed to start it. Starter needs no card.                                                      |
-| Payouts           | Standard: 3–5 business days. Flik-Speed (Pro and Business): within 24 hours. Write it "Flik-Speed", with no ™.                     |
-| What you can sell | Digital first, physical too: downloads, courses, memberships, plus prints and merch you ship yourself.                             |
-| Proof             | None yet. Flik is a showcase project, so there are no stats, logos or testimonials. The landing page shows "Who it's for" instead. |
-| Demo              | The footer says "Flik is a demo project. Payments are simulated." Checkout shows a warning not to enter real card details.         |
+| Fact              | Copy                                                                                                                                                                    |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plans             | None. No monthly fee and no trial. Every store gets every feature.                                                                                                      |
+| Fee               | 10% + $0.50 per paid sale. 9% + $0.50 once the store has sold $1,000 in the last 30 days, 8% + $0.50 at $5,000. Card processing is included. Free products have no fee. |
+| Payouts           | 3 to 5 business days, for everyone.                                                                                                                                     |
+| What you can sell | Digital first, physical too: downloads, courses, memberships, plus prints and merch you ship yourself.                                                                  |
+| Proof             | None yet. Flik is a showcase project, so there are no stats, logos or testimonials. The landing page shows "Who it's for" instead.                                      |
+| Demo              | The footer says "Flik is a demo project. Payments are simulated." Checkout shows a warning not to enter real card details.                                              |
 
 Features that are described but not built, and claims we removed, are tracked in [the feature backlog](../specs/feature-backlog.md) with the copy to restore.

@@ -372,7 +372,7 @@ const TYPE_SCALE = [
   {
     name: "display-lg",
     className: "font-display text-display-lg",
-    sample: "Get paid within 24 hours",
+    sample: "Get paid when you sell",
   },
   {
     name: "display-md",
@@ -390,7 +390,7 @@ const TYPE_SCALE = [
   {
     name: "body",
     className: "text-body",
-    sample: "Your payout lands in 3 to 5 business days on Starter.",
+    sample: "Your payout lands in 3 to 5 business days.",
   },
   {
     name: "body-sm",

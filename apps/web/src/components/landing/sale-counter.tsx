@@ -208,7 +208,7 @@ export function SaleCounter({ children }: { children: ReactNode }) {
           {SOLD.map((id) => `${GOODS[id].name}, ${usd(GOODS[id].price)}`).join(
             "; "
           )}
-          . After Flik’s 7% you keep {usd(kept)}.
+          . After Flik’s fees you keep {usd(kept)}.
         </p>
       </div>
     </div>

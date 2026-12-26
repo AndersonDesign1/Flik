@@ -63,13 +63,13 @@ export function PaydayJob() {
     <Job
       after={
         <Button asChild size="lg">
-          <Link href="/pricing">Compare plans</Link>
+          <Link href="/pricing">See pricing</Link>
         </Button>
       }
       draw={play}
       ground="bg-tint-sun text-tint-foreground"
       id="get-paid"
-      line="Money reaches your bank within 24 hours on Pro and Business, and in 3 to 5 business days on Starter. Add your bank once."
+      line="Money reaches your bank in 3 to 5 business days. Add your bank once."
       title={
         <>
           <span>Pop open</span>

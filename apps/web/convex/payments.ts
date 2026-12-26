@@ -16,15 +16,19 @@ import type { BachsCheckoutSession } from "./lib/bachs";
 import {
   BachsApiError,
   bachsRequest,
-  computePlatformFee,
   DEFAULT_CURRENCY,
   formatMinorUnits,
   isCheckoutSessionPaid,
   parseMoney,
-  STARTER_FEE_RATE,
   toMinorUnits,
 } from "./lib/bachs";
-import type { ActionCtx, MutationCtx } from "./lib/functions";
+import {
+  FEE_WINDOW_MS,
+  feeLevelFor,
+  feeOnSale,
+  TOP_LEVEL_FROM,
+} from "./lib/fees";
+import type { ActionCtx, MutationCtx, QueryCtx } from "./lib/functions";
 import {
   action,
   internalMutation,
@@ -80,6 +84,34 @@ async function grantOrder(ctx: MutationCtx, order: Doc<"orders">) {
     }
   };
   await Promise.all(order.items.map(grantItem));
+}
+
+/**
+ * What a store sold in the 30 days before `now`, in cents, for its fee level.
+ * It stops counting at the top level, so a busy store stays cheap to check.
+ */
+async function soldLately(
+  ctx: MutationCtx | QueryCtx,
+  sellerId: string,
+  now: number
+) {
+  let soldMinor = 0;
+  const paid = ctx.db
+    .query("orders")
+    .withIndex("by_seller_id_status_paid_at", (q) =>
+      q
+        .eq("sellerId", sellerId)
+        .eq("status", "paid")
+        .gte("paidAt", now - FEE_WINDOW_MS)
+    )
+    .order("desc");
+  for await (const order of paid) {
+    soldMinor += order.amountMinor;
+    if (soldMinor >= TOP_LEVEL_FROM) {
+      break;
+    }
+  }
+  return soldMinor;
 }
 
 type PaidResult = "paid" | "already_paid" | "mismatch" | "not_found";
@@ -296,6 +328,7 @@ export const createPendingOrder = internalMutation({
     }
 
     const now = Date.now();
+    const { percent } = feeLevelFor(await soldLately(ctx, sellerId, now));
     const orderId = await ctx.db.insert("orders", {
       buyerId: buyer._id,
       sellerId,
@@ -303,10 +336,8 @@ export const createPendingOrder = internalMutation({
       items,
       currency: DEFAULT_CURRENCY,
       amountMinor,
-      platformFeeMinor: isFree
-        ? 0
-        : computePlatformFee(amountMinor, STARTER_FEE_RATE),
-      feeRate: STARTER_FEE_RATE,
+      platformFeeMinor: isFree ? 0 : feeOnSale(amountMinor, percent),
+      feeRate: percent / 100,
       status: paidNow ? "paid" : "pending",
       createdAt: now,
       updatedAt: now,
@@ -824,6 +855,22 @@ export const myOrderSummary = query({
     return currencies.size === 1 && currency
       ? { count, currency, spentMinor }
       : { count };
+  },
+});
+
+/**
+ * What the seller sold in the last 30 days, in cents, counted the way checkout
+ * counts it, so Billing shows the fee checkout will charge. It stops at the top
+ * level, so it's no use as a sales total.
+ */
+export const mySalesForFee = query({
+  args: {},
+  returns: v.object({ USD: v.number() }),
+  handler: async (ctx) => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+    return {
+      USD: user ? await soldLately(ctx, user._id, Date.now()) : 0,
+    };
   },
 });
 

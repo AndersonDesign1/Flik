@@ -135,6 +135,7 @@ export default defineSchema({
     /** Amounts in minor units (cents, kobo) so sums never drift. */
     amountMinor: v.float64(),
     platformFeeMinor: v.float64(),
+    /** The percentage part of the fee, as a fraction: 0.1 is 10%. */
     feeRate: v.float64(),
     status: v.union(
       v.literal("pending"),

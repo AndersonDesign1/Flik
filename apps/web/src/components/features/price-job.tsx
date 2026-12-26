@@ -97,7 +97,7 @@ export function PriceJob() {
             className="text-body-sm text-pretty"
             id={`${id}-keep`}
           >
-            {check.ok && cents > 0 ? "You keep, on Starter" : "On your store"}
+            {check.ok && cents > 0 ? "You keep" : "On your store"}
             <span className="text-metric block truncate tabular-nums">
               {check.ok && cents > 0 ? formatMoney(cents - feeOn(cents)) : null}
               {check.ok && cents === 0 ? "Free" : null}

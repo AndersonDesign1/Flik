@@ -404,7 +404,7 @@ def cake():
     # Two loose corners hold the frame still across all the pictures
     pin = [(mid + Vector((sx, sy, sz)) * (span / 2 / math.sqrt(3))) for sx, sy, sz in ((-1, -1, -1), (1, 1, 1))]
     want = [n for n in sys.argv[2:] if n != "draft"]
-    names = [f"{k}-{p}" for p in (7, 5, 3) for k in ("cake", "slice")]
+    names = [f"{k}-{p}" for p in (10, 9, 8) for k in ("cake", "slice")]
     for name in want or names + ["cake-whole"]:
         reset()
         mesh(pin, [], mat("white"))
@@ -427,7 +427,7 @@ def cake():
 def cakecrop():
     """One shared box for the six, read from the folder of uncropped renders given."""
     src = sys.argv[2]
-    names = [f"{k}-{p}" for p in (7, 5, 3) for k in ("cake", "slice")]
+    names = [f"{k}-{p}" for p in (10, 9, 8) for k in ("cake", "slice")]
     ims = {n: Image.open(os.path.join(src, f"{n}.webp")).convert("RGBA") for n in names}
     boxes = [opaque(i, .006) for i in ims.values()]
     box_ = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))

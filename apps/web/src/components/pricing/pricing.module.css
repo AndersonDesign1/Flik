@@ -35,7 +35,7 @@
   position: absolute;
   inset: 30svh 0 auto;
   z-index: -1;
-  font-size: 32svh;
+  font-size: min(46vw, 32svh);
   text-align: center;
 }
 
@@ -93,7 +93,7 @@
   .share {
     inset: 13svh max(24px, calc((100vw - 1280px) / 2)) auto auto;
     width: min(50vw, 86svh);
-    font-size: min(35vw, 58svh);
+    font-size: min(25vw, 43svh);
   }
 
   .cake {
@@ -112,7 +112,7 @@
   }
 }
 
-/* Three stacks of cake: the taller, the more a month costs you. */
+/* Three stacks of cake: how much of a sale Flik takes at each level. */
 .table {
   display: grid;
   gap: 1.5rem;

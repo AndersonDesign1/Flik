@@ -137,7 +137,7 @@ The default Button is near-black ink (`primary`) and marks the one main action i
 
 ### `brand-violet` Violet marks the brand and the money
 
-`brand` is for Buy and Pay buttons, links (`text-link`), focus rings, switches, meters and the highlighted chart series. `brand-soft` is the tint behind "New" and the featured plan. Don't use violet to decorate.
+`brand` is for Buy and Pay buttons, links (`text-link`), focus rings, switches, meters and the highlighted chart series. `brand-soft` is the tint behind "New" and selected items. Don't use violet to decorate.
 
 **Do**
 
@@ -212,15 +212,15 @@ Each block of copy is one or two short sentences. Cut the second if the first do
 **Do**
 
 ```tsx
-<p>Get paid within 24 hours on Pro.</p>;
+<p>Your payout lands in 3 to 5 business days.</p>;
 ```
 
 **Don't**
 
 ```tsx
 <p>
-  We know how important cash flow is. That’s why we built fast payouts. On Pro,
-  you get paid within 24 hours, every time.
+  We know how important cash flow is. That’s why we built
+  simple payouts. Your payout lands in 3 to 5 business days, every time.
 </p>;
 ```
 
@@ -231,7 +231,7 @@ Copy never compares Flik with a named company or uses their logos, quotes or sta
 **Do**
 
 ```tsx
-<p>7% per sale on Starter. No monthly fee.</p>;
+<p>10% + $0.50 per sale. No monthly fee.</p>;
 ```
 
 **Don't**
@@ -612,9 +612,9 @@ Flik is multi-tenant: one app serves every store, picked by its custom domain or
 
 - **Saved theme.** One theme record per store in Convex, with a draft and a published version, so a creator can try changes without touching the live store. The store page (and the product page) reads the published one and passes it to `StoreThemeProvider` as `theme`. `normalizeStoreTheme` already fills in missing or unknown values.
 - **Fonts.** Flik’s own fonts stay as they are. Stores pick from a preloaded set of popular fonts or upload their own font files, checked for type and size and stored with other media. Only the fonts a store uses load.
-- **Custom domains (Pro).** The creator types a domain, Flik shows the DNS record to add, then verifies it and issues the certificate on its own through Cloudflare for SaaS custom hostnames, since Flik runs on Cloudflare. Show the pending state until it verifies.
+- **Custom domains.** The creator types a domain, Flik shows the DNS record to add, then verifies it and issues the certificate on its own through Cloudflare for SaaS custom hostnames, since Flik runs on Cloudflare. Show the pending state until it verifies.
 - **Routing.** Each request looks up the store by custom domain first, then by subdomain, then renders the same store page and provider. For a server-rendered `<style>` on that domain, `storeThemeCss(theme, slug)` returns the scoped rule.
-- **Plans.** Every store gets themes; custom domains are a Pro feature.
+- **No paid tiers.** Every store gets themes and custom domains.
 
 ## Component index
 

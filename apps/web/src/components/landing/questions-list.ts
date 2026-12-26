@@ -14,13 +14,13 @@ export const QUESTIONS: {
   },
   {
     answer:
-      "3 to 5 business days on Starter. Within 24 hours on Pro and Business.",
+      "3 to 5 business days after a sale. Add your bank once and it goes there.",
     prop: "piggy",
     question: "When do I get paid?",
   },
   {
     answer:
-      "Yes, on Pro and Business. Connect a domain like shop.yourname.com and your store runs on it.",
+      "Not yet. We’re building it for every store, and yours lives at flikapp.xyz until then.",
     prop: "door",
     question: "Can I use my own domain?",
   },
