@@ -69,7 +69,7 @@ export function PriceFields({
             isFree
               ? "It’s free in naira too."
               : ((naira === null ? null : keepLine(naira, "NGN")) ??
-                "Optional. Lets customers pay by Nigerian card, bank transfer or OPay.")
+                "Optional. Lets customers pay by Nigerian card, bank transfer or OPay. OPay payments can’t be refunded.")
           }
           htmlFor="priceNgn"
           label="Price in naira"

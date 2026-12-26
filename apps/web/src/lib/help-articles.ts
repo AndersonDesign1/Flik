@@ -24,7 +24,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     topic: "Products",
     question: "Can customers pay in naira?",
     answer:
-      "Yes, once you add a price in naira to the product. Customers in Nigeria then see that price and pay by Nigerian card, bank transfer or OPay. Without one, the product sells in dollars only.",
+      "Yes, once you add a price in naira to the product. Customers in Nigeria then see that price and pay by Nigerian card, bank transfer or OPay. OPay payments can’t be refunded. Without one, the product sells in dollars only.",
   },
   {
     id: "edit-product",

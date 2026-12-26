@@ -145,6 +145,12 @@ export default function CheckoutPage() {
             : "Use a test card such as 4242 4242 4242 4242 with any future date and CVC."}
         </p>
 
+        {bag.currency === "NGN" && !bag.isFree ? (
+          <p className="bg-info-subtle text-info text-body-sm rounded-lg px-3 py-2 text-pretty">
+            If you pay with OPay, the payment can’t be refunded.
+          </p>
+        ) : null}
+
         {hasManyStores ? (
           <p className="bg-info-subtle text-info text-body-sm rounded-lg px-3 py-2 text-pretty">
             Your bag has products from more than one store. Check out one store
