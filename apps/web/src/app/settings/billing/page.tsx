@@ -28,9 +28,9 @@ function SectionHeading({ text, title }: { text: string; title: string }) {
 
 /** One row for each way customers pay, in a currency that's paid that way. */
 const FEE_ROWS: { currency: Currency; name: string }[] = [
-  { currency: "NGN", name: "Your fee on naira sales" },
-  { currency: "USD", name: "Your fee on card sales" },
-  { currency: "KES", name: "Your fee on mobile money sales" },
+  { currency: "NGN", name: "On naira sales" },
+  { currency: "USD", name: "On card sales" },
+  { currency: "KES", name: "On mobile money sales" },
 ];
 
 /** The fee on the next sale for each way to pay, and how far off a lower one is. */
