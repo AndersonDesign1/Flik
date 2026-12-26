@@ -1,56 +1,48 @@
 import { CheckIcon as Check } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { usd } from "@/components/landing/goods";
-import type { PlanId } from "@/components/landing/pricing-plans";
-import { PLANS } from "@/components/landing/pricing-plans";
+import { FIXED_FEE, GOODS, keepOf, usd } from "@/components/landing/goods";
+import type { Level } from "@/components/landing/pricing-levels";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import styles from "./pricing.module.css";
 
-/** One plan's price tag, hung from the rail. */
+const SAMPLE = GOODS.box.price;
+
+/** One fee level's price tag, hung from the rail. */
 export function PricingTag({
-  best,
-  id,
+  level,
   onPick,
   shown,
 }: {
-  /** It keeps the most at the price and sales on the receipt. */
-  best: boolean;
-  id: PlanId;
+  level: Level;
   onPick: () => void;
-  /** Its month is the one printed on the receipt. */
+  /** The month on the receipt is on this level. */
   shown: boolean;
 }) {
-  const plan = PLANS[id];
+  const { from, id, name, percent } = level;
+  const extras = [
+    `A ${usd(SAMPLE, true)} sale leaves you ${usd(keepOf(SAMPLE, percent))}`,
+    "Every feature included",
+    "No monthly fee",
+  ];
   return (
-    <li className={cn(styles.tag, styles[id])} data-best={best || undefined}>
+    <li className={cn(styles.tag, styles[id])} data-best={shown || undefined}>
       <article className={styles.ticket}>
-        <h3 className="font-display text-title-2 md:text-display-md">
-          {plan.name}
-        </h3>
+        <h3 className="font-display text-title-3 md:text-display-md">{name}</h3>
         <p className={cn(styles.price, "font-display tabular-nums")}>
-          {usd(plan.monthly, true)}
+          {percent}%
         </p>
         <div className="flex flex-1 flex-col gap-2 md:gap-1 md:pb-4">
           <p className="text-caption md:text-body font-semibold text-pretty tabular-nums md:font-semibold">
+            <span className="md:block">+ {usd(FIXED_FEE)} per sale.</span>{" "}
             <span className="md:block">
-              {plan.monthly ? "a month and " : ""}
-              {plan.percent}% per sale.
-            </span>{" "}
-            <span className="max-md:sr-only md:block">{plan.payouts}</span>
+              {from
+                ? `Once you sell ${usd(from, true)} in 30 days.`
+                : "From your very first one."}
+            </span>
           </p>
-          <p
-            className={cn(
-              styles.most,
-              "text-caption md:text-label flex min-h-8 items-center font-semibold",
-              !best && "invisible"
-            )}
-          >
-            <span className="md:hidden">Keeps most</span>
-            <span className="max-md:hidden">Keeps you the most</span>
-          </p>
-          <ul className="text-body-sm flex flex-col gap-1.5 max-md:hidden">
-            {plan.extras.map((extra) => (
+          <ul className="text-body-sm mt-2 flex flex-col gap-1.5 max-md:hidden">
+            {extras.map((extra) => (
               <li className="tabular-nums" key={extra}>
                 {extra}
               </li>
@@ -67,11 +59,11 @@ export function PricingTag({
             {shown ? <Check aria-hidden className="max-md:m-2" /> : null}
             <span className="max-md:sr-only">
               {shown ? "On the receipt" : "See a month"}
-              <span className="sr-only">: {plan.name}</span>
+              <span className="sr-only">: {name}</span>
             </span>
           </Button>
           <Button asChild className="h-11 max-md:hidden">
-            <Link href="/signup">{plan.action}</Link>
+            <Link href="/signup">Start free</Link>
           </Button>
         </div>
       </article>

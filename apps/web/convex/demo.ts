@@ -11,8 +11,8 @@ import { v } from "convex/values";
 import { components, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import type { ActionCtx } from "./_generated/server";
-import { STARTER_FEE_RATE } from "./lib/bachs";
 import { buildDemoPlan, coverSvg, DEMO_COUNTS, VIEWER } from "./lib/demo/data";
+import { FEE_LEVELS, feeOnSale } from "./lib/fees";
 import type { REALM_TABLES } from "./lib/functions";
 import {
   demoInternalAction,
@@ -21,6 +21,8 @@ import {
 } from "./lib/functions";
 import { DEMO_VIEWER_EMAIL, isDemoEmail } from "./lib/realm";
 
+/** Made-up orders all pay the fee a new store does. */
+const DEMO_FEE_PERCENT = FEE_LEVELS[0].percent;
 const VIEWER_NAME = "Maya Chen";
 const CLEAR_BATCH = 400;
 const ORDER_BATCH = 250;
@@ -297,10 +299,12 @@ export const insertOrders = demoInternalMutation({
         buyerId: order.buyerId,
         createdAt: order.paidAt - 90_000,
         currency: "USD",
-        feeRate: STARTER_FEE_RATE,
+        feeRate: DEMO_FEE_PERCENT / 100,
         items: order.items,
         paidAt: order.paidAt,
-        platformFeeMinor: Math.round(amountMinor * STARTER_FEE_RATE),
+        platformFeeMinor: amountMinor
+          ? feeOnSale(amountMinor, DEMO_FEE_PERCENT)
+          : 0,
         sellerId: order.sellerId,
         status: "paid",
         storeId: order.storeId,

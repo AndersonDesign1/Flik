@@ -34,7 +34,7 @@ const STOPS = [
     word: "Share it",
   },
   {
-    note: `You keep ${usd(keepOf(PRICE))} of ${usd(PRICE, true)} on Starter.`,
+    note: `You keep ${usd(keepOf(PRICE))} of ${usd(PRICE, true)}.`,
     tint: "bg-tint-pink",
     word: "Sold",
   },

@@ -100,7 +100,7 @@ export function DiscountCode() {
         </div>
         <div className={styles.offer}>
           <p className="text-body lg:text-body-lg text-pretty">
-            Take off a percentage or a fixed amount. On Pro and Business.
+            Take off a percentage or a fixed amount.
           </p>
           <form className={styles.entry} onSubmit={use}>
             <Label className="sr-only" htmlFor="landing-code">

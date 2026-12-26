@@ -2,24 +2,24 @@ import type { Metadata } from "next";
 import { Screens } from "@/components/landing/screens";
 import { Answers } from "@/components/pricing/answers";
 import { CakeCut } from "@/components/pricing/cake-cut";
+import { Included } from "@/components/pricing/included";
 import { LastBite } from "@/components/pricing/last-bite";
-import { PlanTable } from "@/components/pricing/plan-table";
-import { Stacks } from "@/components/pricing/stacks";
+import { Levels } from "@/components/pricing/levels";
 
 export const metadata: Metadata = {
   title: "Pricing · Flik",
   description:
-    "Start free and pay a fee only when you sell. Starter 7% per sale, Pro $29/month and 5%, Business $79/month and 3%.",
+    "No monthly fee and no plans. Every store has every feature, and Flik takes 10% + $0.50 when you sell. The more you sell, the less we take.",
 };
 
-/** One cake, cut three ways. */
+/** One cake, and a thinner slice for Flik as a store grows. */
 export default function PricingPage() {
   return (
     <>
       <Screens />
       <CakeCut />
-      <Stacks />
-      <PlanTable />
+      <Levels />
+      <Included />
       <Answers />
       <LastBite />
     </>

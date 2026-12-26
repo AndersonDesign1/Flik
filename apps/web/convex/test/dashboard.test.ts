@@ -119,7 +119,7 @@ describe("listMySales", () => {
       buyerName: "Ada Buyer",
       buyerEmail: "ada@flik.test",
       amountMinor: 1200,
-      platformFeeMinor: 84,
+      platformFeeMinor: 170,
       items: [{ productId, name: "Notion Planner", price: 12 }],
     });
   });

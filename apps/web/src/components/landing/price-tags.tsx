@@ -12,27 +12,20 @@ export function PriceTags() {
       data-screen
       id="pricing"
     >
-      <noscript>
-        <style>
-          {
-            "#pricing [data-plan-more]{visibility:visible;grid-area:auto;margin-bottom:1.5rem}"
-          }
-        </style>
-      </noscript>
       <div className={styles.head}>
         <h2 className="font-display text-display-md md:text-display-xl text-balance">
-          Pick your price tag
+          Sell more, pay less
         </h2>
         <p className="text-body-sm md:text-body text-pretty">
-          Set your price and sales on the receipt. The tag that keeps you the
-          most lifts itself up.
+          Set your price and sales on the receipt. The tag you’d be on lifts
+          itself up, and nothing costs extra.
         </p>
       </div>
       <div className={styles.rail} />
       <PricingBoard />
       <div className={styles.compare}>
         <Button asChild className="h-11" variant="link">
-          <Link href="/pricing">Compare plans</Link>
+          <Link href="/pricing">See pricing</Link>
         </Button>
       </div>
       <span aria-hidden className={screen.foot} data-foot />

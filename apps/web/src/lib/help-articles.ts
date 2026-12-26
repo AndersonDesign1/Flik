@@ -50,7 +50,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     topic: "Getting paid",
     question: "What does Flik charge?",
     answer:
-      "On the Starter plan there’s no monthly fee. Flik keeps 7% of each sale, and Billing shows what you’ve paid.",
+      "There’s no monthly fee. Flik keeps 10% + $0.50 of each sale. That drops to 9% once you’ve sold $1,000 in 30 days, and 8% at $5,000. Billing shows what you’ve paid.",
   },
   {
     id: "buyer-files",

@@ -12,9 +12,12 @@ import {
   totalsBetween,
 } from "@/lib/seller-stats";
 import { api } from "../../../../convex/_generated/api";
-
-/** Kept in step with STARTER_FEE_RATE in convex/lib/bachs.ts. */
-const STARTER_FEE_PERCENT = 7;
+import {
+  FEE_FIXED_MINOR,
+  FEE_LEVELS,
+  FEE_WINDOW_MS,
+  feeLevelFor,
+} from "../../../../convex/lib/fees";
 
 function SectionHeading({ text, title }: { text: string; title: string }) {
   return (
@@ -22,6 +25,45 @@ function SectionHeading({ text, title }: { text: string; title: string }) {
       <h2 className="text-title-3">{title}</h2>
       <p className="text-body-sm text-muted-foreground text-pretty">{text}</p>
     </div>
+  );
+}
+
+/** The fee on the next sale, and how far off a lower one is. */
+function FeeCard() {
+  const result = useQuery(api.dashboard.listMySales);
+  const now = useNow();
+
+  if (result === undefined) {
+    return <Skeleton className="h-32" />;
+  }
+
+  // The same 30 days checkout counts, so this is the fee it will charge.
+  const { revenueMinor } = totalsBetween(
+    result.sales,
+    now - FEE_WINDOW_MS,
+    Number.POSITIVE_INFINITY
+  );
+  const level = feeLevelFor(revenueMinor);
+  const next = FEE_LEVELS.find(({ from }) => from > revenueMinor);
+
+  return (
+    <Card className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-col gap-1">
+        <p className="text-body-sm text-muted-foreground">Your fee</p>
+        <h2 className="text-title-2 text-balance tabular-nums">
+          {level.percent}% + {formatMoney(FEE_FIXED_MINOR)} per sale
+        </h2>
+        <p className="text-body-sm text-muted-foreground text-pretty tabular-nums">
+          No monthly fee.{" "}
+          {next
+            ? `Sell ${formatMoney(next.from - revenueMinor)} more within 30 days and it drops to ${next.percent}%.`
+            : "This is the lowest fee."}
+        </p>
+      </div>
+      <Button asChild variant="outline">
+        <Link href="/pricing">See pricing</Link>
+      </Button>
+    </Card>
   );
 }
 
@@ -78,22 +120,11 @@ function FeesCard() {
   );
 }
 
-/** Your plan and what Flik charges. Nothing here takes a card yet. */
+/** What Flik charges. There's nothing to subscribe to, so it takes no card. */
 export default function BillingPage() {
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <Card className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <p className="text-body-sm text-muted-foreground">Your plan</p>
-          <h2 className="text-title-2">Starter</h2>
-          <p className="text-body-sm text-muted-foreground text-pretty">
-            No monthly fee. Flik keeps {STARTER_FEE_PERCENT}% of each sale.
-          </p>
-        </div>
-        <Button asChild variant="outline">
-          <Link href="/pricing">Compare plans</Link>
-        </Button>
-      </Card>
+      <FeeCard />
       <FeesCard />
       <Card className="flex flex-wrap items-center justify-between gap-4">
         <SectionHeading

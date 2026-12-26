@@ -112,7 +112,7 @@
   }
 }
 
-/* Three stacks of cake: the taller, the more a month costs you. */
+/* Three stacks of cake: how much of a sale Flik takes at each level. */
 .table {
   display: grid;
   gap: 1.5rem;

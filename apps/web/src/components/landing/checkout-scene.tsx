@@ -63,7 +63,7 @@ export function Checkout() {
             Everything you need to sell
           </h2>
           <p className="text-body-sm lg:text-body">
-            It’s in every plan, unless the label says Pro or Business.
+            It’s on every store, with no monthly fee.
           </p>
         </header>
         <h3 className={cn(scene.giant, styles.words, "font-display")}>

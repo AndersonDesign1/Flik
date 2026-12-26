@@ -22,7 +22,7 @@ export function MoveIn() {
           Make yourself <span>at home</span>
         </h2>
         <p className="text-body-lg text-shelf-muted text-balance">
-          Every layout, colour and typeface is on every plan. Starter is free.
+          Every store has every layout, colour and typeface. No monthly fee.
         </p>
         <ClaimForm />
       </div>

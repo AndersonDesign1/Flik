@@ -45,7 +45,7 @@
   gap: 8px;
 }
 
-/* --drop: rail to ticket. --lift: how far the best one is drawn up. */
+/* --drop: rail to ticket. --lift: how far the one on the receipt is drawn up. */
 .tag {
   --drop: 28px;
   --lift: 14px;
@@ -109,8 +109,8 @@
   );
 }
 
-.pro .ticket,
-.business .ticket {
+.growing .ticket,
+.busy .ticket {
   --primary: var(--gray-0);
   --primary-hover: var(--gray-100);
   --primary-foreground: var(--gray-900);
@@ -121,12 +121,12 @@
   --ring: var(--gray-0);
 }
 
-.pro .ticket {
+.growing .ticket {
   --background: var(--violet-600);
   background: var(--violet-600);
 }
 
-.business .ticket {
+.busy .ticket {
   --background: var(--gray-900);
   background: var(--gray-900);
 }
@@ -376,7 +376,7 @@
   }
 }
 
-/* A low window: what's in each plan is one press away, on "Compare plans". */
+/* A low window: what is included is one press away, on "See pricing". */
 @media (min-width: 1024px) and (max-height: 719px) {
   .ticket ul {
     display: none;

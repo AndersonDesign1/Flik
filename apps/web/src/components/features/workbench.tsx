@@ -1,16 +1,15 @@
 import scene from "@/components/landing/scene.module.css";
 import screen from "@/components/landing/screen.module.css";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import styles from "./workbench.module.css";
 
 /** From docs/specs/feature-backlog.md: planned, and not built yet. */
-const NEXT: { name: string; plan?: string }[] = [
-  { name: "Your own domain", plan: "Pro and Business" },
-  { name: "Discount codes", plan: "Pro and Business" },
-  { name: "Layouts by AI", plan: "Every plan" },
-  { name: "Affiliate links" },
-  { name: "Bundles" },
+const NEXT = [
+  "Your own domain",
+  "Discount codes",
+  "Layouts by AI",
+  "Affiliate links",
+  "Bundles",
 ];
 
 /** What's coming, said plainly, so no one signs up for it by mistake. */
@@ -27,17 +26,16 @@ export function Workbench() {
           Not ready yet
         </h2>
         <p className="text-body-lg text-muted-foreground text-pretty">
-          We plan to build these. If you need one today, wait for it before you
-          pick a plan.
+          We plan to build these for every store. If you need one today, wait
+          for it before you move in.
         </p>
       </div>
       <ul>
-        {NEXT.map(({ name, plan }) => (
+        {NEXT.map((name) => (
           <li className="border-border border-t" key={name}>
             <span className={cn(scene.giant, styles.name, "font-display")}>
               {name}
             </span>
-            {plan ? <Badge variant="secondary">{plan}</Badge> : null}
           </li>
         ))}
       </ul>

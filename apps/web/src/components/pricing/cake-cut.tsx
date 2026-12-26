@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import { usd } from "@/components/landing/goods";
-import type { PlanId } from "@/components/landing/pricing-plans";
-import { monthOn, PLAN_IDS, PLANS } from "@/components/landing/pricing-plans";
+import { FIXED_FEE, GOODS, keepOf, usd } from "@/components/landing/goods";
+import { LEVELS } from "@/components/landing/pricing-levels";
 import { Prop } from "@/components/landing/prop";
 import scene from "@/components/landing/scene.module.css";
 import { ease, useSteps } from "@/components/landing/scroll";
@@ -13,26 +12,20 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import styles from "./pricing.module.css";
 
-const CAKES = { business: 3, pro: 5, starter: 7 } as const satisfies Record<
-  PlanId,
-  number
->;
+/** What each level's own details are worked out on. */
+const SAMPLE = GOODS.box.price;
 
-/** What the plan's own details are worked out on. */
-const SAMPLE = 2900;
-
-const PRICE: Record<PlanId, string> = {
-  business: "$79 a month",
-  pro: "$29 a month, and the first month is free",
-  starter: "$0 a month",
-};
+const when = (from: number) =>
+  from
+    ? `Once you’ve sold ${usd(from, true)} in 30 days.`
+    : "No monthly fee, and every feature included.";
 
 /**
  * How far out the slice is, and which cake is on the stand, at `at`. The knife
  * only changes while the cake is whole, so nobody sees it swap.
  */
 function cut(at: number) {
-  const step = Math.min(PLAN_IDS.length - 2, Math.floor(at));
+  const step = Math.min(LEVELS.length - 2, Math.floor(at));
   const u = at - step;
   return {
     out: 1 - ease(u, 0.04, 0.34) + ease(u, 0.44, 0.8),
@@ -49,12 +42,12 @@ const show = (item: Element, seen: boolean, opacity = 1) => {
   }
 };
 
-/** Flik's share of a sale, as a slice of cake. Each plan cuts a thinner one. */
+/** Flik's share of a sale, as a slice of cake. It gets thinner as a store grows. */
 export function CakeCut() {
   const track = useRef<HTMLElement>(null);
   const cakes = useRef<HTMLDivElement>(null);
   const shares = useRef<HTMLDivElement>(null);
-  const plans = useRef<HTMLUListElement>(null);
+  const details = useRef<HTMLUListElement>(null);
 
   useSteps(
     track,
@@ -70,7 +63,7 @@ export function CakeCut() {
           slice.style.transform = `translate3d(${(out * -7).toFixed(2)}%, ${(out * 21).toFixed(2)}%, 0)`;
         }
       }
-      for (const list of [shares.current, plans.current]) {
+      for (const list of [shares.current, details.current]) {
         for (const [index, item] of [...(list?.children ?? [])].entries()) {
           show(item, index === shown, words);
         }
@@ -101,30 +94,30 @@ export function CakeCut() {
           className={cn(scene.giant, styles.share, "font-display")}
           ref={shares}
         >
-          {PLAN_IDS.map((id, index) => (
+          {LEVELS.map(({ id, percent }, index) => (
             <span
               key={id}
               style={index ? { opacity: 0, visibility: "hidden" } : undefined}
             >
-              {PLANS[id].percent}%
+              {percent}%
             </span>
           ))}
         </div>
         <div aria-hidden className={styles.cake} ref={cakes}>
-          {PLAN_IDS.map((id, index) => (
+          {LEVELS.map(({ id, percent }, index) => (
             <div
               className={styles.layer}
               key={id}
               style={index ? { opacity: 0, visibility: "hidden" } : undefined}
             >
               <Prop
-                name={`cake-${CAKES[id]}`}
+                name={`cake-${percent}`}
                 preload
                 sizes="(min-width: 1024px) 50vw, 84vw"
               />
               <div className={styles.layer} style={{ position: "absolute" }}>
                 <Prop
-                  name={`slice-${CAKES[id]}`}
+                  name={`slice-${percent}`}
                   preload
                   sizes="(min-width: 1024px) 50vw, 84vw"
                 />
@@ -132,34 +125,31 @@ export function CakeCut() {
             </div>
           ))}
         </div>
-        <ul className={styles.plans} ref={plans}>
-          {PLAN_IDS.map((id, index) => {
-            const { action, name, payouts, percent } = PLANS[id];
-            const { keep } = monthOn(id, SAMPLE, 1);
-            return (
-              <li
-                className={styles.plan}
-                key={id}
-                style={index ? { opacity: 0, visibility: "hidden" } : undefined}
-              >
-                <div className="flex flex-col gap-1 lg:gap-3">
-                  <h2 className="font-display text-title-1 lg:text-display-md">
-                    {name}
-                  </h2>
-                  <p className="text-body-sm lg:text-body-lg text-pretty tabular-nums">
-                    {PRICE[id]}. Flik takes {percent}% of each sale, so a $29
-                    one leaves you {usd(keep + PLANS[id].monthly)}.
-                  </p>
-                  <p className="text-body-sm text-pretty max-sm:sr-only">
-                    {payouts}
-                  </p>
-                </div>
-                <Button asChild size="lg">
-                  <Link href="/signup">{action}</Link>
-                </Button>
-              </li>
-            );
-          })}
+        <ul className={styles.plans} ref={details}>
+          {LEVELS.map(({ from, id, name, percent }, index) => (
+            <li
+              className={styles.plan}
+              key={id}
+              style={index ? { opacity: 0, visibility: "hidden" } : undefined}
+            >
+              <div className="flex flex-col gap-1 lg:gap-3">
+                <h2 className="font-display text-title-1 lg:text-display-md">
+                  {name}
+                </h2>
+                <p className="text-body-sm lg:text-body-lg text-pretty tabular-nums">
+                  Flik takes {percent}% + {usd(FIXED_FEE)} of each sale, so a{" "}
+                  {usd(SAMPLE, true)} one leaves you{" "}
+                  {usd(keepOf(SAMPLE, percent))}.
+                </p>
+                <p className="text-body-sm text-pretty tabular-nums">
+                  {when(from)}
+                </p>
+              </div>
+              <Button asChild size="lg">
+                <Link href="/signup">Start free</Link>
+              </Button>
+            </li>
+          ))}
         </ul>
       </div>
     </section>

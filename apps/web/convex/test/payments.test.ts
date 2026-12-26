@@ -97,7 +97,7 @@ beforeEach(async () => {
 });
 
 describe("createPendingOrder", () => {
-  test("prices come from the database and the fee is 7%", async () => {
+  test("prices come from the database and the fee is 10% + $0.50", async () => {
     const productId = await addProduct(seller, { price: 20 });
     signInAs(buyer);
     const result = await order([productId, productId]);
@@ -105,7 +105,7 @@ describe("createPendingOrder", () => {
     expect(result).toMatchObject({
       isFree: false,
       amountMinor: 2000,
-      platformFeeMinor: 140,
+      platformFeeMinor: 250,
       currency: "USD",
       destination: "acct_test",
     });
@@ -113,6 +113,47 @@ describe("createPendingOrder", () => {
     expect(saved?.status).toBe("pending");
     expect(saved?.storeId).toBe(storeId);
     expect(saved?.items).toHaveLength(1);
+  });
+
+  test("the fee drops with the last 30 days of paid sales", async () => {
+    const day = 24 * 60 * 60 * 1000;
+    const productId = await addProduct(seller, { price: 20 });
+    const sold = (amountMinor: number, daysAgo: number, status = "paid") =>
+      t.run(async (ctx) => {
+        const at = Date.now() - daysAgo * day;
+        await ctx.db.insert("orders", {
+          buyerId: "someone",
+          sellerId: seller._id,
+          storeId,
+          items: [],
+          currency: "USD",
+          amountMinor,
+          platformFeeMinor: 0,
+          feeRate: 0.1,
+          status: status as "paid" | "pending",
+          createdAt: at,
+          updatedAt: at,
+          paidAt: status === "paid" ? at : undefined,
+        });
+      });
+    const nextFee = async () => {
+      const shopper = await createUser(t);
+      signInAs(shopper);
+      const { orderId, platformFeeMinor } = await order([productId]);
+      const saved = await getOrder(orderId);
+      return { platformFeeMinor, rate: saved?.feeRate };
+    };
+
+    // Too old, and never paid: neither counts.
+    await sold(900_000, 31);
+    await sold(900_000, 1, "pending");
+    expect(await nextFee()).toEqual({ platformFeeMinor: 250, rate: 0.1 });
+
+    await sold(100_000, 29);
+    expect(await nextFee()).toEqual({ platformFeeMinor: 230, rate: 0.09 });
+
+    await sold(400_000, 2);
+    expect(await nextFee()).toEqual({ platformFeeMinor: 210, rate: 0.08 });
   });
 
   test("a signed-out visitor can't start an order", async () => {

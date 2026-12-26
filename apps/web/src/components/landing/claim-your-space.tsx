@@ -29,7 +29,7 @@ export function ClaimYourSpace() {
           There’s a space with your name on it
         </h2>
         <p className="text-body-lg text-shelf-muted">
-          Starter is free. You pay 7% when you sell.
+          No monthly fee. We only earn when you do.
         </p>
         <ClaimForm />
       </div>

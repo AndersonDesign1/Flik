@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import {
-  computePlatformFee,
   formatMinorUnits,
   isCheckoutSessionPaid,
   parseMoney,
@@ -28,23 +27,6 @@ describe("money", () => {
     expect(parseMoney("0.84")).toBe(84);
     expect(parseMoney(null)).toBeNull();
     expect(parseMoney("abc")).toBeNull();
-  });
-});
-
-describe("computePlatformFee", () => {
-  test("takes 7% on Starter", () => {
-    expect(computePlatformFee(1200, 0.07)).toBe(84);
-    expect(computePlatformFee(10_000, 0.07)).toBe(700);
-  });
-
-  test("never charges zero or the whole sale, which Bachs refuses", () => {
-    expect(computePlatformFee(2, 0.07)).toBe(1);
-    expect(computePlatformFee(10, 0.99)).toBe(9);
-  });
-
-  test("refuses orders too small to split", () => {
-    expect(() => computePlatformFee(1, 0.07)).toThrow();
-    expect(() => computePlatformFee(0, 0.07)).toThrow();
   });
 });
 

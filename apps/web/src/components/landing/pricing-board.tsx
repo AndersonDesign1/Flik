@@ -2,14 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usd } from "@/components/landing/goods";
-import { PricingPlan } from "@/components/landing/pricing-plan";
-import type { PlanId } from "@/components/landing/pricing-plans";
-import {
-  bestPlans,
-  monthOn,
-  PLAN_IDS,
-  PLANS,
-} from "@/components/landing/pricing-plans";
+import { PricingIncluded } from "@/components/landing/pricing-included";
+import type { Level } from "@/components/landing/pricing-levels";
+import { LEVELS, monthOf } from "@/components/landing/pricing-levels";
 import { PricingReceipt, verdict } from "@/components/landing/pricing-receipt";
 import { PricingTag } from "@/components/landing/pricing-tag";
 import { useDrift } from "@/components/landing/scroll";
@@ -20,15 +15,12 @@ import styles from "./pricing.module.css";
 const SPEAK_AFTER = 700;
 
 export function PricingBoard() {
-  const [dollars, setDollars] = useState(29);
-  const [count, setCount] = useState(80);
-  // Nothing picked means the receipt stays with whichever keeps the most.
-  const [picked, setPicked] = useState<PlanId | null>(null);
+  const [month, setMonth] = useState<Level["sample"]>(LEVELS[1].sample);
   const [spoken, setSpoken] = useState("");
   const touched = useRef(false);
   const tags = useRef<HTMLUListElement>(null);
-  const best = bestPlans(dollars * 100, count);
-  const shown = picked ?? best.at(-1) ?? "starter";
+  const { count, dollars } = month;
+  const { level: shown } = monthOf(dollars * 100, count);
 
   // Pushed along the rail by the scroll, one after the other, and hanging
   // straight again before they're halfway up the window.
@@ -44,39 +36,37 @@ export function PricingBoard() {
       return;
     }
     const timer = setTimeout(() => {
-      const { keep } = monthOn(shown, dollars * 100, count);
+      const { keep, level } = monthOf(dollars * 100, count);
       setSpoken(
-        `On ${PLANS[shown].name} you keep ${usd(keep)} a month. ${verdict(shown, dollars * 100, count)}`
+        `At ${level.percent}% you keep ${usd(keep)} a month. ${verdict(dollars * 100, count)}`
       );
     }, SPEAK_AFTER);
     return () => clearTimeout(timer);
-  }, [dollars, count, shown]);
+  }, [dollars, count]);
 
-  const change = <T,>(set: (value: T) => void, value: T) => {
+  const change = (next: Partial<Level["sample"]>) => {
     touched.current = true;
-    set(value);
+    setMonth((now) => ({ ...now, ...next }));
   };
 
   return (
     <div className={styles.hang}>
       <ul className={styles.tags} ref={tags}>
-        {PLAN_IDS.map((id) => (
+        {LEVELS.map((level) => (
           <PricingTag
-            best={best.includes(id)}
-            id={id}
-            key={id}
-            onPick={() => change(setPicked, best.includes(id) ? null : id)}
-            shown={id === shown}
+            key={level.id}
+            level={level}
+            onPick={() => change(level.sample)}
+            shown={level === shown}
           />
         ))}
       </ul>
-      <PricingPlan shown={shown} />
+      <PricingIncluded />
       <PricingReceipt
         count={count}
         dollars={dollars}
-        onCount={(value) => change(setCount, value)}
-        onDollars={(value) => change(setDollars, value)}
-        shown={shown}
+        onCount={(value) => change({ count: value })}
+        onDollars={(value) => change({ dollars: value })}
       />
       <p aria-live="polite" className="sr-only">
         {spoken}

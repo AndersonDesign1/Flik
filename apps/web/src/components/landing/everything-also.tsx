@@ -9,16 +9,16 @@ import styles from "./everything.module.css";
 import screen from "./screen.module.css";
 
 /** What needs no scene of its own, set large, with its object in the line. */
-const ALSO: { name: string; plan?: string; prop?: PropName }[] = [
+const ALSO: { name: string; prop?: PropName }[] = [
   { name: "Unlimited products" },
   { name: "Once or monthly" },
   { name: "Refunds on your terms" },
-  { name: "Bundles", plan: "Pro", prop: "gift" },
-  { name: "Affiliate links", plan: "Pro", prop: "megaphone" },
-  { name: "Customer emails", plan: "Pro", prop: "letter" },
-  { name: "Team members", plan: "Business", prop: "keyring" },
-  { name: "API and webhooks", plan: "Business", prop: "plug" },
-  { name: "Audit log", plan: "Business", prop: "magnifier" },
+  { name: "Bundles", prop: "gift" },
+  { name: "Affiliate links", prop: "megaphone" },
+  { name: "Customer emails", prop: "letter" },
+  { name: "Team members", prop: "keyring" },
+  { name: "API and webhooks", prop: "plug" },
+  { name: "Audit log", prop: "magnifier" },
 ];
 
 /** The scroll tips each object a little one way, then the other. */
@@ -39,15 +39,10 @@ export function AlsoInTheBox() {
       data-screen
       ref={list}
     >
-      {ALSO.map(({ name, plan, prop }) => (
+      {ALSO.map(({ name, prop }) => (
         <li key={name}>
           <span className={styles.name}>{name}</span>
           {prop ? <Prop name={prop} sizes="200px" /> : null}
-          {plan ? (
-            <span className={cn(styles.plan, "font-sans whitespace-nowrap")}>
-              {plan}
-            </span>
-          ) : null}
         </li>
       ))}
     </ul>
