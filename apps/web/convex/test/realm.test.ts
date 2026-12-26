@@ -100,6 +100,35 @@ describe("a demo session", () => {
     );
   });
 
+  test("keeps naira and dollars apart in its balance", async () => {
+    signInAs(demoViewer);
+    const before = await t.action(api.dashboard.getMyPayoutSummary, {});
+    await t.run(async (ctx) => {
+      const order = (await ctx.db.query("orders").collect()).find(
+        (row) => row.sellerId === demoViewer._id && row.status === "paid"
+      );
+      if (!order) {
+        throw new Error("no demo sale");
+      }
+      const { _creationTime, _id, ...rest } = order;
+      await ctx.db.insert("orders", {
+        ...rest,
+        amountMinor: 1_500_000,
+        currency: "NGN",
+        paidAt: Date.now(),
+        platformFeeMinor: 85_000,
+      });
+    });
+    const after = await t.action(api.dashboard.getMyPayoutSummary, {});
+    if (!(before.connected && after.connected)) {
+      throw new Error("demo payouts missing");
+    }
+    expect(after.balances).toEqual([
+      ...before.balances,
+      { availableMinor: 0, currency: "NGN", pendingMinor: 1_415_000 },
+    ]);
+  });
+
   test("can't see live stores or products", async () => {
     signInAs(demoViewer);
     expect(

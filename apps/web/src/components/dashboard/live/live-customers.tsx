@@ -2,6 +2,7 @@
 
 import { parseAsString, useQueryState } from "nuqs";
 import { StatStrip } from "@/components/dashboard/home/stat-strip";
+import { BandAside } from "@/components/shared/band-aside";
 import { TableToolbar } from "@/components/shared/table-toolbar";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
@@ -21,6 +22,7 @@ import {
   startOfLastDays,
 } from "@/lib/seller-stats";
 import { downloadCsv } from "./csv";
+import { CurrencySwitch } from "./currency-switch";
 import { CustomerDetail } from "./customer-detail";
 import { DashboardSkeleton, NoStoreYet, TruncatedNote } from "./live-shared";
 import { TablePager } from "./table-pager";
@@ -45,10 +47,17 @@ function initials(name: string) {
 const CUSTOMER_KEYS = { search: "q", page: "page", open: "customer" };
 const ORDER_KEY = "order";
 
-function exportCustomers(customers: CustomerSummary[]) {
+function exportCustomers(customers: CustomerSummary[], currency: string) {
   downloadCsv(
     "flik-customers.csv",
-    ["Name", "Email", "Orders", "Spent (USD)", "First order", "Last order"],
+    [
+      "Name",
+      "Email",
+      "Orders",
+      `Spent (${currency})`,
+      "First order",
+      "Last order",
+    ],
     customers.map((customer) => [
       customer.name,
       customer.email,
@@ -62,7 +71,16 @@ function exportCustomers(customers: CustomerSummary[]) {
 
 /** Everyone who has bought from the seller, from real orders. */
 export function LiveCustomers() {
-  const { isLoading, hasStore, sales, now, truncated } = useSellerSales();
+  const {
+    allSales,
+    currency,
+    currencySwitch,
+    isLoading,
+    hasStore,
+    sales,
+    now,
+    truncated,
+  } = useSellerSales();
   const {
     search,
     setSearch,
@@ -100,10 +118,15 @@ export function LiveCustomers() {
       )
     : customers;
   const paged = pageOf(shown, page);
-  const selected = customers.find((customer) => customer.id === selectedId);
+  // Everything they bought, in any currency, so a link to someone who paid in
+  // the other one still opens.
+  const selectedSales = allSales.filter((sale) => sale.buyerId === selectedId);
 
   return (
     <div className="flex flex-col gap-6">
+      <BandAside>
+        <CurrencySwitch {...currencySwitch} />
+      </BandAside>
       <StatStrip
         stats={[
           {
@@ -124,7 +147,8 @@ export function LiveCustomers() {
           {
             label: "Average value",
             value: formatMoney(
-              customers.length ? Math.round(totalSpent / customers.length) : 0
+              customers.length ? Math.round(totalSpent / customers.length) : 0,
+              currency
             ),
             caption: "Spent per customer",
           },
@@ -133,7 +157,7 @@ export function LiveCustomers() {
 
       <Card className="overflow-hidden p-0">
         <TableToolbar
-          onExport={() => exportCustomers(shown)}
+          onExport={() => exportCustomers(shown, currency)}
           onSearchChange={setSearch}
           searchPlaceholder="Search customers"
           searchValue={search}
@@ -193,7 +217,7 @@ export function LiveCustomers() {
                       {customer.orders}
                     </TableCell>
                     <TableCell className="py-3 text-right font-semibold tabular-nums">
-                      {formatMoney(customer.spentMinor)}
+                      {formatMoney(customer.spentMinor, currency)}
                     </TableCell>
                     <TableCell className="py-3 whitespace-nowrap">
                       {dateFormat.format(customer.lastOrderAt)}
@@ -216,16 +240,15 @@ export function LiveCustomers() {
 
       <Sheet
         onOpenChange={(open) => !open && setSelectedId(null)}
-        open={!!selected}
+        open={selectedSales.length > 0}
       >
         <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
           <SheetTitle className="sr-only">Customer details</SheetTitle>
-          {selected ? (
+          {selectedSales.length > 0 ? (
             <CustomerDetail
-              customer={selected}
               onOpenOrder={setOpenOrderId}
               openOrderId={openOrderId}
-              sales={sales.filter((sale) => sale.buyerId === selected.id)}
+              sales={selectedSales}
             />
           ) : null}
         </SheetContent>

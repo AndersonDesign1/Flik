@@ -13,17 +13,13 @@ import {
 } from "@/lib/seller-stats";
 
 const count = new Intl.NumberFormat("en-US");
-const money = (major: number) => formatMoney(Math.round(major * 100));
-const whole = (value: number) => count.format(value);
 
 interface KpiSpec {
-  format: (value: number) => string;
+  isMoney: boolean;
   label: string;
   metric: DailyMetric;
-  /** The 30 day figure, from the totals of that window. */
+  /** The figure for the period, from its totals. Money is in cents. */
   total: (totals: Totals) => number;
-  /** How the total reads, when it differs from `format` (money in cents). */
-  value: (total: number) => string;
 }
 
 const average = (totals: Totals) =>
@@ -34,43 +30,37 @@ const SPECS: Record<string, KpiSpec> = {
     label: "Sales",
     metric: "revenue",
     total: (t) => t.revenueMinor,
-    value: formatMoney,
-    format: money,
+    isMoney: true,
   },
   earnings: {
     label: "Your earnings",
     metric: "net",
     total: (t) => t.netMinor,
-    value: formatMoney,
-    format: money,
+    isMoney: true,
   },
   orders: {
     label: "Orders",
     metric: "orders",
     total: (t) => t.orders,
-    value: whole,
-    format: whole,
+    isMoney: false,
   },
   customers: {
     label: "Customers",
     metric: "customers",
     total: (t) => t.customers,
-    value: whole,
-    format: whole,
+    isMoney: false,
   },
   average: {
     label: "Average order",
     metric: "average",
     total: average,
-    value: formatMoney,
-    format: money,
+    isMoney: true,
   },
   units: {
     label: "Products sold",
     metric: "units",
     total: (t) => t.unitsSold,
-    value: whole,
-    format: whole,
+    isMoney: false,
   },
 };
 
@@ -86,7 +76,8 @@ function kpis(
   keys: string[],
   sales: Sale[],
   now: number,
-  days: KpiPeriod
+  days: KpiPeriod,
+  currency = "USD"
 ): Kpi[] {
   const from = startOfLastDays(now, days);
   const current = totalsBetween(sales, from, now + 1);
@@ -94,27 +85,41 @@ function kpis(
   return keys.map((key) => {
     const spec = SPECS[key];
     const total = spec.total(current);
+    const money = (minor: number) => formatMoney(minor, currency);
     return {
       label: spec.label,
-      value: spec.value(total),
+      value: spec.isMoney ? money(total) : count.format(total),
       change: percentChange(total, spec.total(before)),
       series: dailyMetric(sales, now, spec.metric, days),
-      format: spec.format,
+      format: (value) =>
+        spec.isMoney ? money(Math.round(value * 100)) : count.format(value),
       days,
     };
   });
 }
 
-/** Home: what came in and who bought. */
-export const homeKpis = (sales: Sale[], now: number, days: KpiPeriod = 30) =>
-  kpis(["sales", "earnings", "orders", "customers"], sales, now, days);
+/** Home: what came in and who bought. Every sale is in `currency`. */
+export const homeKpis = (
+  sales: Sale[],
+  now: number,
+  days: KpiPeriod = 30,
+  currency?: string
+) =>
+  kpis(
+    ["sales", "earnings", "orders", "customers"],
+    sales,
+    now,
+    days,
+    currency
+  );
 
-/** Analytics: how the orders are shaped. */
+/** Analytics: how the orders are shaped. Every sale is in `currency`. */
 export const analyticsKpis = (
   sales: Sale[],
   now: number,
-  days: KpiPeriod = 30
-) => kpis(["sales", "orders", "average", "units"], sales, now, days);
+  days: KpiPeriod = 30,
+  currency?: string
+) => kpis(["sales", "orders", "average", "units"], sales, now, days, currency);
 
 /** The 30 day and 12 month views of the sales line. */
 export function salesPeriods(sales: Sale[], now: number): SalesPeriod[] {

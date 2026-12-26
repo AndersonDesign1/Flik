@@ -2,12 +2,15 @@
 
 import { useQuery } from "convex/react";
 import Link from "next/link";
+import { Fragment } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNow } from "@/hooks/use-now";
 import {
+  currenciesOf,
   formatMoney,
+  salesIn,
   startOfLastDays,
   totalsBetween,
 } from "@/lib/seller-stats";
@@ -28,7 +31,7 @@ function SectionHeading({ text, title }: { text: string; title: string }) {
   );
 }
 
-/** The fee on the next sale, and how far off a lower one is. */
+/** The fee on the next dollar sale, and how far off a lower one is. */
 function FeeCard() {
   const result = useQuery(api.dashboard.listMySales);
   const now = useNow();
@@ -38,8 +41,9 @@ function FeeCard() {
   }
 
   // The same 30 days checkout counts, so this is the fee it will charge.
+  // The levels are in dollars, so only dollar sales count towards them.
   const { revenueMinor } = totalsBetween(
-    result.sales,
+    salesIn(result.sales, "USD"),
     now - FEE_WINDOW_MS,
     Number.POSITIVE_INFINITY
   );
@@ -79,16 +83,20 @@ function FeesCard() {
     return null;
   }
 
+  const currencies = currenciesOf(result.sales);
   // No upper bound, so a sale that lands while the page is open counts.
-  const month = totalsBetween(
-    result.sales,
-    startOfLastDays(now, 30),
-    Number.POSITIVE_INFINITY
-  );
-  const allTime = totalsBetween(result.sales, 0, Number.POSITIVE_INFINITY);
+  const since = (from: number) =>
+    (currencies.length > 0 ? currencies : ["USD"]).map((currency) => ({
+      currency,
+      totals: totalsBetween(
+        salesIn(result.sales, currency),
+        from,
+        Number.POSITIVE_INFINITY
+      ),
+    }));
   const rows = [
-    { label: "Last 30 days", totals: month },
-    { label: "All time", totals: allTime },
+    { byCurrency: since(startOfLastDays(now, 30)), label: "Last 30 days" },
+    { byCurrency: since(0), label: "All time" },
   ];
 
   return (
@@ -98,16 +106,20 @@ function FeesCard() {
         title="Fees on your sales"
       />
       <dl className="grid gap-5 sm:grid-cols-2">
-        {rows.map(({ label, totals }) => (
+        {rows.map(({ byCurrency, label }) => (
           <div className="flex flex-col gap-1" key={label}>
             <dt className="text-body-sm text-muted-foreground">{label}</dt>
-            <dd className="text-title-2 tabular-nums">
-              {formatMoney(totals.feeMinor)}
-            </dd>
-            <dd className="text-caption text-muted-foreground">
-              On {formatMoney(totals.revenueMinor)} across {totals.orders}{" "}
-              {totals.orders === 1 ? "sale" : "sales"}
-            </dd>
+            {byCurrency.map(({ currency, totals }) => (
+              <Fragment key={currency}>
+                <dd className="text-title-2 tabular-nums [dd+&]:pt-3">
+                  {formatMoney(totals.feeMinor, currency)}
+                </dd>
+                <dd className="text-caption text-muted-foreground">
+                  On {formatMoney(totals.revenueMinor, currency)} across{" "}
+                  {totals.orders} {totals.orders === 1 ? "sale" : "sales"}
+                </dd>
+              </Fragment>
+            ))}
           </div>
         ))}
       </dl>
@@ -125,6 +137,7 @@ export default function BillingPage() {
   return (
     <div className="flex max-w-2xl flex-col gap-6">
       <FeeCard />
+      {/* The naira fee card goes here, once `fees.ts` has naira levels. */}
       <FeesCard />
       <Card className="flex flex-wrap items-center justify-between gap-4">
         <SectionHeading

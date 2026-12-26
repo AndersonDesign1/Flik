@@ -15,7 +15,7 @@ import { onDemoSale } from "@/lib/demo-sale";
 import { DURATION, EASING } from "@/lib/design-system";
 import type { Moment } from "@/lib/sale-moment";
 import { momentFor } from "@/lib/sale-moment";
-import { formatMoney } from "@/lib/seller-stats";
+import { formatMoney, formatTotals, sumByCurrency } from "@/lib/seller-stats";
 import { cn } from "@/lib/utils";
 import styles from "./sale-moment.module.css";
 
@@ -73,7 +73,12 @@ function useRing() {
       onDemoSale((first) => {
         const latest = notifications?.find((item) => item.kind === "sale");
         if (latest) {
-          setRing({ count: 1, first, latest, totalMinor: latest.amountMinor });
+          setRing({
+            count: 1,
+            first,
+            latest,
+            totals: sumByCurrency([latest]),
+          });
         }
       }),
     [notifications]
@@ -169,14 +174,14 @@ function FirstSale({ close, hold, ring }: MomentProps) {
 }
 
 function NextSale({ close, hold, ring }: MomentProps) {
-  const { count, latest, totalMinor } = ring;
+  const { count, latest, totals } = ring;
   return (
     <div {...hold}>
       <Link className={styles.link} href={latest.href} onClick={close}>
         <Bell sizes="96px" />
         <span className="flex min-w-0 flex-col">
           <span className="font-display text-display-md tabular-nums">
-            {formatMoney(totalMinor, latest.currency)}
+            {formatTotals(totals)}
           </span>
           <span className="text-body-sm line-clamp-2 text-pretty">
             {count === 1
@@ -214,7 +219,7 @@ export function SaleMoment() {
     <>
       <p aria-live="polite" className="sr-only">
         {ring
-          ? `New sale: ${formatMoney(ring.totalMinor, ring.latest.currency)}, ${ring.latest.product}`
+          ? `New sale: ${formatTotals(ring.totals)}, ${ring.latest.product}`
           : ""}
       </p>
       <div
