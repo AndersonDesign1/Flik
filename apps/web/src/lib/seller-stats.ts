@@ -264,7 +264,8 @@ const MONEY_STYLES: Record<MoneyStyle, Intl.NumberFormatOptions> = {
     minimumFractionDigits: 0,
     notation: "compact",
   },
-  full: {},
+  // Said outright: francs and Ugandan shillings would round an average.
+  full: { maximumFractionDigits: 2, minimumFractionDigits: 2 },
   whole: { maximumFractionDigits: 0 },
 };
 

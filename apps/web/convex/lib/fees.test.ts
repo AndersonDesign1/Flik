@@ -139,6 +139,10 @@ test("localPriceProblem takes a price Bachs can charge", () => {
   }
   expect(localPriceProblem(0, 5000, "NGN")).toContain("free");
   expect(localPriceProblem(12, 1200.5, "KES")).toContain("whole number");
+  for (const pounds of [9.99, 8.29, 19.9, 512.35]) {
+    expect(localPriceProblem(12, pounds, "GBP")).toBeNull();
+  }
+  expect(localPriceProblem(12, 9.999, "GBP")).toContain("two decimal");
 });
 
 test("priceProblem takes free, or a price a card can pay", () => {

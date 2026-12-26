@@ -29,6 +29,14 @@ describe("moneyByCurrency", () => {
     ]);
   });
 
+  test("money already paid out doesn't put an empty balance first", () => {
+    const rows = moneyByCurrency({
+      balances: [balance("NGN", 0), balance("USD", 10_000)],
+      paidOut: [{ amountMinor: 28_000_000, currency: "NGN" }],
+    });
+    expect(rows.map((row) => row.currency)).toEqual(["USD", "NGN"]);
+  });
+
   test("a new store sees zero dollars", () => {
     expect(moneyByCurrency({ balances: [], paidOut: [] })).toEqual([
       { availableMinor: 0, currency: "USD", paidOutMinor: 0, pendingMinor: 0 },

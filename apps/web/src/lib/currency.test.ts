@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { currencyForCountry, priceBag, priceIn } from "./currency";
 import { formatPrice, formatPriceMinor } from "./money";
+import { formatMoney } from "./seller-stats";
 
 const both = { name: "Planner", price: 12, priceNgn: 15_000 };
 const dollarsOnly = { name: "Icons", price: 5 };
@@ -73,4 +74,9 @@ describe("formatPrice", () => {
     expect(formatPrice(12, "CAD")).toBe("CA$12.00");
     expect(formatPrice(1200, "KES")).toBe("KES\u00A01,200");
   });
+});
+
+test("an average keeps its cents, even in shillings that have none", () => {
+  expect(formatMoney(300_050, "UGX")).toBe("UGX\u00A03,000.50");
+  expect(formatMoney(300_000, "UGX")).toBe("UGX\u00A03,000");
 });

@@ -321,5 +321,10 @@ export function localPriceProblem(
   if (whole && !Number.isInteger(localPrice)) {
     return `The price in ${name} needs to be a whole number.`;
   }
+  // Compared loosely, since 9.99 * 100 isn't exactly 999.
+  const minor = localPrice * 100;
+  if (Math.abs(minor - Math.round(minor)) > 0.000_01) {
+    return `The price in ${name} can have two decimal places at most.`;
+  }
   return null;
 }

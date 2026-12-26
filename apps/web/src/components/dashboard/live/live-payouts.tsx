@@ -47,9 +47,17 @@ const STATUS_LABELS: Record<string, { label: string; variant: StatusVariant }> =
 
 type Connected = Extract<Summary, { connected: true }>;
 
+interface Row {
+  availableMinor: number;
+  currency: string;
+  paidOutMinor: number;
+  pendingMinor: number;
+}
+
 /**
- * Balance and payouts for each currency that has any money, the one with the
- * most first, by rough exchange rates.
+ * Balance and payouts for each currency that has any money. The one with the
+ * most still to pay out comes first, by rough exchange rates, and what's been
+ * paid out already only settles a tie.
  * With no money at all it's one row of zero dollars.
  */
 export function moneyByCurrency({
@@ -74,11 +82,14 @@ export function moneyByCurrency({
   const used = rows.filter(
     (row) => row.availableMinor || row.pendingMinor || row.paidOutMinor
   );
-  const inDollars = (row: (typeof rows)[number]) =>
-    (row.availableMinor + row.pendingMinor + row.paidOutMinor) /
-    (isCurrency(row.currency) ? rulesFor(row.currency).perDollar : 1);
+  const inDollars = (minor: number, currency: string) =>
+    minor / (isCurrency(currency) ? rulesFor(currency).perDollar : 1);
+  const held = ({ availableMinor, currency, pendingMinor }: Row) =>
+    inDollars(availableMinor + pendingMinor, currency);
+  const paid = ({ currency, paidOutMinor }: Row) =>
+    inDollars(paidOutMinor, currency);
   return used.length > 0
-    ? used.sort((a, b) => inDollars(b) - inDollars(a))
+    ? used.sort((x, y) => held(y) - held(x) || paid(y) - paid(x))
     : rows.slice(0, 1);
 }
 
