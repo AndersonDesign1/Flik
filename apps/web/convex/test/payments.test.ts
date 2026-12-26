@@ -34,18 +34,24 @@ async function addStore(
 
 async function addProduct(
   owner: TestUser,
-  options: { price?: number; status?: "draft" | "active" } = {}
+  options: {
+    name?: string;
+    price?: number;
+    priceNgn?: number;
+    status?: "draft" | "active";
+  } = {}
 ) {
   const now = Date.now();
   return await t.run(async (ctx) => {
     const storageId = await ctx.storage.store(new Blob(["the file"]));
     return await ctx.db.insert("products", {
       userId: owner._id,
-      name: "Notion Planner",
+      name: options.name ?? "Notion Planner",
       description: "A planner.",
       category: "Templates",
       tags: [],
       price: options.price ?? 12,
+      priceNgn: options.priceNgn,
       allowCustomPrice: false,
       status: options.status ?? "active",
       files: [{ storageId, fileName: "planner.pdf", fileSize: 8 }],
@@ -209,6 +215,129 @@ describe("createPendingOrder", () => {
     signInAs(buyer);
     await order([productId]);
     await expect(order([productId])).rejects.toThrow("already own");
+  });
+});
+
+describe("naira orders", () => {
+  const orderIn = (currency: "USD" | "NGN", productIds: Id<"products">[]) =>
+    t.mutation(internal.payments.createPendingOrder, { currency, productIds });
+
+  test("use the naira price, and the fee is 5% + ₦100", async () => {
+    const first = await addProduct(seller, { priceNgn: 10_000 });
+    const second = await addProduct(seller, { price: 3, priceNgn: 4500.5 });
+    const free = await addProduct(seller, { price: 0 });
+    signInAs(buyer);
+    const result = await orderIn("NGN", [first, second, free]);
+
+    expect(result).toMatchObject({
+      amountMinor: 1_450_050,
+      currency: "NGN",
+      platformFeeMinor: 82_503,
+    });
+    const saved = await getOrder(result.orderId);
+    expect(saved).toMatchObject({ currency: "NGN", feeRate: 0.05 });
+    expect(saved?.items.map((item) => item.price)).toEqual([10_000, 4500.5, 0]);
+  });
+
+  test("the ₦100 is waived under ₦2,500", async () => {
+    const productId = await addProduct(seller, { priceNgn: 2499 });
+    signInAs(buyer);
+    expect((await orderIn("NGN", [productId])).platformFeeMinor).toBe(12_495);
+  });
+
+  test("a product with no naira price is refused by name", async () => {
+    const priced = await addProduct(seller, { priceNgn: 5000 });
+    const dollarsOnly = await addProduct(seller, { name: "Icon Pack" });
+    signInAs(buyer);
+    await expect(orderIn("NGN", [priced, dollarsOnly])).rejects.toThrow(
+      "Icon Pack has no naira price"
+    );
+    expect((await orderIn("USD", [priced, dollarsOnly])).currency).toBe("USD");
+  });
+
+  test("the browser can't send a price or another currency", async () => {
+    const productId = await addProduct(seller, { priceNgn: 5000 });
+    signInAs(buyer);
+    const start = (extra: object) =>
+      t.action(api.payments.startCheckout, {
+        productIds: [productId],
+        ...extra,
+      });
+    await expect(start({ priceNgn: 1 })).rejects.toThrow();
+    await expect(start({ currency: "GHS" })).rejects.toThrow();
+    expect(
+      await t.run(async (ctx) => ctx.db.query("orders").collect())
+    ).toEqual([]);
+  });
+
+  test("a free order isn't a naira order", async () => {
+    const productId = await addProduct(seller, { price: 0 });
+    signInAs(buyer);
+    const result = await orderIn("NGN", [productId]);
+    expect(result).toMatchObject({ currency: "USD", isFree: true });
+  });
+
+  test("the fee level counts sales in the order's currency only", async () => {
+    const productId = await addProduct(seller, { price: 20, priceNgn: 10_000 });
+    const sold = (currency: string, amountMinor: number) =>
+      t.run(async (ctx) => {
+        const at = Date.now() - 1000;
+        await ctx.db.insert("orders", {
+          buyerId: "someone",
+          sellerId: seller._id,
+          storeId,
+          items: [],
+          currency,
+          amountMinor,
+          platformFeeMinor: 0,
+          feeRate: 0,
+          status: "paid",
+          createdAt: at,
+          updatedAt: at,
+          paidAt: at,
+        });
+      });
+    const rateIn = async (currency: "USD" | "NGN") => {
+      signInAs(await createUser(t));
+      const { orderId } = await orderIn(currency, [productId]);
+      return (await getOrder(orderId))?.feeRate;
+    };
+
+    // ₦1,000,000: the second naira level, and past the top one in cents.
+    await sold("NGN", 100_000_000);
+    expect(await rateIn("NGN")).toBe(0.04);
+    expect(await rateIn("USD")).toBe(0.1);
+
+    await sold("USD", 500_000);
+    expect(await rateIn("USD")).toBe(0.08);
+    expect(await rateIn("NGN")).toBe(0.04);
+
+    await sold("NGN", 400_000_000);
+    expect(await rateIn("NGN")).toBe(0.035);
+  });
+
+  test("only a naira payment of the same amount pays one", async () => {
+    const productId = await addProduct(seller, { priceNgn: 5000 });
+    signInAs(buyer);
+    const { orderId } = await orderIn("NGN", [productId]);
+    await t.mutation(internal.payments.attachCheckout, {
+      orderId,
+      checkoutId: "cs_test",
+      checkoutUrl: "https://checkout.test/cs_test",
+    });
+    const pay = (eventId: string, currency: string) =>
+      t.mutation(internal.payments.handleBachsEvent, {
+        eventId,
+        type: "checkout.completed",
+        data: completed(orderId, { amount: "5000.00", currency }),
+      });
+
+    expect(await pay("evt_usd", "USD")).toBe("mismatch");
+    expect((await getOrder(orderId))?.status).toBe("pending");
+    expect(await pay("evt_ngn", "NGN")).toBe("paid");
+    expect(await t.query(api.payments.listMyOrders, {})).toMatchObject([
+      { amount: 5000, currency: "NGN" },
+    ]);
   });
 });
 
@@ -420,16 +549,20 @@ describe("one open checkout per product", () => {
   const realFetch = globalThis.fetch;
   let sessions: Record<string, Record<string, unknown>>;
   let created: number;
+  /** What was sent to Bachs, newest last. */
+  let sent: Record<string, unknown>[];
 
   beforeEach(() => {
     process.env.BACHS_API_KEY = "sk_test_dummy";
     process.env.SITE_URL = "https://flik.test";
     created = 0;
+    sent = [];
     sessions = {};
     globalThis.fetch = ((input: string | URL | Request, init?: RequestInit) => {
       const url = String(input);
       if (init?.method === "POST" && url.endsWith("/v1/checkout-sessions")) {
         created += 1;
+        sent.push(JSON.parse(String(init.body)));
         const id = `cs_new_${created}`;
         return Promise.resolve(
           Response.json({
@@ -453,6 +586,59 @@ describe("one open checkout per product", () => {
   function startCheckout(productIds: Id<"products">[]) {
     return t.action(api.payments.startCheckout, { productIds });
   }
+
+  test("each currency can only be paid its own way", async () => {
+    const productId = await addProduct(seller, { priceNgn: 15_000 });
+    signInAs(buyer);
+    await t.action(api.payments.startCheckout, {
+      currency: "NGN",
+      productIds: [productId],
+    });
+    expect(sent[0]).toMatchObject({
+      payment_method_types: ["NGN_CARD", "NGN_BANK_TRANSFER", "NGN_OPAY"],
+      platform_fee: "850.00",
+      pricing: { amount: "15000.00", currency: "NGN" },
+    });
+    expect(sent[0]).not.toHaveProperty("payment_method_options");
+
+    signInAs(await createUser(t));
+    await startCheckout([productId]);
+    expect(sent[1]).toMatchObject({
+      payment_method_options: { USD_CARD: { currencies: ["USD"] } },
+      pricing: { amount: "12.00", currency: "USD" },
+    });
+    expect(sent[1]).not.toHaveProperty("payment_method_types");
+  });
+
+  test("an open checkout in the other currency isn't given back", async () => {
+    const productId = await addProduct(seller, { priceNgn: 15_000 });
+    signInAs(buyer);
+    const first = await startCheckout([productId]);
+    sessions.cs_new_1 = {
+      checkout_id: "cs_new_1",
+      status: "open",
+      checkout_url: "https://checkout.test/cs_new_1",
+    };
+    const inNaira = () =>
+      t.action(api.payments.startCheckout, {
+        currency: "NGN",
+        productIds: [productId],
+      });
+
+    const error = await inNaira().catch((e) => e);
+    expect(error.data).toMatchObject({
+      code: "CHECKOUT_OPEN",
+      checkoutUrl: "https://checkout.test/cs_new_1",
+    });
+    expect(error.data.message).toContain("in dollars");
+    expect(created).toBe(1);
+
+    // Once Bachs closes it, naira works.
+    sessions.cs_new_1.status = "expired";
+    const second = await inNaira();
+    expect((await getOrder(first.orderId))?.status).toBe("cancelled");
+    expect((await getOrder(second.orderId))?.currency).toBe("NGN");
+  });
 
   test("a second tab gets the same open checkout back", async () => {
     const productId = await addProduct(seller);
@@ -566,6 +752,67 @@ describe("createPendingOrder race guard", () => {
     await order([productId]);
 
     await expect(order([productId])).rejects.toThrow("already opening");
+  });
+});
+
+describe("startPayoutSetup", () => {
+  const realFetch = globalThis.fetch;
+  let calls: Array<{ body: unknown; path: string }>;
+  let nairaFails: boolean;
+
+  beforeEach(() => {
+    process.env.BACHS_API_KEY = "sk_test_dummy";
+    process.env.SITE_URL = "https://flik.test";
+    calls = [];
+    nairaFails = false;
+    globalThis.fetch = ((input: string | URL | Request, init?: RequestInit) => {
+      const path = new URL(String(input)).pathname;
+      calls.push({ body: JSON.parse(String(init?.body)), path });
+      if (path.endsWith("/account-links")) {
+        return Promise.resolve(Response.json({ url: "https://bank.test" }));
+      }
+      return Promise.resolve(
+        nairaFails && path !== "/v1/accounts"
+          ? Response.json({ message: "busy" }, { status: 409 })
+          : Response.json({ id: "acct_new" })
+      );
+    }) as typeof fetch;
+  });
+
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+  });
+
+  const holdsNaira = { balance_currencies: { NGN: true } };
+
+  test("a new account is told to hold naira", async () => {
+    const other = await createUser(t, { userType: "seller" });
+    await addStore(other, { connected: false });
+    signInAs(other);
+    await t.action(api.payments.startPayoutSetup, {});
+    expect(calls.map(({ path }) => path)).toEqual([
+      "/v1/accounts",
+      "/v1/accounts/acct_new",
+      "/v1/accounts/acct_new/account-links",
+    ]);
+    expect(calls[1]?.body).toEqual(holdsNaira);
+  });
+
+  test("so is one from before naira prices", async () => {
+    signInAs(seller);
+    await t.action(api.payments.startPayoutSetup, {});
+    expect(calls[0]).toEqual({
+      body: holdsNaira,
+      path: "/v1/accounts/acct_test",
+    });
+  });
+
+  test("the bank page still opens when that fails", async () => {
+    nairaFails = true;
+    signInAs(seller);
+    expect(await t.action(api.payments.startPayoutSetup, {})).toEqual({
+      url: "https://bank.test",
+    });
   });
 });
 

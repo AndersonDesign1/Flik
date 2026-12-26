@@ -18,6 +18,13 @@ export const HELP_ARTICLES: HelpArticle[] = [
       "Press New product, add a name, a price and the files buyers get. Publish it to show it on your store, or save a draft to finish later.",
   },
   {
+    id: "naira-price",
+    topic: "Products",
+    question: "Can customers pay in naira?",
+    answer:
+      "Yes, once you add a price in naira to the product. Customers in Nigeria then see that price and pay by Nigerian card, bank transfer or OPay. Without one, the product sells in dollars only.",
+  },
+  {
     id: "edit-product",
     topic: "Products",
     question: "How do I change or remove a product?",
@@ -50,7 +57,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     topic: "Getting paid",
     question: "What does Flik charge?",
     answer:
-      "There’s no monthly fee. Flik keeps 10% + $0.50 of each sale. That drops to 9% once you’ve sold $1,000 in 30 days, and 8% at $5,000. Billing shows what you’ve paid.",
+      "There’s no monthly fee. Flik keeps 10% + $0.50 of each sale. That drops to 9% once you’ve sold $1,000 in 30 days, and 8% at $5,000. On naira sales it’s 5% + ₦100, or just 5% under ₦2,500, then 4% from ₦1,000,000 in 30 days and 3.5% at ₦5,000,000. Billing shows what you’ve paid.",
   },
   {
     id: "buyer-files",

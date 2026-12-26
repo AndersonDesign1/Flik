@@ -11,7 +11,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { IconTile } from "@/components/ui/icon-tile";
 import { fetchAuthQuery } from "@/lib/auth-server";
-import { formatMoney } from "@/lib/seller-stats";
+import { formatPriceMinor } from "@/lib/money";
 import { api } from "../../../convex/_generated/api";
 
 const RECENT_COUNT = 3;
@@ -29,9 +29,9 @@ export default async function BuyingOverviewPage() {
   const firstName = profile?.firstName || user?.name?.split(" ")[0] || "there";
   let spent = "—";
   if (summary.count === 0) {
-    spent = formatMoney(0);
+    spent = formatPriceMinor(0);
   } else if (summary.currency && summary.spentMinor !== undefined) {
-    spent = formatMoney(summary.spentMinor, summary.currency.toUpperCase());
+    spent = formatPriceMinor(summary.spentMinor, summary.currency);
   }
   const fileCount = library.reduce((sum, item) => sum + item.files.length, 0);
   const sells = !!(access?.canAccessSeller && access.hasStore);

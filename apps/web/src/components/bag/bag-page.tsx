@@ -74,13 +74,6 @@ export function BagTitle({ children }: { children: ReactNode }) {
   );
 }
 
-const money = new Intl.NumberFormat("en-US", {
-  currency: "USD",
-  style: "currency",
-});
-
-export const dollars = (amount: number) => money.format(amount);
-
 /** One product in the bag, with room for something to do on its right. */
 export function BagLine({
   action,

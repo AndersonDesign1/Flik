@@ -184,6 +184,7 @@ export function productArgs(
     category: string;
     tags: string[];
     price: number;
+    priceNgn: number;
     compareAtPrice: number;
     allowCustomPrice: boolean;
     status: "draft" | "active";

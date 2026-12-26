@@ -27,6 +27,8 @@ export interface CartItem {
   image?: string;
   name: string;
   price: number;
+  /** Missing on carts saved before naira prices, which then stay in dollars. */
+  priceNgn?: number;
   seller: string;
 }
 
@@ -39,7 +41,6 @@ interface CartContextType {
   items: CartItem[];
   removeItem: (id: string) => void;
   totalItems: number;
-  totalPrice: number;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -82,10 +83,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
 
   const totalItems = useMemo(() => items.length, [items]);
-  const totalPrice = useMemo(
-    () => items.reduce((sum, item) => sum + item.price, 0),
-    [items]
-  );
 
   const value = useMemo(
     () => ({
@@ -96,18 +93,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       isInCart,
       isLoaded: loaded,
       totalItems,
-      totalPrice,
     }),
-    [
-      items,
-      addItem,
-      removeItem,
-      clearCart,
-      isInCart,
-      loaded,
-      totalItems,
-      totalPrice,
-    ]
+    [items, addItem, removeItem, clearCart, isInCart, loaded, totalItems]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

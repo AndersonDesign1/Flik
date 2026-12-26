@@ -18,6 +18,7 @@ interface ProductBuyActionsProps {
     image?: string | null;
     name: string;
     price: number;
+    priceNgn?: number;
     seller: string;
   };
 }
@@ -70,6 +71,7 @@ export function ProductBuyActions({ product }: ProductBuyActionsProps) {
           id: product.id,
           name: product.name,
           price: product.price,
+          priceNgn: product.priceNgn,
           seller: product.seller,
           image: product.image ?? undefined,
         })

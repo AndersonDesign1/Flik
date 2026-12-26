@@ -122,3 +122,27 @@ describe("movedPath", () => {
     }
   );
 });
+
+describe("the starting currency", () => {
+  const visit = (country: string, cookie?: string) => {
+    const headers = new Headers({ "cf-ipcountry": country });
+    if (cookie) {
+      headers.set("cookie", `flik_currency=${cookie}`);
+    }
+    return proxy(
+      new NextRequest(`${BASE}/products/planner`, { headers })
+    ).cookies.get("flik_currency")?.value;
+  };
+
+  test("is naira for a visitor from Nigeria", () => {
+    expect(visit("NG")).toBe("NGN");
+  });
+
+  test("stays dollars anywhere else, with no cookie", () => {
+    expect(visit("GB")).toBeUndefined();
+  });
+
+  test("never replaces the currency someone picked", () => {
+    expect(visit("NG", "USD")).toBeUndefined();
+  });
+});

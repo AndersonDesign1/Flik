@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 import { StorePageClient } from "@/components/storefront/store-page-client";
 import { StoreThemeProvider } from "@/components/storefront/store-theme-provider";
+import { CurrencyProvider } from "@/contexts/currency-context";
 import { fetchPublicQuery } from "@/lib/auth-server";
+import { readCurrency } from "@/lib/currency-server";
 import { storeSearchParamsCache } from "@/lib/store-search-params";
 import { api } from "../../../../../convex/_generated/api";
 
@@ -35,20 +37,22 @@ export default async function StorePage({
 
   // Every store uses Flik's default theme until creators can save their own.
   return (
-    <StoreThemeProvider scope={slug}>
-      <StorePageClient
-        availableCategories={store.availableCategories}
-        availableTags={store.availableTags}
-        description={store.description}
-        ownerName={store.ownerName}
-        page={store.page}
-        pageCount={store.pageCount}
-        productCount={store.productCount}
-        products={store.products}
-        storeName={store.name}
-        total={store.total}
-        totalSales={store.totalSales}
-      />
-    </StoreThemeProvider>
+    <CurrencyProvider value={await readCurrency()}>
+      <StoreThemeProvider scope={slug}>
+        <StorePageClient
+          availableCategories={store.availableCategories}
+          availableTags={store.availableTags}
+          description={store.description}
+          ownerName={store.ownerName}
+          page={store.page}
+          pageCount={store.pageCount}
+          productCount={store.productCount}
+          products={store.products}
+          storeName={store.name}
+          total={store.total}
+          totalSales={store.totalSales}
+        />
+      </StoreThemeProvider>
+    </CurrencyProvider>
   );
 }

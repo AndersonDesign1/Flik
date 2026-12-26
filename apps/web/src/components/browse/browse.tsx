@@ -7,6 +7,7 @@ import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useMemo, useRef, useState } from "react";
 import scene from "@/components/landing/scene.module.css";
 import { Stops } from "@/components/landing/stops";
+import { CurrencySwitch } from "@/components/storefront/price";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -182,6 +183,10 @@ export function Browse() {
             category={category}
             onClear={() => search({ category: null, q: null })}
             query={query}
+          />
+          <CurrencySwitch
+            className="self-start"
+            products={catalog?.products ?? []}
           />
         </div>
         {catalog === undefined ? <ShelvesSkeleton /> : null}

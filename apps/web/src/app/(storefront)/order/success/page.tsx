@@ -7,17 +7,12 @@ import { Suspense, useEffect, useRef } from "react";
 import { BagPage, BagTitle, BagTotal } from "@/components/bag/bag-page";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/cart-context";
+import { formatPrice } from "@/lib/money";
 import { api } from "../../../../../convex/_generated/api";
 import type { Id } from "../../../../../convex/_generated/dataModel";
 
 const SYNC_INTERVAL_MS = 3000;
 const MAX_SYNC_ATTEMPTS = 10;
-
-function formatPrice(amount: number, currency: string) {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(
-    amount
-  );
-}
 
 /** What each state of the order says, and the colour of the floor. */
 const STATES = {

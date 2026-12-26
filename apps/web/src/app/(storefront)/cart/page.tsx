@@ -7,14 +7,15 @@ import {
   BagPage,
   BagTitle,
   BagTotal,
-  dollars,
   EmptyBag,
 } from "@/components/bag/bag-page";
+import { BagCurrency, useBagPrice } from "@/components/bag/bag-price";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/cart-context";
 
 export default function CartPage() {
-  const { clearCart, isLoaded, items, removeItem, totalPrice } = useCart();
+  const { clearCart, isLoaded, items, removeItem } = useCart();
+  const bag = useBagPrice(items);
 
   // The cart is saved in the browser, so there's nothing to show before it.
   if (!isLoaded) {
@@ -53,13 +54,14 @@ export default function CartPage() {
             }
             item={item}
             key={item.id}
-            price={dollars(item.price)}
+            price={bag.priceOf(item)}
             seller={item.seller}
           />
         ))}
       </ul>
       <div className="flex flex-col gap-4">
-        <BagTotal>{dollars(totalPrice)}</BagTotal>
+        <BagTotal>{bag.total}</BagTotal>
+        <BagCurrency inDollarsFor={bag.inDollarsFor} items={items} />
         <Button asChild size="lg">
           <Link href="/checkout">Check out</Link>
         </Button>

@@ -1,7 +1,13 @@
 import { getSessionCookie } from "better-auth/cookies";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import {
+  COUNTRY_HEADER,
+  CURRENCY_COOKIE,
+  currencyForCountry,
+} from "@/lib/currency";
 import { WORKSPACE_COOKIE, workspaceForPath } from "@/lib/workspaces";
+import { isCurrency } from "../convex/lib/fees";
 
 /** Old admin pages that have a staff page of their own. */
 const ADMIN_PAGES: Record<string, string> = {
@@ -64,6 +70,26 @@ function isPrefetch(request: NextRequest) {
   );
 }
 
+/**
+ * Visitors from Nigeria start in naira. A cookie carries that to the browser,
+ * so the pages with prices can stay static. It lasts until the browser closes,
+ * and a currency someone picked is never touched.
+ */
+function withCurrency(request: NextRequest) {
+  const response = NextResponse.next();
+  const currency = currencyForCountry(request.headers.get(COUNTRY_HEADER));
+  if (
+    currency !== "USD" &&
+    !isCurrency(request.cookies.get(CURRENCY_COOKIE)?.value)
+  ) {
+    response.cookies.set(CURRENCY_COOKIE, currency, {
+      path: "/",
+      sameSite: "lax",
+    });
+  }
+  return response;
+}
+
 const PROTECTED = [
   "/buy",
   "/sell",
@@ -74,8 +100,8 @@ const PROTECTED = [
 ];
 
 /**
- * Next.js 16 proxy: moves old URLs, sends signed-out visitors to login and
- * remembers the last workspace. This only checks that a session cookie
+ * Next.js 16 proxy: moves old URLs, sends signed-out visitors to login,
+ * remembers the last workspace and starts visitors from Nigeria in naira. This only checks that a session cookie
  * exists; layouts check the session and role against the database.
  */
 export function proxy(request: NextRequest) {
@@ -89,7 +115,7 @@ export function proxy(request: NextRequest) {
   }
 
   if (!PROTECTED.some((route) => under(pathname, route))) {
-    return NextResponse.next();
+    return withCurrency(request);
   }
 
   if (!getSessionCookie(request)) {
@@ -127,5 +153,12 @@ export const config = {
     "/settings/:path*",
     "/workspace",
     "/onboarding",
+    // Pages with prices.
+    "/search",
+    "/categories/:path*",
+    "/products/:path*",
+    "/store/:path*",
+    "/cart",
+    "/checkout",
   ],
 };
