@@ -52,6 +52,8 @@ export default defineSchema({
     bachsAccountId: v.optional(v.string()),
     /** Set once Bachs confirms the seller saved a bank (payout destination). */
     bachsPayoutsReady: v.optional(v.boolean()),
+    /** Set once Bachs keeps the seller's naira as naira. */
+    bachsHoldsNaira: v.optional(v.boolean()),
   })
     .index("by_owner_id", ["ownerId"])
     .index("by_bachs_account_id", ["bachsAccountId"])

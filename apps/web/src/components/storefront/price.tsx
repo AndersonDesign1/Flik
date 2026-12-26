@@ -40,9 +40,11 @@ export function Price({
 /** Naira or dollars, wherever at least one product has both prices. */
 export function CurrencySwitch({
   className,
+  disabled,
   products,
 }: {
   className?: string;
+  disabled?: boolean;
   products: Priced[];
 }) {
   const [currency, setCurrency] = useCurrency();
@@ -52,6 +54,7 @@ export function CurrencySwitch({
   return (
     <SegmentedControl
       className={className}
+      disabled={disabled}
       label="Currency"
       onChange={setCurrency}
       options={[

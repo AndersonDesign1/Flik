@@ -162,6 +162,7 @@ describe("sales in two currencies", () => {
     expect(pickCurrency(["NGN", "USD"], null, "USD")).toBe("USD");
     // A currency the store never sold in, such as from an old link.
     expect(pickCurrency(["USD"], "NGN")).toBe("USD");
+    expect(pickCurrency(["USD"], null, "NGN")).toBe("USD");
     expect(pickCurrency([], null)).toBe("USD");
   });
 

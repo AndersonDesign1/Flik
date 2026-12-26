@@ -185,9 +185,11 @@ interface PendingOrder {
   buyerName: string;
   currency: Currency;
   destination: string | null;
+  holdsNaira: boolean;
   isFree: boolean;
   orderId: Id<"orders">;
   platformFeeMinor: number;
+  storeId: Id<"stores">;
   storeName: string;
 }
 
@@ -428,6 +430,8 @@ export const createPendingOrder = internalMutation({
       platformFeeMinor: order.platformFeeMinor,
       currency,
       destination: store.bachsAccountId ?? null,
+      holdsNaira: store.bachsHoldsNaira === true,
+      storeId: store._id,
       buyerEmail: buyer.email,
       buyerName: buyer.name,
       storeName: store.name,
@@ -640,6 +644,9 @@ export const startCheckout = action({
 
     const siteUrl = getSiteUrl();
     try {
+      if (order.currency === "NGN" && !order.holdsNaira) {
+        await holdNaira(ctx, order.storeId, order.destination);
+      }
       const session = await bachsRequest<BachsCheckoutSession>(
         ctx,
         "/v1/checkout-sessions",
@@ -1155,21 +1162,31 @@ export const saveBachsAccount = internalMutation({
   },
 });
 
+export const saveHoldsNaira = internalMutation({
+  args: { storeId: v.id("stores") },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.storeId, {
+      bachsHoldsNaira: true,
+      updatedAt: Date.now(),
+    });
+  },
+});
+
 /**
  * Lets a seller's account keep naira. A new account holds dollars only, and
- * Bachs would turn naira sales into dollars. It's set on the way to the bank
- * page every time, so accounts from before naira prices get it too, and one
- * that fails here gets it on the next visit.
+ * Bachs would turn naira sales into dollars. It's asked for on the way to the
+ * bank page, and by a store's first naira checkout if that hasn't worked yet.
  */
-async function holdNaira(ctx: ActionCtx, accountId: string) {
-  try {
-    await bachsRequest(ctx, `/v1/accounts/${encodeURIComponent(accountId)}`, {
-      method: "POST",
-      body: { balance_currencies: { NGN: true } },
-    });
-  } catch (error) {
-    console.error("Bachs didn't turn on a naira balance", { accountId, error });
-  }
+async function holdNaira(
+  ctx: ActionCtx,
+  storeId: Id<"stores">,
+  accountId: string
+) {
+  await bachsRequest(ctx, `/v1/accounts/${encodeURIComponent(accountId)}`, {
+    method: "POST",
+    body: { balance_currencies: { NGN: true } },
+  });
+  await ctx.runMutation(internal.payments.saveHoldsNaira, { storeId });
 }
 
 /**
@@ -1216,7 +1233,15 @@ export const startPayoutSetup = action({
         bachsAccountId: accountId,
       });
     }
-    await holdNaira(ctx, accountId);
+    try {
+      await holdNaira(ctx, store.storeId, accountId);
+    } catch (error) {
+      // The seller can still add a bank. Their first naira checkout asks again.
+      console.error("Bachs didn't turn on a naira balance", {
+        accountId,
+        error,
+      });
+    }
 
     const siteUrl = getSiteUrl();
     const link = await bachsRequest<{ url: string }>(

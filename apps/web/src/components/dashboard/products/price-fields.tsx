@@ -1,26 +1,31 @@
+"use client";
+
 import { CurrencyNgnIcon as CurrencyNgn } from "@phosphor-icons/react/ssr";
+import { useQuery } from "convex/react";
 import {
   Field,
   MoneyInput,
 } from "@/components/dashboard/products/product-form-parts";
 import { formatPriceMinor } from "@/lib/money";
 import { readAmount } from "@/lib/product-price";
+import { api } from "../../../../convex/_generated/api";
 import type { Currency } from "../../../../convex/lib/fees";
 import {
   FEES,
+  feeLevelFor,
   feeOnSale,
   priceNgnProblem,
   priceProblem,
 } from "../../../../convex/lib/fees";
 
 /** "You keep $25.60 of each sale after Flik’s 10% + $0.50 fee." */
-function keepLine(amount: number, currency: Currency) {
+function keepLine(amount: number, currency: Currency, soldMinor = 0) {
   const minor = Math.round(amount * 100);
   if (minor <= 1) {
     return null;
   }
-  const { fixedFromMinor, fixedMinor, levels } = FEES[currency];
-  const [{ percent }] = levels;
+  const { fixedFromMinor, fixedMinor } = FEES[currency];
+  const { percent } = feeLevelFor(soldMinor, currency);
   const fee =
     minor >= fixedFromMinor
       ? `${percent}% + ${formatPriceMinor(fixedMinor, currency)}`
@@ -45,6 +50,8 @@ export function PriceFields({
   price: string;
   priceNgn: string;
 }) {
+  // The fee this seller is on now, the way checkout works it out.
+  const sold = useQuery(api.payments.mySalesForFee);
   const dollars = readAmount(price);
   const isFree = dollars === 0;
   const naira = readAmount(priceNgn);
@@ -56,7 +63,8 @@ export function PriceFields({
           hint={
             (dollars === null
               ? null
-              : (priceProblem(dollars) ?? keepLine(dollars, "USD"))) ??
+              : (priceProblem(dollars) ??
+                keepLine(dollars, "USD", sold?.USD))) ??
             "Enter 0 to give it away for free."
           }
           htmlFor="price"
@@ -79,7 +87,7 @@ export function PriceFields({
                   (naira === null
                     ? null
                     : (priceNgnProblem(dollars ?? 1, naira) ??
-                      keepLine(naira, "NGN"))) ??
+                      keepLine(naira, "NGN", sold?.NGN))) ??
                   "Optional. Lets customers pay by Nigerian card, bank transfer or OPay."
                 } OPay payments can’t be refunded.`
           }

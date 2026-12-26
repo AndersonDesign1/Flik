@@ -577,7 +577,8 @@ export const updateProduct = mutation({
     category: v.string(),
     tags: v.array(v.string()),
     price: v.number(),
-    priceNgn: v.optional(v.number()),
+    /** null takes it off. Left out, it stays: an older tab doesn't send it. */
+    priceNgn: v.optional(v.union(v.number(), v.null())),
     compareAtPrice: v.optional(v.number()),
     allowCustomPrice: v.boolean(),
     status: v.union(v.literal("draft"), v.literal("active")),
@@ -615,7 +616,8 @@ export const updateProduct = mutation({
     }
 
     const problem =
-      priceProblem(args.price) ?? priceNgnProblem(args.price, args.priceNgn);
+      priceProblem(args.price) ??
+      priceNgnProblem(args.price, args.priceNgn ?? undefined);
     if (problem) {
       throw new Error(problem);
     }
@@ -677,6 +679,10 @@ export const updateProduct = mutation({
       (storageId) => !nextStorageIds.has(storageId)
     );
 
+    const wantedNgn =
+      args.priceNgn === undefined ? currentProduct.priceNgn : args.priceNgn;
+    const priceNgn = args.price > 0 ? (wantedNgn ?? undefined) : undefined;
+
     await ctx.db.patch(args.productId, {
       slug: resolvedSlug,
       name,
@@ -684,7 +690,7 @@ export const updateProduct = mutation({
       category: normalizeCategoryValue(args.category),
       tags: args.tags,
       price: args.price,
-      priceNgn: args.priceNgn,
+      priceNgn,
       compareAtPrice: args.compareAtPrice,
       allowCustomPrice: args.allowCustomPrice,
       status: args.status,

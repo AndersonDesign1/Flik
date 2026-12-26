@@ -24,9 +24,11 @@ export function useBagPrice(items: CartItem[]) {
 
 /** Switches the bag's currency, or says why it can't be in naira. */
 export function BagCurrency({
+  disabled,
   inDollarsFor,
   items,
 }: {
+  disabled?: boolean;
   inDollarsFor?: string;
   items: CartItem[];
 }) {
@@ -39,6 +41,10 @@ export function BagCurrency({
   }
   // Naira is only a choice when the whole bag can be paid in it.
   return items.every(sellsInNaira) ? (
-    <CurrencySwitch className="self-start" products={items} />
+    <CurrencySwitch
+      className="self-start"
+      disabled={disabled}
+      products={items}
+    />
   ) : null;
 }

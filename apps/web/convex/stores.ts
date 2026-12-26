@@ -48,6 +48,7 @@ export const getMyStore = query({
       updatedAt: v.number(),
       bachsAccountId: v.optional(v.string()),
       bachsPayoutsReady: v.optional(v.boolean()),
+      bachsHoldsNaira: v.optional(v.boolean()),
     }),
     v.null()
   ),

@@ -122,13 +122,20 @@ describe("createProduct rules", () => {
       productId,
       ...productArgs({ price: 12 }),
     });
-    const saved = await t.run(async (ctx) => ctx.db.get(productId));
-    expect(saved?.priceNgn).toBeUndefined();
+    const saved = () => t.run(async (ctx) => ctx.db.get(productId));
+    // A tab from before naira prices doesn't send one, and can't erase it.
+    expect((await saved())?.priceNgn).toBe(15_000);
+    await t.mutation(api.products.updateProduct, {
+      productId,
+      ...productArgs({ price: 12 }),
+      priceNgn: null,
+    });
+    expect((await saved())?.priceNgn).toBeUndefined();
   });
 
   test("a naira price has to be sensible, and never on a free product", async () => {
     signInAs(seller);
-    for (const priceNgn of [-100, 0, 99, 10_000_001]) {
+    for (const priceNgn of [-100, 0, 99, 7_000_001]) {
       // biome-ignore lint/performance/noAwaitInLoops: one mutation at a time
       await expect(
         t.mutation(api.products.createProduct, productArgs({ priceNgn }))

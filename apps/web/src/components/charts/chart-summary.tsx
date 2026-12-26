@@ -67,17 +67,18 @@ export function ChartSummary({
 }: ChartSummaryProps) {
   const text = summaryText(values, labels, kind, currency);
   const [announcement, setAnnouncement] = useState("");
-  const lastKey = useRef(dataKey);
+  const shown = `${currency} ${dataKey}`;
+  const lastShown = useRef(shown);
 
   useEffect(() => {
-    if (lastKey.current === dataKey) {
+    if (lastShown.current === shown) {
       return;
     }
-    lastKey.current = dataKey;
+    lastShown.current = shown;
     const range =
       labels.length > 1 ? `Now showing ${labels[0]} to ${labels.at(-1)}. ` : "";
     setAnnouncement(`${range}${text}`);
-  }, [dataKey, labels, text]);
+  }, [labels, shown, text]);
 
   return (
     <>

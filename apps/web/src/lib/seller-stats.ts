@@ -38,13 +38,17 @@ export function salesIn(sales: Sale[], currency: string) {
   return sales.filter((sale) => sale.currency === currency);
 }
 
-/** The chosen currency while the store has sales in it, else `start`. */
+/** The chosen currency, else `start`, while the store has sales in it. */
 export function pickCurrency(
   currencies: string[],
   chosen: string | null,
-  start = currencies[0] ?? "USD"
+  start?: string
 ) {
-  return chosen !== null && currencies.includes(chosen) ? chosen : start;
+  return (
+    [chosen, start].find((wanted) => currencies.includes(wanted ?? "")) ??
+    currencies[0] ??
+    "USD"
+  );
 }
 
 export interface Money {

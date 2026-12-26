@@ -17,12 +17,14 @@ export interface SegmentedOption<T extends string> {
  */
 export function SegmentedControl<T extends string>({
   className,
+  disabled,
   label,
   onChange,
   options,
   value,
 }: {
   className?: string;
+  disabled?: boolean;
   label: string;
   onChange: (value: T) => void;
   options: SegmentedOption<T>[];
@@ -37,6 +39,7 @@ export function SegmentedControl<T extends string>({
         "bg-muted m-0 inline-flex min-w-0 items-center gap-0.5 rounded-lg border-0 p-0.5",
         className
       )}
+      disabled={disabled}
     >
       <legend className="sr-only">{label}</legend>
       {options.map((option) => {
@@ -45,7 +48,7 @@ export function SegmentedControl<T extends string>({
           <button
             aria-pressed={on}
             className={cn(
-              "focus-visible:ring-ring relative h-11 min-w-11 rounded-md px-3 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none sm:h-7",
+              "focus-visible:ring-ring relative h-11 min-w-11 rounded-md px-3 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50 sm:h-7",
               on
                 ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground"

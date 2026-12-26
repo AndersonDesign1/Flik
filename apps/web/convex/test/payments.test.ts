@@ -592,12 +592,16 @@ describe("one open checkout per product", () => {
   let created: number;
   /** What was sent to Bachs, newest last. */
   let sent: Record<string, unknown>[];
+  let nairaAsked: number;
+  let nairaFails: boolean;
 
   beforeEach(() => {
     process.env.BACHS_API_KEY = "sk_test_dummy";
     process.env.SITE_URL = "https://flik.test";
     created = 0;
     sent = [];
+    nairaAsked = 0;
+    nairaFails = false;
     sessions = {};
     globalThis.fetch = ((input: string | URL | Request, init?: RequestInit) => {
       const url = String(input);
@@ -611,6 +615,12 @@ describe("one open checkout per product", () => {
             status: "open",
             checkout_url: `https://checkout.test/${id}`,
           })
+        );
+      }
+      if (url.endsWith("/v1/accounts/acct_test")) {
+        nairaAsked += 1;
+        return Promise.resolve(
+          Response.json({}, { status: nairaFails ? 503 : 200 })
         );
       }
       const id = decodeURIComponent(url.split("/").pop() ?? "");
@@ -649,6 +659,27 @@ describe("one open checkout per product", () => {
       pricing: { amount: "12.00", currency: "USD" },
     });
     expect(sent[1]).not.toHaveProperty("payment_method_types");
+  });
+
+  test("naira is only taken once the store can keep it", async () => {
+    const productId = await addProduct(seller, { priceNgn: 15_000 });
+    const inNaira = () =>
+      t.action(api.payments.startCheckout, {
+        currency: "NGN",
+        productIds: [productId],
+      });
+    nairaFails = true;
+    signInAs(buyer);
+    await expect(inNaira()).rejects.toThrow("Try again in a moment");
+    expect(created).toBe(0);
+
+    nairaFails = false;
+    await inNaira();
+    signInAs(await createUser(t));
+    await inNaira();
+    // Asked again after failing, then never again.
+    expect(nairaAsked).toBe(2);
+    expect(created).toBe(2);
   });
 
   test("an open checkout in the other currency isn't given back", async () => {

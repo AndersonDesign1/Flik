@@ -422,7 +422,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
         category: normalizeCategoryValue(category),
         tags: parseTags(),
         price: parsedPrice,
-        priceNgn: prices.priceNgn,
+        priceNgn: prices.priceNgn ?? null,
         compareAtPrice: parsedComparePrice,
         allowCustomPrice,
         status,

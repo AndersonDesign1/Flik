@@ -134,7 +134,11 @@ export default function CheckoutPage() {
           ))}
         </ul>
         <BagTotal>{bag.total}</BagTotal>
-        <BagCurrency inDollarsFor={bag.inDollarsFor} items={items} />
+        <BagCurrency
+          disabled={isStarting}
+          inDollarsFor={bag.inDollarsFor}
+          items={items}
+        />
       </div>
 
       <div className="flex flex-col gap-3">
