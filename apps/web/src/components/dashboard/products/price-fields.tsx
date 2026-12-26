@@ -120,7 +120,7 @@ function LocalPriceField({
             id={id}
             onChange={onChange}
             placeholder={
-              dollars ? `About ${roughly(dollars, currency)}` : undefined
+              dollars ? `About ${roughly(dollars, currency)}…` : undefined
             }
             value={value}
           />

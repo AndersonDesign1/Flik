@@ -74,6 +74,9 @@ function FeeCard() {
                 {fixedFromMinor > 0
                   ? ` Sales under ${formatMoney(fixedFromMinor, currency)} don’t pay the ${formatMoney(fixedMinor, currency)}.`
                   : null}
+                {currency === "USD"
+                  ? " In pounds, euros and other card currencies, the fixed part is 0.50 of that currency."
+                  : null}
               </dd>
             </div>
           );
