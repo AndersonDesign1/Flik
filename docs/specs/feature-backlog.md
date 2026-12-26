@@ -10,10 +10,10 @@ Status as of December 2026. Flik is a showcase project: accounts, roles, stores 
 
 ### 1. Real checkout and payments [on site, test mode]
 
-- **Done:** Bachs Connect destination charges (`convex/payments.ts`). The buyer pays Flik on Bachs' hosted checkout; Flik keeps its fee (`platform_fee`, 7% on Starter) and Bachs moves the seller's share to their connected account at settlement. Sellers connect from **Dashboard → Payouts**, which opens Bachs' hosted bank page. `checkout.completed` webhooks (`/bachs/webhook` in `convex/http.ts`) are signature-checked and de-duplicated, and mark the order paid. Free products skip Bachs.
+- **Done:** Bachs Connect destination charges (`convex/payments.ts`). The buyer pays Flik on Bachs' hosted checkout; Flik keeps its fee (`platform_fee`, 10% + $0.50, less as a store sells more; see 3) and Bachs moves the seller's share to their connected account at settlement. Sellers connect from **Dashboard → Payouts**, which opens Bachs' hosted bank page. `checkout.completed` webhooks (`/bachs/webhook` in `convex/http.ts`) are signature-checked and de-duplicated, and mark the order paid. Free products skip Bachs.
 - **Next:**
   - one store per checkout for now: a mixed cart needs a platform charge plus `POST /v1/transfers` per seller (see Bachs' "Money fields" doc);
-  - prices are USD only; add a currency per product (NGN, GHS, KES…) so local buyers aren't charged foreign-card fees;
+  - prices are USD only; naira prices come first (see 3), then other currencies (GHS, KES…), so local buyers aren't charged foreign-card fees;
   - refunds (take the seller's share back with a transfer to self, then refund the charge);
   - sellers outside Nigeria: the connected account is created with `country: "NG"`;
   - the Bachs page shows the order id, not product names: create matching Bachs products (`POST /v1/products`) to show names;
@@ -30,28 +30,33 @@ Status as of December 2026. Flik is a showcase project: accounts, roles, stores 
   - refunds, following each creator's refund policy.
 - **Copy:** the FAQ already describes refunds ("When you approve a refund, Flik returns the money to your customer for you"). That stays true only once refunds ship.
 
-### 3. Plans, fees and the Pro trial [on site]
+### 3. One fee, no plans [on site]
 
-- **On the site:** Starter $0 + 7% per sale, Pro $29/month + 5%, Business $79/month + 3%. Pro has a 1-month free trial that needs a card.
-- **Today:** no subscription billing. The billing page shows demo invoices.
-- **Build:**
-  - Stripe Billing subscriptions for Pro and Business;
-  - a 30-day trial with the card collected upfront;
-  - each store's plan stored in Convex;
-  - the fee rate read from the plan when the order is created.
-- **Note:** the admin dashboard labels used to say "10% take". They now describe fees as 3–7% by plan.
+- **Done:** no plans, no monthly fee and no trial. Every store gets every feature.
+  - The fee is 10% + $0.50 per paid sale. It's 9% + $0.50 once the store has sold $1,000 in the last 30 days, and 8% + $0.50 at $5,000. If sales slow down, it goes back up.
+  - Card processing is included. Free products have no fee.
+  - The numbers live in `convex/lib/fees.ts`. Checkout and the billing page read them from there. Some copy writes them out, such as the help article and the pricing answers, so check it when a number changes.
+- **Why:** Bachs bills Flik 6.5% + $0.43 for a card issued outside the US. The old 7%, 5% and 3% lost money on most of those sales.
+- **Next, prices:**
+  - naira prices, with a fee of 5% + ₦100 (the next PR);
+  - prices per country;
+  - a 10% fee on sales that Flik's own Browse page brings in.
+- **Next, limits:** none of these is built. They keep the cost of a store that isn't selling low.
+  - a storage limit per store;
+  - a monthly AI allowance;
+  - a limit on free downloads.
+- **Next, optional extras:** a store that's selling can choose to pay for more storage or AI, by what it uses. It stays off until the store turns it on.
+- **Copy:** the pricing page lists the AI allowance and the extras as coming later. Add the real limits there before they apply.
 
 ## Money
 
-### 4. Payouts and Flik-Speed [on site]
+### 4. Payouts [on site]
 
-- **On the site:** standard payouts in 3–5 business days. Flik-Speed payouts within 24 hours on Pro and Business.
-- **Today:** none. The settings page shows a demo daily/weekly/monthly schedule with a $100 minimum, which the marketing pages don't mention.
+- **On the site:** payouts in 3 to 5 business days, for everyone. The paid 24 hour payouts (Flik-Speed) are gone from the site.
+- **Today:** sellers connect their bank through Bachs, which settles their share to their connected account (see 1). The payout history is demo data.
 - **Build:**
-  - Stripe Connect payouts on the default schedule;
-  - Flik-Speed via Stripe Instant Payouts, only for eligible accounts (it costs a fee, so decide whether Flik absorbs it or passes it on);
-  - a real payout schedule in settings;
-  - a decision on whether to keep the $100 minimum. If we keep it, add it to the pricing FAQ.
+  - real payout history from Bachs;
+  - a check that live payouts arrive in 3 to 5 business days. If they don't, change the copy.
 
 ### 5. Sales tax and VAT [on site]
 
@@ -72,16 +77,17 @@ Status as of December 2026. Flik is a showcase project: accounts, roles, stores 
 
 ## Store
 
-### 8. Custom domains [on site] (Pro and Business)
+### 8. Custom domains [on site]
 
+- **On the site:** planned, for every store.
 - **Today:** stores live at `/store/[slug]` only.
 - **Build:** Cloudflare for SaaS custom hostnames (Flik already runs on Cloudflare Workers): domain verification, TLS, and a hostname-to-store lookup in middleware.
 
 ### 9. Themes and branding [on site]
 
-- **On the site:** "Your logo, colours and themes" (every plan) and "No Flik branding" (Business).
-- **Layouts:** `/your-store` lets anyone try four layouts (`StoreLayout`), and says every plan has them. No real store saves a theme or a layout yet, so this comes first. The page marks the AI layout helper as planned.
-- **Build:** store-level logo, accent colour and layout choice saved in `stores`, applied with CSS variables from the design system. A "Made with Flik" badge that Business can hide.
+- **On the site:** "Your logo, colours and themes" and "No Flik branding", both for every store.
+- **Layouts:** `/your-store` lets anyone try four layouts (`StoreLayout`), and says every store has them. No real store saves a theme or a layout yet, so this comes first. The page marks the AI layout helper as planned.
+- **Build:** store-level logo, accent colour and layout choice saved in `stores`, applied with CSS variables from the design system. A "Made with Flik" badge that any store can hide.
 
 ### 10. Physical products [on site]
 
@@ -95,9 +101,9 @@ Status as of December 2026. Flik is a showcase project: accounts, roles, stores 
   - the help centre's shipping and inventory articles.
 - **Later:** in-person or offline selling (a card reader, Stripe Terminal) is out of scope for now.
 
-## Growth (Pro and Business plan features)
+## Growth
 
-All [on site], listed on the pricing page and comparison table:
+Planned for every store. The pricing page lists some of these as coming later:
 
 | Feature                   | Build notes                                                                                                         |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -109,9 +115,9 @@ All [on site], listed on the pricing page and comparison table:
 | Bundles                   | A product made of other products, at its own price                                                                  |
 | Analytics with CSV export | Real page views (a lightweight `events` table or a third-party tool) and sales from orders; replace the demo JSON   |
 
-## Business plan
+## Teams and developers
 
-All [on site]:
+Planned for every store, all [on site]:
 
 | Feature          | Build notes                                                                                        |
 | ---------------- | -------------------------------------------------------------------------------------------------- |
@@ -126,8 +132,8 @@ Bring these back only when they're true.
 | Claim                                                                                                         | Where it was                             | Bring back when                                                                                                                               |
 | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | AI-powered insights ("Our AI analyzes your data and suggests the best strategies")                            | Feature grid, features page              | A real feature ships, e.g. a weekly summary that names the top product and the traffic source that converts. Describe what it does, not "AI". |
-| SSO and SAML                                                                                                  | Business plan                            | There's a team feature to sign into (see team members)                                                                                        |
-| Dedicated account manager, "24/7 dedicated" support                                                           | Business plan, comparison table          | There's someone to do it                                                                                                                      |
+| SSO and SAML                                                                                                  | Old Business plan                        | There's a team feature to sign into (see team members)                                                                                        |
+| Dedicated account manager, "24/7 dedicated" support                                                           | Old Business plan, comparison table      | There's someone to do it                                                                                                                      |
 | $50M+ paid, 100K+ creators, 2M+ products sold, 99.9% uptime                                                   | Hero stats                               | Real numbers exist. Pull them from Convex, not hard-coded.                                                                                    |
 | "Join 100,000+ creators"                                                                                      | Final CTA                                | Same as above                                                                                                                                 |
 | "Trusted by creators at OpenAI, Linear, Figma, Vercel, Notion, Stripe"                                        | Hero logo strip                          | Named people at those companies sell on Flik and agree to be shown                                                                            |
@@ -141,7 +147,7 @@ Bring these back only when they're true.
 ## Suggested order
 
 1. Payments, orders and download links (1, 2). This turns the demo into a working shop.
-2. Plans, trial and fees (3), then standard payouts (4).
+2. Naira prices, then limits and optional extras (3), and real payout history (4).
 3. Tax (5) and fraud checks (7). These mostly come with Stripe.
 4. Physical products (10).
 5. Custom domains and themes (8, 9).

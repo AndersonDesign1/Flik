@@ -39,7 +39,7 @@ The tests run the real Convex queries and mutations against an in-memory backend
 - `convex/test/products.test.ts`: who can sell, product validation, file ownership, and that drafts stay private
 - `convex/test/stores.test.ts`: store creation rules and the public store page (filters, sorting, paging)
 - `convex/test/platform.test.ts`: which workspaces each role sees, and that admin data is locked to the right roles
-- `convex/test/payments.test.ts` and `convex/lib/bachs.test.ts`: checkout rules, webhook handling (repeats, wrong amounts, unknown orders), who can download a file, fees and webhook signatures
+- `convex/test/payments.test.ts`, `convex/lib/fees.test.ts` and `convex/lib/bachs.test.ts`: checkout rules, webhook handling (repeats, wrong amounts, unknown orders), who can download a file, fees and webhook signatures
 - `src/proxy.test.ts` and `src/lib/auth-permissions.test.ts`: login redirects, and what staff can do through Better Auth
 
 GitHub Actions (`.github/workflows/ci.yml`) runs the typechecks and tests on every pull request and push to `main`. It also lints the files a pull request changes. The rest of the repo still has older lint errors, so CI doesn't lint every file yet.
@@ -48,7 +48,9 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the typechecks and tests on eve
 
 ## Payments (Bachs)
 
-Checkout runs on [Bachs](https://docs.bachs.io) Connect, in sandbox (test) mode. Each order is a destination charge: the buyer pays on a Bachs page, the seller's connected account gets the money, and Flik keeps its fee (7% on the Starter plan). The code is in `apps/web/convex/payments.ts` and `apps/web/convex/lib/bachs.ts`.
+Checkout runs on [Bachs](https://docs.bachs.io) Connect, in sandbox (test) mode. Each order is a destination charge: the buyer pays on a Bachs page, the seller's connected account gets the money, and Flik keeps its fee. The code is in `apps/web/convex/payments.ts` and `apps/web/convex/lib/bachs.ts`.
+
+There are no plans and no monthly fee. Flik takes 10% + $0.50 of each paid sale, 9% + $0.50 once a store has sold $1,000 in the last 30 days, and 8% + $0.50 at $5,000. Card processing is included, and free products have no fee. The numbers live in `apps/web/convex/lib/fees.ts`, which checkout and the billing page read. Some copy writes them out, such as the help article and the pricing answers, so check it when a number changes.
 
 How a purchase works:
 

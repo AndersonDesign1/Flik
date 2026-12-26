@@ -52,7 +52,9 @@ export function Included() {
       </div>
       <Rows rows={TODAY} />
       <div className="flex flex-col gap-6">
-        <h3 className="text-title-1 text-balance">We’re still building these</h3>
+        <h3 className="text-title-1 text-balance">
+          We’re still building these
+        </h3>
         <Rows planned rows={LATER} />
       </div>
     </section>

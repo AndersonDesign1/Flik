@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { Prop } from "@/components/landing/prop";
 import scene from "@/components/landing/scene.module.css";
 import { ease, useDrift } from "@/components/landing/scroll";
+import { FEE_WORDS } from "@/lib/fee-words";
 import { cn } from "@/lib/utils";
 import styles from "./answers.module.css";
 
@@ -19,8 +20,7 @@ const ANSWERS = [
     question: "What does the fee cover?",
   },
   {
-    answer:
-      "By itself. Before each sale we add up your last 30 days: 9% from $1,000 and 8% from $5,000. If sales slow down, it goes back up.",
+    answer: `By itself. Before each sale we add up your last 30 days: ${FEE_WORDS.second.percent} from ${FEE_WORDS.second.from} and ${FEE_WORDS.third.percent} from ${FEE_WORDS.third.from}. If sales slow down, it goes back up.`,
     question: "How does my fee drop?",
   },
   {

@@ -1,3 +1,5 @@
+import { FEE_WORDS } from "@/lib/fee-words";
+
 export interface HelpArticle {
   answer: string;
   id: string;
@@ -49,8 +51,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: "fees",
     topic: "Getting paid",
     question: "What does Flik charge?",
-    answer:
-      "There’s no monthly fee. Flik keeps 10% + $0.50 of each sale. That drops to 9% once you’ve sold $1,000 in 30 days, and 8% at $5,000. Billing shows what you’ve paid.",
+    answer: `There’s no monthly fee. Flik keeps ${FEE_WORDS.first} of each sale. That drops to ${FEE_WORDS.second.percent} once you’ve sold ${FEE_WORDS.second.from} in 30 days, and ${FEE_WORDS.third.percent} at ${FEE_WORDS.third.from}. Billing shows what you’ve paid.`,
   },
   {
     id: "buyer-files",
