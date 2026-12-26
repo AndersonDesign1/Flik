@@ -139,8 +139,10 @@ export default function CheckoutPage() {
 
       <div className="flex flex-col gap-3">
         <p className="bg-warning-subtle text-warning text-body-sm rounded-lg px-3 py-2 text-pretty">
-          Payments run in Bachs test mode, so no real money moves. Use a test
-          card such as 4242 4242 4242 4242 with any future date and CVC.
+          Payments run in Bachs test mode, so no real money moves.{" "}
+          {bag.currency === "NGN"
+            ? "The payment page has test details to use."
+            : "Use a test card such as 4242 4242 4242 4242 with any future date and CVC."}
         </p>
 
         {hasManyStores ? (
