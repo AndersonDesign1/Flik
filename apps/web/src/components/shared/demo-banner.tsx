@@ -3,6 +3,7 @@
 import { FlaskIcon as Flask } from "@phosphor-icons/react/ssr";
 import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
 import { useIsDemo } from "@/hooks/use-is-demo";
 import { authClient } from "@/lib/auth-client";
 import { playDemoSale } from "@/lib/demo-sale";
@@ -23,9 +24,9 @@ export function DemoBanner() {
   };
 
   return (
-    <div className="bg-brand-soft text-brand-soft-foreground flex flex-wrap items-center gap-3 rounded-xl px-4 py-3">
+    <Callout size="lg" tone="brand">
       <Flask aria-hidden className="size-5 shrink-0" />
-      <p className="text-body-sm flex-1 basis-56 text-pretty">
+      <p className="flex-1 basis-56 text-pretty">
         You’re in the demo. Everything here is made up and shared, so changes
         may be reset. Uploads are off and checkout is pretend.
       </p>
@@ -37,6 +38,6 @@ export function DemoBanner() {
       <Button onClick={leave} size="sm" variant="outline">
         Leave demo
       </Button>
-    </div>
+    </Callout>
   );
 }

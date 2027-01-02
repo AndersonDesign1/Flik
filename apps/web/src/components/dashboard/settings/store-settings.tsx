@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  ArrowSquareOutIcon as ExternalLink,
-  CircleNotchIcon as Loader,
-} from "@phosphor-icons/react/ssr";
+import { ArrowSquareOutIcon as ExternalLink } from "@phosphor-icons/react/ssr";
 import { useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import Link from "next/link";
@@ -12,10 +9,12 @@ import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "../../../../convex/_generated/api";
 
@@ -245,20 +244,11 @@ function ProfileForm({ store }: { store: Store }) {
           </div>
         </div>
 
-        {formError ? (
-          <p
-            className="bg-danger-subtle text-danger rounded-lg px-3 py-2 text-sm"
-            role="alert"
-          >
-            {formError}
-          </p>
-        ) : null}
+        {formError ? <Callout tone="danger">{formError}</Callout> : null}
 
         <div>
           <Button aria-busy={saving} disabled={saving} type="submit">
-            {saving ? (
-              <Loader aria-hidden className="size-4 animate-spin" />
-            ) : null}
+            {saving ? <Spinner /> : null}
             Save changes
           </Button>
         </div>

@@ -114,6 +114,24 @@ export const COMPONENT_CATALOG = [
       "A muted track with a card pill that slides to the chosen period. Five options at most.",
   },
   {
+    slug: "theme-switch",
+    name: "ThemeSwitch",
+    group: "Actions",
+    status: "new",
+    source: "src/components/ui/theme-switch.tsx",
+    description:
+      "System, Light or Dark, with `useColorScheme`. System comes first and is the default: it follows the device live. A pick of Light or Dark is kept.",
+  },
+  {
+    slug: "kbd",
+    name: "Kbd",
+    group: "Actions",
+    status: "new",
+    source: "src/components/ui/kbd.tsx",
+    description:
+      "A key or shortcut on a quiet key cap, like ⌘K on the search button.",
+  },
+  {
     slug: "skeleton",
     name: "Skeleton",
     group: "Status",
@@ -121,6 +139,33 @@ export const COMPONENT_CATALOG = [
     source: "src/components/ui/skeleton.tsx",
     description:
       "The final layout with the data removed. Still pulses; v4 asks for a slow sheen.",
+  },
+  {
+    slug: "spinner",
+    name: "Spinner",
+    group: "Status",
+    status: "new",
+    source: "src/components/ui/spinner.tsx",
+    description:
+      "Work in progress inside a control, as a button saves. Say what is happening in words beside it; use Skeleton for content that is still loading.",
+  },
+  {
+    slug: "callout",
+    name: "Callout",
+    group: "Status",
+    status: "new",
+    source: "src/components/ui/callout.tsx",
+    description:
+      "A sentence or two in the flow of a page: a save that failed, numbers that may be old, the demo notice. `danger` is read out as an alert.",
+  },
+  {
+    slug: "progress",
+    name: "Progress",
+    group: "Status",
+    status: "new",
+    source: "src/components/ui/progress.tsx",
+    description:
+      "A thin bar for a share of a whole. `brand` for steps toward a goal, `chart` for a share beside a chart.",
   },
   {
     slug: "toast",
@@ -172,6 +217,15 @@ export const COMPONENT_CATALOG = [
     status: "stable",
     source: "src/components/ui/label.tsx",
     description: "Names a field. Every field has one, visible or not.",
+  },
+  {
+    slug: "field",
+    name: "Field",
+    group: "Forms",
+    status: "new",
+    source: "src/components/ui/field.tsx",
+    description:
+      "A label, its control, a hint and an error. The error says how to fix it and the hint stays. Use `fieldDescribedBy` to tie both to the control.",
   },
   {
     slug: "select",

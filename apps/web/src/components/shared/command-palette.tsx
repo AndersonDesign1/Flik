@@ -23,6 +23,7 @@ import {
 } from "@/components/shared/workspace-nav";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Kbd } from "@/components/ui/kbd";
 import type { WorkspaceId } from "@/lib/workspaces";
 import { availableWorkspaces, WORKSPACE_HOME } from "@/lib/workspaces";
 import { api } from "../../../convex/_generated/api";
@@ -92,13 +93,16 @@ export function CommandPalette({ searchRole }: CommandPaletteProps) {
     <>
       <Button
         aria-keyshortcuts="Meta+K Control+K"
+        className="lg:w-48"
         onClick={() => setOpen(true)}
         size="compact"
         variant="field"
       >
         <Search aria-hidden className="size-4" />
-        <span className="sr-only sm:not-sr-only">Search</span>
-        <kbd className="hidden ps-16 font-sans lg:inline">⌘K</kbd>
+        <span className="sr-only sm:not-sr-only sm:flex-1 sm:text-start">
+          Search
+        </span>
+        <Kbd className="hidden lg:inline-flex">⌘K</Kbd>
       </Button>
 
       <Dialog onOpenChange={setOpen} open={open}>

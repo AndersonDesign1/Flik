@@ -25,6 +25,7 @@ import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -34,6 +35,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { authClient } from "@/lib/auth-client";
 import { getRolePresentation } from "@/lib/roles";
@@ -165,12 +167,8 @@ function errorProps(id: string, error?: string | null) {
     : {};
 }
 
-function FieldError({ error, id }: { error?: string | null; id: string }) {
-  return error ? (
-    <p className="text-body-sm text-danger" id={`${id}-error`}>
-      {error}
-    </p>
-  ) : null;
+function FieldErrorLine({ error, id }: { error?: string | null; id: string }) {
+  return error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null;
 }
 
 function createFormErrors(form: { email: string; name: string }) {
@@ -701,7 +699,7 @@ export function AuthAdminConsole() {
                   type="password"
                   value={password}
                 />
-                <FieldError error={passwordError} id="new-password" />
+                <FieldErrorLine error={passwordError} id="new-password" />
                 <Button
                   className="min-h-11 sm:min-h-9"
                   onClick={setUserPassword}
@@ -839,7 +837,7 @@ export function AuthAdminConsole() {
               }}
               value={createForm.name}
             />
-            <FieldError error={createErrors.name} id="create-name" />
+            <FieldErrorLine error={createErrors.name} id="create-name" />
             <Label htmlFor="create-email">Email</Label>
             <Input
               {...errorProps("create-email", createErrors.email)}
@@ -854,7 +852,7 @@ export function AuthAdminConsole() {
               type="email"
               value={createForm.email}
             />
-            <FieldError error={createErrors.email} id="create-email" />
+            <FieldErrorLine error={createErrors.email} id="create-email" />
             <Label htmlFor="create-password">Temporary password</Label>
             <Input
               autoComplete="new-password"
@@ -940,9 +938,7 @@ export function AuthAdminConsole() {
                 }
               }}
             >
-              {isConfirming ? (
-                <span className="size-3 animate-spin rounded-full border border-current border-t-transparent" />
-              ) : null}
+              {isConfirming ? <Spinner /> : null}
               {confirmation?.actionLabel}
             </AlertDialogAction>
           </AlertDialogFooter>

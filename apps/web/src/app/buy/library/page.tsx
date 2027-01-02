@@ -3,7 +3,6 @@
 import {
   DownloadSimpleIcon as Download,
   FileTextIcon as FileText,
-  CircleNotchIcon as Loader2,
   PackageIcon as Package,
 } from "@phosphor-icons/react/ssr";
 import { useConvex, useQuery } from "convex/react";
@@ -11,9 +10,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 
@@ -59,14 +60,7 @@ export default function LibraryPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      {error ? (
-        <p
-          className="bg-danger-subtle text-danger rounded-lg px-3 py-2 text-sm"
-          role="alert"
-        >
-          {error}
-        </p>
-      ) : null}
+      {error ? <Callout tone="danger">{error}</Callout> : null}
 
       {library === undefined ? (
         <div aria-busy className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -156,10 +150,7 @@ export default function LibraryPage() {
                           variant="outline"
                         >
                           {downloading === key ? (
-                            <Loader2
-                              aria-hidden
-                              className="size-4 animate-spin"
-                            />
+                            <Spinner />
                           ) : (
                             <Download aria-hidden className="size-4" />
                           )}

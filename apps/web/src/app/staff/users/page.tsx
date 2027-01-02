@@ -36,6 +36,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Spinner } from "@/components/ui/spinner";
 import {
   Table,
   TableBody,
@@ -335,12 +336,7 @@ export default function StaffUsersPage() {
                 }
               }}
             >
-              {isSubmitting ? (
-                <span
-                  aria-hidden
-                  className="size-3 animate-spin rounded-full border border-current border-t-transparent"
-                />
-              ) : null}
+              {isSubmitting ? <Spinner /> : null}
               {pendingAction?.type === "bootstrap"
                 ? "Make me super admin"
                 : "Change role"}

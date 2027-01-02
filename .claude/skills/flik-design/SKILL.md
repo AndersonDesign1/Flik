@@ -50,6 +50,26 @@ Colour comes from the tokens in `globals.css`: `bg-background`, `text-muted-fore
 <p style={{ color: "#83837d" }}>Updated 2 min ago</p>
 ```
 
+### `theme-system-first` System, Light, Dark, in that order
+
+Where people can pick a theme, use `ThemeSwitch` with `useColorScheme(key)`. System is first and is the default for anyone who hasn't picked: it follows the device and changes with it live. A pick of Light or Dark is kept in localStorage under the key. Put the `dark` class on `<html>` so menus and dialogs in portals follow.
+
+**Do**
+
+```tsx
+const { resolved, scheme, setScheme } = useColorScheme("flik-design-theme");
+useLayoutEffect(() => {
+  document.documentElement.classList.toggle("dark", resolved === "dark");
+}, [resolved]);
+<ThemeSwitch onChange={setScheme} value={scheme} />;
+```
+
+**Don't**
+
+```tsx
+<Button onClick={() => setDark((on) => !on)}>Dark theme</Button>;
+```
+
 ### `no-dark-overrides` Let the token handle dark mode
 
 Every token has its own dark value, so a `dark:` colour override is almost always wrong. Add or fix a token instead.
@@ -309,6 +329,24 @@ Use `Button`, `Input`, `Label` and friends instead of raw `<button>`, `<input>` 
 <button className="rounded-lg bg-black px-4 text-white" onClick={save}>
   Save draft
 </button>;
+```
+
+### `shared-states` Errors, busy and progress use the shared parts
+
+A field's hint and error go through `Field` (or `FieldError`), an error box in the page is a `Callout`, a busy control gets `Spinner`, and a share of a whole is a `Progress` bar. Don't draw them again by hand.
+
+**Do**
+
+```tsx
+<Callout tone="danger">{error}</Callout>;
+```
+
+**Don't**
+
+```tsx
+<p className="bg-danger-subtle text-danger rounded-lg px-3 py-2" role="alert">
+  {error}
+</p>;
 ```
 
 ### `layout-only-classname` className places, variants style
@@ -632,13 +670,19 @@ Generated from `apps/web/src/lib/design-catalog.ts`; `design-catalog.test.ts` fa
 | EmptyState | Status | stable | `apps/web/src/components/ui/empty-state.tsx` | Stands in for an empty table or page: a tile, a plain title, one line and one action. |
 | IconTile | Status | stable | `apps/web/src/components/ui/icon-tile.tsx` | A soft square of colour per product kind, so rows scan by kind. Never for state. |
 | SegmentedControl | Actions | stable | `apps/web/src/components/ui/segmented-control.tsx` | A muted track with a card pill that slides to the chosen period. Five options at most. |
+| ThemeSwitch | Actions | new | `apps/web/src/components/ui/theme-switch.tsx` | System, Light or Dark, with `useColorScheme`. System comes first and is the default: it follows the device live. A pick of Light or Dark is kept. |
+| Kbd | Actions | new | `apps/web/src/components/ui/kbd.tsx` | A key or shortcut on a quiet key cap, like ⌘K on the search button. |
 | Skeleton | Status | review | `apps/web/src/components/ui/skeleton.tsx` | The final layout with the data removed. Still pulses; v4 asks for a slow sheen. |
+| Spinner | Status | new | `apps/web/src/components/ui/spinner.tsx` | Work in progress inside a control, as a button saves. Say what is happening in words beside it; use Skeleton for content that is still loading. |
+| Callout | Status | new | `apps/web/src/components/ui/callout.tsx` | A sentence or two in the flow of a page: a save that failed, numbers that may be old, the demo notice. `danger` is read out as an alert. |
+| Progress | Status | new | `apps/web/src/components/ui/progress.tsx` | A thin bar for a share of a whole. `brand` for steps toward a goal, `chart` for a share beside a chart. |
 | Toaster | Status | stable | `apps/web/src/components/ui/sonner.tsx` | Sonner toasts on the popover ground. One message per event; undo beats confirm. |
 | Tooltip | Status | stable | `apps/web/src/components/ui/tooltip.tsx` | Names an icon button. The first waits 500ms; neighbours open at once. |
 | Input | Forms | stable | `apps/web/src/components/ui/input.tsx` | Text, email and price fields. Errors show after you leave the field. |
 | PasswordInput | Forms | stable | `apps/web/src/components/ui/password-input.tsx` | A password field with a show and hide button. |
 | Textarea | Forms | stable | `apps/web/src/components/ui/textarea.tsx` | Grows with its content. For descriptions and notes. |
 | Label | Forms | stable | `apps/web/src/components/ui/label.tsx` | Names a field. Every field has one, visible or not. |
+| Field | Forms | new | `apps/web/src/components/ui/field.tsx` | A label, its control, a hint and an error. The error says how to fix it and the hint stays. Use `fieldDescribedBy` to tie both to the control. |
 | Select | Forms | stable | `apps/web/src/components/ui/select.tsx` | One choice from a short list. Shows the label, not the value. |
 | Slider | Forms | stable | `apps/web/src/components/ui/slider.tsx` | A number by feel, with its value written above. For trying things out, not for exact amounts. |
 | Checkbox | Forms | stable | `apps/web/src/components/ui/checkbox.tsx` | Checked, unchecked and partly checked. Brand violet when on. |

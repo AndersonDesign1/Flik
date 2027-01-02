@@ -9,6 +9,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { ShopStreet } from "@/components/sell/shop-street";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -236,13 +237,5 @@ export function StartStoreForm() {
         </Button>
       </form>
     </ShopStreet>
-  );
-}
-
-function FieldError({ children, id }: { children: string; id: string }) {
-  return (
-    <p className="text-destructive text-caption" id={id} role="alert">
-      {children}
-    </p>
   );
 }

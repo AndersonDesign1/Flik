@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import type { SetupStep } from "@/lib/seller-home";
 
 const HIDDEN_KEY = "flik:setup-hidden";
@@ -56,12 +57,7 @@ export function SetupChecklist({ steps }: { steps: SetupStep[] }) {
           <X aria-hidden />
         </Button>
       </div>
-      <div aria-hidden className="bg-muted h-1.5 overflow-hidden rounded-full">
-        <div
-          className="bg-brand size-full origin-left rounded-full transition-transform duration-500 ease-out motion-reduce:transition-none"
-          style={{ transform: `scaleX(${done / steps.length})` }}
-        />
-      </div>
+      <Progress max={steps.length} size="md" value={done} />
       <ol className="grid gap-2 sm:grid-cols-2">
         {steps.map((step) => (
           <li key={step.id}>

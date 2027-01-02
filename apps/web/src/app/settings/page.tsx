@@ -1,6 +1,5 @@
 "use client";
 
-import { CircleNotchIcon as Loader } from "@phosphor-icons/react/ssr";
 import type { ChangeEvent, FormEvent } from "react";
 import { useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -10,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
 import { useIsDemo } from "@/hooks/use-is-demo";
 import { getInitials, useProfileSettings } from "@/hooks/use-profile-settings";
 
@@ -26,8 +26,8 @@ function SectionHeading({ text, title }: { text: string; title: string }) {
   );
 }
 
-function Spinner({ show }: { show: boolean }) {
-  return show ? <Loader aria-hidden className="size-4 animate-spin" /> : null;
+function Busy({ show }: { show: boolean }) {
+  return show ? <Spinner /> : null;
 }
 
 function PhotoCard({ settings }: { settings: Settings }) {
@@ -65,7 +65,7 @@ function PhotoCard({ settings }: { settings: Settings }) {
               onClick={() => fileInputRef.current?.click()}
               variant="outline"
             >
-              <Spinner show={isUploadingAvatar} />
+              <Busy show={isUploadingAvatar} />
               {photo ? "Change photo" : "Upload photo"}
             </Button>
             {photo ? (
@@ -181,7 +181,7 @@ function DetailsCard({ settings }: { settings: Settings }) {
             disabled={settings.isSavingProfile}
             type="submit"
           >
-            <Spinner show={settings.isSavingProfile} />
+            <Busy show={settings.isSavingProfile} />
             Save changes
           </Button>
         </div>
@@ -330,7 +330,7 @@ function PasswordCard({ settings }: { settings: Settings }) {
             type="submit"
             variant="outline"
           >
-            <Spinner show={settings.isChangingPassword} />
+            <Busy show={settings.isChangingPassword} />
             Update password
           </Button>
         </div>

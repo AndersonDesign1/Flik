@@ -11,6 +11,7 @@ import type { GoodId } from "@/components/landing/goods";
 import { ProductKindTile } from "@/components/shared/product-kind-tile";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import {
   formatMoney,
@@ -175,15 +176,10 @@ export function BestSellers() {
                   </span>
                 </span>
               </p>
-              <div
-                aria-hidden
-                className="bg-muted h-1 overflow-hidden rounded-full"
-              >
-                <div
-                  className="bg-chart-1 h-full rounded-full"
-                  style={{ width: `${(product.revenueMinor / top) * 100}%` }}
-                />
-              </div>
+              <Progress
+                tone="chart"
+                value={(product.revenueMinor / top) * 100}
+              />
             </div>
           </li>
         ))}

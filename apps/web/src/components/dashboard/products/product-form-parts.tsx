@@ -17,7 +17,6 @@ import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -89,32 +88,7 @@ export function FormSection({
 }
 
 /** A labelled field with an optional hint under it. */
-export function Field({
-  children,
-  hint,
-  htmlFor,
-  label,
-}: {
-  children: ReactNode;
-  hint?: ReactNode;
-  htmlFor: string;
-  label: string;
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={htmlFor}>{label}</Label>
-      {children}
-      {hint ? (
-        <p
-          className="text-caption text-muted-foreground text-pretty"
-          id={`${htmlFor}-hint`}
-        >
-          {hint}
-        </p>
-      ) : null}
-    </div>
-  );
-}
+export { Field } from "@/components/ui/field";
 
 /** The category picker, in sentence case. */
 export function CategorySelect({

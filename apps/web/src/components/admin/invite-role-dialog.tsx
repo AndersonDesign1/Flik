@@ -26,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 
@@ -136,10 +137,7 @@ export function InviteRoleDialog() {
           <Button className="h-11" disabled={isLoading} type="submit">
             {isLoading ? (
               <div className="flex items-center gap-2">
-                <span
-                  aria-hidden
-                  className="size-4 animate-spin rounded-full border-2 border-current/20 border-t-current"
-                />
+                <Spinner />
                 Sending…
               </div>
             ) : (

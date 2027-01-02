@@ -3,12 +3,12 @@
 import {
   ArrowRightIcon as ArrowRight,
   CaretDownIcon as CaretDown,
+  CheckCircleIcon as CheckCircle,
   CopyIcon as Copy,
   DotsThreeIcon as DotsThree,
   PackageIcon,
   PencilSimpleIcon as Pencil,
   PlusIcon as Plus,
-  CircleNotchIcon as Spinner,
   TrashIcon as Trash,
 } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
@@ -50,6 +50,7 @@ import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
 import {
   Card,
   CardContent,
@@ -76,6 +77,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Field, fieldDescribedBy } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   InputOTP,
@@ -83,6 +85,7 @@ import {
   InputOTPSeparator,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
+import { Kbd } from "@/components/ui/kbd";
 import { Label } from "@/components/ui/label";
 import {
   Pagination,
@@ -94,6 +97,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { PasswordInput } from "@/components/ui/password-input";
+import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import {
@@ -114,6 +118,7 @@ import {
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Slider } from "@/components/ui/slider";
+import { Spinner } from "@/components/ui/spinner";
 import {
   Table,
   TableBody,
@@ -123,12 +128,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { ThemeSwitch } from "@/components/ui/theme-switch";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { TrendChip } from "@/components/ui/trend-chip";
+import type { ColorScheme } from "@/hooks/use-color-scheme";
 import type { ComponentSlug } from "@/lib/design-catalog";
 import type { StoreLayoutName } from "@/lib/store-theme/theme";
 import { STORE_LAYOUT_INFO, STORE_LAYOUTS } from "@/lib/store-theme/theme";
@@ -202,7 +209,7 @@ function ButtonDemo() {
         </Button>
         <Button disabled>Disabled</Button>
         <Button aria-busy="true">
-          <Spinner className="animate-spin motion-reduce:animate-none" />
+          <Spinner />
           Publishing
         </Button>
       </Row>
@@ -327,19 +334,121 @@ function IconTileDemo() {
   );
 }
 
+const PERIODS = [
+  { label: "7d", value: "7" },
+  { label: "14d", value: "14" },
+  { label: "30d", value: "30" },
+];
+
 function SegmentedControlDemo() {
   const [value, setValue] = useState("30");
   return (
-    <SegmentedControl
-      label="Period"
-      onChange={setValue}
-      options={[
-        { label: "7d", value: "7" },
-        { label: "14d", value: "14" },
-        { label: "30d", value: "30" },
-      ]}
-      value={value}
-    />
+    <Row>
+      <SegmentedControl
+        label="Period"
+        onChange={setValue}
+        options={PERIODS}
+        value={value}
+      />
+      <SegmentedControl
+        disabled
+        label="Period, while loading"
+        onChange={setValue}
+        options={PERIODS}
+        value={value}
+      />
+    </Row>
+  );
+}
+
+function ThemeSwitchDemo() {
+  const [value, setValue] = useState<ColorScheme>("system");
+  return (
+    <Stack>
+      <ThemeSwitch onChange={setValue} value={value} />
+      <Note>
+        This copy only shows the control. The switch at the top of this page
+        changes the page.
+      </Note>
+    </Stack>
+  );
+}
+
+function KbdDemo() {
+  return (
+    <Row>
+      <Kbd>⌘K</Kbd>
+      <Kbd>Ctrl K</Kbd>
+      <span className="text-body-sm text-muted-foreground">
+        Press <Kbd>Esc</Kbd> to close
+      </span>
+    </Row>
+  );
+}
+
+function SpinnerDemo() {
+  return (
+    <Row>
+      <Spinner />
+      <span className="text-body-sm text-muted-foreground inline-flex items-center gap-2">
+        <Spinner className="size-3" />
+        Saving
+      </span>
+      <Button aria-busy="true" disabled variant="outline">
+        <Spinner />
+        Uploading cover
+      </Button>
+    </Row>
+  );
+}
+
+function CalloutDemo() {
+  return (
+    <Stack>
+      <Callout role="note" tone="danger">
+        We couldn’t save your product. Check your connection and try again.
+      </Callout>
+      <Callout tone="warning">
+        We couldn’t refresh from Bachs, so these numbers may be out of date.
+      </Callout>
+      <Callout tone="info">
+        Payouts reach your bank in two working days.
+      </Callout>
+      <Callout tone="success">
+        <CheckCircle aria-hidden className="size-4 shrink-0" />
+        Your store is live.
+      </Callout>
+      <Callout size="lg" tone="brand">
+        <p className="flex-1 basis-56 text-pretty">
+          You’re in the demo. Everything here is made up.
+        </p>
+        <Button size="sm" variant="outline">
+          Leave demo
+        </Button>
+      </Callout>
+    </Stack>
+  );
+}
+
+function ProgressDemo() {
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <span className="text-body-sm">2 of 4 steps done</span>
+        <Progress max={4} size="md" value={2} />
+      </div>
+      <div className="flex flex-col gap-2">
+        <span className="text-body-sm">Weekly planner · 62% of sales</span>
+        <Progress tone="chart" value={62} />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Progress label="Cover upload" value={40} />
+        <Note>
+          Nothing beside this bar says what it measures, so it carries its own
+          label for screen readers.
+        </Note>
+      </div>
+    </div>
   );
 }
 
@@ -415,36 +524,71 @@ function TooltipDemo() {
 }
 
 function InputDemo() {
+  const priceError = "Price must be at least $1.00.";
   return (
     <div className="grid w-full max-w-xl gap-4 sm:grid-cols-2">
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="demo-name">Product name</Label>
+      <Field htmlFor="demo-name" label="Product name">
         <Input id="demo-name" placeholder="Weekly planner…" />
-      </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="demo-price">Price</Label>
+      </Field>
+      <Field
+        error={priceError}
+        hint="What buyers pay, before any discount."
+        htmlFor="demo-price"
+        label="Price"
+        live={false}
+      >
         <Input
-          aria-describedby="demo-price-error"
+          aria-describedby={fieldDescribedBy("demo-price", {
+            error: priceError,
+            hint: true,
+          })}
           aria-invalid
           defaultValue="0.50"
           id="demo-price"
           inputMode="decimal"
         />
-        <p
-          className="text-caption text-destructive text-pretty"
-          id="demo-price-error"
-        >
-          Price must be at least {"$"}1.00.
-        </p>
-      </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="demo-email">Email</Label>
+      </Field>
+      <Field htmlFor="demo-email" label="Email">
         <Input id="demo-email" placeholder="ada@example.com…" type="email" />
-      </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="demo-slug">Store link</Label>
+      </Field>
+      <Field htmlFor="demo-slug" label="Store link">
         <Input defaultValue="flik.store/ada-presets" disabled id="demo-slug" />
-      </div>
+      </Field>
+    </div>
+  );
+}
+
+function FieldDemo() {
+  const error = "Add a name so buyers know what they get.";
+  return (
+    <div className="grid w-full max-w-xl gap-4 sm:grid-cols-2">
+      <Field
+        hint="Shown on your store and in receipts."
+        htmlFor="demo-field-name"
+        label="Product name"
+      >
+        <Input
+          aria-describedby={fieldDescribedBy("demo-field-name", { hint: true })}
+          id="demo-field-name"
+          placeholder="Weekly planner…"
+        />
+      </Field>
+      <Field
+        error={error}
+        hint="Shown on your store and in receipts."
+        htmlFor="demo-field-empty"
+        label="Product name"
+        live={false}
+      >
+        <Input
+          aria-describedby={fieldDescribedBy("demo-field-empty", {
+            error,
+            hint: true,
+          })}
+          aria-invalid
+          id="demo-field-empty"
+        />
+      </Field>
     </div>
   );
 }
@@ -459,13 +603,37 @@ function PasswordDemo() {
 }
 
 function TextareaDemo() {
+  const error = "Keep it under 2,000 characters.";
   return (
-    <div className="flex w-full max-w-md flex-col gap-2">
-      <Label htmlFor="demo-description">Description</Label>
-      <Textarea
-        id="demo-description"
-        placeholder="A 12-page planner for the year ahead…"
-      />
+    <div className="grid w-full max-w-xl gap-4 sm:grid-cols-2">
+      <Field htmlFor="demo-description" label="Description">
+        <Textarea
+          id="demo-description"
+          placeholder="A 12-page planner for the year ahead…"
+        />
+      </Field>
+      <Field
+        error={error}
+        htmlFor="demo-description-long"
+        label="Description"
+        live={false}
+      >
+        <Textarea
+          aria-describedby={fieldDescribedBy("demo-description-long", {
+            error,
+          })}
+          aria-invalid
+          defaultValue="A planner for every week of the year, with goals, habits, notes and a review page each month…"
+          id="demo-description-long"
+        />
+      </Field>
+      <Field htmlFor="demo-description-off" label="Description">
+        <Textarea
+          defaultValue="Locked while the product is under review."
+          disabled
+          id="demo-description-off"
+        />
+      </Field>
     </div>
   );
 }
@@ -480,19 +648,52 @@ function LabelDemo() {
 }
 
 function SelectDemo() {
+  const error = "Pick a category so buyers can find it.";
   return (
-    <div className="flex w-56 flex-col gap-2">
-      <Label htmlFor="demo-sort">Sort by</Label>
-      <Select defaultValue="newest">
-        <SelectTrigger id="demo-sort">
-          <SelectValue placeholder="Sort by" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="newest">Newest</SelectItem>
-          <SelectItem value="price-asc">Price, low to high</SelectItem>
-          <SelectItem value="best">Best selling</SelectItem>
-        </SelectContent>
-      </Select>
+    <div className="grid w-full max-w-xl gap-4 sm:grid-cols-3">
+      <Field htmlFor="demo-sort" label="Sort by">
+        <Select defaultValue="newest">
+          <SelectTrigger className="w-full" id="demo-sort">
+            <SelectValue placeholder="Sort by" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="newest">Newest</SelectItem>
+            <SelectItem value="price-asc">Price, low to high</SelectItem>
+            <SelectItem value="best">Best selling</SelectItem>
+          </SelectContent>
+        </Select>
+      </Field>
+      <Field
+        error={error}
+        htmlFor="demo-category"
+        label="Category"
+        live={false}
+      >
+        <Select>
+          <SelectTrigger
+            aria-describedby={fieldDescribedBy("demo-category", { error })}
+            aria-invalid
+            className="w-full"
+            id="demo-category"
+          >
+            <SelectValue placeholder="Choose one" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="templates">Templates</SelectItem>
+            <SelectItem value="courses">Courses</SelectItem>
+          </SelectContent>
+        </Select>
+      </Field>
+      <Field htmlFor="demo-currency" label="Currency">
+        <Select defaultValue="usd" disabled>
+          <SelectTrigger className="w-full" id="demo-currency">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="usd">US dollar</SelectItem>
+          </SelectContent>
+        </Select>
+      </Field>
     </div>
   );
 }
@@ -875,6 +1076,12 @@ export const COMPONENT_DEMOS: Record<ComponentSlug, () => ReactNode> = {
   "empty-state": EmptyStateDemo,
   "icon-tile": IconTileDemo,
   "segmented-control": SegmentedControlDemo,
+  "theme-switch": ThemeSwitchDemo,
+  kbd: KbdDemo,
+  spinner: SpinnerDemo,
+  callout: CalloutDemo,
+  progress: ProgressDemo,
+  field: FieldDemo,
   skeleton: SkeletonDemo,
   toast: ToastDemo,
   tooltip: TooltipDemo,
