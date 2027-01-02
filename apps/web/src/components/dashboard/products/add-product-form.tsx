@@ -1,6 +1,5 @@
 "use client";
 
-import { CircleNotchIcon as Loader2 } from "@phosphor-icons/react/ssr";
 import { useMutation } from "convex/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -21,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import type { LocalInputs } from "@/lib/product-price";
 import { checkPrices } from "@/lib/product-price";
@@ -530,9 +530,7 @@ export function AddProductForm() {
               type="button"
               variant="outline"
             >
-              {isSavingDraft ? (
-                <Loader2 aria-hidden className="size-4 animate-spin" />
-              ) : null}
+              {isSavingDraft ? <Spinner /> : null}
               Save draft
             </Button>
             <Button
@@ -540,9 +538,7 @@ export function AddProductForm() {
               disabled={isSubmitting || isSavingDraft}
               type="submit"
             >
-              {isSubmitting ? (
-                <Loader2 aria-hidden className="size-4 animate-spin" />
-              ) : null}
+              {isSubmitting ? <Spinner /> : null}
               Publish
             </Button>
           </>

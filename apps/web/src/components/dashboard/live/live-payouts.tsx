@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
 import { Card } from "@/components/ui/card";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -216,13 +217,10 @@ export function LivePayouts() {
       </Card>
 
       {error ? (
-        <p
-          className="bg-danger-subtle text-danger rounded-lg px-4 py-3 text-sm text-pretty"
-          role="alert"
-        >
+        <Callout tone="danger">
           We couldn’t refresh from Bachs, so these numbers may be out of date.
           Try Refresh again in a moment.
-        </p>
+        </Callout>
       ) : null}
 
       {others.length > 0 ? (

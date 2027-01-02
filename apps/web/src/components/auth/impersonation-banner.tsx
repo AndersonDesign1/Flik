@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { authClient } from "@/lib/auth-client";
 
 export function ImpersonationBanner() {
@@ -50,9 +51,7 @@ export function ImpersonationBanner() {
         size="sm"
         variant="outline"
       >
-        {isStopping ? (
-          <span className="size-3 animate-spin rounded-full border border-current border-t-transparent" />
-        ) : null}
+        {isStopping ? <Spinner className="size-3" /> : null}
         Stop
       </Button>
     </div>

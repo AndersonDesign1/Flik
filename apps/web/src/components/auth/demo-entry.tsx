@@ -1,9 +1,9 @@
 "use client";
 
-import { CircleNotchIcon as Loader } from "@phosphor-icons/react/ssr";
 import { useState } from "react";
 import { FormHead } from "@/components/auth/form-parts";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { authClient } from "@/lib/auth-client";
 
 const WHAT_YOU_GET = [
@@ -55,9 +55,7 @@ export function DemoEntry() {
         onClick={enter}
         size="lg"
       >
-        {isEntering ? (
-          <Loader aria-hidden className="size-4 animate-spin" />
-        ) : null}
+        {isEntering ? <Spinner /> : null}
         Enter the demo
       </Button>
       <p aria-live="polite" className="text-body-sm text-danger empty:hidden">

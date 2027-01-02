@@ -1,6 +1,5 @@
 "use client";
 
-import { CircleNotchIcon as Loader } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -11,6 +10,7 @@ import {
   SubmitButton,
 } from "@/components/auth/form-parts";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { authClient } from "@/lib/auth-client";
 
 function ResendButtonText({
@@ -23,7 +23,7 @@ function ResendButtonText({
   if (isResending) {
     return (
       <span className="inline-flex items-center gap-2">
-        <Loader aria-hidden className="animate-spin motion-reduce:hidden" />
+        <Spinner />
         Resending…
       </span>
     );

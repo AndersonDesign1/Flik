@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { IconTile } from "@/components/ui/icon-tile";
+import { Progress } from "@/components/ui/progress";
 import { fetchAuthQuery } from "@/lib/auth-server";
 import { getRolePresentation } from "@/lib/roles";
 import { api } from "../../../../convex/_generated/api";
@@ -50,15 +51,10 @@ function PeopleMix({
                   <span className="text-muted-foreground"> · {share}%</span>
                 </span>
               </div>
-              <div
-                aria-hidden
-                className="bg-muted h-1 overflow-hidden rounded-full"
-              >
-                <div
-                  className="bg-chart-1 h-full rounded-full"
-                  style={{ width: `${group.value ? Math.max(2, share) : 0}%` }}
-                />
-              </div>
+              <Progress
+                tone="chart"
+                value={group.value ? Math.max(2, share) : 0}
+              />
             </li>
           );
         })}

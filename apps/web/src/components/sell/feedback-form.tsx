@@ -3,7 +3,6 @@
 import {
   ChatTextIcon as MessageSquare,
   PaperPlaneTiltIcon as Send,
-  CircleNotchIcon as Spinner,
 } from "@phosphor-icons/react/ssr";
 import { useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
@@ -12,6 +11,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -21,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import type { FeedbackErrors } from "@/lib/feedback";
 import {
@@ -171,26 +172,11 @@ export function FeedbackForm() {
 
         <div className="flex justify-end">
           <Button aria-busy={sending} disabled={sending} type="submit">
-            {sending ? (
-              <Spinner
-                aria-hidden
-                className="size-4 animate-spin motion-reduce:animate-none"
-              />
-            ) : (
-              <Send aria-hidden className="size-4" />
-            )}
+            {sending ? <Spinner /> : <Send aria-hidden className="size-4" />}
             Send feedback
           </Button>
         </div>
       </form>
     </Card>
-  );
-}
-
-function FieldError({ children, id }: { children: string; id: string }) {
-  return (
-    <p className="text-destructive text-caption" id={id} role="alert">
-      {children}
-    </p>
   );
 }

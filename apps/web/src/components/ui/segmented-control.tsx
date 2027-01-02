@@ -1,11 +1,14 @@
 "use client";
 
+import type { Icon } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useId } from "react";
 import { DURATION, EASING } from "@/lib/design-system";
 import { cn } from "@/lib/utils";
 
 export interface SegmentedOption<T extends string> {
+  /** Shown before the label. Keep the label too, so the option has a name. */
+  icon?: Icon;
   label: string;
   value: T;
 }
@@ -69,7 +72,12 @@ export function SegmentedControl<T extends string>({
                 }
               />
             ) : null}
-            <span className="relative">{option.label}</span>
+            <span className="relative inline-flex items-center gap-1.5">
+              {option.icon ? (
+                <option.icon aria-hidden className="size-3.5 shrink-0" />
+              ) : null}
+              {option.label}
+            </span>
           </button>
         );
       })}

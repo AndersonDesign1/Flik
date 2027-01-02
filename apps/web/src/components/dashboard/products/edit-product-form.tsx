@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  CircleNotchIcon as Loader2,
   PackageIcon as Package,
   TrashIcon as Trash2,
 } from "@phosphor-icons/react/ssr";
@@ -40,6 +39,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import type { LocalInputs } from "@/lib/product-price";
 import { checkPrices, localInputsOf } from "@/lib/product-price";
@@ -569,7 +569,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
                   variant="ghost"
                 >
                   {isDeleting ? (
-                    <Loader2 aria-hidden className="size-4 animate-spin" />
+                    <Spinner />
                   ) : (
                     <Trash2 aria-hidden className="size-4" />
                   )}
@@ -601,9 +601,7 @@ export function EditProductForm({ productSlugOrId }: EditProductFormProps) {
               disabled={isSubmitting}
               type="submit"
             >
-              {isSubmitting ? (
-                <Loader2 aria-hidden className="size-4 animate-spin" />
-              ) : null}
+              {isSubmitting ? <Spinner /> : null}
               Save changes
             </Button>
           </>

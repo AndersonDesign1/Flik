@@ -10,7 +10,6 @@ import {
   EnvelopeSimpleIcon as Mail,
   PackageIcon as Package,
   ShoppingBagIcon as ShoppingBag,
-  CircleNotchIcon as Spinner,
   StackIcon as Stack,
   StorefrontIcon as Store,
 } from "@phosphor-icons/react/ssr";
@@ -24,6 +23,7 @@ import { ShopStreet } from "@/components/sell/shop-street";
 import { FocusedLayout } from "@/components/shared/focused-layout";
 import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { useRequireAuth } from "@/hooks/use-auth";
 import { DURATION, EASING } from "@/lib/design-system";
 import { cn } from "@/lib/utils";
@@ -297,10 +297,7 @@ export function OnboardingFlow() {
             >
               Continue
               {isSaving ? (
-                <Spinner
-                  aria-hidden
-                  className="size-4 animate-spin motion-reduce:animate-none"
-                />
+                <Spinner />
               ) : (
                 <AnimatedIcon
                   aria-hidden

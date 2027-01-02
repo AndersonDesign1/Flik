@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ProductKindTile } from "@/components/shared/product-kind-tile";
 import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { useProductCategories } from "@/hooks/use-product-categories";
 import type { ProductSales } from "@/lib/seller-stats";
 import { formatMoney } from "@/lib/seller-stats";
@@ -55,17 +56,12 @@ export function TopProducts({
                     </span>
                   </span>
                 </div>
-                <div
-                  aria-hidden
-                  className="bg-muted h-1 overflow-hidden rounded-full"
-                >
-                  <div
-                    className="bg-chart-1 h-full rounded-full"
-                    style={{
-                      width: `${top ? Math.max(4, (product.revenueMinor / top) * 100) : 0}%`,
-                    }}
-                  />
-                </div>
+                <Progress
+                  tone="chart"
+                  value={
+                    top ? Math.max(4, (product.revenueMinor / top) * 100) : 0
+                  }
+                />
               </div>
             </li>
           ))}

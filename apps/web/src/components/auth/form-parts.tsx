@@ -1,6 +1,5 @@
 "use client";
 
-import { CircleNotchIcon as Loader } from "@phosphor-icons/react/ssr";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +8,7 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
+import { Spinner } from "@/components/ui/spinner";
 
 const PLACES = [0, 1, 2, 3, 4, 5];
 
@@ -53,7 +53,7 @@ export function SubmitButton({
     >
       {isBusy ? (
         <>
-          <Loader aria-hidden className="animate-spin motion-reduce:hidden" />
+          <Spinner />
           {busy}
         </>
       ) : (

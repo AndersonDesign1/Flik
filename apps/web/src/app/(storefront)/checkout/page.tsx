@@ -2,7 +2,6 @@
 
 import {
   ArrowLeftIcon as ArrowLeft,
-  CircleNotchIcon as Loader,
   LockSimpleIcon as Lock,
 } from "@phosphor-icons/react/ssr";
 import { useAction, useConvexAuth } from "convex/react";
@@ -19,6 +18,8 @@ import {
 } from "@/components/bag/bag-page";
 import { BagCurrency, useBagPrice } from "@/components/bag/bag-price";
 import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
+import { Spinner } from "@/components/ui/spinner";
 import { useCart } from "@/contexts/cart-context";
 import { api } from "../../../../convex/_generated/api";
 import type { Currency } from "../../../../convex/lib/fees";
@@ -168,10 +169,7 @@ export default function CheckoutPage() {
         ) : null}
 
         {error ? (
-          <div
-            className="bg-danger-subtle text-danger text-body-sm flex flex-col items-start gap-2 rounded-lg px-3 py-2"
-            role="alert"
-          >
+          <Callout className="flex-col items-start" tone="danger">
             <p>{error.message}</p>
             {error.checkoutUrl ? (
               <a
@@ -181,7 +179,7 @@ export default function CheckoutPage() {
                 Continue that checkout
               </a>
             ) : null}
-          </div>
+          </Callout>
         ) : null}
 
         {isAuthenticated || isLoading ? (
@@ -193,11 +191,7 @@ export default function CheckoutPage() {
             size="lg"
             variant="brand"
           >
-            {isStarting ? (
-              <Loader aria-hidden className="animate-spin" />
-            ) : (
-              <Lock aria-hidden />
-            )}
+            {isStarting ? <Spinner /> : <Lock aria-hidden />}
             {bag.isFree ? "Get it free" : `Pay ${bag.total}`}
           </Button>
         ) : (

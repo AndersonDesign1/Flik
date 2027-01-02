@@ -3,7 +3,6 @@
 import {
   MoneyIcon as Banknote,
   CheckCircleIcon as CheckCircle,
-  CircleNotchIcon as Loader2,
 } from "@phosphor-icons/react/ssr";
 import { useAction, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
@@ -11,7 +10,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
 import { Card } from "@/components/ui/card";
+import { Spinner } from "@/components/ui/spinner";
 import { api } from "../../../../convex/_generated/api";
 
 /**
@@ -133,18 +134,13 @@ export function PayoutSetupCard() {
           size="sm"
           variant="outline"
         >
-          {isOpening ? (
-            <Loader2 aria-hidden className="size-4 animate-spin" />
-          ) : null}
+          {isOpening ? <Spinner /> : null}
           {copy.button}
         </Button>
         {error ? (
-          <p
-            className="bg-danger-subtle text-danger w-full rounded-lg px-3 py-2 text-sm"
-            role="alert"
-          >
+          <Callout className="w-full" tone="danger">
             {error}
-          </p>
+          </Callout>
         ) : null}
       </Card>
     );
@@ -168,14 +164,7 @@ export function PayoutSetupCard() {
         </div>
       </div>
 
-      {error ? (
-        <p
-          className="bg-danger-subtle text-danger rounded-lg px-3 py-2 text-sm"
-          role="alert"
-        >
-          {error}
-        </p>
-      ) : null}
+      {error ? <Callout tone="danger">{error}</Callout> : null}
 
       <div>
         <Button
@@ -183,9 +172,7 @@ export function PayoutSetupCard() {
           disabled={isOpening}
           onClick={openBankSetup}
         >
-          {isOpening ? (
-            <Loader2 aria-hidden className="size-4 animate-spin" />
-          ) : null}
+          {isOpening ? <Spinner /> : null}
           {copy.button}
         </Button>
       </div>

@@ -1,9 +1,9 @@
 "use client";
 
-import { MoonIcon as Moon, SunIcon as Sun } from "@phosphor-icons/react/ssr";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { ThemeSwitch } from "@/components/ui/theme-switch";
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import { COMPONENT_CATALOG } from "@/lib/design-catalog";
 import { cn } from "@/lib/utils";
 import { BrandSection } from "./brand-section";
@@ -104,11 +104,12 @@ function useActiveSection(): SectionId {
 }
 
 export default function DesignSystemPage() {
-  const [dark, setDark] = useState(false);
+  const { resolved, scheme, setScheme } = useColorScheme("flik-design-theme");
+  const dark = resolved === "dark";
   const active = useActiveSection();
 
   // Dark mode goes on the root element, so dialogs, menus and other popups
-  // that render in portals follow the toggle too.
+  // that render in portals follow the switch too.
   useEffect(() => {
     const root = document.documentElement;
     const had = root.classList.contains("dark");
@@ -168,14 +169,7 @@ export default function DesignSystemPage() {
                 charts and store themes, rendered from the code the app ships.
               </p>
             </div>
-            <Button
-              aria-pressed={dark}
-              onClick={() => setDark((value) => !value)}
-              variant="outline"
-            >
-              {dark ? <Sun /> : <Moon />}
-              {dark ? "Light theme" : "Dark theme"}
-            </Button>
+            <ThemeSwitch onChange={setScheme} value={scheme} />
           </header>
 
           <Section
