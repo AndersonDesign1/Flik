@@ -26,8 +26,8 @@ const calloutVariants = cva(
 /**
  * A short message in the flow of a page: a form that failed to save, a
  * balance that may be out of date, the demo notice. `danger` is announced
- * as an alert; the other tones as a status. Keep it to a sentence or two,
- * with at most one action after it. `lg` is for a notice across a whole page.
+ * as an alert; pass `role="status"` where another tone appears after an
+ * action. Keep it to a sentence or two, with at most one action after it. `lg` is for a notice across a whole page.
  */
 function Callout({
   className,
