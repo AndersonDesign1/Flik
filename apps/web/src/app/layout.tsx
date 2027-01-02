@@ -7,6 +7,7 @@ import { ConvexClientProvider } from "@/components/providers/convex-provider";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { designThemeScript } from "@/lib/design-theme";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
@@ -39,7 +40,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    // The /design page may add the dark class before React loads.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Runs as the page is read, before the first paint. The text is a
+            constant from design-theme.ts, never user input. */}
+        <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: constant script, no user input
+          dangerouslySetInnerHTML={{ __html: designThemeScript }}
+        />
+      </head>
       <body
         className={cn(
           geistSans.variable,

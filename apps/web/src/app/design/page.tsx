@@ -1,10 +1,14 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { ThemeSwitch } from "@/components/ui/theme-switch";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { COMPONENT_CATALOG } from "@/lib/design-catalog";
+import {
+  DESIGN_THEME_BOOTSTRAP_ATTR,
+  DESIGN_THEME_KEY,
+} from "@/lib/design-theme";
 import { cn } from "@/lib/utils";
 import { BrandSection } from "./brand-section";
 import { ChartSamples } from "./chart-samples";
@@ -104,15 +108,18 @@ function useActiveSection(): SectionId {
 }
 
 export default function DesignSystemPage() {
-  const { resolved, scheme, setScheme } = useColorScheme("flik-design-theme");
+  const { resolved, scheme, setScheme } = useColorScheme(DESIGN_THEME_KEY);
   const dark = resolved === "dark";
   const active = useActiveSection();
 
   // Dark mode goes on the root element, so dialogs, menus and other popups
   // that render in portals follow the switch too.
-  useEffect(() => {
+  // Before paint, and it takes over from the script in the root layout.
+  useLayoutEffect(() => {
     const root = document.documentElement;
-    const had = root.classList.contains("dark");
+    const bootstrapped = root.hasAttribute(DESIGN_THEME_BOOTSTRAP_ATTR);
+    root.removeAttribute(DESIGN_THEME_BOOTSTRAP_ATTR);
+    const had = root.classList.contains("dark") && !bootstrapped;
     root.classList.toggle("dark", dark || had);
     return () => {
       root.classList.toggle("dark", had);

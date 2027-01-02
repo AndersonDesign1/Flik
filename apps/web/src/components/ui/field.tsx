@@ -2,12 +2,19 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Label } from "./label";
 
+function shown(node: ReactNode) {
+  return node !== undefined && node !== null && node !== false && node !== "";
+}
+
 /** The ids a control should point to with aria-describedby. */
 export function fieldDescribedBy(
   id: string,
   { error, hint }: { error?: ReactNode; hint?: ReactNode }
 ) {
-  const ids = [hint ? `${id}-hint` : null, error ? `${id}-error` : null]
+  const ids = [
+    shown(hint) ? `${id}-hint` : null,
+    shown(error) ? `${id}-error` : null,
+  ]
     .filter(Boolean)
     .join(" ");
   return ids || undefined;
@@ -26,6 +33,7 @@ export function Field({
   hint,
   htmlFor,
   label,
+  live = true,
 }: {
   children: ReactNode;
   className?: string;
@@ -33,13 +41,21 @@ export function Field({
   hint?: ReactNode;
   htmlFor: string;
   label: ReactNode;
+  /** Announce the error as it appears. Turn off for an error shown on load. */
+  live?: boolean;
 }) {
   return (
     <div className={cn("flex flex-col gap-2", className)} data-slot="field">
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
-      {hint ? <FieldHint id={`${htmlFor}-hint`}>{hint}</FieldHint> : null}
-      {error ? <FieldError id={`${htmlFor}-error`}>{error}</FieldError> : null}
+      {shown(hint) ? (
+        <FieldHint id={`${htmlFor}-hint`}>{hint}</FieldHint>
+      ) : null}
+      {shown(error) ? (
+        <FieldError id={`${htmlFor}-error`} live={live}>
+          {error}
+        </FieldError>
+      ) : null}
     </div>
   );
 }
@@ -63,12 +79,18 @@ export function FieldHint({
 export function FieldError({
   children,
   id,
+  live = true,
 }: {
   children: ReactNode;
   id: string;
+  live?: boolean;
 }) {
   return (
-    <p className="text-caption text-danger text-pretty" id={id} role="alert">
+    <p
+      className="text-caption text-danger text-pretty"
+      id={id}
+      role={live ? "alert" : undefined}
+    >
       {children}
     </p>
   );

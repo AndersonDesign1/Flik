@@ -48,9 +48,9 @@ export function Progress({
   return (
     <div
       aria-label={label}
-      aria-valuemax={max}
+      aria-valuemax={100}
       aria-valuemin={0}
-      aria-valuenow={value}
+      aria-valuenow={Math.round(share * 100)}
       className={track}
       data-slot="progress"
       role="progressbar"

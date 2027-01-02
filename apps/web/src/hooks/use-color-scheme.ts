@@ -1,6 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 export type ColorScheme = "system" | "light" | "dark";
 
@@ -42,7 +47,8 @@ export function useColorScheme(storageKey: string) {
   const [scheme, setSchemeState] = useState<ColorScheme>("system");
   const deviceDark = useDeviceDark();
 
-  useEffect(() => {
+  // Before paint, so a saved pick never shows the default first.
+  useLayoutEffect(() => {
     setSchemeState(readStored(storageKey));
   }, [storageKey]);
 

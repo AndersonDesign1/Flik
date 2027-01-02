@@ -336,7 +336,7 @@ export default function StaffUsersPage() {
                 }
               }}
             >
-              {isSubmitting ? <Spinner className="size-3" /> : null}
+              {isSubmitting ? <Spinner /> : null}
               {pendingAction?.type === "bootstrap"
                 ? "Make me super admin"
                 : "Change role"}

@@ -405,7 +405,7 @@ function SpinnerDemo() {
 function CalloutDemo() {
   return (
     <Stack>
-      <Callout tone="danger">
+      <Callout role="note" tone="danger">
         We couldn’t save your product. Check your connection and try again.
       </Callout>
       <Callout tone="warning">
@@ -535,6 +535,7 @@ function InputDemo() {
         hint="What buyers pay, before any discount."
         htmlFor="demo-price"
         label="Price"
+        live={false}
       >
         <Input
           aria-describedby={fieldDescribedBy("demo-price", {
@@ -577,6 +578,7 @@ function FieldDemo() {
         hint="Shown on your store and in receipts."
         htmlFor="demo-field-empty"
         label="Product name"
+        live={false}
       >
         <Input
           aria-describedby={fieldDescribedBy("demo-field-empty", {
@@ -610,7 +612,12 @@ function TextareaDemo() {
           placeholder="A 12-page planner for the year ahead…"
         />
       </Field>
-      <Field error={error} htmlFor="demo-description-long" label="Description">
+      <Field
+        error={error}
+        htmlFor="demo-description-long"
+        label="Description"
+        live={false}
+      >
         <Textarea
           aria-describedby={fieldDescribedBy("demo-description-long", {
             error,
@@ -656,7 +663,12 @@ function SelectDemo() {
           </SelectContent>
         </Select>
       </Field>
-      <Field error={error} htmlFor="demo-category" label="Category">
+      <Field
+        error={error}
+        htmlFor="demo-category"
+        label="Category"
+        live={false}
+      >
         <Select>
           <SelectTrigger
             aria-describedby={fieldDescribedBy("demo-category", { error })}

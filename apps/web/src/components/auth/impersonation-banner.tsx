@@ -46,12 +46,13 @@ export function ImpersonationBanner() {
         You are impersonating another account.
       </span>
       <Button
+        aria-busy={isStopping}
         disabled={isStopping}
         onClick={stopImpersonating}
         size="sm"
         variant="outline"
       >
-        {isStopping ? <Spinner className="size-3" /> : null}
+        {isStopping ? <Spinner /> : null}
         Stop
       </Button>
     </div>

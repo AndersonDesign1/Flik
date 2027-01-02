@@ -40,7 +40,7 @@ function Callout({
     <div
       className={cn(calloutVariants({ size, tone }), className)}
       data-slot="callout"
-      role={role ?? (tone === "danger" ? "alert" : "status")}
+      role={role ?? (tone === "danger" ? "alert" : undefined)}
       {...props}
     />
   );

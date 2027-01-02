@@ -58,6 +58,9 @@ Where people can pick a theme, use `ThemeSwitch` with `useColorScheme(key)`. Sys
 
 ```tsx
 const { resolved, scheme, setScheme } = useColorScheme("flik-design-theme");
+useLayoutEffect(() => {
+  document.documentElement.classList.toggle("dark", resolved === "dark");
+}, [resolved]);
 <ThemeSwitch onChange={setScheme} value={scheme} />;
 ```
 

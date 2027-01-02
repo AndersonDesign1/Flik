@@ -938,7 +938,7 @@ export function AuthAdminConsole() {
                 }
               }}
             >
-              {isConfirming ? <Spinner className="size-3" /> : null}
+              {isConfirming ? <Spinner /> : null}
               {confirmation?.actionLabel}
             </AlertDialogAction>
           </AlertDialogFooter>
